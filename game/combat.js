@@ -307,6 +307,87 @@ function updateFogOfWar(){
     if(u.side==='player'&&!u.dead)revealAround(u.x,u.y,u.vision||(u.isMalp?8:6));
     if(u.side==='enemy'&&!u.dead&&u.scannedTurns>0)revealAround(u.x,u.y,2);
   });
+  // OpenXcom Pod Activation: enemies revealed inside active vision (2) alert their nearby squad!
+  Object.values(C.units||{}).forEach(e=>{
+    if(e.side==='enemy'&&!e.dead&&e.aiState==='patrol'){
+      const ef=C.fog[idx(e.x,e.y)]||0;
+      if(ef===2) alertEnemyPod(e.x,e.y,6,'sight');
+    }
+  });
+}
+function alertEnemyPod(cx,cy,radius,reason){
+  if(!C.units)return 0;
+  let alerted=0;
+  Object.values(C.units).forEach(e=>{
+    if(e.side==='enemy'&&!e.dead&&e.aiState!=='alert'){
+      if(C.distance(cx,cy,e.x,e.y)<=radius){
+        e.aiState='alert';
+        alerted++;
+        if(alerted===1){
+          const bark=(e.type==='repl'||e.type==='drone'||e.type==='queen')?'🕷 SCHWARM-ALARM!':'⚔ JAFFA, KREE!';
+          spawnDamage(e.x,e.y,bark,'#fb923c');
+          clog(reason==='sound'?`🔊 ${e.name}-Trupp hört Gefechtslärm und rückt vor!`:`👁 Feindkontakt! ${e.name} schlägt Alarm (${bark})`);
+        }
+      }
+    }
+  });
+  return alerted;
+}
+function igniteTile(x,y,turns=3){
+  if(!inB(x,y)||!C.map)return false;
+  const cell=C.map[idx(x,y)];
+  if(!cell||cell.t===4||cell.t===7)return false;
+  cell.fireTurns=Math.max(cell.fireTurns||0,turns);
+  return true;
+}
+function deploySmokeCloud(cx,cy,radius=1,turns=3){
+  if(!C.map)return 0;
+  let cnt=0;
+  for(let dy=-radius;dy<=radius;dy++){
+    for(let dx=-radius;dx<=radius;dx++){
+      const x=cx+dx,y=cy+dy;
+      if(inB(x,y)&&C.map[idx(x,y)]){
+        C.map[idx(x,y)].smokeTurns=Math.max(C.map[idx(x,y)].smokeTurns||0,turns);
+        cnt++;
+      }
+    }
+  }
+  return cnt;
+}
+function initSecondaryObjective(mission){
+  if(!mission||mission.peaceful||mission.tutorial){C.secondaryObj=null;return;}
+  const pool=[
+    {id:'scan',label:'📡 MALP-Aufklärung: Scanne 1 Feind mit MALP [S]',target:1,progress:0,done:false,rp:25,tech:25},
+    {id:'breach',label:'💥 Pionier-Taktik: Sprenge 1 Deckung/Gebäude',target:1,progress:0,done:false,rp:25,tech:30},
+    {id:'salvage',label:'📦 Feld-Bergung: Sichere 1 PoI / Wrack-Container',target:1,progress:0,done:false,rp:25,tech:30},
+    {id:'morale',label:'😱 Schock-Taktik: Bringe 1 Gegner in Panik',target:1,progress:0,done:false,rp:30,tech:25}
+  ];
+  const pick=mission.crashSite?pool[2]:pool[(S.day+Object.keys(C.units||{}).length)%pool.length];
+  C.secondaryObj={...pick};
+}
+function progressSecondaryObjective(kind,amount=1){
+  if(!C.secondaryObj||C.secondaryObj.done||C.secondaryObj.id!==kind)return;
+  C.secondaryObj.progress=Math.min(C.secondaryObj.target,(C.secondaryObj.progress||0)+amount);
+  if(C.secondaryObj.progress>=C.secondaryObj.target){
+    C.secondaryObj.done=true;
+    clog(`⭐ BONUSZIEL ERFÜLLT: ${C.secondaryObj.label} (+${C.secondaryObj.rp} RP, +${C.secondaryObj.tech} Tech bei Missionsende!)`);
+    sfx('special');
+  }
+}
+function applyMoraleShock(deadUnit){
+  if(!deadUnit||deadUnit.side!=='enemy')return;
+  const shock=deadUnit.type==='goauld'?40:(deadUnit.type==='elite'||deadUnit.type==='veteran')?28:18;
+  Object.values(C.units||{}).forEach(e=>{
+    if(e.side==='enemy'&&!e.dead&&e.id!==deadUnit.id&&C.distance(deadUnit.x,deadUnit.y,e.x,e.y)<=7){
+      e.morale=Math.max(0,(e.morale===undefined?80:e.morale)-shock);
+      if(e.morale<38&&!(e.panickedTurns>0)){
+        e.panickedTurns=2;
+        spawnDamage(e.x,e.y,'😱 PANIK!','#facc15');
+        clog(`😱 ${e.name} verliert die Nerven nach dem Fall von ${deadUnit.name} (Moral ${e.morale})!`);
+        progressSecondaryObjective('morale',1);
+      }
+    }
+  });
 }
 function getFogState(x,y){
   if(!C.fog||!inB(x,y))return 2;
@@ -339,6 +420,9 @@ function malpScanPulse(unit){
     }
   });
   updateFogOfWar();
+  if(typeof SFX!=='undefined'&&typeof SFX.radarPing==='function')SFX.radarPing();
+  else sfx('special');
+  if(spotted>0)progressSecondaryObjective('scan',spotted);
   clog(`📡 MALP-1 Radar-Impuls: ${spotted} Gegner markiert (+15% Treffer), ${pois} Fundorte geortet!`);
   if(unit.ap>0){C.selected=unit;C.moveRange=moveRange(unit);C.atkRange=[];C.coverRange=[];}
   else{nextUnit();}
@@ -368,10 +452,13 @@ function damageVoxelTile(x,y,dmg){
       clog(`💥 Hohe Deckung (${x+1},${y+1}) zertrümmert → Schutt!`);
     }else{
       tile.t=0; tile.hp=0; tile.crater=true; tile.baseZ=undefined; tile.blockH=undefined;
+      igniteTile(x,y,3);
       spawnDebris(x,y,'#57534e',14);
       spawnDamage(x,y,'💥 ZERSTÖRT!','#ef4444');
-      clog(`💥 Deckung (${x+1},${y+1}) vollständig weggesprengt!`);
+      clog(`💥 Deckung (${x+1},${y+1}) vollständig weggesprengt (Brandherd aktiv)!`);
     }
+    progressSecondaryObjective('breach',1);
+    alertEnemyPod(x,y,9,'sound');
     C.mapVersion++;C.tileCache={};
     updateFogOfWar();
     return true;
@@ -449,6 +536,11 @@ if(typeof window!=='undefined'){
   window.centerCombatCameraOn=centerCombatCameraOn;
   window.playerOverwatch=playerOverwatch;
   window.checkReactionFire=checkReactionFire;
+  window.alertEnemyPod=alertEnemyPod;
+  window.igniteTile=igniteTile;
+  window.deploySmokeCloud=deploySmokeCloud;
+  window.applyMoraleShock=applyMoraleShock;
+  window.initSecondaryObjective=initSecondaryObjective;
 }
 
 function startCombat(mission,teamIds){
@@ -560,11 +652,15 @@ function startCombat(mission,teamIds){
       let pos=scriptedSpawns[spawnIndex++];
       if(!pos||!isWalkable(pos.x,pos.y)||unitAt(pos.x,pos.y))pos=edges.find(p=>!unitAt(p.x,p.y))||{x:gatePos.x,y:gatePos.y};
       const hp=Math.round(E.hp*D.enemyHp*chapterScale);
+      const baseMorale=type==='goauld'?110:(type==='elite'||type==='veteran')?95:(type==='repl'||type==='queen')?120:75;
       C.units[uid]={id:uid,side:'enemy',type,name:E.name,
         x:pos.x,y:pos.y,hp:hp,maxHp:hp,move:E.move,ap:2,
+        morale:baseMorale,panickedTurns:0,aiState:'patrol',
         weapon:E.weapon,melee:E.melee,color:E.color,downed:false,dead:false,facing:{x:0,y:1}};
     }
   }
+  initSecondaryObjective(mission);
+  updateFogOfWar();
   Object.values(C.units).forEach(unit=>{
     const opposition=Object.values(C.units).filter(other=>other.side!==unit.side);
     const nearest=opposition.sort((a,b)=>C.distance(unit.x,unit.y,a.x,a.y)-C.distance(unit.x,unit.y,b.x,b.y))[0];
@@ -696,6 +792,9 @@ function doAttack(attacker,target){
   if(cover&&coverAngle>=0.5)hit-=cover===2?40:20;
   else if(cover&&coverAngle<=-0.5)hit+=15;
   if(target.smokeTurns>0)hit-=25;
+  const tgtCell=inB(target.x,target.y)&&C.map?C.map[idx(target.x,target.y)]:null;
+  if(tgtCell&&tgtCell.smokeTurns>0)hit-=25;
+  if(attacker.panickedTurns>0)hit-=25;
   if(target.overwatch)hit-=15; // Wache & Reaktionsfeuer: defensive Wachhaltung (+15% Evasion)
   if(target.side==='player'&&C.tacticalOrder&&C.tacticalOrder.evadeBonus)hit-=C.tacticalOrder.evadeBonus;
   if(w.ignoreCover)hit+=25;
@@ -710,6 +809,7 @@ function doAttack(attacker,target){
   else if(attacker.weapon==='zat'||attacker.weapon==='kullDisruptor'||attacker.weapon==='asgardPulse')sfx('zat');
   else if(attacker.weapon==='staff'||attacker.weapon==='staffLong'||attacker.weapon==='karaKesh')sfx('staff');
   else sfx('shoot');
+  alertEnemyPod(target.x,target.y,8,'sound');
   if(Math.random()*100<hit){
     let dmg=rnd(w.min,w.max);
     if(attacker.name==="Teal'c"&&target.type&&target.type.startsWith('jaffa')&&C.distance(attacker.x,attacker.y,target.x,target.y)<=1&&attacker.melee==='chakram')dmg+=8;
@@ -774,9 +874,10 @@ function useSpecial(unit){
     spawnFlash(unit.x,unit.y,'#4fc3f7');
     clog(I18N.T('game.dyn.combat.shield',[unit.name]));
   }else if(unit.special==='smoke'){
-    unit.smokeTurns=2;
+    unit.smokeTurns=3;
+    deploySmokeCloud(unit.x,unit.y,1,3);
     spawnFlash(unit.x,unit.y,'#94a3b8');
-    clog(`💨 ${unit.name} wirft Rauchgranate (+25% Ausweichen).`);
+    clog(`💨 ${unit.name} wirft Rauchgranate (3×3 3D-Nebelwand, +25% Ausweichen für 3 Runden)!`);
   }else if(unit.special==='emp'){
     const enemies=Object.values(C.units).filter(e=>e.side==='enemy'&&!e.dead&&C.distance(unit.x,unit.y,e.x,e.y)<=5);
     enemies.sort((a,b)=>C.distance(unit.x,unit.y,a.x,a.y)-C.distance(unit.x,unit.y,b.x,b.y));
@@ -807,8 +908,9 @@ function useSpecial(unit){
     });
     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
       const tx=center.x+dx,ty=center.y+dy;
-      if(inB(tx,ty)&&C.map[idx(tx,ty)]&&[1,2,3,6].includes(C.map[idx(tx,ty)].t)){
-        damageVoxelTile(tx,ty,50);
+      if(inB(tx,ty)&&C.map[idx(tx,ty)]){
+        if([1,2,3,6].includes(C.map[idx(tx,ty)].t))damageVoxelTile(tx,ty,50);
+        if(dx===0&&dy===0)igniteTile(tx,ty,3);
       }
     }
     clog(`💣 ${unit.name} zündet C4-Sprengladung (${hits} Gegner getroffen, Deckung gesprengt)!`);
@@ -871,6 +973,7 @@ function killUnit(u){
       }
     }
     playCombatScene('firstKill');
+    applyMoraleShock(u);
   }
   else{u.downed=true;sfx('death');clog(I18N.T('game.dyn.combat.downed',[u.name]));checkDowned();}
 }
@@ -1019,7 +1122,7 @@ function collectCombatLoot(unit,loot){
 function checkLootPickup(unit,x,y){
   if(!C.loot||!C.loot.length)return;
   const item=C.loot.find(l=>!l.collected&&l.x===x&&l.y===y);
-  if(item)collectCombatLoot(unit,item);
+  if(item){collectCombatLoot(unit,item);progressSecondaryObjective('salvage',1);}
 }
 
 // ---------- Spieler-Aktionen ----------
@@ -1057,7 +1160,9 @@ function playerMove(unit,x,y){
   if(C.tutorial&&C.tutorial.step<=1&&unit.charId===0)C.tutorial.step=2;
   unit.facing=facingToward(unit,{x,y});
   unit._animFrom={x:unit.x,y:unit.y};unit._animT0=performance.now();
-  unit.x=x;unit.y=y;unit.ap--;C.firstHint=false;checkLootPickup(unit,x,y);updateFogOfWar();
+  unit.x=x;unit.y=y;unit.ap--;C.firstHint=false;
+  if(typeof SFX!=='undefined'&&typeof SFX.step==='function')SFX.step();
+  checkLootPickup(unit,x,y);updateFogOfWar();
   if(unit.ap>0){C.selected=unit;C.moveRange=moveRange(unit);C.atkRange=attackTargets(unit);C.coverRange=coverTargets(unit);}
   else{C.selected=null;C.moveRange=[];C.atkRange=[];C.coverRange=[];nextUnit();}
 }
@@ -1210,18 +1315,64 @@ function runAutoBattleTurn(){
   if(typeof renderCombatUI==='function')renderCombatUI();
   setTimeout(runAutoBattleTurn,150);
 }
-// ---------- Gegner-Phase (AI) ----------
+// ---------- Gegner-Phase (OpenXcom Tactical AI: Patrol / Alert / Panic / Flank) ----------
 function endPlayerPhase(){
   if(C.result)return;
   C.phase='enemy';
   const enemies=Object.values(C.units).filter(u=>u.side==='enemy'&&!u.dead&&!u.downed);
+  if(enemies.length&&typeof SFX!=='undefined'&&typeof SFX.alienTurn==='function')SFX.alienTurn();
   enemies.forEach(e=>{if(!C.result&&!e.dead)enemyAct(e);});
   if(!C.result)endRound();
+}
+function fleeStep(u,threat){
+  let best=null,bd=C.distance(u.x,u.y,threat.x,threat.y);
+  for(const [dx,dy] of stepDirs(u.x,u.y)){
+    const nx=u.x+dx,ny=u.y+dy;
+    if(!canWalkStep(u.x,u.y,nx,ny)||unitAt(nx,ny))continue;
+    const nd=C.distance(nx,ny,threat.x,threat.y);
+    if(nd>bd){bd=nd;best={x:nx,y:ny};}
+  }
+  return best;
 }
 function enemyAct(u){
   if(C.autoBattle&&typeof panCombatCamera==='function'&&typeof VIEW_W!=='undefined'&&typeof VIEW_H!=='undefined'){
     panCombatCamera(Math.round(u.x-VIEW_W/2),Math.round(u.y-VIEW_H/2));
   }
+  const target0=nearestPlayer(u);
+  if(!target0)return;
+  const dist0=C.distance(u.x,u.y,target0.x,target0.y);
+
+  // OpenXcom Patrol State: unalerted pod patrols quietly until spotting SG-1 or hearing gunfire!
+  if(u.aiState==='patrol'){
+    if(dist0<=8&&los(u.x,u.y,target0.x,target0.y)){
+      alertEnemyPod(u.x,u.y,6,'sight');
+    } else {
+      const dirs=stepDirs(u.x,u.y);
+      const pick=dirs[(C.round+u.id)%dirs.length];
+      if(pick){
+        const nx=u.x+pick[0],ny=u.y+pick[1];
+        if(canWalkStep(u.x,u.y,nx,ny)&&!unitAt(nx,ny)){
+          u._animFrom={x:u.x,y:u.y};u._animT0=performance.now();
+          u.x=nx;u.y=ny;
+        }
+      }
+      return;
+    }
+  }
+
+  // OpenXcom Panic State: panicked unit flees away from SG-1 or takes a wild shot!
+  if((u.panickedTurns||0)>0){
+    spawnDamage(u.x,u.y,'😱 PANIK!','#facc15');
+    const fs=fleeStep(u,target0);
+    if(fs){
+      u.facing=facingToward(u,fs);
+      u._animFrom={x:u.x,y:u.y};u._animT0=performance.now();
+      u.x=fs.x;u.y=fs.y;
+      clog(`😱 ${u.name} flieht panisch vor SG-1!`);
+      return;
+    }
+  }
+
   let ap=2;
   while(ap>0&&!C.result&&!u.dead){
     const target=nearestPlayer(u);
@@ -1314,11 +1465,26 @@ function endRound(){
       u.overwatch=false;
       if(u.scanCd>0)u.scanCd--;
       if(u.scannedTurns>0)u.scannedTurns--;
+      if(u.panickedTurns>0)u.panickedTurns--;
       if(u.shieldTurns>0)u.shieldTurns--;
       if(u.smokeTurns>0)u.smokeTurns--;
       if(u.tretoninTurns>0)u.tretoninTurns--;
+      // OpenXcom Fire Tile Burn Damage
+      if(inB(u.x,u.y)&&C.map&&C.map[idx(u.x,u.y)]&&C.map[idx(u.x,u.y)].fireTurns>0){
+        u.hp=Math.max(0,u.hp-5);
+        spawnDamage(u.x,u.y,'🔥 -5','#fb923c');
+        clog(`🔥 ${u.name} erleidet 5 Feuerschaden im Brandfeld!`);
+        if(u.hp<=0)killUnit(u);
+      }
     }
   });
+  // Decay OpenXcom Fire & Smoke Tiles
+  if(C.map){
+    for(let i=0;i<C.map.length;i++){
+      if(C.map[i].fireTurns>0)C.map[i].fireTurns--;
+      if(C.map[i].smokeTurns>0)C.map[i].smokeTurns--;
+    }
+  }
   if(C.gdoBoostTurns>0)C.gdoBoostTurns--;
   updateFogOfWar();
   checkEnd();
@@ -1400,6 +1566,11 @@ function applyCombatResult(){
       const rpReward = Math.round((12 + S.chapter * 6) * lootPct);
       if(!S.research) S.research = { rp: 0, queue: null, done: [] };
       S.research.rp = (S.research.rp || 0) + rpReward;
+      if(C.secondaryObj && C.secondaryObj.done){
+        S.research.rp += (C.secondaryObj.rp || 25);
+        S.res.tech = (S.res.tech || 0) + (C.secondaryObj.tech || 25);
+        logNote(`⭐ Bonusziel abgeschlossen: ${C.secondaryObj.label} (+${C.secondaryObj.rp} RP, +${C.secondaryObj.tech} Tech)!`);
+      }
       logNote(full?`✔ ${m.name}: ${m.text} (+${rpReward} RP)`:`🌀 ${m.name}: Extraktion (${Math.round(lootPct*100)}% Beute, +${rpReward} RP).`);
       teamUnits.forEach(u=>{const m=S.roster[u.charId];if(m&&!m.dead)m.xp+=Math.round((20+S.chapter*5)*(full?1:0.5));});
       // Beute-Drops fürs Inventar (INVENTAR-SPEC.md §9)

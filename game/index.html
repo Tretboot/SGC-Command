@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SGC Command v2 · Isometric Voxel &amp; ASCII Edition</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme-90s.css?v=0.33"></head><body>
+<title>SGC Command v0.43 · 3D Voxel &amp; OpenXcom Edition</title><link rel="stylesheet" href="style.css?v=0.43"><link rel="stylesheet" href="theme-90s.css?v=0.43"></head><body>
 <header><div class="logo">◎ SGC COMMAND</div><div id="chap"></div><div id="res"></div><div id="round"></div>
 <button id="desk-btn" class="small" title="Hammonds Schreibtisch &amp; 5 SGC-Abteilungen" onclick="if(typeof showDeskChecklistModal==='function')showDeskChecklistModal(false)">🗂</button>
 <button id="orbit-btn" class="small" title="Weltraum-Kommando &amp; Abfangjäger (F-302 / BC-304)" onclick="if(typeof showSpaceCommandModal==='function')showSpaceCommandModal()">🚀</button>
@@ -34,20 +34,26 @@
  <button id="gate-skip" class="gate-skip-btn" style="position:absolute;top:18px;right:22px;z-index:9;background:#0f172a;border:1px solid #38bdf8;color:#e0f2fe;font-family:monospace;font-weight:bold;padding:8px 16px;border-radius:4px;cursor:pointer;box-shadow:0 0 12px rgba(56,189,248,.35)" data-i18n-html="game.gate.skip">Überspringen <span>ESC / Klick</span></button>
  <canvas id="gate-cv" width="960" height="540" style="max-width:95vw;height:auto"></canvas>
 </div>
-<!-- Boot-Screen (Garantiert WebAudio-Aktivierung für Intro & Spiel) -->
-<div id="boot-screen" data-boot="true" style="display:none;position:fixed;inset:0;background:#030712;z-index:9999;align-items:center;justify-content:center;cursor:pointer;flex-direction:column;font-family:monospace;color:#38bdf8;user-select:none">
- <div style="border:2px solid #0284c7;padding:32px 40px;border-radius:8px;background:rgba(15,23,42,0.96);box-shadow:0 0 40px rgba(56,189,248,0.4);max-width:580px;text-align:center">
-  <div style="font-size:20px;font-weight:bold;letter-spacing:4px;color:#93c5fd;margin-bottom:10px">◎ SGC COMMAND TERMINAL</div>
-  <div style="margin-bottom:14px">🌐 <select class="lang-select" aria-label="Language" onclick="event.stopPropagation()" onchange="I18N.setLang(this.value)"><option value="de">🇩🇪 DE</option><option value="en">🇬🇧 EN</option><option value="es">🇪🇸 ES</option><option value="fr">🇫🇷 FR</option><option value="zh">🇨🇳 ZH</option><option value="ja">🇯🇵 JA</option><option value="ru">🇷🇺 RU</option><option value="pt">🇵🇹 PT</option><option value="ar">🇸🇦 AR</option></select></div>
-  <div style="font-size:12px;color:#64748b;letter-spacing:2px;margin-bottom:20px" data-i18n="game.boot.sublevel">CHEYENNE MOUNTAIN COMPLEX · SUB-EBENE 28</div>
-  <div style="font-size:13px;color:#cbd5e1;line-height:1.7;margin-bottom:26px" data-i18n-html="game.boot.status">
+<!-- Full-Bleed Cheyenne Mountain Launch Screen (v0.43 — kein Extra-Fenster) -->
+<div id="boot-screen" data-boot="true" class="boot-hero" style="display:none">
+ <canvas id="boot-bg-cv" class="boot-bg-cv" width="1280" height="720" aria-hidden="true"></canvas>
+ <div class="boot-topbar" onclick="event.stopPropagation()">
+  <div class="boot-badge">NORAD // STARGATE COMMAND</div>
+  <div class="boot-lang">🌐 <select class="lang-select" aria-label="Language" onclick="event.stopPropagation()" onchange="I18N.setLang(this.value)"><option value="de">🇩🇪 DE</option><option value="en">🇬🇧 EN</option><option value="es">🇪🇸 ES</option><option value="fr">🇫🇷 FR</option><option value="zh">🇨🇳 ZH</option><option value="ja">🇯🇵 JA</option><option value="ru">🇷🇺 RU</option><option value="pt">🇵🇹 PT</option><option value="ar">🇸🇦 AR</option></select></div>
+ </div>
+ <div class="boot-center">
+  <div class="boot-kicker" data-i18n="game.boot.sublevel">CHEYENNE MOUNTAIN COMPLEX · SUB-EBENE 28</div>
+  <h1 class="boot-title">◎ SGC COMMAND</h1>
+  <div class="boot-status" data-i18n-html="game.boot.status">
    TORRAUM-STATUS: ENERGIE BEREIT<br>
    AUDIO-SUBSYSTEM &amp; WEBAUDIO-SYNTHESIZER INITIALISIERT
   </div>
-  <button id="boot-btn" style="background:#0284c7;border:1px solid #7dd3fc;color:#fff;font-family:monospace;font-size:16px;font-weight:bold;padding:14px 28px;border-radius:6px;cursor:pointer;box-shadow:0 0 20px rgba(2,132,199,0.7)" data-i18n="game.boot.btn">
-   ▶ KLICKEN / TASTE DRÜCKEN ZUM EINWÄHLEN
-  </button>
+  <div class="boot-actions">
+   <button id="boot-quick-btn" class="boot-cta-primary" data-i18n="game.menu.resume">▶ Weiterspielen</button>
+   <button id="boot-btn" class="boot-cta-secondary" data-i18n="game.boot.btn">▶ KLICKEN / TASTE DRÜCKEN ZUM EINWÄHLEN</button>
+  </div>
  </div>
+ <div class="boot-foot">3D-VOXEL WEBGL · OPENXCOM TACTICAL ENGINE · STRUDEL &amp; X-COM SOUNDENGINE</div>
 </div>
 <div id="intro-overlay" style="display:none">
  <canvas id="intro-cv" width="1280" height="720" aria-label="Cinematic Stargate opening"></canvas>
@@ -100,4 +106,4 @@
  </div>
 </div>
 <div id="modal"></div><div id="over"></div><div id="toast"></div>
-<script src="i18n.js"></script><script src="i18n-game.js"></script><script src="i18n-game-extra.js?v=0.34"></script><script src="i18n-languages.js?v=0.40"></script><script src="vendor/strudel-web.js?v=0.31"></script><script src="soundengine.js?v=0.41"></script><script src="planet-themes.js?v=0.41"></script><script src="midi-data.js?v=0.41"></script><script src="drum808.js?v=0.31"></script><script src="sound.js?v=0.31"></script><script src="hit-tracks.js?v=0.40"></script><script src="music-progress.js?v=0.31"></script><script src="sliders.js?v=0.32"></script><script src="hex.js?v=0.32"></script><script src="midi.js?v=0.31"></script><script src="midi-controller.js?v=0.31"></script><script src="art.js?v=0.31"></script><script src="art2.js?v=0.31"></script><script src="../content/quests.js?v=0.31"></script><script src="../content/intros.js?v=0.31"></script><script src="../content/scenes.js?v=0.31"></script><script src="engine.js?v=0.31"></script><script src="iso.js?v=0.42"></script><script src="voxel-assets.js?v=0.42"></script><script src="gl3d.js?v=0.42"></script><script src="combat.js?v=0.31"></script><script src="base.js?v=0.31"></script><script src="cinematic.js?v=0.31"></script><script src="ui.js?v=0.41"></script><script src="space-combat.js?v=0.41"></script><script src="departments.js?v=0.41"></script><script src="sound-styles.js?v=0.32"></script><script src="window-manager.js?v=0.32"></script><script src="music-events.js?v=0.32"></script><script src="midi-out.js?v=0.33"></script><script src="quotes.js?v=0.33"></script><script src="title-screen.js?v=0.33"></script><script src="hex-render.js?v=0.34"></script><script src="fx-pad.js?v=0.34"></script><script>/* Sprach-Dropdowns mit aktueller Sprache synchron halten */(function(){function s(){document.querySelectorAll(".lang-select").forEach(function(e){e.value=I18N.lang;});}I18N.onChange(s);s();})();</script></body></html>
+<script src="i18n.js"></script><script src="i18n-game.js"></script><script src="i18n-game-extra.js?v=0.34"></script><script src="i18n-languages.js?v=0.40"></script><script src="vendor/strudel-web.js?v=0.31"></script><script src="soundengine.js?v=0.43"></script><script src="planet-themes.js?v=0.43"></script><script src="midi-data.js?v=0.41"></script><script src="drum808.js?v=0.31"></script><script src="sound.js?v=0.43"></script><script src="hit-tracks.js?v=0.40"></script><script src="music-progress.js?v=0.31"></script><script src="sliders.js?v=0.32"></script><script src="hex.js?v=0.32"></script><script src="midi.js?v=0.31"></script><script src="midi-controller.js?v=0.31"></script><script src="art.js?v=0.31"></script><script src="art2.js?v=0.31"></script><script src="../content/quests.js?v=0.43"></script><script src="../content/intros.js?v=0.31"></script><script src="../content/scenes.js?v=0.31"></script><script src="engine.js?v=0.43"></script><script src="iso.js?v=0.42"></script><script src="voxel-assets.js?v=0.43"></script><script src="gl3d.js?v=0.43"></script><script src="combat.js?v=0.43"></script><script src="base.js?v=0.31"></script><script src="cinematic.js?v=0.43"></script><script src="ui.js?v=0.43"></script><script src="space-combat.js?v=0.41"></script><script src="departments.js?v=0.41"></script><script src="sound-styles.js?v=0.32"></script><script src="window-manager.js?v=0.32"></script><script src="music-events.js?v=0.32"></script><script src="midi-out.js?v=0.33"></script><script src="quotes.js?v=0.33"></script><script src="title-screen.js?v=0.43"></script><script src="hex-render.js?v=0.34"></script><script src="fx-pad.js?v=0.34"></script><script>/* Sprach-Dropdowns mit aktueller Sprache synchron halten */(function(){function s(){document.querySelectorAll(".lang-select").forEach(function(e){e.value=I18N.lang;});}I18N.onChange(s);s();})();</script></body></html>

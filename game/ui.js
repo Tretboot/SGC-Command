@@ -429,12 +429,30 @@ if(typeof window!=='undefined'){
 }
 
 // ===================== SGC Forschungslabor (Ebene 19) =====================
+function selectResearchProject(techId, instant){
+  const fn = instant && typeof completeResearchNow==='function' ? completeResearchNow : setResearch;
+  if(typeof fn!=='function') return;
+  const res = fn(techId);
+  if(typeof act==='function') act(res);
+  if(typeof sfx==='function') sfx(res&&res.ok?'click':'bad');
+  showResearchModal();
+}
+if(typeof window!=='undefined'){
+  window.selectResearchProject=selectResearchProject;
+}
+
 function showResearchModal(){
  hideMenu();
  const m=$('modal');if(!m)return;
+ if(typeof ensureResearchState==='function') ensureResearchState();
+ else if(!S.research) S.research={rp:0,queue:null,done:[]};
  const qTech=S.research&&S.research.queue?getTech(S.research.queue):null;
  const rp=Math.floor((S.research&&S.research.rp)||0);
  const en=isEn();
+ let dailyRp=0;
+ if(S.base&&S.base.rooms){
+   Object.values(S.base.rooms).forEach(r=>{ if(r.type==='lab'&&typeof roomOutput==='function') dailyRp+=roomOutput(r); });
+ }
 
  const branches=[
   {id:'g',name:I18N.T('game.dyn.branch.g')||(en?'Gate Network':'Gate-Netz'),icon:'🌀'},
@@ -443,23 +461,23 @@ function showResearchModal(){
   {id:'a',name:I18N.T('game.dyn.branch.a')||(en?'Ancient Knowledge':'Antiker-Wissen'),icon:'🏛'}
  ];
 
- let h=`<div class="mbox research-box">
-  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #38bdf8;padding-bottom:8px">
+ let h=`<div class="mbox research-box" onclick="event.stopPropagation()">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #38bdf8;padding-bottom:8px;gap:10px">
    <div>
-    <h3 style="margin:0;color:#38bdf8">🔬 ${en?'SGC RESEARCH LAB & ASTROPHYSICS (LEVEL 19) / SGC FORSCHUNGSLABOR':'SGC FORSCHUNGSLABOR &amp; ASTROPHYSIK (EBENE 19)'}</h3>
-    <small style="color:#94a3b8">${en?'Lead: Maj. Samantha Carter & Dr. Daniel Jackson · Available Research Points:':'Leitung: Maj. Samantha Carter &amp; Dr. Daniel Jackson · Verfügbare Forschungspunkte:'} <b style="color:#38bdf8">${rp} RP</b></small>
+    <h3 style="margin:0;color:#38bdf8">🔬 ${en?'SGC RESEARCH LAB & ASTROPHYSICS (LEVEL 19)':'SGC FORSCHUNGSLABOR &amp; ASTROPHYSIK (EBENE 19)'}</h3>
+    <small style="color:#94a3b8">${en?'Lead: Maj. Samantha Carter & Dr. Daniel Jackson':'Leitung: Maj. Samantha Carter &amp; Dr. Daniel Jackson'} · <b style="color:#38bdf8">${rp} RP</b> · <span style="color:#4ade80">+${dailyRp} RP/${en?'day':'Tag'}</span></small>
    </div>
-   <button class="winamp-btn" style="padding:4px 10px;background:#0c4a6e;border-color:#38bdf8;color:#fff" onclick="$('modal').style.display='none'">✕ ${I18N.T('game.dyn.btn.close')||(en?'Close':'Schließen')}</button>
+   <button class="winamp-btn" style="padding:5px 12px;background:#0c4a6e;border-color:#38bdf8;color:#fff" onclick="$('modal').style.display='none'">✕ ${I18N.T('game.dyn.btn.close')||(en?'Close':'Schließen')}</button>
   </div>
   <div class="mbody" style="overflow-y:auto;padding-right:4px">
    <div style="background:#0f172a;border-left:3px solid #38bdf8;padding:8px 12px;margin:6px 0;font-style:italic;color:#cbd5e1">
-    ${en?'"Naquadah isotope analysis and crystal patterns from recent offworld missions provide invaluable data. Every successful gate mission earns new Research Points (RP)!"':'„Die Naquadah-Isotopenanalyse und Kristallmuster aus den letzten SG-Einsätzen liefern uns unschätzbare Daten. Mit jedem erfolgreichen Tor-Einsatz gewinnen wir neue Forschungspunkte (RP)!“'}
+    ${en?'"Click any available project card below to start research. Lab staff generate RP daily and offworld missions grant bonus RP!"':'„Klicke unten auf eine verfügbare Forschungs-Karte, um das Projekt zu starten. Labor-Personal erzeugt täglich RP, und Missionen bringen Bonus-RP!“'}
    </div>
 
    <div style="background:#082f49;border:1px solid #0284c7;border-radius:6px;padding:10px;margin:8px 0">
     <div style="display:flex;justify-content:space-between;align-items:center">
      <b style="color:#e0f2fe">${I18N.T('game.dyn.research')}:</b>
-     ${qTech?`<button class="winamp-btn" style="background:#7f1d1d;border-color:#ef4444;color:#fecaca;padding:2px 8px;font-size:11px" onclick="act(setResearch(''));showResearchModal()">✕ ${I18N.T('game.dyn.btn.cancel')}</button>`:''}
+     ${qTech?`<button class="winamp-btn" style="background:#7f1d1d;border-color:#ef4444;color:#fecaca;padding:3px 9px;font-size:11px" onclick="selectResearchProject('')">✕ ${I18N.T('game.dyn.btn.cancel')}</button>`:''}
     </div>
     ${qTech?`
      <div style="margin-top:6px">
@@ -472,7 +490,7 @@ function showResearchModal(){
       </div>
       <div style="font-size:12px;color:#cbd5e1;margin-top:4px">${qTech.desc}</div>
      </div>
-    `:`<div style="color:#94a3b8;font-size:13px;margin-top:4px">${I18N.T('game.dyn.research.none')} ${en?'Select a project from the tech tree below!':'Wähle unten ein Projekt aus dem Forschungsbaum!'}</div>`}
+    `:`<div style="color:#fde68a;font-size:13px;margin-top:4px">${I18N.T('game.dyn.research.none')} ${en?'Select a project below!':'Wähle unten ein Projekt aus dem Forschungsbaum!'}</div>`}
    </div>
 
    <div class="research-grid">
@@ -485,23 +503,27 @@ function showResearchModal(){
          ${bTechs.map(t=>{
            const done=S.research&&S.research.done&&S.research.done.includes(t.id);
            const isQueue=S.research&&S.research.queue===t.id;
-           const av=techAvailable(t);
+           const av=techAvailable(t.id);
+           const canInstant=av && rp>=t.cost;
+           const preTech=t.prereq?getTech(t.prereq):null;
            let statusBadge='';
            if(done)statusBadge=`<span style="color:#4ade80;font-weight:bold;font-size:11px">✔ ${en?'Researched':'Erforscht'}</span>`;
-           else if(isQueue)statusBadge=`<span style="color:#38bdf8;font-weight:bold;font-size:11px">⚙ ${en?'Active...':'Läuft...'}</span>`;
+           else if(isQueue)statusBadge=`<span style="color:#38bdf8;font-weight:bold;font-size:11px">⚙ ${en?'Active':'Aktiv'}</span>`;
+           else if(canInstant)statusBadge=`<span style="color:#4ade80;font-weight:bold;font-size:11px">⚡ ${t.cost} RP</span>`;
            else if(av)statusBadge=`<span style="color:#facc15;font-size:11px">${t.cost} RP</span>`;
-           else statusBadge=`<span style="color:#64748b;font-size:11px">🔒 ${en?'Requires':'Benötigt'}: ${t.prereq}</span>`;
+           else statusBadge=`<span style="color:#64748b;font-size:11px">🔒 ${preTech?preTech.id:t.prereq}</span>`;
 
+           const clickAttr=(av||isQueue)?`onclick="selectResearchProject('${isQueue?'':t.id}')" style="cursor:pointer"`:'';
            return `
-            <div class="tech-card ${done?'done':''} ${isQueue?'active':''} ${(!av&&!done)?'locked':''}">
-             <div style="display:flex;justify-content:space-between;align-items:flex-start">
-              <b style="font-size:12px;color:${done?'#4ade80':isQueue?'#38bdf8':'#e2e8f0'}">${t.id} ${t.name}</b>
+            <div class="tech-card ${done?'done':''} ${isQueue?'active':''} ${(!av&&!done)?'locked':''}" ${clickAttr}>
+             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:4px">
+              <b style="font-size:12px;color:${done?'#4ade80':isQueue?'#38bdf8':av?'#f1f5f9':'#64748b'}">${t.id} ${t.name}</b>
               ${statusBadge}
              </div>
              <p style="font-size:11px;color:#94a3b8;margin:4px 0 6px">${t.desc}</p>
              ${done?'':`
-              <button class="winamp-btn" style="width:100%;padding:3px;font-size:11px;${isQueue?'background:#0369a1;color:#fff':av?'background:#0f2b46;color:#38bdf8;border-color:#0284c7':'background:#1e293b;color:#475569'}" ${(!av&&!isQueue)?'disabled':''} onclick="act(setResearch('${isQueue?'':t.id}'));showResearchModal()">
-               ${isQueue?I18N.T('game.dyn.btn.cancel'):av?`${en?'Research':'Erforschen'} (${t.cost} RP)`:(en?'Locked':'Gesperrt')}
+              <button class="winamp-btn" style="width:100%;padding:5px 6px;font-size:11px;${isQueue?'background:#0369a1;color:#fff;border-color:#38bdf8':canInstant?'background:#166534;color:#dcfce7;border-color:#4ade80':av?'background:#0f2b46;color:#7dd3fc;border-color:#0284c7':'background:#1e293b;color:#475569'}" ${(!av&&!isQueue)?'disabled':''} onclick="event.stopPropagation();selectResearchProject('${isQueue?'':t.id}',${canInstant&&!isQueue?'true':'false'})">
+               ${isQueue?`✕ ${I18N.T('game.dyn.btn.cancel')}`:canInstant?`⚡ ${en?'Complete Now':'Sofort abschließen'} (${t.cost} RP)`:av?`▶ ${en?'Research':'Erforschen'} (${t.cost} RP)`:`🔒 ${en?'Requires':'Benötigt'}: ${preTech?preTech.name:t.prereq}`}
               </button>
              `}
             </div>
@@ -518,6 +540,7 @@ function showResearchModal(){
  m.style.display='flex';
  m.innerHTML=h;
 }
+if(typeof window!=='undefined'){ window.showResearchModal=showResearchModal; }
 
 
 // ===================== SGC Speicherstand-Verwaltung & Export/Import =====================
@@ -848,6 +871,8 @@ function getWinampTracksForTab(tab, search='', onlyUnlocked=false){
     if(typeof MUSIC_PROGRESS!=='undefined')list=MUSIC_PROGRESS.filter(list);
   }else if(tab==='planet'){
     list=Object.keys(STRUDEL_TRACKS).filter(k=>k.startsWith('planet_'));
+  }else if(tab==='xcom'){
+    list=Object.keys(STRUDEL_TRACKS).filter(k=>k.startsWith('xcom_')||k.startsWith('tftd_'));
   }else if(tab==='hit'){
     // 80s/90s Hits: gesamtliste (Freischaltung über Planeten, vgl. Codevault)
     list=Object.keys(STRUDEL_TRACKS).filter(k=>k.startsWith('hit_'));
@@ -1416,6 +1441,7 @@ function showStrudelModal(){
     <!-- Playlist Tabs -->
     <div class="winamp-tabs">
       <button class="winamp-tab ${WINAMP.tab==='theme'?'on':''}" onclick="WINAMP.tab='theme';showStrudelModal()">🎺 Stargate Themes (${getWinampTracksForTab('theme','',true).length}/${getWinampTracksForTab('theme','',false).length})</button>
+      <button class="winamp-tab ${WINAMP.tab==='xcom'?'on':''}" onclick="WINAMP.tab='xcom';showStrudelModal()" title="6 klassische X-COM (1994) &amp; Terror from the Deep (1995) Tracks (4 Stufen)">🛸 X-COM / TFTD (${getWinampTracksForTab('xcom','',false).length})</button>
       <button class="winamp-tab ${WINAMP.tab==='planet'?'on':''}" onclick="WINAMP.tab='planet';showStrudelModal()" title="8 dynamische Planeten-Themes (4 Eskalationsstufen)">🪐 Planeten (${getWinampTracksForTab('planet','',false).length})</button>
       <button class="winamp-tab ${WINAMP.tab==='modmidi'?'on':''}" onclick="WINAMP.tab='modmidi';showStrudelModal()" title="Stargate MIDI-Bibliothek, Amiga .MOD Player &amp; Live Instrument Shuffle">🎹 MIDI / MOD &amp; Shuffle</button>
       <button class="winamp-tab ${WINAMP.tab==='core'?'on':''}" onclick="WINAMP.tab='core';showStrudelModal()">🛰 SGC Core (${getWinampTracksForTab('core','',true).length}/${getWinampTracksForTab('core','',false).length})</button>
@@ -1441,7 +1467,7 @@ function showStrudelModal(){
 
     <!-- Bottom status bar -->
     <div style="padding:6px 10px;background:#111827;border-top:1px solid #374151;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;gap:8px;flex-wrap:wrap">
-      <span>SGC SoundEngine v0.41 · Strudel · MIDI/MOD Shuffle · <b style="color:#c4b5fd">♥ Huge Thanks to Switch Angel</b> · AGPL-3.0-or-later</span>
+      <span>SGC SoundEngine v0.43 · Strudel · X-COM/TFTD · MIDI/MOD Shuffle · <b style="color:#c4b5fd">♥ Huge Thanks to Switch Angel</b> · AGPL-3.0-or-later</span>
       <button class="winamp-btn" onclick="closeWinampModal()">${I18N.T('game.dyn.str.close_esc')}</button>
     </div>
   </div>`;
@@ -2285,7 +2311,8 @@ function renderCombatUI(force=false){
    ${!C.result&&!(C.mission&&C.mission.tutorial)?`<button class="cui-btn" style="background:#4a151b;border-color:#ef4444;color:#fca5a5;padding:4px 7px;font-size:10.5px" onclick="if(confirm(I18N.T('game.dyn.cui.retreat.confirm')))emergencyRetreat()" title="Notfall-Rückzug">⏏</button>`:''}
   </div>
   <div class="cui-gate" style="font-size:11px">${C.mission&&C.mission.peaceful?`${I18N.T('game.dyn.cui.first_contact')} ${C.contactComplete?I18N.T('game.dyn.cui.contact_done'):I18N.T('game.dyn.cui.contact_todo')}`:`${I18N.T('game.dyn.cui.gate')} <b style="color:${gReady?'#4ade80':'#8a9ab0'}">${g.at}/${g.total}</b>`}</div>
-  <div class="cui-log" style="max-height:36px">${C.log.slice(0,2).map(l=>`<div class="${/✔|💀|🌀|📡|📦/.test(l)?'ok':/⚠|⚡|💥/.test(l)?'bad':''}">${l}</div>`).join('')}</div>
+  ${C.secondaryObj?`<div style="font-size:10px;color:${C.secondaryObj.done?'#4ade80':'#fde68a'};background:rgba(15,23,42,0.85);border:1px solid ${C.secondaryObj.done?'#22c55e':'#854d0e'};border-radius:4px;padding:2px 6px">${C.secondaryObj.done?'✔':'⭐'} ${C.secondaryObj.label}</div>`:''}
+  <div class="cui-log" style="max-height:36px">${C.log.slice(0,2).map(l=>`<div class="${/✔|💀|🌀|📡|📦|⭐/.test(l)?'ok':/⚠|⚡|💥|🔥|😱/.test(l)?'bad':''}">${l}</div>`).join('')}</div>
  </div>`;
  panel.innerHTML=h;
 }
@@ -3274,7 +3301,7 @@ function init(){
   if(C.active&&!C.result&&C.phase==='player'&&(matchesKey('endTurn',e)||e.key==='Enter')){
    e.preventDefault();endPlayerPhase();return;
   }
-  if($('modal').style.display==='flex'&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){
+  if($('modal').style.display==='flex'&&e.key==='Escape'){
    e.preventDefault();$('modal').style.display='none';renderAll();return;
   }
   if(matchesKey('pause',e)||e.key==='Escape'){

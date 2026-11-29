@@ -37,8 +37,7 @@ function startOpeningCinematic(onFinish){
 
   if(hasBootScreen && needsGesture){
     bootScreen.style.display = 'flex';
-    const doBoot = (e) => {
-      if(e){ e.preventDefault(); e.stopPropagation(); }
+    const unlockAudio = () => {
       bootScreen.style.display = 'none';
       if(typeof window !== 'undefined' && typeof window.removeEventListener === 'function'){
         window.removeEventListener('keydown', doBootKey);
@@ -54,15 +53,28 @@ function startOpeningCinematic(onFinish){
           SFX.ctx.state = 'running';
         }
       }
+    };
+    const doBoot = (e) => {
+      if(e){ e.preventDefault(); e.stopPropagation(); }
+      unlockAudio();
       startOpeningCinematic(onFinish);
+    };
+    const doQuickStart = (e) => {
+      if(e){ e.preventDefault(); e.stopPropagation(); }
+      unlockAudio();
+      if(typeof SFX !== 'undefined' && typeof SFX.music === 'function') SFX.music('base');
+      if(onFinish) onFinish();
     };
     const doBootKey = (e) => {
       if(bootScreen.style.display === 'none') return;
+      if(e && e.key === 'Escape'){ doQuickStart(e); return; }
       doBoot(e);
     };
     bootScreen.onclick = doBoot;
     const bootBtn = document.getElementById('boot-btn');
     if(bootBtn) bootBtn.onclick = doBoot;
+    const quickBtn = document.getElementById('boot-quick-btn');
+    if(quickBtn) quickBtn.onclick = doQuickStart;
     window.addEventListener('keydown', doBootKey, { once: true });
     return;
   }

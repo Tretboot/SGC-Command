@@ -1570,7 +1570,7 @@ for(const fn of loadFns){
   assert(!fs.existsSync(path.join(__dirname, 'game', 'switch-angel.js')), 'v0.41: game/switch-angel.js durch game/soundengine.js ersetzt');
   assert(SOUNDENGINE_CREDITS && SOUNDENGINE_CREDITS.primaryThanks === 'Switch Angel', 'v0.41: Prominente Danksagung an Switch Angel in soundengine.js verankert');
   assert(Object.keys(SGC_MIDI_LIBRARY).length === 3 && SGC_MIDI_LIBRARY.atlantis_theme && SGC_MIDI_LIBRARY.movie_march, 'v0.41: 3 Stargate MIDIs eingebettet (SG-1, Atlantis, 1994 Movie March)');
-  assert(Object.keys(INSTRUMENT_RACKS).length === 8, 'v0.41: 8 Live-Instrumenten-Racks für Instrument Shuffle registriert');
+  assert(Object.keys(INSTRUMENT_RACKS).length >= 8, 'v0.41: Live-Instrumenten-Racks für Instrument Shuffle registriert (' + Object.keys(INSTRUMENT_RACKS).length + ')');
   const rackBefore = SGC_SHUFFLE.currentRackId;
   const rackAfter = SGC_SHUFFLE.shuffleNow(true);
   assert(rackAfter && rackAfter.id !== rackBefore, 'v0.41: SGC_SHUFFLE.shuffleNow wechselt Instrumenten-Rack live (' + rackBefore + ' -> ' + rackAfter.id + ')');
@@ -1660,6 +1660,89 @@ for(const fn of loadFns){
   renderCombatUI(true);
   assert(els['combat-ui'].innerHTML.includes('MALP-Radar-Scan') && els['combat-ui'].innerHTML.includes('3D-Hex'), 'v0.42: Entschlackte XCOM-Kommandoleiste zeigt MALP-Scan, Squad-Chips & 3D-Hex Toggle');
   C.active = false;
+}
+
+// =========================================================================
+// v0.43: Research Fix, 3D Voxel Character Figures, OpenXcom Engine,
+//        6 New Canon Quests, Classic X-COM / TFTD Soundtracks & Full-Bleed UI
+// =========================================================================
+{
+  // 1. Research Selection Fix (getTech idempotency, prereq gating, clickable cards & instant completion)
+  newGame();
+  const g1Obj = getTech('G1');
+  const g1Re = getTech(g1Obj);
+  assert(g1Re && g1Re.id === 'G1' && g1Re.prereq === null, 'v0.43: getTech(techObj) ist idempotent (kein id:undefined Bug mehr)');
+  assert(techAvailable('G1') === true && techAvailable('G2') === false, 'v0.43: techAvailable sperrt G2 korrekt bevor G1 erforscht ist');
+  selectResearchProject('G1');
+  assert(S.research.queue === 'G1', 'v0.43: selectResearchProject("G1") startet Forschung G1 im Labor');
+  showResearchModal();
+  const rmHtml = els['modal'].innerHTML;
+  assert(rmHtml.includes('selectResearchProject') && rmHtml.includes('G1 Gate-Stabilisierer'), 'v0.43: Forschungslabor rendert klickbare Tech-Karten');
+  S.research.rp = 25;
+  selectResearchProject('G1', true);
+  assert(S.research.done.includes('G1') && techAvailable('G2') === true, 'v0.43: Sofort-Abschluss erforscht G1 & schaltet G2 frei');
+
+  // 2. True 3D Voxel Character Figures (SG-1 Soldiers, Jaffa, Goa'uld, Replicator, Fire & Smoke)
+  GL3D.beginBatch();
+  VOXEL_ASSETS.pushSoldier3D(GL3D, 0, 0, 0, { id: 1, charId: 0, side: 'player', ap: 2 }, S.roster[0], 1000);
+  VOXEL_ASSETS.pushSoldier3D(GL3D, 1, 0, 0, { id: 2, charId: 3, side: 'player', ap: 2, shieldTurns: 1 }, S.roster[3], 1000);
+  VOXEL_ASSETS.pushEnemy3D(GL3D, 2, 0, 0, { id: 3, side: 'enemy', type: 'jaffa' }, 1000);
+  VOXEL_ASSETS.pushEnemy3D(GL3D, 3, 0, 0, { id: 4, side: 'enemy', type: 'goauld' }, 1000);
+  VOXEL_ASSETS.pushEnemy3D(GL3D, 4, 0, 0, { id: 5, side: 'enemy', type: 'repl' }, 1000);
+  VOXEL_ASSETS.pushFireSmoke3D(GL3D, 5, 0, 0, 3, 3, 1000);
+  assert(GL3D.verts.length > 4000, 'v0.43: 3D-Voxel-Spielfiguren (SG-1, Jaffa, Goa\'uld, Replikator, Feuer/Rauch) erzeugen WebGL-Geometrie (' + (GL3D.verts.length / 10) + ' Vertices)');
+
+  // 3. OpenXcom Engine: Pod Activation, Morale Shock / Panic, Fire & Smoke Tiles, Secondary Objectives
+  const oxM = {
+    id: 'ox_test_v43', name: 'OpenXcom Taktiktest', planet: 'chulak',
+    map: 'chulak', theme: 'jungle', type: 'assault',
+    enemies: { jaffa: 2, goauld: 1 }, reward: { ore: 50, tech: 30 }
+  };
+  startCombat(oxM, [0, 1, 2]);
+  const foes = Object.values(C.units).filter(u => u.side === 'enemy' && !u.dead);
+  assert(foes.length >= 2 && foes.every(f => typeof f.morale === 'number' && (f.aiState === 'patrol' || f.aiState === 'alert')), 'v0.43: OpenXcom Gegner starten mit aiState (Patrol/Alert) & Moral-Wert');
+  foes[0].aiState = 'patrol';
+  const alerted = alertEnemyPod(foes[0].x, foes[0].y, 6, 'sight');
+  assert(alerted >= 1 && foes[0].aiState === 'alert', 'v0.43: OpenXcom Pod-Aktivierung weckt Patrouille (JAFFA, KREE!)');
+
+  // Morale shock & panic when boss falls near Jaffa
+  const boss = foes.find(f => f.type === 'goauld') || foes[0];
+  const grunt = foes.find(f => f !== boss) || foes[1];
+  grunt.x = boss.x + 1; grunt.y = boss.y; grunt.morale = 50; grunt.panickedTurns = 0;
+  applyMoraleShock(boss);
+  assert(grunt.panickedTurns > 0, 'v0.43: OpenXcom Moral-Schock loest Panik bei nahen Feinden aus');
+
+  // Fire & Smoke tiles
+  assert(igniteTile(C.gatePos.x, C.gatePos.y, 3) && C.map[idx(C.gatePos.x, C.gatePos.y)].fireTurns === 3, 'v0.43: OpenXcom Brandfeld (fireTurns) entzuendet sauber');
+  assert(deploySmokeCloud(C.gatePos.x, C.gatePos.y, 1, 3) >= 4 && C.map[idx(C.gatePos.x, C.gatePos.y)].smokeTurns === 3, 'v0.43: OpenXcom 3D-Rauchwolke (smokeTurns) verteilt sauber');
+  assert(!!C.secondaryObj && C.secondaryObj.rp >= 25, 'v0.43: Dynamisches Missions-Bonusziel generiert (' + C.secondaryObj.label + ')');
+  C.active = false;
+
+  // 4. 6 New Canon SG-1 Quests
+  const newQIds = ['q-cimmeria-hammer', 'q-kheb', 'q-tollana', 'q-proclarush', 'q-dakara', 'q-prometheus'];
+  assert(QUESTS.length >= 23 && newQIds.every(id => QUESTS.some(q => q.id === id)), 'v0.43: 6 neue Serien-Kanon-Quests registriert (Gesamt: ' + QUESTS.length + ' Quests)');
+
+  // 5. 6 Classic X-COM (1994) & Terror from the Deep (1995) Soundtracks + 10 Racks + X-COM SFX
+  const xcomKeys = Object.keys(XCOM_CLASSIC_THEMES || {});
+  assert(xcomKeys.length === 6, 'v0.43: 6 klassische X-COM (1994) & TFTD (1995) Soundtracks registriert');
+  let xcomCompiled = 0;
+  for (const xk of xcomKeys) {
+    assert(!!STRUDEL_TRACKS[xk] && isTrackUnlocked(xk), 'v0.43: X-COM/TFTD Track ' + xk + ' in STRUDEL_TRACKS & freigeschaltet');
+    for (let st = 0; st < 4; st++) {
+      const vs = STRUDEL.compile(XCOM_CLASSIC_THEMES[xk].stages[st]);
+      if (vs.length >= 2) xcomCompiled++;
+    }
+  }
+  assert(xcomCompiled === 24, 'v0.43: Alle 6 X-COM/TFTD Klassiker x 4 Dynamikstufen (24 Arrangements) kompilieren fehlerfrei');
+  assert(Object.keys(INSTRUMENT_RACKS).length === 10 && INSTRUMENT_RACKS.xcom_sc55 && INSTRUMENT_RACKS.tftd_sonar, 'v0.43: 10 Instrumenten-Racks inkl. Roland SC-55 X-COM & TFTD Abyssal Sonar');
+  assert(typeof SFX.step === 'function' && typeof SFX.alienTurn === 'function' && typeof SFX.radarPing === 'function', 'v0.43: Neue taktische X-COM SFX (step, alienTurn, radarPing) aktiv');
+  WINAMP.tab = 'xcom';
+  showStrudelModal();
+  assert(els['modal'].innerHTML.includes('X-COM / TFTD') && els['modal'].innerHTML.includes('Terror From The Deep'), 'v0.43: SGC-AMP zeigt dedizierten X-COM / TFTD Tab & Switch Angel Credits');
+
+  // 6. Full-Bleed Unified Start Screen (no cramped extra popup card)
+  const idxHtml = fs.readFileSync(path.join(__dirname, 'game', 'index.html'), 'utf8');
+  assert(idxHtml.includes('class="boot-hero"') && idxHtml.includes('id="boot-bg-cv"') && idxHtml.includes('id="boot-quick-btn"'), 'v0.43: Full-Bleed Startbildschirm mit Live-Stargate-Backdrop & Direktstart aktiv');
 }
 
 for(let i=0;i<5;i++){

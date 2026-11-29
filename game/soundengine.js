@@ -98,11 +98,31 @@ const SGC_MASTERING = {
       try { master.disconnect(analyser); } catch (e) {}
       master.connect(low);
       low.connect(high);
-      if (comp) {
-        high.connect(comp);
-        comp.connect(analyser);
-      } else {
-        high.connect(analyser);
+
+      // v0.43 Stereo Spatial Delay / Warm Room Send Bus (gives lush 90s SC-55 / studio depth!)
+      const outNode = comp || high;
+      if (comp) high.connect(comp);
+      outNode.connect(analyser);
+      if (typeof ctx.createDelay === 'function') {
+        try {
+          const dly = ctx.createDelay(1.0);
+          dly.delayTime.value = 0.215;
+          const fb = ctx.createGain();
+          fb.gain.value = 0.24;
+          const damp = ctx.createBiquadFilter();
+          damp.type = 'lowpass';
+          damp.frequency.value = 2400;
+          const wet = ctx.createGain();
+          wet.gain.value = 0.16;
+          high.connect(dly);
+          dly.connect(damp);
+          damp.connect(fb);
+          fb.connect(dly);
+          damp.connect(wet);
+          wet.connect(analyser);
+          this.spatialDelay = dly;
+          this.spatialWet = wet;
+        } catch (e) {}
       }
       this.lowShelf = low;
       this.highShelf = high;
@@ -164,6 +184,18 @@ const INSTRUMENT_RACKS = {
     leadWave: 'triangle', bassWave: 'sine', chordWave: 'triangle',
     detuneCents: 6, filterHz: 1350, filterQ: 1.1, attack: 0.022, release: 0.28,
     strudelLead: 'piano', strudelBass: 'sine', paulaFilterHz: 3400
+  },
+  xcom_sc55: {
+    id: 'xcom_sc55', name: '🛸 Roland SC-55 X-COM (1994)', icon: '🛸',
+    leadWave: 'sawtooth', bassWave: 'sawtooth', chordWave: 'triangle',
+    detuneCents: 9, filterHz: 2150, filterQ: 2.2, attack: 0.014, release: 0.24,
+    strudelLead: 'square', strudelBass: 'sawtooth', paulaFilterHz: 5400
+  },
+  tftd_sonar: {
+    id: 'tftd_sonar', name: '🌊 TFTD Abyssal Sonar (1995)', icon: '🌊',
+    leadWave: 'sine', bassWave: 'triangle', chordWave: 'sine',
+    detuneCents: 11, filterHz: 1550, filterQ: 2.8, attack: 0.032, release: 0.36,
+    strudelLead: 'sine', strudelBass: 'triangle', paulaFilterHz: 3800
   }
 };
 

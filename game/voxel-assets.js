@@ -190,6 +190,175 @@ const VOXEL_ASSETS = {
       gl.pushBox(cx - 0.24, y0 + bob * 0.4, cz - 0.20, cx + 0.24, y0 + 0.36 + bob * 0.4, cz + 0.20, '#f59e0b', '#b45309', 0.98);
       gl.pushBox(cx - 0.26, y0 + 0.22 + bob * 0.4, cz - 0.06, cx + 0.26, y0 + 0.30 + bob * 0.4, cz + 0.06, '#fef08a', '#ca8a04', 0.98);
     }
+  },
+
+  // 9. True 3D Voxel SG-1 Soldier / Hero Figure (Articulated Legs, Vest, Head, Canon Details & 3D Held Weapon)
+  pushSoldier3D(gl, cx, y0, cz, unit, member, now) {
+    const isMoving = !!(unit._animFrom && unit._animT0 && (now - unit._animT0) < 260);
+    const phase = (now * 0.008) + (unit.id || 0) * 1.7;
+    const stride = isMoving ? Math.sin(now * 0.038) * 0.11 : 0;
+    const bob = unit.downed ? -0.35 : (Math.abs(stride) * 0.25 + Math.sin(phase * 0.45) * 0.018);
+    const by = y0 + Math.max(0, bob);
+    const alpha = unit.downed ? 0.55 : 0.99;
+
+    const charId = unit.charId;
+    let uniformTop = '#3b593c', uniformSide = '#283d29';
+    let vestTop = '#1f2937', vestSide = '#111827';
+    let skinTop = '#f1c29b', skinSide = '#d69e74';
+    let hairCol = '#4a3728', isTealc = false, hasCap = false, hasGlasses = false;
+
+    if (charId === 0) {
+      uniformTop = '#446342'; uniformSide = '#2c422b'; hairCol = '#9ca3af'; hasCap = true;
+    } else if (charId === 1) {
+      uniformTop = '#2d4a6e'; uniformSide = '#1c314d'; hairCol = '#eab308';
+    } else if (charId === 2) {
+      uniformTop = '#7c6a4d'; uniformSide = '#574933'; hairCol = '#5c4033'; hasGlasses = true;
+    } else if (charId === 3) {
+      uniformTop = '#262b33'; uniformSide = '#14171c'; vestTop = '#374151'; skinTop = '#7c4d32'; skinSide = '#5c3621'; isTealc = true;
+    } else if (member && member.cls === 'medic') {
+      uniformTop = '#1d5c5c'; uniformSide = '#123d3d'; vestTop = '#e2e8f0';
+    } else if (member && member.cls === 'heavy') {
+      uniformTop = '#475569'; uniformSide = '#273140'; vestTop = '#334155';
+    } else if (member && member.cls === 'science') {
+      uniformTop = '#1e40af'; uniformSide = '#172554';
+    } else if (member && member.cls === 'scout') {
+      uniformTop = '#4d5c3b'; uniformSide = '#333d27';
+    }
+
+    const isSel = (typeof C !== 'undefined' && C.selected === unit);
+    const rimCol = isSel ? '#fde047' : unit.overwatch ? '#f97316' : '#38bdf8';
+    gl.pushCylinder(cx, y0 + 0.01, cz, 0.34, 0.36, 0.045, 10, rimCol, '#0c4a6e', isSel ? 0.92 : 0.72);
+
+    // Boots & Articulated Legs
+    gl.pushBox(cx - 0.14, by + 0.04, cz - 0.07 + stride, cx - 0.03, by + 0.17, cz + 0.08 + stride, '#1c1917', '#0c0a09', alpha);
+    gl.pushBox(cx + 0.03, by + 0.04, cz - 0.07 - stride, cx + 0.14, by + 0.17, cz + 0.08 - stride, '#1c1917', '#0c0a09', alpha);
+    gl.pushBox(cx - 0.13, by + 0.17, cz - 0.06 + stride * 0.7, cx - 0.03, by + 0.44, cz + 0.07 + stride * 0.7, uniformTop, uniformSide, alpha);
+    gl.pushBox(cx + 0.03, by + 0.17, cz - 0.06 - stride * 0.7, cx + 0.13, by + 0.44, cz + 0.07 - stride * 0.7, uniformTop, uniformSide, alpha);
+
+    // Armored Tactical Torso + Shoulders + Arms + Pack
+    gl.pushBox(cx - 0.17, by + 0.43, cz - 0.11, cx + 0.17, by + 0.84, cz + 0.11, vestTop, vestSide, alpha);
+    gl.pushBox(cx - 0.24, by + 0.67, cz - 0.08, cx - 0.16, by + 0.84, cz + 0.09, uniformTop, uniformSide, alpha);
+    gl.pushBox(cx + 0.16, by + 0.67, cz - 0.08, cx + 0.24, by + 0.84, cz + 0.09, uniformTop, uniformSide, alpha);
+    gl.pushBox(cx - 0.23, by + 0.48, cz - 0.06, cx - 0.16, by + 0.68, cz + 0.12, uniformTop, uniformSide, alpha);
+    gl.pushBox(cx + 0.16, by + 0.48, cz - 0.06, cx + 0.23, by + 0.68, cz + 0.16, uniformTop, uniformSide, alpha);
+    gl.pushBox(cx - 0.12, by + 0.48, cz - 0.19, cx + 0.12, by + 0.79, cz - 0.10, '#3f4f3c', '#263024', alpha);
+    gl.pushBox(cx - 0.04, by + 0.66, cz + 0.105, cx + 0.04, by + 0.74, cz + 0.125, (member && member.cls === 'medic') ? '#ef4444' : '#eab308', '#a16207', alpha);
+
+    // Head + Canon Hero Details
+    gl.pushBox(cx - 0.11, by + 0.85, cz - 0.10, cx + 0.11, by + 1.07, cz + 0.11, skinTop, skinSide, alpha);
+    if (isTealc) {
+      gl.pushBox(cx - 0.045, by + 0.96, cz + 0.105, cx + 0.045, by + 1.03, cz + 0.135, '#facc15', '#b45309', alpha);
+    } else if (hasCap) {
+      gl.pushBox(cx - 0.12, by + 1.03, cz - 0.11, cx + 0.12, by + 1.12, cz + 0.13, '#365314', '#1a2e05', alpha);
+      gl.pushBox(cx - 0.11, by + 1.02, cz + 0.11, cx + 0.11, by + 1.06, cz + 0.19, '#1a2e05', '#142404', alpha);
+    } else {
+      gl.pushBox(cx - 0.12, by + 1.02, cz - 0.12, cx + 0.12, by + 1.11, cz + 0.11, hairCol, '#1c1917', alpha);
+    }
+    if (hasGlasses) {
+      gl.pushBox(cx - 0.09, by + 0.93, cz + 0.108, cx + 0.09, by + 0.98, cz + 0.125, '#38bdf8', '#0284c7', 0.95);
+    }
+
+    // 3D Held Weapon
+    const wId = (member && member.weapon) || 'p90';
+    if (wId === 'staff' || wId === 'staffLong') {
+      gl.pushCylinder(cx + 0.22, by + 0.15, cz + 0.15, 0.035, 0.035, 1.18, 6, '#b45309', '#78350f', alpha);
+      gl.pushBox(cx + 0.17, by + 1.24, cz + 0.10, cx + 0.27, by + 1.38, cz + 0.21, '#fb923c', '#ea580c', 0.98);
+    } else if (wId === 'zat') {
+      gl.pushBox(cx + 0.17, by + 0.54, cz + 0.12, cx + 0.24, by + 0.65, cz + 0.36, '#38bdf8', '#0369a1', alpha);
+    } else if (wId === 'kullDisruptor' || wId === 'asgardPulse') {
+      gl.pushBox(cx + 0.13, by + 0.54, cz + 0.06, cx + 0.26, by + 0.68, cz + 0.44, '#94a3b8', '#475569', alpha);
+      gl.pushBox(cx + 0.16, by + 0.57, cz + 0.40, cx + 0.23, by + 0.64, cz + 0.49, '#38bdf8', '#0284c7', 0.98);
+    } else {
+      gl.pushBox(cx + 0.14, by + 0.54, cz + 0.06, cx + 0.23, by + 0.65, cz + 0.40, '#1e293b', '#0f172a', alpha);
+      gl.pushBox(cx + 0.15, by + 0.64, cz + 0.10, cx + 0.22, by + 0.68, cz + 0.33, '#64748b', '#334155', alpha);
+    }
+
+    if ((unit.shieldTurns || 0) > 0) {
+      gl.pushCylinder(cx, by + 0.05, cz, 0.36, 0.36, 1.12, 8, '#38bdf8', '#0284c7', 0.18);
+    }
+  },
+
+  // 10. True 3D Voxel Enemy Figure (Jaffa Serpent Guard, Goa'uld System Lord, Replicator Spider, Civilian)
+  pushEnemy3D(gl, cx, y0, cz, unit, now) {
+    const isMoving = !!(unit._animFrom && unit._animT0 && (now - unit._animT0) < 260);
+    const stride = isMoving ? Math.sin(now * 0.036) * 0.11 : 0;
+    const phase = (now * 0.006) + (unit.id || 0) * 2.1;
+    const bob = unit.downed ? -0.30 : (Math.sin(phase) * 0.02);
+    const by = y0 + Math.max(0, bob);
+    const alpha = unit.downed ? 0.55 : 0.99;
+    const t = unit.type || 'jaffa';
+
+    if (unit.side === 'neutral') {
+      gl.pushCylinder(cx, y0 + 0.01, cz, 0.32, 0.34, 0.04, 10, '#facc15', '#854d0e', 0.78);
+      gl.pushBox(cx - 0.13, by + 0.05, cz - 0.09, cx + 0.13, by + 0.78, cz + 0.09, '#d97706', '#92400e', alpha);
+      gl.pushBox(cx - 0.10, by + 0.79, cz - 0.09, cx + 0.10, by + 0.99, cz + 0.09, '#f1c29b', '#d69e74', alpha);
+      return;
+    }
+
+    const ringCol = unit.panickedTurns > 0 ? '#facc15' : unit.scannedTurns > 0 ? '#38bdf8' : '#ef4444';
+    gl.pushCylinder(cx, y0 + 0.01, cz, 0.35, 0.37, 0.045, 10, ringCol, '#7f1d1d', 0.80);
+
+    if (t === 'repl' || t === 'drone' || t === 'queen') {
+      const sc = t === 'queen' ? 1.35 : (t === 'drone' ? 0.88 : 1.0);
+      const lift = by + 0.22 * sc + Math.sin(now * 0.012 + cx) * 0.04;
+      gl.pushBox(cx - 0.20 * sc, lift, cz - 0.18 * sc, cx + 0.20 * sc, lift + 0.22 * sc, cz + 0.18 * sc, '#cbd5e1', '#475569', alpha);
+      gl.pushBox(cx - 0.12 * sc, lift + 0.22 * sc, cz - 0.11 * sc, cx + 0.12 * sc, lift + 0.34 * sc, cz + 0.11 * sc, '#e2e8f0', '#64748b', alpha);
+      gl.pushBox(cx - 0.07 * sc, lift + 0.12 * sc, cz + 0.16 * sc, cx + 0.07 * sc, lift + 0.21 * sc, cz + 0.22 * sc, t === 'queen' ? '#f43f5e' : '#38bdf8', '#0284c7', 0.99);
+      const legWave = Math.sin(now * 0.02 + cx) * 0.06;
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz], li) => {
+        const lw = (li % 2 === 0 ? legWave : -legWave);
+        gl.pushBox(cx + sx * 0.18 * sc, lift + 0.04, cz + sz * 0.10 * sc, cx + sx * 0.36 * sc, lift + 0.14 * sc, cz + sz * 0.20 * sc, '#94a3b8', '#334155', alpha);
+        gl.pushBox(cx + sx * 0.31 * sc, by + 0.04 + Math.max(0, lw), cz + sz * 0.18 * sc, cx + sx * 0.39 * sc, lift + 0.08, cz + sz * 0.27 * sc, '#64748b', '#1e293b', alpha);
+      });
+      return;
+    }
+
+    const isBoss = (t === 'goauld');
+    const isElite = (t === 'elite' || t === 'veteran');
+    const armorTop = isBoss ? '#facc15' : isElite ? '#d97706' : '#94a3b8';
+    const armorSide = isBoss ? '#a16207' : isElite ? '#78350f' : '#475569';
+    const trimCol = isBoss ? '#dc2626' : isElite ? '#fde047' : '#ca8a04';
+    const scaleH = isBoss ? 1.18 : isElite ? 1.06 : 1.0;
+
+    gl.pushBox(cx - 0.14, by + 0.04, cz - 0.07 + stride, cx - 0.03, by + 0.44 * scaleH, cz + 0.08 + stride, '#1e293b', '#0f172a', alpha);
+    gl.pushBox(cx + 0.03, by + 0.04, cz - 0.07 - stride, cx + 0.14, by + 0.44 * scaleH, cz + 0.08 - stride, '#1e293b', '#0f172a', alpha);
+    gl.pushBox(cx - 0.19, by + 0.43 * scaleH, cz - 0.12, cx + 0.19, by + 0.87 * scaleH, cz + 0.12, armorTop, armorSide, alpha);
+    gl.pushBox(cx - 0.28, by + 0.70 * scaleH, cz - 0.11, cx - 0.17, by + 0.89 * scaleH, cz + 0.11, trimCol, armorSide, alpha);
+    gl.pushBox(cx + 0.17, by + 0.70 * scaleH, cz - 0.11, cx + 0.28, by + 0.89 * scaleH, cz + 0.11, trimCol, armorSide, alpha);
+
+    if (isBoss) {
+      gl.pushBox(cx - 0.22, by + 0.14, cz - 0.19, cx + 0.22, by + 0.86 * scaleH, cz - 0.12, '#b91c1c', '#7f1d1d', alpha);
+    }
+
+    gl.pushBox(cx - 0.12, by + 0.87 * scaleH, cz - 0.12, cx + 0.12, by + 1.12 * scaleH, cz + 0.12, armorTop, armorSide, alpha);
+    gl.pushPyramid(cx, by + 1.12 * scaleH, cz, 0.14, isBoss ? 0.36 : 0.26, trimCol, armorSide, alpha);
+    const eyeGlow = 0.75 + 0.25 * Math.sin(now / 180 + cx);
+    gl.pushBox(cx - 0.08, by + 0.96 * scaleH, cz + 0.11, cx + 0.08, by + 1.02 * scaleH, cz + 0.14, isBoss ? '#fef08a' : '#fb923c', '#ea580c', eyeGlow);
+
+    if (isBoss) {
+      gl.pushBox(cx + 0.20, by + 0.58 * scaleH, cz + 0.12, cx + 0.30, by + 0.70 * scaleH, cz + 0.26, '#fde047', '#b45309', 0.98);
+      gl.pushBox(cx + 0.22, by + 0.60 * scaleH, cz + 0.24, cx + 0.28, by + 0.67 * scaleH, cz + 0.32, '#ef4444', '#b91c1c', 0.95);
+    } else {
+      gl.pushCylinder(cx + 0.24, by + 0.12, cz + 0.14, 0.036, 0.036, 1.24 * scaleH, 6, '#b45309', '#78350f', alpha);
+      gl.pushBox(cx + 0.19, by + 1.26 * scaleH, cz + 0.09, cx + 0.29, by + 1.42 * scaleH, cz + 0.20, '#fb923c', '#ea580c', 0.98);
+    }
+  },
+
+  // 11. OpenXcom 3D Fire & Smoke Tile Effects
+  pushFireSmoke3D(gl, cx, y0, cz, fireTurns, smokeTurns, now) {
+    if (fireTurns > 0) {
+      const f1 = 0.26 + 0.12 * Math.sin(now * 0.015 + cx * 3.1);
+      const f2 = 0.18 + 0.10 * Math.cos(now * 0.019 + cz * 2.7);
+      gl.pushPyramid(cx, y0 + 0.02, cz, 0.22, f1, '#ef4444', '#b91c1c', 0.88);
+      gl.pushPyramid(cx + 0.07, y0 + 0.04, cz - 0.05, 0.14, f2 + 0.14, '#fb923c', '#ea580c', 0.92);
+      gl.pushPyramid(cx - 0.05, y0 + 0.06, cz + 0.04, 0.09, f1 * 0.85, '#fde047', '#eab308', 0.95);
+    }
+    if (smokeTurns > 0) {
+      const drift = Math.sin(now * 0.003 + cx + cz) * 0.08;
+      const rise = ((now * 0.0005 + cx) % 1) * 0.28;
+      gl.pushBox(cx - 0.34 + drift, y0 + 0.12 + rise * 0.4, cz - 0.34, cx + 0.34 + drift, y0 + 0.68 + rise * 0.4, cz + 0.34, '#94a3b8', '#475569', 0.34);
+      gl.pushBox(cx - 0.24 - drift, y0 + 0.56 + rise, cz - 0.24, cx + 0.24 - drift, y0 + 1.04 + rise, cz + 0.24, '#cbd5e1', '#64748b', 0.26);
+    }
   }
 };
 

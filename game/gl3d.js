@@ -712,17 +712,44 @@ const GL3D = {
       }
     }
 
-    // 3D Voxel MALP Recon Rover in GPU batch!
+    // OpenXcom 3D Fire & Smoke Tiles in GPU batch!
+    if (hasVA && typeof VOXEL_ASSETS.pushFireSmoke3D === 'function') {
+      for (let y = 0; y < GH; y++) {
+        for (let x = 0; x < GW; x++) {
+          const cell = C.map[idx(x, y)];
+          if (!cell || (!(cell.fireTurns > 0) && !(cell.smokeTurns > 0))) continue;
+          const ff = (typeof getFogState === 'function') ? getFogState(x, y) : 2;
+          if (ff === 0) continue;
+          const fw = this.tileToWorld(x, y);
+          const fv = (typeof getVoxelInfo === 'function') ? getVoxelInfo(x, y) : { baseZ: 1.0 };
+          VOXEL_ASSETS.pushFireSmoke3D(this, fw.x, Math.max(0, (fv.baseZ - 1.0) * 0.85), fw.z, cell.fireTurns || 0, cell.smokeTurns || 0, now);
+        }
+      }
+    }
+
+    // 3D Voxel Units (SG-1 Soldiers, MALP-1 Rover, Jaffa, Goa'uld, Replicators) directly in GPU Depth Buffer!
     if (hasVA) {
       for (const u of Object.values(C.units || {})) {
-        if (u.dead || !u.isMalp) continue;
+        if (u.dead) continue;
+        if (u.side === 'enemy') {
+          const uf = (typeof getFogState === 'function') ? getFogState(u.x, u.y) : 2;
+          if (uf < 2 && !(u.scannedTurns > 0)) continue;
+        }
         const animT = u._animFrom && u._animT0 ? Math.min(1, (now - u._animT0) / 240) : 1;
         const ease = 1 - Math.pow(1 - animT, 3);
         const ux = animT < 1 ? (u._animFrom.x + (u.x - u._animFrom.x) * ease) : u.x;
         const uy = animT < 1 ? (u._animFrom.y + (u.y - u._animFrom.y) * ease) : u.y;
-        const mw = this.tileToWorld(ux, uy);
-        const mv = (typeof getVoxelInfo === 'function') ? getVoxelInfo(u.x, u.y) : { baseZ: 1.0 };
-        VOXEL_ASSETS.pushMalpRover3D(this, mw.x, Math.max(0, (mv.baseZ - 1.0) * 0.85), mw.z, now);
+        const uw = this.tileToWorld(ux, uy);
+        const uv = (typeof getVoxelInfo === 'function') ? getVoxelInfo(u.x, u.y) : { baseZ: 1.0 };
+        const uy0 = Math.max(0, (uv.baseZ - 1.0) * 0.85);
+        if (u.isMalp) {
+          VOXEL_ASSETS.pushMalpRover3D(this, uw.x, uy0, uw.z, now);
+        } else if (u.side === 'player' && typeof VOXEL_ASSETS.pushSoldier3D === 'function') {
+          const mem = (typeof S !== 'undefined' && S && S.roster) ? S.roster[u.charId] : null;
+          VOXEL_ASSETS.pushSoldier3D(this, uw.x, uy0, uw.z, u, mem, now);
+        } else if (typeof VOXEL_ASSETS.pushEnemy3D === 'function') {
+          VOXEL_ASSETS.pushEnemy3D(this, uw.x, uy0, uw.z, u, now);
+        }
       }
     }
 
@@ -811,43 +838,73 @@ const GL3D = {
     }).filter(item => item.pr !== null).sort((a, b) => b.pr.w - a.pr.w);
 
     for (const { u, wx, wz, uElev, pr } of unitList) {
-      const sc = Math.max(0.45, Math.min(1.65, 11.5 / pr.w));
-      const headPr = this.project(wx, uElev + 1.25, wz, mvp, W, H) || { x: pr.x, y: pr.y - 28 * sc };
+      const sc = Math.max(0.48, Math.min(1.65, 11.5 / pr.w));
+      const headPr = this.project(wx, uElev + 1.48, wz, mvp, W, H) || { x: pr.x, y: pr.y - 34 * sc };
 
-      // Voxel-Pixel Contact Shadow & Tactical Selection Ring
-      c.fillStyle = 'rgba(2, 6, 14, 0.52)';
-      c.beginPath(); c.ellipse(pr.x, pr.y + 2 * sc, 13 * sc, 6.2 * sc, 0, 0, Math.PI * 2); c.fill();
-      c.fillStyle = u.side === 'player' ? 'rgba(56,189,248,0.32)' : u.side === 'neutral' ? 'rgba(250,204,21,0.32)' : 'rgba(239,68,68,0.32)';
-      c.strokeStyle = C.selected === u ? '#fde047' : u.scannedTurns > 0 ? '#38bdf8' : (u.side === 'player' ? '#38bdf8' : '#ef4444');
-      c.lineWidth = C.selected === u ? 2.6 : 1.4;
-      c.beginPath(); c.ellipse(pr.x, pr.y, 12 * sc, 5.6 * sc, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-
-      if (u.isMalp) {
-        // 3D Voxel MALP rendered in GPU batch (software fallback marker if WebGL unavailable)
-        if (!usedGL) {
+      // Software-only fallback when WebGL is unavailable (WebGL renders true 3D Voxel character figures above!)
+      if (!usedGL || !hasVA) {
+        c.fillStyle = 'rgba(2, 6, 14, 0.52)';
+        c.beginPath(); c.ellipse(pr.x, pr.y + 2 * sc, 13 * sc, 6.2 * sc, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = u.side === 'player' ? 'rgba(56,189,248,0.32)' : u.side === 'neutral' ? 'rgba(250,204,21,0.32)' : 'rgba(239,68,68,0.32)';
+        c.strokeStyle = C.selected === u ? '#fde047' : u.scannedTurns > 0 ? '#38bdf8' : (u.side === 'player' ? '#38bdf8' : '#ef4444');
+        c.lineWidth = C.selected === u ? 2.6 : 1.4;
+        c.beginPath(); c.ellipse(pr.x, pr.y, 12 * sc, 5.6 * sc, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+        if (u.isMalp) {
           c.fillStyle = '#4d7c0f'; c.fillRect(pr.x - 10 * sc, pr.y - 12 * sc, 20 * sc, 11 * sc);
           c.fillStyle = '#38bdf8'; c.fillRect(pr.x - 4 * sc, pr.y - 20 * sc, 8 * sc, 6 * sc);
+        } else if (u.side === 'player') {
+          const m = S.roster[u.charId];
+          if (m && typeof drawSoldier === 'function') drawSoldier(c, pr.x, pr.y, 0.85 * sc, m, now / 140 + u.id, u.downed ? 0.45 : 1);
+        } else if (u.side === 'neutral' && typeof drawCivilian === 'function') {
+          drawCivilian(c, pr.x, pr.y);
+        } else if (typeof drawEnemyBody === 'function') {
+          drawEnemyBody(c, pr.x, pr.y, 0.85 * sc, u.type, u.downed ? 0.45 : 1);
         }
-      } else if (u.side === 'player') {
-        const m = S.roster[u.charId];
-        if (m && typeof drawSoldier === 'function') drawSoldier(c, pr.x, pr.y, 0.78 * sc, m, now / 140 + u.id, u.downed ? 0.45 : 1);
-      } else if (u.side === 'neutral' && typeof drawCivilian === 'function') {
-        drawCivilian(c, pr.x, pr.y);
-      } else if (typeof drawEnemyBody === 'function') {
-        drawEnemyBody(c, pr.x, pr.y, 0.78 * sc, u.type, u.downed ? 0.45 : 1);
+      } else if (C.selected === u) {
+        // Subtle pulsing 2D target bracket around selected 3D figure
+        const pulse = 1 + 0.08 * Math.sin(now / 180);
+        c.strokeStyle = '#fde047'; c.lineWidth = 2;
+        c.beginPath(); c.ellipse(pr.x, pr.y + 1 * sc, 16 * sc * pulse, 7.2 * sc * pulse, 0, 0, Math.PI * 2); c.stroke();
       }
 
-      // World-Space HP Bar + Cover Shield Icon + Scanned Badge
-      const bw = 32 * sc, bh = 4 * sc, bx = headPr.x - bw * 0.5, by = headPr.y - 10 * sc;
-      c.fillStyle = 'rgba(6, 10, 16, 0.88)'; c.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
-      c.fillStyle = u.side === 'player' ? (u.hp > u.maxHp * 0.3 ? '#4ade80' : '#ef4444') : '#ef4444';
+      // Crisp Elevated World-Space Tactical Unit Plate (HP Bar + AP Pips + Cover + Status Badges)
+      const bw = Math.max(30, 36 * sc), bh = Math.max(4, 4.5 * sc);
+      const bx = headPr.x - bw * 0.5, by = headPr.y - 10 * sc;
+      const cr = (typeof coverRating === 'function') ? coverRating(u) : 0;
+
+      c.fillStyle = 'rgba(6, 10, 18, 0.90)';
+      c.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
+      c.strokeStyle = C.selected === u ? '#fde047' : u.side === 'player' ? 'rgba(56,189,248,0.75)' : 'rgba(239,68,68,0.75)';
+      c.lineWidth = 1;
+      c.strokeRect(bx - 2, by - 2, bw + 4, bh + 4);
+      c.fillStyle = u.side === 'player' ? (u.hp > u.maxHp * 0.35 ? '#4ade80' : '#f97316') : '#ef4444';
       c.fillRect(bx, by, bw * Math.max(0, u.hp / (u.maxHp || 1)), bh);
-      if (u.scannedTurns > 0) {
-        c.fillStyle = '#38bdf8'; c.font = 'bold 9px monospace'; c.textAlign = 'center';
-        c.fillText('📡 +15%', headPr.x, by - 4);
+
+      // Player AP Pips & Cover Shield Icon next to HP bar
+      if (u.side === 'player' && !u.downed) {
+        const maxAp = u.maxAp || 2;
+        for (let ai = 0; ai < maxAp; ai++) {
+          c.fillStyle = ai < u.ap ? '#38bdf8' : '#1e293b';
+          c.fillRect(bx + ai * 7, by + bh + 3, 5, 3.5);
+        }
+      }
+      if (cr > 0) {
+        c.font = 'bold 9.5px monospace'; c.textAlign = 'left';
+        c.fillStyle = cr === 2 ? '#4ade80' : '#fbbf24';
+        c.fillText(cr === 2 ? '🛡🛡' : '🛡', bx + bw + 4, by + bh + 1);
+      }
+      // Status Badges (Panic / Overwatch / Scanned / Alerted)
+      const badges = [];
+      if (u.panickedTurns > 0) badges.push('😱 PANIK');
+      if (u.overwatch) badges.push('👁 OW');
+      if (u.scannedTurns > 0) badges.push('📡 +15%');
+      if (badges.length) {
+        c.fillStyle = u.panickedTurns > 0 ? '#fde047' : '#38bdf8';
+        c.font = 'bold 9.5px monospace'; c.textAlign = 'center';
+        c.fillText(badges.join(' '), headPr.x, by - 5);
       }
       if (typeof drawUnitLabel === 'function') {
-        drawUnitLabel(c, u.name, pr.x, pr.y + 8 * sc, u.isMalp ? '#86efac' : u.side === 'player' ? '#bae6fd' : '#fca5a5', u.overwatch);
+        drawUnitLabel(c, u.name, pr.x, pr.y + 10 * sc, u.isMalp ? '#86efac' : u.side === 'player' ? '#e0f2fe' : '#fecaca', u.overwatch);
       }
     }
 

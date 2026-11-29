@@ -779,6 +779,10 @@ function load(){
       migrateBaseLevels();
       ensureGateLayout(S.base);
       if(!S.planets)S.planets={};
+      if(!S.research||typeof S.research!=='object')S.research={rp:0,queue:null,done:[]};
+      if(!Array.isArray(S.research.done))S.research.done=[];
+      if(typeof S.research.rp!=='number'||isNaN(S.research.rp))S.research.rp=0;
+      if(S.research.queue===undefined)S.research.queue=null;
       for(const id in PLANETS)if(!S.planets[id])S.planets[id]={disc:PLANETS[id].ch<=(S.chapter||0)};
       if(S.pilotBriefingSeen===undefined)S.pilotBriefingSeen=false;
       if(S.introSeen===undefined)S.introSeen=false;
@@ -1112,7 +1116,7 @@ function checkQuests(){
 const DEFAULT_UNLOCKED_TRACKS=['theme_fanfare','theme_remix_0','theme_remix_2','theme_outro','base','map','armory','cheyenne'];
 function isTrackUnlocked(trackKey){
   if(!trackKey)return false;
-  if(trackKey==='generated_seed'||trackKey==='custom'||String(trackKey).startsWith('custom_')||String(trackKey).startsWith('planet_'))return true;
+  if(trackKey==='generated_seed'||trackKey==='custom'||String(trackKey).startsWith('custom_')||String(trackKey).startsWith('planet_')||String(trackKey).startsWith('xcom_')||String(trackKey).startsWith('tftd_'))return true;
   if(typeof S!=='undefined'&&S&&Array.isArray(S.unlockedTracks)&&S.unlockedTracks.includes(trackKey))return true;
   if(DEFAULT_UNLOCKED_TRACKS.includes(trackKey))return true;
   if(typeof MUSIC_PROGRESS!=='undefined'&&typeof MUSIC_PROGRESS.isUnlocked==='function'&&(String(trackKey).startsWith('sa_')||String(trackKey).startsWith('hit_'))){
@@ -1341,8 +1345,11 @@ function demolishRoom(roomId){
 }
 function getTech(tOrId){
   if(!tOrId) return null;
+  if(typeof tOrId === 'object' && !Array.isArray(tOrId) && tOrId.id){
+    return getTech(tOrId.id) || tOrId;
+  }
   const t = typeof tOrId === 'string' ? TECH.find(x => x[0] === tOrId) : tOrId;
-  if(!t) return null;
+  if(!t || !Array.isArray(t)) return null;
   const isEn = typeof I18N !== 'undefined' && I18N.lang !== 'de';
   const hasEn = t.length >= 8;
   const cost = hasEn ? t[5] : t[3];
@@ -1361,21 +1368,58 @@ function getTech(tOrId){
   };
 }
 
+function ensureResearchState(){
+  if(!S) return null;
+  if(!S.research || typeof S.research !== 'object') S.research = {rp:0, queue:null, done:[]};
+  if(!Array.isArray(S.research.done)) S.research.done = [];
+  if(typeof S.research.rp !== 'number' || isNaN(S.research.rp)) S.research.rp = 0;
+  return S.research;
+}
+
 function setResearch(id){
-  if(!id){ S.research.queue=null; return R(true); }
+  const res = ensureResearchState();
+  if(!res) return R(false, 'Spielstand nicht initialisiert.');
+  if(!id){ res.queue=null; return R(true, 'Forschung pausiert.'); }
   const tech = getTech(id);
   if(!tech) return R(false, 'Technologie nicht gefunden.');
-  if(!techAvailable(tech)) return R(false, 'Voraussetzungen nicht erfüllt.');
-  S.research.queue = tech.id;
+  if(res.done.includes(tech.id)) return R(false, `${tech.name} ist bereits erforscht.`);
+  if(!techAvailable(tech.id)){
+    const pre = tech.prereq ? getTech(tech.prereq) : null;
+    return R(false, `Benötigt zuerst: ${pre ? pre.name : tech.prereq}`);
+  }
+  res.queue = tech.id;
   note(`🔬 Forschung gestartet: ${tech.name} (${tech.cost} RP)`);
-  return R(true, `${tech.name} wird erforscht.`);
+  return R(true, `🔬 ${tech.name} wird erforscht (${Math.floor(res.rp)}/${tech.cost} RP).`);
+}
+
+function completeResearchNow(id){
+  const res = ensureResearchState();
+  if(!res) return R(false, 'Spielstand nicht initialisiert.');
+  const tech = getTech(id || res.queue);
+  if(!tech) return R(false, 'Technologie nicht gefunden.');
+  if(res.done.includes(tech.id)) return R(false, `${tech.name} ist bereits erforscht.`);
+  if(!techAvailable(tech.id)) return R(false, 'Voraussetzungen nicht erfüllt.');
+  if(res.rp < tech.cost) return R(false, `Noch ${Math.ceil(tech.cost - res.rp)} RP benötigt.`);
+  res.rp -= tech.cost;
+  res.done.push(tech.id);
+  if(res.queue === tech.id) res.queue = null;
+  const msg = `🔬 Sofort erforscht: ${tech.name}!`;
+  note(msg);
+  return R(true, msg);
 }
 
 function techAvailable(tOrId){
+  const res = ensureResearchState();
   const tech = getTech(tOrId);
-  if(!tech || !S.research || !S.research.done) return false;
-  if(S.research.done.includes(tech.id)) return false;
-  return !tech.prereq || S.research.done.includes(tech.prereq);
+  if(!tech || !res) return false;
+  if(res.done.includes(tech.id)) return false;
+  return !tech.prereq || res.done.includes(tech.prereq);
+}
+if(typeof window!=='undefined'){
+  window.getTech=getTech;
+  window.setResearch=setResearch;
+  window.completeResearchNow=completeResearchNow;
+  window.techAvailable=techAvailable;
 }
 
 function has(t){return S.research && S.research.done && S.research.done.includes(t);}

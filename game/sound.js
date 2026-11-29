@@ -573,6 +573,21 @@ if(typeof PLANET_THEMES!=='undefined'){
   }
 }
 
+// Merge Classic X-COM (1994) & Terror from the Deep (1995) Tribute Themes (v0.43)
+if(typeof XCOM_CLASSIC_THEMES!=='undefined'){
+  for(const [k,v] of Object.entries(XCOM_CLASSIC_THEMES)){
+    STRUDEL_TRACKS[k]={
+      name:`🛸 ${v.title}`,
+      artist:v.artist||'SGC X-COM Tribute',
+      role:v.role||'combat',
+      bpm:v.bpm||112,
+      style:v.style||'Classic X-COM / TFTD Synth',
+      stages:v.stages||null,
+      code:v.code
+    };
+  }
+}
+
 function _makeDistortionCurve(amount){
   const k=typeof amount==='number'?Math.max(0,amount):10;
   if(k<=0.001){
@@ -1454,14 +1469,14 @@ const SFX={
     let target=contextKey;
     if(STRUDEL.useSwitchAngelAuto&&typeof SWITCH_ANGEL_TRACKS!=='undefined'){
       const roleMap={
-        base:['theme_remix_0'], // Basis: Anthem
-        map:['theme_remix_2','hit_sweet_dreams','hit_confusion_v3'],  // Sternenkarte
+        base:['theme_remix_0','xcom_geoscape'], // Basis: Anthem & X-COM Command
+        map:['theme_remix_2','xcom_geoscape','tftd_geoscape','hit_sweet_dreams','hit_confusion_v3'],  // Sternenkarte
         planet:['planet_abydos','planet_cimmeria','planet_tollana','theme_atlantis','planet','theme_remix_atlantis_dnb','hit_billie_jean'],
         gate:['theme_fanfare','gate','theme_midi','sa_in_the_beginning','hit_blue_monday'],
-        combat:['planet_chulak','planet_dakara','theme_remix_cnc','combat','theme_remix_foothold','theme_remix_1','theme_remix_3','sa_autotomatone','sa_extra_slippy','sa_amen_infinity','hit_confusion','hit_take_on_me'],
+        combat:['xcom_battlescape','tftd_deep_terror','planet_chulak','planet_dakara','theme_remix_cnc','combat','theme_remix_foothold','theme_remix_1','theme_remix_3','sa_autotomatone','sa_extra_slippy','sa_amen_infinity','hit_confusion','hit_take_on_me'],
         peaceful:['planet_kheb','theme_asgard','peaceful','theme_funeral','theme_remix_lofi','theme_remix_melancholy'],
-        boss:['planet_proclarush','planet_space_combat','theme_remix_cnc','boss','theme_remix_apophis','hit_confusion_pump'],
-        space:['planet_space_combat','theme_remix_cnc','boss'],
+        boss:['xcom_alien_base','planet_proclarush','planet_space_combat','theme_remix_cnc','boss','theme_remix_apophis','hit_confusion_pump'],
+        space:['xcom_interceptor','planet_space_combat','theme_remix_cnc','boss'],
         victory:['theme_outro','theme_promotion']
       };
       const rawPool=roleMap[contextKey]||[];
@@ -1656,7 +1671,7 @@ const SFX={
   },
 
   tone(freq,dur,type,vol,slideTo){
-    if(!this.ctx||this.muted)return;type=type||'square';vol=vol||0.3;
+    if(!this.ctx||this.muted||typeof this.ctx.createOscillator!=='function')return;type=type||'square';vol=vol||0.3;
     const t=this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();
     o.type=type;o.frequency.setValueAtTime(freq,t);
     if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(1,slideTo),t+dur);
@@ -1664,7 +1679,7 @@ const SFX={
     o.connect(g);g.connect(this.master);o.start(t);o.stop(t+dur+0.02);
   },
   noise(dur,vol,filterFreq){
-    if(!this.ctx||this.muted)return;vol=vol||0.3;filterFreq=filterFreq||1000;
+    if(!this.ctx||this.muted||typeof this.ctx.createBuffer!=='function')return;vol=vol||0.3;filterFreq=filterFreq||1000;
     const t=this.ctx.currentTime,n=Math.floor(this.ctx.sampleRate*dur);
     const buf=this.ctx.createBuffer(1,n,this.ctx.sampleRate),d=buf.getChannelData(0);
     for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
@@ -1673,14 +1688,36 @@ const SFX={
     const g=this.ctx.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
     src.connect(f);f.connect(g);g.connect(this.master);src.start(t);
   },
-  shoot(){ this.noise(0.12,0.25,3000); this.tone(880,0.1,'square',0.15,220); },
-  shotgun(){ this.noise(0.2,0.4,1500); this.tone(220,0.15,'square',0.2,80); },
-  zat(){ this.tone(1400,0.14,'sine',0.22,320); this.tone(700,0.12,'triangle',0.15,1600); },
-  staff(){ this.noise(0.18,0.3,1200); this.tone(360,0.18,'sawtooth',0.22,95); },
+  shoot(){
+    // Crisp 3-round FN P90 tactical burst
+    this.noise(0.055,0.22,3400); this.tone(760,0.05,'square',0.12,240);
+    setTimeout(()=>{ this.noise(0.055,0.20,3200); this.tone(720,0.05,'square',0.11,220); }, 58);
+    setTimeout(()=>{ this.noise(0.065,0.18,3000); this.tone(680,0.06,'square',0.10,190); }, 116);
+  },
+  shotgun(){ this.noise(0.22,0.42,1400); this.tone(190,0.16,'sawtooth',0.26,65); },
+  zat(){ this.tone(1450,0.14,'sine',0.22,320); this.tone(720,0.13,'triangle',0.16,1650); },
+  staff(){
+    // Deep X-COM Heavy Plasma / Ma'Tok Staff discharge + resonant sub thump
+    this.noise(0.20,0.32,1450);
+    this.tone(380,0.22,'sawtooth',0.26,75);
+    this.tone(140,0.18,'sine',0.24,48);
+  },
   turret(){ this.noise(0.09,0.22,3500); this.tone(640,0.08,'square',0.16,180); },
   melee(){ this.tone(150,0.12,'sine',0.35,60); this.noise(0.08,0.2,800); },
-  hit(){ this.tone(300,0.08,'sawtooth',0.25,100); this.noise(0.06,0.15,2000); },
+  hit(){ this.tone(280,0.09,'sawtooth',0.26,95); this.noise(0.075,0.18,2200); this.tone(920,0.04,'triangle',0.08,420); },
   miss(){ this.noise(0.15,0.1,4000); this.tone(600,0.15,'sine',0.08,900); },
+  step(){ this.noise(0.045,0.10,750); this.tone(110,0.04,'triangle',0.07,65); },
+  radarPing(){
+    // Classic X-COM / TFTD Sonar Radar Ping
+    this.tone(1320,0.28,'sine',0.18,1310);
+    setTimeout(()=>this.tone(1320,0.22,'sine',0.08,1300), 190);
+  },
+  alienTurn(){
+    // Classic 1994 X-COM Ominous Alien Phase Low Brass/Synth Stinger
+    this.tone(110,0.34,'sawtooth',0.16,104);
+    this.tone(116.5,0.34,'triangle',0.14,110);
+    setTimeout(()=>this.tone(82.4,0.42,'sawtooth',0.14,73.4), 160);
+  },
   death(){ this.tone(200,0.4,'sawtooth',0.3,40); this.noise(0.3,0.2,600); },
   special(){ this.tone(520,0.12,'sine',0.22,880); setTimeout(()=>this.tone(880,0.16,'triangle',0.18,1180),80); },
   gate(){
