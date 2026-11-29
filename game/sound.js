@@ -986,6 +986,13 @@ const STRUDEL={
       return full;
     });
 
+    // Safety guard: guarantee mutated pattern always compiles with >= 1 voice
+    try {
+      const checkV = this.compile(src);
+      if (!checkV || checkV.length === 0) src = String(code || this.currentCode || '').trim();
+    } catch (e) {
+      src = String(code || this.currentCode || '').trim();
+    }
     this.currentCode=src;
     return src;
   },

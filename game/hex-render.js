@@ -467,13 +467,24 @@
   }
 
   /* --- Einhängen (Wrapper) --- */
+  // v0.42: Im 3D-Voxel-WebGL-Modus ('webgl3d') übernimmt GL3D.renderCombat() SOWOHL Hex-Prismen ALS AUCH Quadrat-Voxels!
   var origRender = renderCombat, origPick = getCombatTileFromMouse;
-  globalThis.renderCombat = function (cv) { return hexOn() ? renderCombatHex(cv) : origRender(cv); };
-  globalThis.getCombatTileFromMouse = function (cv, mx, my) { return hexOn() ? hexTileFromMouse(mx, my) : origPick(cv, mx, my); };
+  globalThis.renderCombat = function (cv) {
+    var gm = (typeof getGfxMode === 'function') ? getGfxMode() : 'webgl3d';
+    if (gm === 'webgl3d' && typeof GL3D !== 'undefined' && typeof GL3D.renderCombat === 'function') {
+      return origRender(cv);
+    }
+    return hexOn() ? renderCombatHex(cv) : origRender(cv);
+  };
+  globalThis.getCombatTileFromMouse = function (cv, mx, my) {
+    var gm = (typeof getGfxMode === 'function') ? getGfxMode() : 'webgl3d';
+    if (gm === 'webgl3d') return origPick(cv, mx, my);
+    return hexOn() ? hexTileFromMouse(mx, my) : origPick(cv, mx, my);
+  };
   globalThis.toggleHexMode = function () {
     if (typeof S === 'undefined' || !S) return; S.hexMode = !hexOn(); if (typeof save === 'function') save();
     if (C.active && C.selected) { C.moveRange = moveRange(C.selected); C.atkRange = attackTargets(C.selected); }
-    if (typeof toast === 'function') toast(S.hexMode ? '⬡ Hex-Taktik aktiv (6 Richtungen · Zoom aktiv)' : '▦ Quadrat-Raster (8 Richtungen)');
+    if (typeof toast === 'function') toast(S.hexMode ? '⬡ 3D-Hex-Taktik aktiv (6 Richtungen · WebGL 3D)' : '▦ 3D-Quadrat-Raster (8 Richtungen · WebGL 3D)');
   };
   document.addEventListener('keydown', function (e) { if ((e.key === 'h' || e.key === 'H') && !e.target.closest('input,textarea,select,[contenteditable]')) toggleHexMode(); });
   globalThis.HEX_RENDER = { center: center, render: renderCombatHex, pick: hexTileFromMouse, getS: getS };

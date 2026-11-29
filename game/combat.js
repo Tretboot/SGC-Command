@@ -262,8 +262,169 @@ function spawnFlash(x,y,color){addFx({type:'flash',x,y,color:color||'#fff'});}
 function spawnMuzzle(x,y){addFx({type:'muzzle',x,y});}
 function spawnTrace(x0,y0,x1,y1,weapon){addFx({type:'trace',x0,y0,x1,y1,weapon:weapon||'rifle'});}
 function spawnBlast(x,y){addFx({type:'blast',x,y});C.shake=Math.max(C.shake||0,10);triggerHapticFeedback(0.9,260);}
+function spawnScanPulse(x,y){addFx({type:'scan',x,y});if(typeof sfx==='function')sfx('special');}
+function spawnDebris(x,y,color,count){
+  if(!C.debris)C.debris=[];
+  const n=count||10;
+  for(let i=0;i<n;i++){
+    const ang=Math.random()*Math.PI*2, spd=1.4+Math.random()*2.8;
+    C.debris.push({
+      x:x+0.5, y:0.4+Math.random()*0.6, z:y+0.5,
+      vx:Math.cos(ang)*spd, vy:2.6+Math.random()*2.5, vz:Math.sin(ang)*spd,
+      size:0.08+Math.random()*0.09, color:color||'#94a3b8', life:1.0
+    });
+  }
+  if(C.debris.length>90)C.debris.splice(0,C.debris.length-90);
+}
 function spawnDeath(x,y){addFx({type:'death',x,y});triggerHapticFeedback(0.7,240);}
-function updateFx(){if(C.fx.length){const now=performance.now();C.fx=C.fx.filter(f=>now-f.t0<700);}if(C.shake>0)C.shake=Math.max(0,C.shake*0.82-0.15);}
+function updateFx(){
+  if(C.fx.length){const now=performance.now();C.fx=C.fx.filter(f=>now-f.t0<(f.type==='scan'?1100:850));}
+  if(C.debris&&C.debris.length){
+    for(const d of C.debris){
+      d.x+=d.vx*0.03; d.z+=d.vz*0.03; d.y=Math.max(0.05,d.y+d.vy*0.03);
+      d.vy-=0.24; d.life-=0.028;
+    }
+    C.debris=C.debris.filter(d=>d.life>0);
+  }
+  if(C.shake>0)C.shake=Math.max(0,C.shake*0.82-0.15);
+}
+
+// ---------- v0.42: 3-Tier Fog of War, MALP Recon, Destructible Voxels & Tactical Forecasts ----------
+function updateFogOfWar(){
+  if(!C.active||!C.map||!GW||!GH)return;
+  if(!C.fog||C.fog.length!==GW*GH)C.fog=new Uint8Array(GW*GH);
+  // Demote active vision (2) -> explored memory (1)
+  for(let i=0;i<C.fog.length;i++)if(C.fog[i]===2)C.fog[i]=1;
+  const revealAround=(cx,cy,rad)=>{
+    for(let y=Math.max(0,cy-rad);y<=Math.min(GH-1,cy+rad);y++){
+      for(let x=Math.max(0,cx-rad);x<=Math.min(GW-1,cx+rad);x++){
+        if(C.distance(cx,cy,x,y)<=rad)C.fog[idx(x,y)]=2;
+      }
+    }
+  };
+  if(C.gatePos)revealAround(C.gatePos.x,C.gatePos.y,5);
+  Object.values(C.units||{}).forEach(u=>{
+    if(u.side==='player'&&!u.dead)revealAround(u.x,u.y,u.vision||(u.isMalp?8:6));
+    if(u.side==='enemy'&&!u.dead&&u.scannedTurns>0)revealAround(u.x,u.y,2);
+  });
+}
+function getFogState(x,y){
+  if(!C.fog||!inB(x,y))return 2;
+  return C.fog[idx(x,y)]||0;
+}
+function malpScanPulse(unit){
+  if(!unit||!unit.isMalp||unit.dead||unit.ap<1)return {ok:false,msg:'MALP hat keine AP mehr.'};
+  if((unit.scanCd||0)>0)return {ok:false,msg:`MALP-Radar lädt noch (${unit.scanCd} Runden).`};
+  unit.ap--;unit.scanCd=2;C.firstHint=false;
+  spawnScanPulse(unit.x,unit.y);
+  const rad=10;
+  let spotted=0, pois=0;
+  if(C.fog&&C.fog.length===GW*GH){
+    for(let y=Math.max(0,unit.y-rad);y<=Math.min(GH-1,unit.y+rad);y++){
+      for(let x=Math.max(0,unit.x-rad);x<=Math.min(GW-1,unit.x+rad);x++){
+        if(C.distance(unit.x,unit.y,x,y)<=rad&&C.fog[idx(x,y)]<1)C.fog[idx(x,y)]=1;
+      }
+    }
+  }
+  Object.values(C.units||{}).forEach(e=>{
+    if(e.side==='enemy'&&!e.dead&&C.distance(unit.x,unit.y,e.x,e.y)<=rad){
+      e.scannedTurns=2;spotted++;
+      spawnDamage(e.x,e.y,'📡 MARKIERT','#38bdf8');
+    }
+  });
+  (C.loot||[]).forEach(l=>{
+    if(!l.collected&&C.distance(unit.x,unit.y,l.x,l.y)<=rad){
+      l.discovered=true;pois++;
+      spawnDamage(l.x,l.y,'📡 SIGNAL!','#fbbf24');
+    }
+  });
+  updateFogOfWar();
+  clog(`📡 MALP-1 Radar-Impuls: ${spotted} Gegner markiert (+15% Treffer), ${pois} Fundorte geortet!`);
+  if(unit.ap>0){C.selected=unit;C.moveRange=moveRange(unit);C.atkRange=[];C.coverRange=[];}
+  else{nextUnit();}
+  if(typeof renderCombatUI==='function')renderCombatUI(true);
+  return {ok:true,spotted,pois,msg:`MALP-Scan: ${spotted} Gegner markiert, ${pois} PoIs entdeckt!`};
+}
+function damageVoxelTile(x,y,dmg){
+  if(!inB(x,y)||!C.map)return false;
+  const tile=C.map[idx(x,y)];
+  if(!tile||![1,2,3,6,8,11,12,13].includes(tile.t))return false;
+  if(!tile.hp||tile.hp<=0){
+    tile.hp=tile.t===3||tile.t===8||tile.t===13?48:tile.t===2?30:16;
+  }
+  tile.hp=Math.max(0,tile.hp-dmg);
+  spawnDebris(x,y,tile.t===3?'#cbd5e1':'#a88952',8);
+  C.shake=Math.max(C.shake||0,4);
+  if(tile.hp<=0){
+    if(tile.t===3||tile.t===8||tile.t===13){
+      tile.t=2; tile.hp=24; tile.damaged=true; tile.baseZ=undefined; tile.blockH=undefined;
+      spawnDebris(x,y,'#94a3b8',16);
+      spawnDamage(x,y,'💥 BRESCHE!','#fb923c');
+      clog(`💥 Gebäude auf (${x+1},${y+1}) durchbrochen → Ruinen-Deckung!`);
+    }else if(tile.t===2){
+      tile.t=6; tile.hp=14; tile.damaged=true; tile.baseZ=undefined; tile.blockH=undefined;
+      spawnDebris(x,y,'#b58b4c',14);
+      spawnDamage(x,y,'💥 EINGESTÜRZT!','#fb923c');
+      clog(`💥 Hohe Deckung (${x+1},${y+1}) zertrümmert → Schutt!`);
+    }else{
+      tile.t=0; tile.hp=0; tile.crater=true; tile.baseZ=undefined; tile.blockH=undefined;
+      spawnDebris(x,y,'#57534e',14);
+      spawnDamage(x,y,'💥 ZERSTÖRT!','#ef4444');
+      clog(`💥 Deckung (${x+1},${y+1}) vollständig weggesprengt!`);
+    }
+    C.mapVersion++;C.tileCache={};
+    updateFogOfWar();
+    return true;
+  }
+  return false;
+}
+function computeAttackPreview(attacker,target){
+  if(!attacker||!target||!attacker.weapon||!WEAPONS[attacker.weapon])return null;
+  const w=WEAPONS[attacker.weapon];
+  let hit=w.hit;
+  if(attacker.x!==target.x&&attacker.y!==target.y)hit-=20;
+  const cover=coverRating(target),coverAngle=coverFacing(target,attacker);
+  let flanked=false,coverPen=0;
+  if(cover&&coverAngle>=0.5){coverPen=cover===2?40:20;hit-=coverPen;}
+  else if(cover&&coverAngle<=-0.5){flanked=true;hit+=15;}
+  if(target.smokeTurns>0)hit-=25;
+  if(target.overwatch)hit-=15;
+  if(target.side==='player'&&C.tacticalOrder&&C.tacticalOrder.evadeBonus)hit-=C.tacticalOrder.evadeBonus;
+  if(w.ignoreCover)hit+=25;
+  const attackerCover=coverRating(attacker);
+  if(attackerCover)hit+=attackerCover===2?12:7;
+  if(attacker.side==='player'&&C.gdoBoostTurns>0)hit+=20;
+  if(attacker.side==='player'&&target.scannedTurns>0)hit+=15;
+  hit=clamp(Math.round(hit),10,95);
+  let mult=1.0;
+  if(attacker.side==='player'){
+    if(C.tacticalOrder&&C.tacticalOrder.dmgMult)mult*=C.tacticalOrder.dmgMult;
+    if(has('W3'))mult*=1.1;
+    if(S.commander==='landry')mult*=1.1;
+    mult*=diff().playerDmg;
+  }
+  return {
+    hit, minDmg:Math.max(1,Math.round(w.min*mult)), maxDmg:Math.max(1,Math.round(w.max*mult)),
+    flanked, coverPen, scanned:target.scannedTurns>0,
+    zatKill:attacker.weapon==='zat'&&(target.zatHits||0)>=1
+  };
+}
+function computeMovePath(unit,tx,ty){
+  if(!unit||!inB(tx,ty))return [];
+  const q=[{x:unit.x,y:unit.y,path:[{x:unit.x,y:unit.y}]}],seen=new Set([idx(unit.x,unit.y)]);
+  const maxSteps=unit.move+(unit.tretoninTurns>0?1:0);
+  for(let h=0;h<q.length;h++){
+    const cur=q[h];
+    if(cur.x===tx&&cur.y===ty)return cur.path;
+    if(cur.path.length-1>=maxSteps)continue;
+    for(const [dx,dy] of stepDirs(cur.x,cur.y)){
+      const nx=cur.x+dx,ny=cur.y+dy,k=idx(nx,ny);
+      if(seen.has(k)||!canWalkStep(cur.x,cur.y,nx,ny)||unitAt(nx,ny))continue;
+      seen.add(k);q.push({x:nx,y:ny,path:cur.path.concat([{x:nx,y:ny}])});
+    }
+  }
+  return [{x:unit.x,y:unit.y},{x:tx,y:ty}];
+}
 
 function centerCombatCameraOn(tx,ty){
   C.cameraX=Math.max(0,Math.min(GW-VIEW_W,Math.round(tx-VIEW_W/2)));
@@ -300,12 +461,11 @@ function startCombat(mission,teamIds){
   // Anzahl skalieren mit D * chapterScale; Spieler-Schaden mit D.
   // KEIN Gate-Timer mehr: Runden laufen, bis Sieg oder Rückkehr zum Gate.
   const D=diff(),chapterScale=1+S.chapter*0.05;
-  C.result=null;C.log=[];C.selected=null;C.moveRange=[];C.atkRange=[];C.coverRange=[];C.nextId=1;C.units={};C.hover=null;C.fx=[];C.shake=0;C.cameraX=0;C.cameraY=0;C.mapVersion++;C.contactComplete=false;C.buildType=null;C.autoBattle=false;C.gdoBoostTurns=0;
+  C.result=null;C.log=[];C.selected=null;C.moveRange=[];C.atkRange=[];C.coverRange=[];C.nextId=1;C.units={};C.hover=null;C.fx=[];C.debris=[];C.fog=null;C.shake=0;C.cameraX=0;C.cameraY=0;C.mapVersion++;C.contactComplete=false;C.buildType=null;C.autoBattle=false;C.gdoBoostTurns=0;
   C.gateIntroStart=performance.now();
   C.tutorial=mission.tutorial?{step:0}:null;
   C.dialogueActive=false;C.sceneFlags={};
   C.firstHint=!mission.tutorial&&!mission.peaceful;
-  spawnBattlefieldLoot(mission);
   C.firstJaffa=false;
   if(typeof SFX!=='undefined'&&SFX.syncContext){
     const isBoss=mission.enemies&&(mission.enemies.goauld||mission.enemies.queen);
@@ -352,9 +512,25 @@ function startCombat(mission,teamIds){
       x:pos.x,y:pos.y,
       hp:m.hp,maxHp:m.maxHp,move:effMove,ap:2+(tacOrd?tacOrd.startApBonus:0),
       weapon:m.weapon,melee:m.melee,armor:m.armor||null,special:m.special||null,
-      shieldTurns:0,smokeTurns:0,tretoninTurns:0,sg1:m.sg1,
+      shieldTurns:0,smokeTurns:0,tretoninTurns:0,sg1:m.sg1,vision:6,
       downed:false,dead:false,charId:m.id,specialUsed:false,facing:{x:0,y:1}};
   });
+  // v0.42: Steuerbares MALP-Aufklärungsfahrzeug am Stargate (Entdecker-Spaß & Voraus-Aufklärung!)
+  if(!mission.peaceful){
+    const mPos=spawnTiles.find(t=>!usedSpawn.has(idx(t.x,t.y)));
+    if(mPos){
+      usedSpawn.add(idx(mPos.x,mPos.y));
+      const mid=C.nextId++;
+      C.units[mid]={id:mid,side:'player',isMalp:true,name:'MALP-1',cls:'engineer',
+        x:mPos.x,y:mPos.y,hp:45,maxHp:45,move:7,ap:3,
+        weapon:null,melee:null,armor:'medium',special:null,
+        shieldTurns:0,smokeTurns:0,tretoninTurns:0,vision:8,scanCd:0,
+        sg1:false,downed:false,dead:false,charId:-1,specialUsed:true,facing:{x:0,y:1}};
+    }
+  }
+  // v0.42: Entdecker-PoIs & Crash-Site Wracks NACH Kartenerstellung spawnen + Fog of War initialisieren!
+  spawnBattlefieldLoot(mission);
+  updateFogOfWar();
   if(mission.peaceful&&mission.contact){
     let cx=mission.contact.x+world.offsetX,cy=mission.contact.y+world.offsetY;
     if(!isWalkable(cx,cy)||unitAt(cx,cy)){
@@ -432,11 +608,12 @@ function coverRating(unit){
  return t===2?2:(t===1||t===6?1:0);
 }
 function coverTargets(unit){
+ if(!unit||!unit.weapon||!WEAPONS[unit.weapon])return [];
  const targets=[],range=WEAPONS[unit.weapon].range;
  for(let y=Math.max(0,unit.y-range);y<=Math.min(GH-1,unit.y+range);y++)
   for(let x=Math.max(0,unit.x-range);x<=Math.min(GW-1,unit.x+range);x++){
    const tile=C.map[idx(x,y)];
-   if((tile.t===1||tile.t===2||tile.t===6)&&C.distance(unit.x,unit.y,x,y)>0&&C.distance(unit.x,unit.y,x,y)<=range&&los(unit.x,unit.y,x,y))
+   if((tile.t===1||tile.t===2||tile.t===3||tile.t===6)&&C.distance(unit.x,unit.y,x,y)>0&&C.distance(unit.x,unit.y,x,y)<=range&&los(unit.x,unit.y,x,y))
     targets.push({x,y});
   }
  return targets;
@@ -501,6 +678,7 @@ function canWalkStep(x,y,nx,ny){
  return !dx||!dy||(isWalkable(x+dx,y)&&isWalkable(x,y+dy));
 }
 function attackTargets(unit){
+  if(!unit||!unit.weapon||!WEAPONS[unit.weapon])return [];
   const targets=[],w=WEAPONS[unit.weapon];
   for(const u of Object.values(C.units)){
     if(u.side===unit.side||u.dead||u.downed)continue;
@@ -524,6 +702,7 @@ function doAttack(attacker,target){
   const attackerCover=coverRating(attacker);
   if(attackerCover)hit+=attackerCover===2?12:7;
   if(attacker.side==='player'&&C.gdoBoostTurns>0)hit+=20;
+  if(attacker.side==='player'&&target.scannedTurns>0)hit+=15;
   hit=clamp(hit,10,95);
   spawnTrace(attacker.x,attacker.y,target.x,target.y,attacker.weapon);
   spawnMuzzle(attacker.x,attacker.y);
@@ -567,7 +746,20 @@ function doAttack(attacker,target){
     clog(I18N.T('game.dyn.combat.dmg',[attacker.name,target.name,dmg]));
     if(target.hp<=0){target.hp=0;killUnit(target);}
     return true;
-  } else {clog(`${attacker.name} verfehlt ${target.name}.`);sfx('miss');return false;}
+  } else {
+    // v0.42: Verfehlte Schüsse schlagen ins Voxel-Terrain neben dem Ziel ein (X-COM Kollateralschaden!)
+    spawnDamage(target.x,target.y,'DANEBEN','#94a3b8');
+    if(Math.random()<0.48){
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const cx=target.x+dx,cy=target.y+dy;
+        if(inB(cx,cy)&&[1,2,3,6].includes(C.map[idx(cx,cy)].t)){
+          damageVoxelTile(cx,cy,Math.max(8,Math.round(w.min*0.9)));
+          break;
+        }
+      }
+    }
+    clog(`${attacker.name} verfehlt ${target.name}.`);sfx('miss');return false;
+  }
 }
 function useSpecial(unit){
   if(!unit||unit.side!=='player'||unit.specialUsed||!unit.special||unit.ap<1)return false;
@@ -615,8 +807,8 @@ function useSpecial(unit){
     });
     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
       const tx=center.x+dx,ty=center.y+dy;
-      if(inB(tx,ty)&&C.map[idx(tx,ty)]&&(C.map[idx(tx,ty)].t===1||C.map[idx(tx,ty)].t===6)){
-        C.map[idx(tx,ty)]={t:0,hp:0};C.mapVersion++;
+      if(inB(tx,ty)&&C.map[idx(tx,ty)]&&[1,2,3,6].includes(C.map[idx(tx,ty)].t)){
+        damageVoxelTile(tx,ty,50);
       }
     }
     clog(`💣 ${unit.name} zündet C4-Sprengladung (${hits} Gegner getroffen, Deckung gesprengt)!`);
@@ -643,12 +835,11 @@ function playerAttackTerrain(unit,x,y){
  spawnTrace(unit.x,unit.y,x,y);spawnMuzzle(unit.x,unit.y);sfx(weapon.name==='Shotgun'?'shotgun':'shoot');
  const hit=clamp(weapon.hit+(unit.x!==x&&unit.y!==y?-20:0),10,95);
  if(Math.random()*100<hit){
-  const damage=rnd(weapon.min,weapon.max);
-  tile.hp=Math.max(0,(tile.hp||24)-damage);
+  const damage=rnd(weapon.min,weapon.max)+(weapon.name&&weapon.name.includes('Shotgun')?8:0);
   spawnDamage(x,y,damage,'#ffd23a');spawnFlash(x,y,'#ffc857');sfx('hit');
-  if(tile.hp===0){
-   tile.t=0;C.mapVersion++;C.tileCache={};clog(I18N.T('game.dyn.combat.cover_destroyed',[x+1,y+1]));
-  }else clog(`Deckung getroffen (${tile.hp} Strukturpunkte verbleiben).`);
+  if(!damageVoxelTile(x,y,damage)){
+   clog(`Deckung getroffen (${tile.hp} Strukturpunkte verbleiben).`);
+  }
  }else{clog('Schuss auf Deckung verfehlt.');sfx('miss');}
  if(unit.ap>0){C.selected=unit;C.moveRange=moveRange(unit);C.atkRange=attackTargets(unit);C.coverRange=coverTargets(unit);}
  else{C.selected=null;C.moveRange=[];C.atkRange=[];C.coverRange=[];nextUnit();}
@@ -755,6 +946,25 @@ function spawnBattlefieldLoot(mission){
 
   const planetProf=(mission&&mission.planet&&typeof getPlanetProfile==='function')?getPlanetProfile(mission.planet):null;
   const picked=[];
+  // v0.42: Auf Absturzstellen-Missionen spawnt ein rauchendes 3D-Goa'uld-Wrack mit fetter Beute!
+  if(mission&&mission.crashSite&&candidates.length){
+    const wCand=candidates.find(c=>c.d>=6&&c.d<=18)||candidates[0];
+    picked.push(wCand);
+    C.loot.push({
+      id:'wreck_core_1',
+      x:wCand.x,
+      y:wCand.y,
+      type:'wreck_core',
+      poiKind:'wreck_core',
+      name:"Abgestürzter Goa'uld-Wrackkern",
+      res:{ore:110,tech:75},
+      rpBonus:35,
+      item:S.chapter>=2?'kullDisruptor':'zat',
+      discovered:true,
+      collected:false
+    });
+  }
+  const poiMap={artifact:'ancient_terminal',naquadah:'naquadah_vein',crate:'crate',zat:'crate'};
   for(let i=0;i<count;i++){
     const cand=candidates.find(c=>!picked.some(p=>C.distance(p.x,p.y,c.x,c.y)<5));
     if(cand){
@@ -766,10 +976,13 @@ function spawnBattlefieldLoot(mission){
         x:cand.x,
         y:cand.y,
         type:def.type,
+        poiKind:poiMap[def.type]||'crate',
         name:def.name,
         res:{...def.res},
+        rpBonus:def.type==='artifact'?20:10,
         item:dropItem,
         dialog:def.dialog,
+        discovered:false,
         collected:false
       });
     }
@@ -785,6 +998,9 @@ function collectCombatLoot(unit,loot){
     for(const k in loot.res){
       S.res[k]=(S.res[k]||0)+loot.res[k];
     }
+  }
+  if(loot.rpBonus&&S.research){
+    S.research.rp=(S.research.rp||0)+loot.rpBonus;
   }
   if(loot.item&&S.inventory){
     if(typeof WEAPONS!=='undefined'&&WEAPONS[loot.item]&&S.inventory.weapons){
@@ -841,7 +1057,7 @@ function playerMove(unit,x,y){
   if(C.tutorial&&C.tutorial.step<=1&&unit.charId===0)C.tutorial.step=2;
   unit.facing=facingToward(unit,{x,y});
   unit._animFrom={x:unit.x,y:unit.y};unit._animT0=performance.now();
-  unit.x=x;unit.y=y;unit.ap--;C.firstHint=false;checkLootPickup(unit,x,y);
+  unit.x=x;unit.y=y;unit.ap--;C.firstHint=false;checkLootPickup(unit,x,y);updateFogOfWar();
   if(unit.ap>0){C.selected=unit;C.moveRange=moveRange(unit);C.atkRange=attackTargets(unit);C.coverRange=coverTargets(unit);}
   else{C.selected=null;C.moveRange=[];C.atkRange=[];C.coverRange=[];nextUnit();}
 }
@@ -1094,21 +1310,24 @@ function endRound(){
   C.round++;
   Object.values(C.units).forEach(u=>{
     if(!u.dead&&!u.downed){
-      u.ap=2;
+      u.ap=u.isMalp?3:2;
       u.overwatch=false;
+      if(u.scanCd>0)u.scanCd--;
+      if(u.scannedTurns>0)u.scannedTurns--;
       if(u.shieldTurns>0)u.shieldTurns--;
       if(u.smokeTurns>0)u.smokeTurns--;
       if(u.tretoninTurns>0)u.tretoninTurns--;
     }
   });
   if(C.gdoBoostTurns>0)C.gdoBoostTurns--;
+  updateFogOfWar();
   checkEnd();
   if(!C.result){C.phase='player';nextUnit();}
 }
 function checkEnd(){
   if(C.result)return;
   const enemies=Object.values(C.units).filter(u=>u.side==='enemy'&&!u.dead);
-  const players=Object.values(C.units).filter(u=>u.side==='player'&&!u.dead);
+  const players=Object.values(C.units).filter(u=>u.side==='player'&&!u.isMalp&&!u.dead);
   if(players.length===0||players.every(p=>p.downed)){C.result='defeat';sfx('defeat');clog(I18N.T('game.dyn.combat.team_wiped'));return;}
   if(C.mission&&C.mission.peaceful){
     if(C.contactComplete){C.result='victory';sfx('victory');clog(I18N.T('game.dyn.combat.contact_done'));}
@@ -1121,7 +1340,7 @@ function checkEnd(){
 // Funktioniert, wenn alle noch mobilen Teammitglieder am Gate stehen.
 // Verwundete/downed Mitglieder werden dabei evakuiert!
 function gateReady(){
-  const players=Object.values(C.units).filter(u=>u.side==='player'&&!u.dead);
+  const players=Object.values(C.units).filter(u=>u.side==='player'&&!u.isMalp&&!u.dead);
   const conscious=players.filter(p=>!p.downed);
   if(conscious.length===0)return {at:0,total:1,downed:players.length};
   const atGate=conscious.filter(p=>C.distance(p.x,p.y,C.gatePos.x,C.gatePos.y)<=2);

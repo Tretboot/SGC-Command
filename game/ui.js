@@ -2184,8 +2184,9 @@ function combatEnd(){
  showReport();
 }
 
-// ===================== Jagged-Alliance-Style Combat UI + C&C Offworld Build =====================
+// ===================== XCOM / Into-the-Breach Tactical Combat Bar (v0.42) =====================
 let _lastCombatUIKey = '';
+let _combatBuildMenuOpen = false;
 function renderCombatUI(force=false){
  const panel=$('combat-ui');if(!panel)return;
  if(!C.active||C.result){
@@ -2195,79 +2196,96 @@ function renderCombatUI(force=false){
  }
  const sel=C.selected;
  const curZoom=(typeof ISO!=='undefined'&&ISO.zoom)?ISO.zoom:1.0;
- const key=`${sel?sel.charId:'none'}_${sel?sel.ap:0}_${sel?sel.hp:0}_${sel?sel.specialUsed:0}_${sel?sel.overwatch:false}_${C.autoBattle}_${C.round}_${C.phase}_${C.log.length}_${C.buildType}_${typeof getGfxMode==='function'?getGfxMode():'pixel'}_${curZoom}`;
+ const hexOn=typeof S!=='undefined'&&S&&S.hexMode!==false;
+ const key=`${sel?sel.id:'none'}_${sel?sel.ap:0}_${sel?sel.hp:0}_${sel?sel.specialUsed:0}_${sel?sel.overwatch:false}_${sel?sel.scanCd:0}_${C.autoBattle}_${C.round}_${C.phase}_${C.log.length}_${C.buildType}_${_combatBuildMenuOpen}_${hexOn}_${typeof getGfxMode==='function'?getGfxMode():'webgl3d'}_${curZoom}`;
  if(!force && key===_lastCombatUIKey && panel.style.display==='flex') return;
  _lastCombatUIKey=key;
  panel.style.display='flex';
  let h='';
+
+ // 1. LEFT: Active Unit Card (Portrait + HP + AP Diamonds + Cover Status + Weapon)
  if(sel){
-  const m=S.roster[sel.charId];
-  const w=WEAPONS[sel.weapon];
+  const m=sel.charId>=0?S.roster[sel.charId]:null;
+  const w=sel.weapon&&WEAPONS[sel.weapon];
   const ar=ARMORS[sel.armor||'light'];
-  const sp=sel.special&&SPECIALS[sel.special];
-  h+=`<div class="cui-left">
-   <div class="cui-portrait">${m?pic(m,'pt big'):''}</div>
+  const cov=typeof coverRating==='function'?coverRating(sel):0;
+  const covTag=cov===2?'<span class="tag" style="background:#065f46;color:#6ee7b7">🛡🛡 Volle Deckung</span>':cov===1?'<span class="tag" style="background:#78350f;color:#fde68a">🛡 Halbe Deckung</span>':'<span class="tag" style="background:#450a0a;color:#fca5a5">⚠ Offen</span>';
+  const maxAp=sel.isMalp?3:2;
+  const apPips='◆'.repeat(Math.max(0,sel.ap))+'◇'.repeat(Math.max(0,maxAp-sel.ap));
+  h+=`<div class="cui-left" style="min-width:255px">
+   <div class="cui-portrait">${sel.isMalp?'<div style="width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:#0c1f2e;border:2px solid #38bdf8;border-radius:6px;font-size:26px">🤖</div>':(m?pic(m,'pt big'):'')}</div>
    <div class="cui-info">
-    <div class="cui-name">${sel.name} ${sel.shieldTurns>0?`<span class="tag" style="background:#0284c7;color:#fff">${I18N.T('game.dyn.cui.shield')}</span>`:''} ${sel.overwatch?`<span class="tag" style="background:#dc2626;color:#fff">${I18N.T('game.dyn.cui.overwatch_badge')}</span>`:''}</div>
-    <div class="cui-class">${CLASS_DE[sel.cls]} · Lv ${m?m.lvl:'?'} · 🛡 ${ar?ar.name:I18N.T('game.dyn.cui.light')}</div>
+    <div class="cui-name">${sel.name} ${covTag} ${sel.shieldTurns>0?`<span class="tag" style="background:#0284c7;color:#fff">${I18N.T('game.dyn.cui.shield')}</span>`:''} ${sel.overwatch?`<span class="tag" style="background:#dc2626;color:#fff">${I18N.T('game.dyn.cui.overwatch_badge')}</span>`:''}</div>
+    <div class="cui-class">${sel.isMalp?'Aufklärungs-Rover · Sicht 8 · Radar':'Lv.'+(m?m.lvl:'?')+' '+CLASS_DE[sel.cls]+' · 🛡 '+(ar?ar.name:'Leicht')}</div>
     <div class="cui-bars">
-     <div>HP ${bar(sel.hp/sel.maxHp*100,sel.hp>sel.maxHp*0.3?'#4ade80':'#ef4444')} ${sel.hp}/${sel.maxHp}</div>
-     <div>AP <span class="cui-ap">${'●'.repeat(sel.ap)}${'○'.repeat(2-sel.ap)}</span></div>
+     <div>❤ ${bar(sel.hp/sel.maxHp*100,sel.hp>sel.maxHp*0.3?'#4ade80':'#ef4444')} <b>${sel.hp}</b>/${sel.maxHp}</div>
+     <div>AP <span class="cui-ap" style="color:#38bdf8;letter-spacing:2px;font-size:13px">${apPips}</span></div>
     </div>
-    <div class="cui-weapon">${w?`<img class="cui-wspr" src="${weaponSprite(sel.weapon)}" alt="">`:''}${w?w.name:'–'} ${w?w.min+'–'+w.max:''} (R.${w?w.range:''})</div>
-    ${sel.melee?`<div class="cui-melee">⚔ ${WEAPONS[sel.melee]?WEAPONS[sel.melee].name:'Melee'}</div>`:''}
+    <div class="cui-weapon">${sel.isMalp?'📡 Radar-Scanner (R.10) · PoI-Bergung':(w?`<img class="cui-wspr" src="${weaponSprite(sel.weapon)}" alt=""><b>${w.name}</b> ${w.min}–${w.max} · R.${w.range}`:'–')}</div>
    </div>
   </div>`;
  } else {
   h+=`<div class="cui-left"><div class="cui-info"><div class="cui-name" style="color:#6b7a90">${I18N.T('game.dyn.cui.none_sel')}</div><div class="cui-class">${I18N.T('game.dyn.cui.none_hint')}</div></div></div>`;
  }
- h+=`<div class="cui-actions">`;
- if(C.phase==='player'&&!C.result){
-  h+=`<button class="cui-btn end-turn-btn" style="border-color:#f59e0b;color:#fde68a;font-weight:bold;background:rgba(245,158,11,0.22)" onclick="endPlayerPhase()" title="${I18N.T('game.dyn.cui.end_turn.title')}">${I18N.T('game.dyn.cui.end_turn')}</button>`;
+
+ // 2. CENTER: Squad Quick-Select Strip + Numbered XCOM Tactical Action Hotbar (zero clutter!)
+ const squad=Object.values(C.units).filter(u=>u.side==='player'&&!u.dead);
+ const squadChips=squad.map(u=>{
+  const isSel=sel===u;
+  const apCol=u.ap>0?'#38bdf8':'#475569';
+  return `<button class="cui-btn" style="padding:3px 7px;font-size:11px;border-color:${isSel?'#fde047':u.ap>0?'#38bdf8':'#334155'};background:${isSel?'rgba(56,189,248,0.22)':'#0a111c'};color:${isSel?'#fef08a':'#cbd5e1'}" onclick="playerSelect(C.units[${u.id}]);centerCombatCameraOn(C.units[${u.id}].x,C.units[${u.id}].y);renderCombatUI(true)">${u.isMalp?'🤖':'👤'} ${u.name.split(' ')[0]} <span style="color:${apCol}">${'●'.repeat(Math.max(0,u.ap))}</span></button>`;
+ }).join('');
+
+ h+=`<div class="cui-actions" style="flex-direction:column;align-items:stretch;gap:5px;flex:1">
+  <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${squadChips}</div>
+  <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">`;
+ if(sel&&sel.ap>0&&!C.result){
+  if(sel.isMalp){
+   const cd=sel.scanCd||0;
+   h+=`<button class="cui-btn" style="border-color:#38bdf8;background:rgba(56,189,248,0.22);color:#e0f2fe;font-weight:bold" ${cd>0?'disabled':''} onclick="var r=malpScanPulse(C.selected);if(typeof toast==='function')toast(r.msg);" title="Deckt Gegner &amp; PoIs im Radius 10 durch den Nebel auf (+15% Trefferchance)">[S] 📡 MALP-Radar-Scan ${cd>0?'('+cd+'R)':'(1 AP)'}</button>`;
+  }else{
+   h+=`<button class="cui-btn" style="border-color:#f59e0b;color:#fde68a;font-weight:bold;background:rgba(245,158,11,0.16)" onclick="if(C.selected&&typeof playerOverwatch==='function')playerOverwatch(C.selected)" title="${I18N.T('game.dyn.cui.overwatch.title')}">[1] 🎯 Wache</button>`;
+   if(sel.special&&!sel.specialUsed&&SPECIALS[sel.special]){
+    const sp=SPECIALS[sel.special];
+    h+=`<button class="cui-btn" style="border-color:#38bdf8;color:#7dd3fc;background:rgba(2,132,199,0.2)" onclick="if(C.selected){act(useSpecial(C.selected));renderCombatUI(true);}" title="${sp.desc}">[2] ${sp.icon} ${sp.name}</button>`;
+   }
+  }
+  if(typeof OFFWORLD_BUILDINGS!=='undefined'&&!C.mission.peaceful&&!sel.isMalp){
+   h+=`<button class="cui-btn ${_combatBuildMenuOpen?'on':''}" onclick="_combatBuildMenuOpen=!_combatBuildMenuOpen;if(!_combatBuildMenuOpen)C.buildType=null;renderCombatUI(true)" title="Feldbau: Geschützturm, Sandsäcke, Generator">[3] 🏗 Feldbau${C.buildType?' ✓':''}</button>`;
+  }
+  h+=`<button class="cui-btn" onclick="if(C.selected)playerWait(C.selected)" title="${I18N.T('game.dyn.cui.wait.title')}">[4] ⏭ Warten</button>`;
+ } else if(sel&&sel.ap<=0&&!C.result){
+  h+=`<span style="color:#94a3b8;font-size:11px;padding:0 6px">${I18N.T('game.dyn.cui.no_ap')}</span>`;
  }
  const autoOn=!!C.autoBattle;
- h+=`<button class="cui-btn" style="border-color:${autoOn?'#22c55e':'#64748b'};color:${autoOn?'#86efac':'#cbd5e1'};background:${autoOn?'rgba(34,197,94,0.22)':'transparent'};font-weight:bold" onclick="toggleAutoBattle()" title="${I18N.T('game.dyn.cui.autobattle.title')}">${autoOn?'🤖 [Auto: AN]':I18N.T('game.dyn.cui.autobattle')}</button>`;
- h+=`<button class="cui-btn" style="border-color:#4fc3f7;color:#4fc3f7;font-weight:bold" onclick="cycleSGMember(1)" title="${I18N.T('game.dyn.cui.next.title')}">${I18N.T('game.dyn.cui.next')}</button>`;
- if(sel&&sel.ap>0&&!C.result){
-  h+=`<button class="cui-btn" onclick="if(C.selected)playerWait(C.selected)" title="${I18N.T('game.dyn.cui.wait.title')}">${I18N.T('game.dyn.cui.wait')}</button>`;
-  h+=`<button class="cui-btn" style="border-color:#f59e0b;color:#fde68a;font-weight:bold;background:rgba(245,158,11,0.18)" onclick="if(C.selected&&typeof playerOverwatch==='function')playerOverwatch(C.selected)" title="${I18N.T('game.dyn.cui.overwatch.title')}">${I18N.T('game.dyn.cui.overwatch')}</button>`;
-  h+=`<button class="cui-btn" onclick="if(C.selected)playerSelect(C.selected)">${I18N.T('game.dyn.cui.reselect')}</button>`;
-  if(sel.special&&!sel.specialUsed&&SPECIALS[sel.special]){
-   const sp=SPECIALS[sel.special];
-   h+=`<button class="cui-btn" style="border-color:#38bdf8;color:#38bdf8" onclick="if(C.selected){act(useSpecial(C.selected));renderCombatUI();}" title="${sp.desc}">${sp.icon} ${sp.name}</button>`;
-  }
- } else if(sel&&sel.ap<=0&&!C.result){
-  h+=`<span style="color:#94a3b8;font-size:11px;align-self:center;padding:0 4px">${I18N.T('game.dyn.cui.no_ap')}</span>`;
- }
- // Offworld Base Building (C&C / SimCity Feld-Pionierbau)
- if(typeof OFFWORLD_BUILDINGS!=='undefined'&&!C.mission.peaceful){
+ h+=`<button class="cui-btn" style="padding:4px 8px;font-size:11px" onclick="toggleHexMode()" title="Zwischen 3D-Hex-Prismen und 3D-Quadrat-Voxels umschalten (Taste H)">[H] ${hexOn?'⬡ 3D-Hex':'▦ 3D-Grid'}</button>`;
+ h+=`<button class="cui-btn" style="padding:4px 8px;font-size:11px" onclick="if(typeof rotateIsoCamera==='function')rotateIsoCamera(-1)" title="Kamera links (Q)">↶Q</button>`;
+ h+=`<button class="cui-btn" style="padding:4px 8px;font-size:11px" onclick="if(typeof rotateIsoCamera==='function')rotateIsoCamera(1)" title="Kamera rechts (E)">↷E</button>`;
+ h+=`<button class="cui-btn" style="padding:4px 8px;font-size:11px;border-color:${autoOn?'#22c55e':'#475569'};color:${autoOn?'#86efac':'#94a3b8'}" onclick="toggleAutoBattle()" title="${I18N.T('game.dyn.cui.autobattle.title')}">${autoOn?'🤖 Auto AN':'🤖 Auto'}</button>`;
+ h+=`</div>`;
+
+ if(_combatBuildMenuOpen&&typeof OFFWORLD_BUILDINGS!=='undefined'&&!C.mission.peaceful){
+  h+=`<div style="display:flex;gap:4px;flex-wrap:wrap;padding-top:3px;border-top:1px solid #1e293b">`;
   Object.entries(OFFWORLD_BUILDINGS).forEach(([bk,bdef])=>{
    const on=C.buildType===bk;
    const costStr=Object.entries(bdef.cost).map(([rk,rv])=>RES_ICON[rk]+rv).join(' ');
-   h+=`<button class="cui-btn ${on?'on':''}" style="padding:6px 10px;font-size:12px" onclick="C.buildType=C.buildType==='${bk}'?null:'${bk}';renderCombatUI()" title="${bdef.desc} (${costStr})">${bdef.icon} ${bdef.name}</button>`;
+   h+=`<button class="cui-btn ${on?'on':''}" style="padding:3px 8px;font-size:11px" onclick="C.buildType=C.buildType==='${bk}'?null:'${bk}';renderCombatUI(true)" title="${bdef.desc}">${bdef.icon} ${bdef.name} <small style="color:#fbbf24">${costStr}</small></button>`;
   });
+  h+=`</div>`;
  }
- // Isometric / 3D Camera, Zoom & Graphics Controls
- const gm=typeof getGfxMode==='function'?getGfxMode():'pixel';
- const zoomPct=Math.round(curZoom*100);
- h+=`<button class="cui-btn" style="padding:6px 10px" onclick="if(typeof rotateIsoCamera==='function')rotateIsoCamera(-1)" title="${I18N.T('game.dyn.cui.rotate_l')}">↶ Q</button>`;
- h+=`<button class="cui-btn" style="padding:6px 10px" onclick="if(typeof rotateIsoCamera==='function')rotateIsoCamera(1)" title="${I18N.T('game.dyn.cui.rotate_r')}">↷ E</button>`;
- h+=`<button class="cui-btn" style="padding:6px 8px" onclick="if(typeof zoomIsoCamera==='function')zoomIsoCamera(-0.1)" title="Herauszoomen (-)">🔍−</button>`;
- h+=`<button class="cui-btn" style="padding:6px 8px;font-family:monospace" onclick="if(typeof resetIsoZoom==='function')resetIsoZoom()" title="Zoom auf 100% zurücksetzen">${zoomPct}%</button>`;
- h+=`<button class="cui-btn" style="padding:6px 8px" onclick="if(typeof zoomIsoCamera==='function')zoomIsoCamera(0.1)" title="Hineinzoomen (+)">🔍+</button>`;
- h+=`<button class="cui-btn" style="padding:6px 10px;border-color:#4ade80;color:#4ade80" onclick="cycleGfxMode()" title="${I18N.T('game.dyn.cui.gfx')}">${gm==='ascii'?'⌨ ASCII':gm==='webgl3d'?'🌐 3D-GL':gm==='topdown'?'🗺 2D':'🖥 PIXEL'}</button>`;
- h+=`<button class="cui-btn" style="padding:6px 10px" onclick="showHelp()">❓</button>`;
-  const isMuted = (typeof SFX!=='undefined' && SFX.muted);
-  h+=`<button class="cui-btn" style="padding:6px 10px;border-color:${isMuted?'#ef4444':'#22c55e'};color:${isMuted?'#fca5a5':'#86efac'}" onclick="toggleCombatAudio()" title="${isMuted?'Ton einschalten':'Ton stumm'}">${isMuted?'🔇':'🔊'}</button>`;
-  h+=`<button class="cui-btn" style="padding:6px 10px;border-color:#f59e0b;color:#fde68a" onclick="showStrudelModal()" title="SGC-AMP / Musik-Workstation öffnen">📻 SGC-AMP</button>`;
  h+=`</div>`;
+
+ // 3. RIGHT: Prominent End-Turn + Gate Extraction + Clean 2-Line Tactical Ticker
  const g=gateReady();
  const gReady=g.at===g.total&&g.total>0;
- h+=`<div class="cui-right">
-  <div class="cui-gate">${C.mission&&C.mission.peaceful?`${I18N.T('game.dyn.cui.first_contact')} ${C.contactComplete?I18N.T('game.dyn.cui.contact_done'):I18N.T('game.dyn.cui.contact_todo')}`:C.mission&&C.mission.tutorial?I18N.T('game.dyn.cui.tutorial_goal'):`${I18N.T('game.dyn.cui.gate')} <b style="color:${gReady?'#4ade80':'#8a9ab0'}">${g.at}/${g.total}</b> ${gReady?I18N.T('game.dyn.cui.ready'):I18N.T('game.dyn.cui.at_gate')}${g.downed?` <span style="color:#ef4444">(🩹 ${g.downed})</span>`:''}`}</div>
-  ${gReady&&!(C.mission&&(C.mission.tutorial||C.mission.peaceful))?`<button class="cui-btn cui-btn-go" onclick="extract()">${I18N.T('game.dyn.cui.extract_btn')}</button>`:''}
-  ${!C.result&&!(C.mission&&C.mission.tutorial)?`<button class="cui-btn" style="background:#4a151b;border-color:#ef4444;color:#fca5a5;padding:4px 8px;font-size:11px" onclick="if(confirm(I18N.T('game.dyn.cui.retreat.confirm')))emergencyRetreat()">${I18N.T('game.dyn.cui.retreat')}</button>`:''}
-  <div class="cui-log">${C.log.slice(0,4).map(l=>`<div class="${/✔|💀|🌀/.test(l)?'ok':/⚠|⚡/.test(l)?'bad':''}">${l}</div>`).join('')}</div>
+ h+=`<div class="cui-right" style="min-width:230px">
+  <div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap">
+   ${C.phase==='player'&&!C.result?`<button class="cui-btn end-turn-btn" style="border-color:#f59e0b;color:#fef3c7;font-weight:bold;background:linear-gradient(180deg,#b45309,#92400e);padding:6px 12px" onclick="endPlayerPhase()" title="${I18N.T('game.dyn.cui.end_turn.title')}">⏭ RUNDE BEENDEN</button>`:''}
+   ${gReady&&!(C.mission&&(C.mission.tutorial||C.mission.peaceful))?`<button class="cui-btn cui-btn-go" onclick="extract()">${I18N.T('game.dyn.cui.extract_btn')}</button>`:''}
+   ${!C.result&&!(C.mission&&C.mission.tutorial)?`<button class="cui-btn" style="background:#4a151b;border-color:#ef4444;color:#fca5a5;padding:4px 7px;font-size:10.5px" onclick="if(confirm(I18N.T('game.dyn.cui.retreat.confirm')))emergencyRetreat()" title="Notfall-Rückzug">⏏</button>`:''}
+  </div>
+  <div class="cui-gate" style="font-size:11px">${C.mission&&C.mission.peaceful?`${I18N.T('game.dyn.cui.first_contact')} ${C.contactComplete?I18N.T('game.dyn.cui.contact_done'):I18N.T('game.dyn.cui.contact_todo')}`:`${I18N.T('game.dyn.cui.gate')} <b style="color:${gReady?'#4ade80':'#8a9ab0'}">${g.at}/${g.total}</b>`}</div>
+  <div class="cui-log" style="max-height:36px">${C.log.slice(0,2).map(l=>`<div class="${/✔|💀|🌀|📡|📦/.test(l)?'ok':/⚠|⚡|💥/.test(l)?'bad':''}">${l}</div>`).join('')}</div>
  </div>`;
  panel.innerHTML=h;
 }
@@ -3224,10 +3242,22 @@ function init(){
    if(matchesKey('nextUnit',e)||e.key==='Tab'||e.key==='n'||e.key==='N'){e.preventDefault();if(typeof cycleSGMember==='function')cycleSGMember(1);return;}
    if(matchesKey('zoomIn',e)||e.key==='+'){e.preventDefault();if(typeof zoomIsoCamera==='function')zoomIsoCamera(0.1);return;}
    if(matchesKey('zoomOut',e)||e.key==='-'){e.preventDefault();if(typeof zoomIsoCamera==='function')zoomIsoCamera(-0.1);return;}
-   if(matchesKey('overwatch',e)||e.key==='o'||e.key==='O'){
-    if(C.selected&&C.selected.ap>0&&!C.result&&typeof playerOverwatch==='function'){
+   if(matchesKey('overwatch',e)||e.key==='o'||e.key==='O'||e.key==='1'){
+    if(C.selected&&!C.selected.isMalp&&C.selected.ap>0&&!C.result&&typeof playerOverwatch==='function'){
      e.preventDefault();playerOverwatch(C.selected);return;
     }
+   }
+   if(e.key==='2'&&C.selected&&!C.selected.isMalp&&C.selected.special&&!C.selected.specialUsed&&C.selected.ap>0){
+    e.preventDefault();act(useSpecial(C.selected));renderCombatUI(true);return;
+   }
+   if((e.key==='s'||e.key==='S')&&C.selected&&C.selected.isMalp&&C.selected.ap>0&&typeof malpScanPulse==='function'){
+    e.preventDefault();const r=malpScanPulse(C.selected);if(typeof toast==='function')toast(r.msg);return;
+   }
+   if(e.key==='3'&&C.selected&&!C.selected.isMalp){
+    e.preventDefault();_combatBuildMenuOpen=!_combatBuildMenuOpen;renderCombatUI(true);return;
+   }
+   if(e.key==='4'&&C.selected&&C.selected.ap>0){
+    e.preventDefault();playerWait(C.selected);renderCombatUI(true);return;
    }
 
    const pans={ArrowLeft:[-2,0],a:[-2,0],A:[-2,0],ArrowRight:[2,0],d:[2,0],D:[2,0],

@@ -112,6 +112,7 @@ const files=[
   '../content/scenes.js',
   'engine.js',
   'iso.js',
+  'voxel-assets.js',
   'gl3d.js',
   'combat.js',
   'base.js',
@@ -1584,6 +1585,81 @@ for(const fn of loadFns){
   WINAMP.tab = 'modmidi';
   showStrudelModal();
   assert(els['modal'].innerHTML.includes('Switch Angel') && els['modal'].innerHTML.includes('Instrumente mischen'), 'v0.41: SGC-AMP MIDI/MOD & Shuffle Tab + Switch Angel Credits rendern sauber');
+}
+
+// 49. v0.42: 3D-WebGL Hex & Square Unified, Architectural Voxel Assets, Destructible Terrain, Fog of War, MALP Recon & XCOM UI
+{
+  newGame();
+  setGfxMode('webgl3d');
+
+  // 1. All 3D Voxel Architectural Asset Kits generate clean WebGL geometry
+  GL3D.beginBatch();
+  VOXEL_ASSETS.pushVikingLonghouse(GL3D, 0, 0, 0, false);
+  VOXEL_ASSETS.pushCastleTower(GL3D, 2, 0, 0, false, 1500);
+  VOXEL_ASSETS.pushSteppedPyramid(GL3D, 4, 0, 0, true, false, 1500);
+  VOXEL_ASSETS.pushShipInterior(GL3D, 6, 0, 0, 'hatak', false, 1500);
+  VOXEL_ASSETS.pushShipInterior(GL3D, 8, 0, 0, 'asgard', false, 1500);
+  VOXEL_ASSETS.pushCrashedWreck3D(GL3D, 10, 0, 0, 1500);
+  VOXEL_ASSETS.pushMalpRover3D(GL3D, 12, 0, 0, 1500);
+  VOXEL_ASSETS.pushDiscoveryPoi3D(GL3D, 14, 0, 0, 'ancient_terminal', 1500);
+  GL3D.pushHexPrism(0, -0.45, 2, 0.54, 0.4, '#4a6b3b', '#2f4724', 1.0);
+  assert(GL3D.verts.length > 5000, 'v0.42: VOXEL_ASSETS Kits (Wikingerhaus, Burg, Pyramide, Raumschiff, Wrack, MALP, Hex-Prisma) erzeugen Geometrie (' + (GL3D.verts.length / 10) + ' Vertices)');
+
+  // 2. Unified 3D-WebGL rendering in BOTH Hex (6-gon) and Square (4-gon) modes on Camelot / Nordic & Crash Site
+  const crashM = {
+    id: 'crash_test_v42', name: 'Absturzstelle: Todesgleiter (Camelot)', planet: 'camelot',
+    map: 'temple', theme: 'nordic', type: 'assault', crashSite: true,
+    enemies: { jaffa: 3 }, reward: { ore: 80, tech: 40 }
+  };
+  S.hexMode = true;
+  startCombat(crashM, [0, 1, 2]);
+  GL3D.renderCombat(els['combat-cv']);
+  assert(ISO.lastHitMap.length > 0 && ISO.lastHitMap[0].topPoly.length === 6, 'v0.42: WebGL 3D rendert echte 6-Eck Hex-Prismen wenn S.hexMode === true');
+
+  S.hexMode = false;
+  GL3D.renderCombat(els['combat-cv']);
+  assert(ISO.lastHitMap.length > 0 && ISO.lastHitMap[0].topPoly.length === 4, 'v0.42: WebGL 3D wechselt live auf 4-Eck Quadrat-Voxels wenn S.hexMode === false');
+  S.hexMode = true;
+
+  // 3. Controllable MALP-1 Recon Rover, 3-Tier Fog of War & Radar Scan Pulse
+  const malp = Object.values(C.units).find(u => u.isMalp && !u.dead);
+  assert(!!malp && malp.ap === 3 && malp.vision === 8, 'v0.42: Steuerbarer MALP-1 Aufklaerungs-Rover spawnt am Stargate (3 AP, Sicht 8)');
+  assert(C.fog && getFogState(C.gatePos.x, C.gatePos.y) === 2, 'v0.42: 3-Stufen Fog of War aktiv (Gate-Zone voll sichtbar = 2)');
+  const scanRes = malpScanPulse(malp);
+  assert(scanRes.ok && C.fx.some(f => f.type === 'scan'), 'v0.42: MALP-Radar-Scan sendet 3D-Radar-Impuls & deckt Nebel/PoIs auf');
+
+  // 4. Crash-Site 3D Wreck Core Loot Spawn
+  const wreckLoot = C.loot.find(l => l.poiKind === 'wreck_core');
+  assert(!!wreckLoot && wreckLoot.res.ore >= 100 && wreckLoot.rpBonus >= 30, 'v0.42: Absturzstellen-Mission spawnt 3D-Wrackkern mit fetter Bergungsbeute');
+  const prevRp = S.research.rp || 0;
+  collectCombatLoot(malp, wreckLoot);
+  assert(wreckLoot.collected && S.research.rp >= prevRp + 30, 'v0.42: MALP/SG-1 kann Wrackkern bergen & erhaelt Tech + Forschungs-RP');
+
+  // 5. Progressive Destructible Voxel Buildings & Cover (t=3 -> 2 -> 6 -> 0 + 3D Debris!)
+  let wallPos = null;
+  for (let y = 1; y < GH - 1 && !wallPos; y++) {
+    for (let x = 1; x < GW - 1; x++) {
+      if (C.map[idx(x, y)].t === 3) { wallPos = { x, y }; break; }
+    }
+  }
+  assert(!!wallPos, 'v0.42: Zerstoerbares Voxel-Gebaeude (t=3) auf Einsatzkarte gefunden');
+  damageVoxelTile(wallPos.x, wallPos.y, 60);
+  assert(C.map[idx(wallPos.x, wallPos.y)].t === 2 && C.debris.length > 0, 'v0.42: Gebaeude (t=3) bricht zu Ruinen-Deckung (t=2) zusammen + 3D-Truemmer');
+  damageVoxelTile(wallPos.x, wallPos.y, 40);
+  assert(C.map[idx(wallPos.x, wallPos.y)].t === 6, 'v0.42: Ruine (t=2) zerbroeselt zu niedriger Schutt-Deckung (t=6)');
+  damageVoxelTile(wallPos.x, wallPos.y, 30);
+  assert(C.map[idx(wallPos.x, wallPos.y)].t === 0 && C.map[idx(wallPos.x, wallPos.y)].crater, 'v0.42: Schutt (t=6) wird zu offenem Krater (t=0) weggesprengt');
+
+  // 6. Predictive XCOM Hover Forecast + Decluttered Tactical Command Bar
+  const hero = Object.values(C.units).find(u => u.side === 'player' && !u.isMalp);
+  const foe = Object.values(C.units).find(u => u.side === 'enemy' && !u.dead);
+  foe.scannedTurns = 2;
+  const pv = computeAttackPreview(hero, foe);
+  assert(pv && pv.hit >= 10 && pv.hit <= 95 && pv.scanned === true, 'v0.42: Predictive Shot Forecast liefert exakte Treffer-% & Scan-Bonus (' + pv.hit + '%, ' + pv.minDmg + '-' + pv.maxDmg + ' DMG)');
+  C.selected = malp;
+  renderCombatUI(true);
+  assert(els['combat-ui'].innerHTML.includes('MALP-Radar-Scan') && els['combat-ui'].innerHTML.includes('3D-Hex'), 'v0.42: Entschlackte XCOM-Kommandoleiste zeigt MALP-Scan, Squad-Chips & 3D-Hex Toggle');
+  C.active = false;
 }
 
 for(let i=0;i<5;i++){

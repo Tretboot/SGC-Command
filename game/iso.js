@@ -173,6 +173,18 @@ function _pointInDiamond(px,py,cx,cy,hw,hh){
   return (Math.abs(px-cx)/Math.max(1,hw)+Math.abs(py-cy)/Math.max(1,hh))<=1.05;
 }
 
+// Punkt-in-Polygon Test für präzises 3D-WebGL Picking (Quadrat 4-Eck & Hex 6-Eck!)
+function _pointInPoly(px,py,poly){
+  if(!poly||poly.length<3)return false;
+  let inside=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const xi=poly[i].x,yi=poly[i].y,xj=poly[j].x,yj=poly[j].y;
+    const intersect=((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/((yj-yi)||1e-9)+xi);
+    if(intersect)inside=!inside;
+  }
+  return inside;
+}
+
 // Bildschirmkoordinaten (mx, my) -> Welt-Tile {x, y}
 function isoScreenToTile(mx,my,W,H){
   if(getGfxMode()==='topdown'){
@@ -182,14 +194,15 @@ function isoScreenToTile(mx,my,W,H){
     return {x:Math.floor(wx/TILE)+C.cameraX,y:Math.floor(wy/TILE)+C.cameraY};
   }
   const tw=ISO.tileW*ISO.zoom,th=ISO.tileH*ISO.zoom,tz=ISO.zStep*ISO.zoom;
-  // 1. Prüfe zuerst Einheiten-Hitboxen und erhöhte Voxel-Top-Faces (Front-to-Back)
+  // 1. Prüfe zuerst Einheiten-Hitboxen und projizierte 3D-Polygone (Hex 6-Eck / Quadrat 4-Eck) / Iso-Rauten (Front-to-Back)
   if(ISO.lastHitMap&&ISO.lastHitMap.length){
     for(let i=ISO.lastHitMap.length-1;i>=0;i--){
       const h=ISO.lastHitMap[i];
       if(h.unitBox){
         if(mx>=h.ux0&&mx<=h.ux1&&my>=h.uy0&&my<=h.uy1)return {x:h.x,y:h.y};
       }
-      if(_pointInDiamond(mx,my,h.sx,h.sy,tw*0.5,th*0.5))return {x:h.x,y:h.y};
+      if(h.topPoly&&_pointInPoly(mx,my,h.topPoly))return {x:h.x,y:h.y};
+      if(h.sx!==undefined&&_pointInDiamond(mx,my,h.sx,h.sy,tw*0.5,th*0.5))return {x:h.x,y:h.y};
     }
   }
   // 2. Exakte analytische Rückprojektion auf die Grundebene (wz = 1.0)

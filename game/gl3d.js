@@ -352,6 +352,46 @@ const GL3D = {
     return true;
   },
 
+  // ---------- 3D Hex & Square Coordinate Mapping + 3D Hex Prism Primitive (v0.42) ----------
+  isHexGrid() {
+    return (typeof S === 'undefined' || !S) ? true : (S.hexMode !== false);
+  },
+  tileToWorld(x, y) {
+    if (this.isHexGrid()) {
+      const hexR = 0.56;
+      const hw = Math.sqrt(3) * hexR;
+      const rh = 1.5 * hexR;
+      return {
+        x: (x + ((y & 1) ? 0.5 : 0)) * hw - GW * hw * 0.5,
+        z: y * rh - GH * rh * 0.5,
+        hexR
+      };
+    }
+    return { x: x - GW * 0.5 + 0.48, z: y - GH * 0.5 + 0.48, hexR: 0.48 };
+  },
+  pushHexPrism(cx, y0, cz, radius, y1, topHex, sideHex, alpha = 1.0) {
+    const [tr, tg, tb] = this.hexToRgb(topHex);
+    const [sr, sg, sb] = this.hexToRgb(sideHex);
+    const topC = [cx, y1, cz];
+    for (let i = 0; i < 6; i++) {
+      const a0 = (i * 60 - 30) * Math.PI / 180;
+      const a1 = ((i + 1) * 60 - 30) * Math.PI / 180;
+      const c0 = Math.cos(a0), s0 = Math.sin(a0);
+      const c1 = Math.cos(a1), s1 = Math.sin(a1);
+      const t0 = [cx + c0 * radius, y1, cz + s0 * radius];
+      const t1 = [cx + c1 * radius, y1, cz + s1 * radius];
+      const b0 = [cx + c0 * radius, y0, cz + s0 * radius];
+      const b1 = [cx + c1 * radius, y0, cz + s1 * radius];
+      // Top cap triangle
+      this.pushTri(topC, t0, t1, 0, 1, 0, tr, tg, tb, alpha);
+      // Outward side face quad
+      const nm = (a0 + a1) * 0.5;
+      const nx = Math.cos(nm), nz = Math.sin(nm);
+      this.pushTri(b0, b1, t1, nx, 0.12, nz, sr, sg, sb, alpha);
+      this.pushTri(b0, t1, t0, nx, 0.12, nz, sr, sg, sb, alpha);
+    }
+  },
+
   // ---------- 3. 3D Stargate Procedural Mesh & Renderer ----------
   drawStargate3D(c, mvp, gx, gy, gz, radius, rotY, now, W, H) {
     const segs = 24, rIn = radius * 0.78, rOut = radius;
@@ -490,14 +530,15 @@ const GL3D = {
     const baseDist = 16.5 / zoom;
     const dist = inIntro ? (6.2 * (1 - introEase) + baseDist * introEase) : baseDist;
 
-    const centerTargetX = (C.cameraX + Math.min(VIEW_W, GW) * 0.5) - GW * 0.5;
-    const centerTargetZ = (C.cameraY + Math.min(VIEW_H, GH) * 0.5) - GH * 0.5;
-    const gateWorldX = C.gatePos ? (C.gatePos.x - GW * 0.5 + 0.48) : centerTargetX;
-    const gateWorldZ = C.gatePos ? (C.gatePos.y - GH * 0.5 + 0.48) : centerTargetZ;
+    const isHex = this.isHexGrid();
+    const centerW = this.tileToWorld(C.cameraX + Math.min(VIEW_W, GW) * 0.5, C.cameraY + Math.min(VIEW_H, GH) * 0.5);
+    const gateW = C.gatePos ? this.tileToWorld(C.gatePos.x, C.gatePos.y) : centerW;
+    const shakeX = (C.shake || 0) > 0 ? (Math.random() - 0.5) * C.shake * 0.045 : 0;
+    const shakeZ = (C.shake || 0) > 0 ? (Math.random() - 0.5) * C.shake * 0.045 : 0;
 
-    const camTargetX = inIntro ? (gateWorldX * (1 - introEase) + centerTargetX * introEase) : centerTargetX;
+    const camTargetX = (inIntro ? (gateW.x * (1 - introEase) + centerW.x * introEase) : centerW.x) + shakeX;
     const camTargetY = inIntro ? (1.15 * (1 - introEase) + 0.2 * introEase) : 0.2;
-    const camTargetZ = inIntro ? (gateWorldZ * (1 - introEase) + centerTargetZ * introEase) : centerTargetZ;
+    const camTargetZ = (inIntro ? (gateW.z * (1 - introEase) + centerW.z * introEase) : centerW.z) + shakeZ;
 
     const baseEyeY = Math.max(2.2, 11.5 / Math.sqrt(zoom) + (this.pitchOffset || 0));
     const eyeY = inIntro ? (3.8 * (1 - introEase) + baseEyeY * introEase) : baseEyeY;
@@ -521,24 +562,38 @@ const GL3D = {
 
     const moveSet = new Set((C.moveRange || []).map(p => p.x + ',' + p.y));
     const atkSet = new Set((C.atkRange || []).map(u => u.x + ',' + u.y));
+    const covSet = new Set((C.coverRange || []).map(p => p.x + ',' + p.y));
+    const hasVA = (typeof VOXEL_ASSETS !== 'undefined');
+    const isCamelot = C.mission && C.mission.planet === 'camelot';
 
     for (let y = 0; y < GH; y++) {
       for (let x = 0; x < GW; x++) {
         const cell = C.map[idx(x, y)];
         if (!cell) continue;
         const t = cell.t;
-        const wx0 = x - GW * 0.5, wz0 = y - GH * 0.5, wx1 = wx0 + 0.96, wz1 = wz0 + 0.96;
-        // v0.41 Terraced Voxel-Pixel Terrain Elevation
+        const fog = (typeof getFogState === 'function') ? getFogState(x, y) : 2;
+        const tw = this.tileToWorld(x, y);
+        const cx = tw.x, cz = tw.z;
+        const wx0 = cx - 0.48, wz0 = cz - 0.48, wx1 = cx + 0.48, wz1 = cz + 0.48;
+
+        // v0.41/0.42 Terraced Voxel-Pixel Terrain Elevation
         const vInfo = (typeof getVoxelInfo === 'function') ? getVoxelInfo(x, y) : { baseZ: 1.0 };
         const groundElev = (t === 4 || t === 7) ? 0.0 : Math.max(-0.22, (vInfo.baseZ - 1.0) * 0.85);
         let yTop = groundElev;
         let topCol = pal.groundTop[(x + y) % 2] || '#475569';
         let sideCol = pal.groundLeft || '#334155';
 
-        if (t === 2) { yTop = groundElev + 1.35; topCol = pal.wallTop; sideCol = pal.wallLeft; }
-        else if (t === 3) { yTop = groundElev + 1.65; topCol = pal.wallTop; sideCol = pal.wallRight || pal.wallLeft; }
-        else if (t === 1 || t === 6) { yTop = groundElev + 0.58; topCol = pal.coverTop; sideCol = pal.coverLeft; }
-        else if (t === 4 || t === 7) {
+        // Rich multi-part buildings sit ON groundElev (we render their custom 3D voxel kit instead of a flat slab!)
+        let useAssetKit = false;
+        if (t === 3 || t === 8) {
+          useAssetKit = hasVA;
+          yTop = useAssetKit ? groundElev : (groundElev + 1.65);
+          if (!useAssetKit) { topCol = pal.wallTop; sideCol = pal.wallRight || pal.wallLeft; }
+        } else if (t === 2) {
+          yTop = groundElev + 1.05; topCol = pal.wallTop; sideCol = pal.wallLeft;
+        } else if (t === 1 || t === 6) {
+          yTop = groundElev + 0.54; topCol = t === 6 ? '#78716c' : pal.coverTop; sideCol = t === 6 ? '#44403c' : pal.coverLeft;
+        } else if (t === 4 || t === 7) {
           yTop = -0.15 + Math.sin(now / 350 + x + y) * 0.06;
           if (pal.isLava) {
             topCol = ((x + y + Math.floor(now / 450)) % 2 === 0) ? '#fb923c' : '#ef4444';
@@ -546,149 +601,213 @@ const GL3D = {
           } else {
             topCol = pal.waterTop || '#0284c7'; sideCol = pal.waterSide || '#0369a1';
           }
-        }
-        else if (t === 5) { yTop = groundElev + 0.28; topCol = '#38bdf8'; sideCol = '#0284c7'; }
-        else if (t === 8) { yTop = groundElev + 1.45; topCol = '#b45309'; sideCol = '#78350f'; }
+        } else if (t === 5) { yTop = groundElev + 0.26; topCol = '#38bdf8'; sideCol = '#0284c7'; }
         else if (t === 9 || t === 10) { yTop = groundElev + 0.06; topCol = pal.roadTop || '#64748b'; sideCol = pal.groundLeft || '#475569'; }
-        else if (t === 11) { yTop = groundElev + 1.15; topCol = '#38bdf8'; sideCol = '#1e3a8a'; }
-        else if (t === 12) { yTop = groundElev + 0.92; topCol = '#eab308'; sideCol = '#78350f'; }
-        else if (t === 13) { yTop = groundElev + 1.3; topCol = '#64748b'; sideCol = '#334155'; }
+        else if (t === 11) { yTop = groundElev + 1.05; topCol = '#38bdf8'; sideCol = '#1e3a8a'; }
+        else if (t === 12) { yTop = groundElev + 0.85; topCol = '#eab308'; sideCol = '#78350f'; }
+        else if (t === 13) { yTop = groundElev + 1.22; topCol = '#64748b'; sideCol = '#334155'; }
+
+        if (cell.crater && t === 0) { topCol = '#292524'; sideCol = '#1c1917'; }
+
+        // 3-Tier Atmospheric Fog of War Shading
+        if (fog === 0) {
+          topCol = '#0b1220'; sideCol = '#060a12';
+        } else if (fog === 1) {
+          topCol = (t === 4 || t === 7) ? '#1e3a5f' : '#263244';
+          sideCol = '#18212f';
+        }
 
         if (atkSet.has(x + ',' + y)) topCol = '#ef4444';
         else if (moveSet.has(x + ',' + y)) topCol = '#38bdf8';
 
-        // Crisp Voxel-Pixel Block with stepped terrace foundation
-        this.pushBox(wx0, -0.45, wz0, wx1, yTop, wz1, topCol, sideCol, 0.97);
-        if (groundElev > 0.16 && t === 0) {
-          // Subtle voxel pixel-art grass/stone top bevel cap on raised hills
-          this.pushBox(wx0 + 0.06, yTop, wz0 + 0.06, wx1 - 0.06, yTop + 0.05, wz1 - 0.06, topCol, sideCol, 0.98);
+        // Push True 3D Hex Prism OR 3D Square Voxel Foundation!
+        if (isHex) {
+          this.pushHexPrism(cx, -0.45, cz, tw.hexR * 0.96, yTop, topCol, sideCol, 0.98);
+        } else {
+          this.pushBox(wx0, -0.45, wz0, wx1, yTop, wz1, topCol, sideCol, 0.97);
+          if (groundElev > 0.16 && t === 0 && fog > 0) {
+            this.pushBox(wx0 + 0.06, yTop, wz0 + 0.06, wx1 - 0.06, yTop + 0.05, wz1 - 0.06, topCol, sideCol, 0.98);
+          }
         }
 
-        // Biome-Specific 3D Architectural Crowns & Natural Landmarks (v0.40 Canon 3D Meshes)
-        const cx = (wx0 + wx1) * 0.5, cz = (wz0 + wz1) * 0.5;
-        if (t === 11) {
-          // Naquadah Generator glowing cylinder core
-          this.pushCylinder(cx, yTop, cz, 0.24, 0.18, 0.62, 8, '#bae6fd', '#0284c7', 0.96);
-        } else if (t === 12) {
-          // Auto-Turret / Tollan Ion Cannon barrel
-          const tCol = C.theme === 'tollan' ? '#67e8f9' : '#fde047';
-          const bCol = C.theme === 'tollan' ? '#0891b2' : '#a16207';
-          this.pushCylinder(cx, yTop, cz, 0.26, 0.16, 0.45, 8, tCol, bCol, 0.98);
-        } else if (t === 3) {
-          if (C.theme === 'desert' || C.theme === 'hatak') {
-            // Abydos Sandstone Pyramid / Ha'tak Golden Pyramid Peak
-            const capA = C.theme === 'hatak' ? '#eab308' : '#dfc48e';
-            const capB = C.theme === 'hatak' ? '#a16207' : '#a88952';
-            this.pushPyramid(cx, yTop, cz, 0.44, 0.85, capA, capB, 0.97);
-          } else if (C.theme === 'volcanic') {
-            // Obsidian Volcanic Basalt Spire with Glowing Ember Tip
-            this.pushPyramid(cx, yTop, cz, 0.42, 1.05, '#5c382c', '#2a1612', 0.98);
-          } else if (C.theme === 'tollan') {
-            // Sleek Crystalline Tollan Spire
-            this.pushCylinder(cx, yTop, cz, 0.32, 0.14, 1.05, 6, '#e0f2fe', '#cbd5e1', 0.96);
-          } else if (C.theme === 'ancient') {
-            // Stepped Ancient Dakara Ziggurat Crown
-            this.pushBox(wx0 + 0.14, yTop, wz0 + 0.14, wx1 - 0.14, yTop + 0.34, wz1 - 0.14, '#d4c398', '#8c7856', 0.97);
-            this.pushBox(wx0 + 0.28, yTop + 0.34, wz0 + 0.28, wx1 - 0.28, yTop + 0.62, wz1 - 0.28, '#fde68a', '#a48e66', 0.97);
-          } else if (C.theme === 'mystic') {
-            // Kheb Zen Monastery Pagoda Roof
-            this.pushPyramid(cx, yTop, cz, 0.48, 0.55, '#b4aa8e', '#5c6e58', 0.96);
-          } else {
-            this.pushBox(wx0 + 0.14, yTop, wz0 + 0.14, wx1 - 0.14, yTop + 0.24, wz1 - 0.14, sideCol, topCol, 0.95);
+        // Architectural 3D Voxel Asset Kit (Viking Longhouses, Castles, Pyramids, Ship Interiors, Landmarks)
+        if (fog > 0) {
+          if (useAssetKit) {
+            const isDamaged = !!cell.damaged || (cell.hp > 0 && cell.hp < 24);
+            if (C.theme === 'nordic') {
+              if (isCamelot || ((x + y) % 3 === 0)) VOXEL_ASSETS.pushCastleTower(this, cx, yTop, cz, isDamaged, now);
+              else VOXEL_ASSETS.pushVikingLonghouse(this, cx, yTop, cz, isDamaged);
+            } else if (C.theme === 'desert') {
+              VOXEL_ASSETS.pushSteppedPyramid(this, cx, yTop, cz, false, isDamaged, now);
+            } else if (C.theme === 'hatak' || C.theme === 'asgard' || C.theme === 'sgc') {
+              VOXEL_ASSETS.pushShipInterior(this, cx, yTop, cz, C.theme, isDamaged, now);
+            } else if (C.theme === 'volcanic') {
+              this.pushBox(cx - 0.42, yTop, cz - 0.42, cx + 0.42, yTop + 1.15, cz + 0.42, '#4a332d', '#2a1612', 0.98);
+              this.pushPyramid(cx, yTop + 1.15, cz, 0.42, 0.95, '#7c4a34', '#2a1612', 0.98);
+            } else {
+              VOXEL_ASSETS.pushBiomeLandmark(this, cx, yTop, cz, C.theme, isDamaged, now);
+            }
+          } else if (t === 11) {
+            this.pushCylinder(cx, yTop, cz, 0.24, 0.18, 0.62, 8, '#bae6fd', '#0284c7', 0.96);
+          } else if (t === 12) {
+            const tCol = C.theme === 'tollan' ? '#67e8f9' : '#fde047';
+            const bCol = C.theme === 'tollan' ? '#0891b2' : '#a16207';
+            this.pushCylinder(cx, yTop, cz, 0.26, 0.16, 0.45, 8, tCol, bCol, 0.98);
+          } else if (t === 2) {
+            if (C.theme === 'jungle' || C.theme === 'nordic' || C.theme === 'mystic') {
+              const leafA = C.theme === 'nordic' ? '#1e4d3b' : C.theme === 'mystic' ? '#1f7a68' : '#2d6a36';
+              const leafB = C.theme === 'nordic' ? '#143328' : C.theme === 'mystic' ? '#145347' : '#1d4724';
+              this.pushCylinder(cx, yTop, cz, 0.12, 0.09, 0.36, 6, '#5c4033', '#4a3225', 0.98);
+              this.pushPyramid(cx, yTop + 0.32, cz, 0.44, 0.95, leafA, leafB, 0.97);
+            } else if (C.theme === 'desert' || C.theme === 'ancient') {
+              this.pushCylinder(cx, yTop, cz, 0.24, 0.16, 0.52, 4, '#dfc48e', '#9a7640', 0.97);
+              this.pushPyramid(cx, yTop + 0.52, cz, 0.16, 0.28, '#fde68a', '#b58b4c', 0.98);
+            } else if (C.theme === 'volcanic') {
+              this.pushPyramid(cx, yTop, cz, 0.36, 0.65, '#452822', '#241b1a', 0.98);
+            }
+          } else if (t === 1 && (C.theme === 'jungle' || C.theme === 'nordic' || C.theme === 'mystic')) {
+            this.pushPyramid(cx, yTop, cz, 0.30, 0.42, pal.coverTop, pal.coverLeft, 0.95);
           }
-        } else if (t === 2) {
-          if (C.theme === 'jungle' || C.theme === 'nordic' || C.theme === 'mystic') {
-            // Tall 3D Conical Pine / Jungle / Bamboo Tree!
-            const leafA = C.theme === 'nordic' ? '#1e4d3b' : C.theme === 'mystic' ? '#1f7a68' : '#2d6a36';
-            const leafB = C.theme === 'nordic' ? '#143328' : C.theme === 'mystic' ? '#145347' : '#1d4724';
-            this.pushCylinder(cx, yTop, cz, 0.12, 0.09, 0.36, 6, '#5c4033', '#4a3225', 0.98);
-            this.pushPyramid(cx, yTop + 0.32, cz, 0.44, 0.95, leafA, leafB, 0.97);
-          } else if (C.theme === 'desert' || C.theme === 'ancient') {
-            // Carved Sandstone / Ancient Obelisk
-            this.pushCylinder(cx, yTop, cz, 0.24, 0.16, 0.52, 4, '#dfc48e', '#9a7640', 0.97);
-            this.pushPyramid(cx, yTop + 0.52, cz, 0.16, 0.28, '#fde68a', '#b58b4c', 0.98);
-          } else if (C.theme === 'volcanic') {
-            // Jagged Obsidian Ridge
-            this.pushPyramid(cx, yTop, cz, 0.36, 0.65, '#452822', '#241b1a', 0.98);
-          } else {
-            this.pushBox(wx0 + 0.14, yTop, wz0 + 0.14, wx1 - 0.14, yTop + 0.22, wz1 - 0.14, sideCol, topCol, 0.95);
-          }
-        } else if (t === 1 && (C.theme === 'jungle' || C.theme === 'nordic' || C.theme === 'mystic')) {
-          // Smaller 3D Bush / Sapling Cover
-          this.pushPyramid(cx, yTop, cz, 0.30, 0.42, pal.coverTop, pal.coverLeft, 0.95);
         }
 
-        // Project top face for 2D wireframe overlay, software fallback & exact mouse picking
-        const p0 = this.project(wx0, yTop, wz0, mvp, W, H);
-        const p1 = this.project(wx1, yTop, wz0, mvp, W, H);
-        const p2 = this.project(wx1, yTop, wz1, mvp, W, H);
-        const p3 = this.project(wx0, yTop, wz1, mvp, W, H);
-        if (p0 && p1 && p2 && p3) {
-          const avgW = (p0.w + p1.w + p2.w + p3.w) * 0.25;
-          const poly = [p0, p1, p2, p3];
+        // Project top polygon (6-gon Hex OR 4-gon Square) for exact picking & wireframe overlay
+        let poly = [];
+        if (isHex) {
+          for (let hi = 0; hi < 6; hi++) {
+            const ang = (hi * 60 - 30) * Math.PI / 180;
+            const hp = this.project(cx + Math.cos(ang) * tw.hexR * 0.96, yTop, cz + Math.sin(ang) * tw.hexR * 0.96, mvp, W, H);
+            if (hp) poly.push(hp);
+          }
+        } else {
+          const p0 = this.project(wx0, yTop, wz0, mvp, W, H);
+          const p1 = this.project(wx1, yTop, wz0, mvp, W, H);
+          const p2 = this.project(wx1, yTop, wz1, mvp, W, H);
+          const p3 = this.project(wx0, yTop, wz1, mvp, W, H);
+          if (p0 && p1 && p2 && p3) poly = [p0, p1, p2, p3];
+        }
+        if (poly.length >= 4) {
+          const avgW = poly.reduce((s, p) => s + p.w, 0) / poly.length;
           hitList.push({ x, y, topPoly: poly, prismPoly: poly, w: avgW });
-          tileDrawList.push({ x, y, t, yTop, topCol, sideCol, poly, w: avgW, wx: (wx0 + wx1) * 0.5, wz: (wz0 + wz1) * 0.5 });
+          tileDrawList.push({ x, y, t, yTop, topCol, sideCol, poly, w: avgW, wx: cx, wz: cz, fog });
         }
       }
     }
 
-    // Include true 3D Extruded Stargate + DHD + Kawoosh in the GPU WebGL batch!
+    // 3D Extruded Stargate + DHD + Kawoosh in GPU batch
     if (C.gatePos) {
-      const gx = C.gatePos.x - GW * 0.5 + 0.48, gz = C.gatePos.y - GH * 0.5 + 0.48;
-      this.pushStargateMesh(gx, 1.48, gz, 1.25, 0.3, now, inIntro ? introEase : 1.0);
+      const gw = this.tileToWorld(C.gatePos.x, C.gatePos.y);
+      this.pushStargateMesh(gw.x, 1.48, gw.z, 1.25, 0.3, now, inIntro ? introEase : 1.0);
     }
 
-    // Sort back-to-front for painter's pass & front-to-back for hit-testing
+    // 3D Discovery PoIs & Smoking Crashed Goa'uld Wrecks (C.loot) in GPU batch!
+    if (hasVA && Array.isArray(C.loot)) {
+      for (const l of C.loot) {
+        if (l.collected) continue;
+        const lf = (typeof getFogState === 'function') ? getFogState(l.x, l.y) : 2;
+        if (lf === 0 && !l.discovered) continue;
+        const lw = this.tileToWorld(l.x, l.y);
+        const lv = (typeof getVoxelInfo === 'function') ? getVoxelInfo(l.x, l.y) : { baseZ: 1.0 };
+        const ly = Math.max(0, (lv.baseZ - 1.0) * 0.85);
+        VOXEL_ASSETS.pushDiscoveryPoi3D(this, lw.x, ly, lw.z, l.poiKind || 'crate', now);
+      }
+    }
+
+    // 3D Voxel MALP Recon Rover in GPU batch!
+    if (hasVA) {
+      for (const u of Object.values(C.units || {})) {
+        if (u.dead || !u.isMalp) continue;
+        const animT = u._animFrom && u._animT0 ? Math.min(1, (now - u._animT0) / 240) : 1;
+        const ease = 1 - Math.pow(1 - animT, 3);
+        const ux = animT < 1 ? (u._animFrom.x + (u.x - u._animFrom.x) * ease) : u.x;
+        const uy = animT < 1 ? (u._animFrom.y + (u.y - u._animFrom.y) * ease) : u.y;
+        const mw = this.tileToWorld(ux, uy);
+        const mv = (typeof getVoxelInfo === 'function') ? getVoxelInfo(u.x, u.y) : { baseZ: 1.0 };
+        VOXEL_ASSETS.pushMalpRover3D(this, mw.x, Math.max(0, (mv.baseZ - 1.0) * 0.85), mw.z, now);
+      }
+    }
+
+    // 3D Flying Destructible Voxel Debris Particles!
+    if (Array.isArray(C.debris)) {
+      for (const d of C.debris) {
+        const dw = this.tileToWorld(d.x - 0.5, d.z - 0.5);
+        const hs = d.size || 0.09;
+        this.pushBox(dw.x - hs, d.y - hs, dw.z - hs, dw.x + hs, d.y + hs, dw.z + hs, d.color, '#1e293b', Math.min(1, d.life));
+      }
+    }
+
     tileDrawList.sort((a, b) => b.w - a.w);
-    hitList.sort((a, b) => b.w - a.w); // ISO.lastHitMap expects back-to-front because screenToTileIso iterates backwards!
+    hitList.sort((a, b) => b.w - a.w);
     if (typeof ISO !== 'undefined') ISO.lastHitMap = hitList;
 
     const usedGL = this.flushWebGL(c, mvp, now, W, H, fogHex, fogDens);
 
-    // Software 3D fallback (if headless or no WebGL) + crisp 3D tactical grid edges
+    // Software fallback + crisp 3D tactical grid edges (Hex 6-gon OR Square 4-gon)
     for (const td of tileDrawList) {
-      const [p0, p1, p2, p3] = td.poly;
+      const poly = td.poly;
       if (!usedGL) {
-        if (td.yTop > 0.05) {
-          const b0 = this.project(td.wx - 0.48, -0.3, td.wz - 0.48, mvp, W, H);
-          const b1 = this.project(td.wx + 0.48, -0.3, td.wz - 0.48, mvp, W, H);
-          const b2 = this.project(td.wx + 0.48, -0.3, td.wz + 0.48, mvp, W, H);
-          const b3 = this.project(td.wx - 0.48, -0.3, td.wz + 0.48, mvp, W, H);
-          if (b0 && b1 && b2 && b3) {
-            c.fillStyle = td.sideCol;
-            c.beginPath();
-            c.moveTo(p0.x, p0.y); c.lineTo(p1.x, p1.y); c.lineTo(p2.x, p2.y); c.lineTo(p3.x, p3.y);
-            c.lineTo(b3.x, b3.y); c.lineTo(b2.x, b2.y); c.lineTo(b1.x, b1.y); c.lineTo(b0.x, b0.y);
-            c.closePath(); c.fill();
-          }
-        }
         c.fillStyle = td.topCol;
         c.beginPath();
-        c.moveTo(p0.x, p0.y); c.lineTo(p1.x, p1.y); c.lineTo(p2.x, p2.y); c.lineTo(p3.x, p3.y);
+        c.moveTo(poly[0].x, poly[0].y);
+        for (let pi = 1; pi < poly.length; pi++) c.lineTo(poly[pi].x, poly[pi].y);
         c.closePath(); c.fill();
       }
-      // Subtle Holographic Tactical Grid Wireframe
       const isHover = C.hover && C.hover.x === td.x && C.hover.y === td.y;
-      c.strokeStyle = isHover ? '#fde047' : moveSet.has(td.x + ',' + td.y) ? 'rgba(125,211,252,0.85)' : 'rgba(148,163,184,0.22)';
-      c.lineWidth = isHover ? 2.2 : 0.8;
+      const isDestrHover = isHover && covSet.has(td.x + ',' + td.y);
+      c.strokeStyle = isDestrHover ? '#fb923c' : isHover ? '#fde047' : moveSet.has(td.x + ',' + td.y) ? 'rgba(125,211,252,0.85)' : td.fog === 0 ? 'rgba(30,41,59,0.28)' : 'rgba(148,163,184,0.22)';
+      c.lineWidth = isHover ? 2.4 : 0.85;
       c.beginPath();
-      c.moveTo(p0.x, p0.y); c.lineTo(p1.x, p1.y); c.lineTo(p2.x, p2.y); c.lineTo(p3.x, p3.y);
+      c.moveTo(poly[0].x, poly[0].y);
+      for (let pi = 1; pi < poly.length; pi++) c.lineTo(poly[pi].x, poly[pi].y);
       c.closePath(); c.stroke();
     }
 
-    // 3D Standing Stargate overlay (software fallback if WebGL unavailable)
     if (C.gatePos && !usedGL) {
-      const gx = C.gatePos.x - GW * 0.5 + 0.48, gz = C.gatePos.y - GH * 0.5 + 0.48;
-      this.drawStargate3D(c, mvp, gx, 1.35, gz, 1.25, 0.3, now, W, H);
+      const gw = this.tileToWorld(C.gatePos.x, C.gatePos.y);
+      this.drawStargate3D(c, mvp, gw.x, 1.35, gw.z, 1.25, 0.3, now, W, H);
     }
 
-    // 3D Units & Tactical Projections (sorted back-to-front by camera depth, elevated to voxel terrace height!)
-    const unitList = Object.values(C.units || {}).filter(u => !u.dead).map(u => {
-      const wx = u.x - GW * 0.5 + 0.48, wz = u.y - GH * 0.5 + 0.48;
+    // Glowing PoI World-Space Labels for Discovered Loot / Crashed Wrecks
+    if (Array.isArray(C.loot)) {
+      for (const l of C.loot) {
+        if (l.collected) continue;
+        const lf = (typeof getFogState === 'function') ? getFogState(l.x, l.y) : 2;
+        if (lf === 0 && !l.discovered) continue;
+        const lw = this.tileToWorld(l.x, l.y);
+        const lp = this.project(lw.x, 1.25, lw.z, mvp, W, H);
+        if (lp) {
+          c.save();
+          const lbl = l.poiKind === 'wreck_core' ? '💥 WRACK-KERN (BERGEN)' : l.poiKind === 'ancient_terminal' ? '💎 ANTIKER-DATEN' : l.poiKind === 'naquadah_vein' ? '⛏ NAQUADAH' : '📦 BEUTE';
+          c.font = 'bold 10px monospace'; c.textAlign = 'center';
+          const tw2 = Math.max(70, c.measureText(lbl).width + 12);
+          c.fillStyle = 'rgba(8, 14, 24, 0.88)';
+          c.fillRect(lp.x - tw2 * 0.5, lp.y - 12, tw2, 16);
+          c.strokeStyle = l.poiKind === 'wreck_core' ? '#fb923c' : '#fbbf24'; c.lineWidth = 1;
+          c.strokeRect(lp.x - tw2 * 0.5, lp.y - 12, tw2, 16);
+          c.fillStyle = l.poiKind === 'wreck_core' ? '#fed7aa' : '#fde68a';
+          c.fillText(lbl, lp.x, lp.y);
+          c.restore();
+        }
+      }
+    }
+
+    // 3D Units & Smooth Movement Interpolation (respects 3-Tier Fog of War & MALP Scan!)
+    const unitList = Object.values(C.units || {}).filter(u => {
+      if (u.dead) return false;
+      if (u.side === 'enemy') {
+        const uf = (typeof getFogState === 'function') ? getFogState(u.x, u.y) : 2;
+        if (uf < 2 && !(u.scannedTurns > 0)) return false;
+      }
+      return true;
+    }).map(u => {
+      const animT = u._animFrom && u._animT0 ? Math.min(1, (now - u._animT0) / 240) : 1;
+      const ease = 1 - Math.pow(1 - animT, 3);
+      const ux = animT < 1 ? (u._animFrom.x + (u.x - u._animFrom.x) * ease) : u.x;
+      const uy = animT < 1 ? (u._animFrom.y + (u.y - u._animFrom.y) * ease) : u.y;
+      const uw = this.tileToWorld(ux, uy);
       const vInf = (typeof getVoxelInfo === 'function') ? getVoxelInfo(u.x, u.y) : { baseZ: 1.0 };
       const uElev = Math.max(0, (vInf.baseZ - 1.0) * 0.85);
-      const pr = this.project(wx, uElev + 0.12, wz, mvp, W, H);
-      return { u, wx, wz, uElev, pr };
+      const pr = this.project(uw.x, uElev + 0.12, uw.z, mvp, W, H);
+      return { u, wx: uw.x, wz: uw.z, uElev, pr };
     }).filter(item => item.pr !== null).sort((a, b) => b.pr.w - a.pr.w);
 
     for (const { u, wx, wz, uElev, pr } of unitList) {
@@ -697,17 +816,19 @@ const GL3D = {
 
       // Voxel-Pixel Contact Shadow & Tactical Selection Ring
       c.fillStyle = 'rgba(2, 6, 14, 0.52)';
-      c.beginPath();
-      c.ellipse(pr.x, pr.y + 2 * sc, 13 * sc, 6.2 * sc, 0, 0, Math.PI * 2);
-      c.fill();
+      c.beginPath(); c.ellipse(pr.x, pr.y + 2 * sc, 13 * sc, 6.2 * sc, 0, 0, Math.PI * 2); c.fill();
       c.fillStyle = u.side === 'player' ? 'rgba(56,189,248,0.32)' : u.side === 'neutral' ? 'rgba(250,204,21,0.32)' : 'rgba(239,68,68,0.32)';
-      c.strokeStyle = C.selected === u ? '#fde047' : (u.side === 'player' ? '#38bdf8' : '#ef4444');
-      c.lineWidth = C.selected === u ? 2.6 : 1.3;
-      c.beginPath();
-      c.ellipse(pr.x, pr.y, 12 * sc, 5.6 * sc, 0, 0, Math.PI * 2);
-      c.fill(); c.stroke();
+      c.strokeStyle = C.selected === u ? '#fde047' : u.scannedTurns > 0 ? '#38bdf8' : (u.side === 'player' ? '#38bdf8' : '#ef4444');
+      c.lineWidth = C.selected === u ? 2.6 : 1.4;
+      c.beginPath(); c.ellipse(pr.x, pr.y, 12 * sc, 5.6 * sc, 0, 0, Math.PI * 2); c.fill(); c.stroke();
 
-      if (u.side === 'player') {
+      if (u.isMalp) {
+        // 3D Voxel MALP rendered in GPU batch (software fallback marker if WebGL unavailable)
+        if (!usedGL) {
+          c.fillStyle = '#4d7c0f'; c.fillRect(pr.x - 10 * sc, pr.y - 12 * sc, 20 * sc, 11 * sc);
+          c.fillStyle = '#38bdf8'; c.fillRect(pr.x - 4 * sc, pr.y - 20 * sc, 8 * sc, 6 * sc);
+        }
+      } else if (u.side === 'player') {
         const m = S.roster[u.charId];
         if (m && typeof drawSoldier === 'function') drawSoldier(c, pr.x, pr.y, 0.78 * sc, m, now / 140 + u.id, u.downed ? 0.45 : 1);
       } else if (u.side === 'neutral' && typeof drawCivilian === 'function') {
@@ -716,78 +837,160 @@ const GL3D = {
         drawEnemyBody(c, pr.x, pr.y, 0.78 * sc, u.type, u.downed ? 0.45 : 1);
       }
 
-      // 3D Floating Billboard HP Bar & Name Tag
-      const bw = 30 * sc, bh = 4 * sc, bx = headPr.x - bw * 0.5, by = headPr.y - 10 * sc;
-      c.fillStyle = 'rgba(6, 10, 16, 0.88)';
-      c.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+      // World-Space HP Bar + Cover Shield Icon + Scanned Badge
+      const bw = 32 * sc, bh = 4 * sc, bx = headPr.x - bw * 0.5, by = headPr.y - 10 * sc;
+      c.fillStyle = 'rgba(6, 10, 16, 0.88)'; c.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
       c.fillStyle = u.side === 'player' ? (u.hp > u.maxHp * 0.3 ? '#4ade80' : '#ef4444') : '#ef4444';
       c.fillRect(bx, by, bw * Math.max(0, u.hp / (u.maxHp || 1)), bh);
+      if (u.scannedTurns > 0) {
+        c.fillStyle = '#38bdf8'; c.font = 'bold 9px monospace'; c.textAlign = 'center';
+        c.fillText('📡 +15%', headPr.x, by - 4);
+      }
       if (typeof drawUnitLabel === 'function') {
-        drawUnitLabel(c, u.name, pr.x, pr.y + 8 * sc, u.side === 'player' ? '#bae6fd' : '#fca5a5', u.overwatch);
+        drawUnitLabel(c, u.name, pr.x, pr.y + 8 * sc, u.isMalp ? '#86efac' : u.side === 'player' ? '#bae6fd' : '#fca5a5', u.overwatch);
       }
     }
 
-    // 3D Canon Weapon Beams, Zat Arcs, Disruptor Waves & C4 Shockwaves
+    // XCOM 2 / Into-the-Breach Predictive Hover Overlays (Path, Cover Shield, Shot Forecast, Destructible Wall!)
+    if (C.hover && C.selected && C.phase === 'player' && !C.result && inB(C.hover.x, C.hover.y)) {
+      const hx = C.hover.x, hy = C.hover.y;
+      const hu = unitAt(hx, hy);
+      const sw = this.tileToWorld(C.selected.x, C.selected.y);
+      const hw = this.tileToWorld(hx, hy);
+
+      if (hu && hu.side === 'enemy' && atkSet.has(hx + ',' + hy) && typeof computeAttackPreview === 'function') {
+        const pv = computeAttackPreview(C.selected, hu);
+        const sp = this.project(sw.x, 0.9, sw.z, mvp, W, H);
+        const ep = this.project(hw.x, 1.0, hw.z, mvp, W, H);
+        if (sp && ep && pv) {
+          c.save();
+          c.strokeStyle = pv.hit >= 70 ? '#4ade80' : pv.hit >= 45 ? '#fbbf24' : '#ef4444';
+          c.lineWidth = 2.4; c.setLineDash([6, 4]);
+          c.beginPath(); c.moveTo(sp.x, sp.y); c.lineTo(ep.x, ep.y); c.stroke();
+          c.setLineDash([]);
+          // Floating Tactical Shot Forecast Card
+          const fx = Math.max(12, Math.min(W - 210, ep.x - 95));
+          const fy = Math.max(42, ep.y - 62);
+          c.fillStyle = 'rgba(6, 12, 22, 0.94)'; c.fillRect(fx, fy, 196, 44);
+          c.strokeStyle = pv.hit >= 70 ? '#4ade80' : pv.hit >= 45 ? '#fbbf24' : '#ef4444';
+          c.lineWidth = 1.6; c.strokeRect(fx, fy, 196, 44);
+          c.fillStyle = pv.hit >= 70 ? '#4ade80' : pv.hit >= 45 ? '#fde047' : '#fca5a5';
+          c.font = 'bold 12px monospace'; c.textAlign = 'left';
+          c.fillText(`🎯 ${pv.hit}% · ${pv.minDmg}–${pv.maxDmg} DMG`, fx + 8, fy + 17);
+          const mods = [];
+          if (pv.flanked) mods.push('FLANKIERT +15%');
+          if (pv.scanned) mods.push('📡 +15%');
+          if (pv.zatKill) mods.push('⚡ 2. ZAT TÖDLICH!');
+          if (pv.coverPen) mods.push(`DECKUNG −${pv.coverPen}%`);
+          c.fillStyle = '#93c5fd'; c.font = 'bold 9.5px monospace';
+          c.fillText(mods.length ? mods.join(' · ') : 'KLARE SCHUSSLINIE · KLICK=FEUER', fx + 8, fy + 34);
+          c.restore();
+        }
+      } else if (moveSet.has(hx + ',' + hy) && typeof computeMovePath === 'function') {
+        const path = computeMovePath(C.selected, hx, hy);
+        if (path.length >= 2) {
+          c.save();
+          c.strokeStyle = '#38bdf8'; c.lineWidth = 3; c.setLineDash([7, 4]);
+          c.beginPath();
+          path.forEach((pt, idx2) => {
+            const pw2 = this.tileToWorld(pt.x, pt.y);
+            const pr2 = this.project(pw2.x, 0.3, pw2.z, mvp, W, H);
+            if (pr2) { if (idx2 === 0) c.moveTo(pr2.x, pr2.y); else c.lineTo(pr2.x, pr2.y); }
+          });
+          c.stroke(); c.setLineDash([]);
+          const destP = this.project(hw.x, 0.9, hw.z, mvp, W, H);
+          if (destP && typeof coverRating === 'function') {
+            const cr = coverRating({ x: hx, y: hy });
+            const txt = cr === 2 ? '🛡🛡 VOLLE DECKUNG (+40%)' : cr === 1 ? '🛡 HALBE DECKUNG (+20%)' : '⚠ OFFENES FELD';
+            const col = cr === 2 ? '#4ade80' : cr === 1 ? '#fbbf24' : '#f87171';
+            c.fillStyle = 'rgba(6,12,22,0.92)'; c.fillRect(destP.x - 84, destP.y - 26, 168, 20);
+            c.strokeStyle = col; c.lineWidth = 1.2; c.strokeRect(destP.x - 84, destP.y - 26, 168, 20);
+            c.fillStyle = col; c.font = 'bold 10px monospace'; c.textAlign = 'center';
+            c.fillText(txt, destP.x, destP.y - 12);
+          }
+          c.restore();
+        }
+      } else if (covSet.has(hx + ',' + hy)) {
+        const tile = C.map[idx(hx, hy)];
+        const dp = this.project(hw.x, 1.5, hw.z, mvp, W, H);
+        if (dp && tile) {
+          const hpVal = tile.hp || (tile.t === 3 ? 48 : tile.t === 2 ? 30 : 16);
+          c.save();
+          c.fillStyle = 'rgba(6,12,22,0.92)'; c.fillRect(dp.x - 94, dp.y - 24, 188, 22);
+          c.strokeStyle = '#fb923c'; c.lineWidth = 1.3; c.strokeRect(dp.x - 94, dp.y - 24, 188, 22);
+          c.fillStyle = '#fed7aa'; c.font = 'bold 10px monospace'; c.textAlign = 'center';
+          c.fillText(`💥 ZERSTÖRBAR (${hpVal} HP) · KLICK`, dp.x, dp.y - 9);
+          c.restore();
+        }
+      }
+    }
+
+    // 3D Canon Weapon Beams, Zat Arcs, Disruptor Waves, C4 Shockwaves, MALP Radar Rings & Floating Popups
     for (const f of (C.fx || [])) {
-      const age = (now - f.t0) / 700;
+      const dur = f.type === 'scan' ? 1100 : 850;
+      const age = (now - f.t0) / dur;
       if (age < 0 || age > 1) continue;
       if (f.type === 'trace') {
-        const p0 = this.project(f.x0 - GW * 0.5 + 0.48, 0.65, f.y0 - GH * 0.5 + 0.48, mvp, W, H);
-        const p1 = this.project(f.x1 - GW * 0.5 + 0.48, 0.65, f.y1 - GH * 0.5 + 0.48, mvp, W, H);
+        const w0 = this.tileToWorld(f.x0, f.y0), w1 = this.tileToWorld(f.x1, f.y1);
+        const p0 = this.project(w0.x, 0.7, w0.z, mvp, W, H);
+        const p1 = this.project(w1.x, 0.7, w1.z, mvp, W, H);
         if (p0 && p1) {
           c.save();
           if (f.weapon === 'zat') {
-            // Jagged cyan Zat'nik'tel electric lightning arc
-            c.strokeStyle = `rgba(56, 189, 248, ${1 - age})`;
-            c.lineWidth = 3.0;
+            c.strokeStyle = `rgba(56, 189, 248, ${1 - age})`; c.lineWidth = 3.0;
             c.beginPath(); c.moveTo(p0.x, p0.y);
             for (let s = 1; s <= 5; s++) {
-              const t = s / 6;
-              const jx = Math.sin(now * 0.08 + s * 3.1) * 9;
-              const jy = Math.cos(now * 0.09 + s * 2.3) * 7;
-              c.lineTo(p0.x + (p1.x - p0.x) * t + jx, p0.y + (p1.y - p0.y) * t + jy);
+              const t2 = s / 6;
+              c.lineTo(p0.x + (p1.x - p0.x) * t2 + Math.sin(now * 0.08 + s * 3.1) * 9, p0.y + (p1.y - p0.y) * t2 + Math.cos(now * 0.09 + s * 2.3) * 7);
             }
             c.lineTo(p1.x, p1.y); c.stroke();
           } else if (f.weapon === 'staff' || f.weapon === 'staffLong') {
-            // Blazing orange Ma'Tok staff plasma bolt
-            c.strokeStyle = `rgba(249, 115, 22, ${1 - age})`;
-            c.lineWidth = 4.5;
+            c.strokeStyle = `rgba(249, 115, 22, ${1 - age})`; c.lineWidth = 4.5;
             c.beginPath(); c.moveTo(p0.x, p0.y); c.lineTo(p1.x, p1.y); c.stroke();
-            c.strokeStyle = `rgba(254, 240, 138, ${1 - age})`;
-            c.lineWidth = 1.6;
+            c.strokeStyle = `rgba(254, 240, 138, ${1 - age})`; c.lineWidth = 1.6;
             c.beginPath(); c.moveTo(p0.x, p0.y); c.lineTo(p1.x, p1.y); c.stroke();
           } else if (f.weapon === 'kullDisruptor' || f.weapon === 'asgardPulse' || f.weapon === 'karaKesh') {
-            // Expanding violet/gold disruptor energy wave
             const col = f.weapon === 'karaKesh' ? `rgba(250, 204, 21, ${1 - age})` : `rgba(192, 132, 252, ${1 - age})`;
-            c.strokeStyle = col;
-            c.lineWidth = 3.2;
+            c.strokeStyle = col; c.lineWidth = 3.2;
             c.beginPath(); c.moveTo(p0.x, p0.y); c.lineTo(p1.x, p1.y); c.stroke();
             c.beginPath(); c.arc(p1.x, p1.y, 8 + age * 26, 0, Math.PI * 2); c.stroke();
           } else {
-            c.strokeStyle = `rgba(250, 204, 21, ${1 - age})`;
-            c.lineWidth = 2.5;
+            c.strokeStyle = `rgba(250, 204, 21, ${1 - age})`; c.lineWidth = 2.5;
             c.beginPath(); c.moveTo(p0.x, p0.y); c.lineTo(p1.x, p1.y); c.stroke();
           }
           c.restore();
         }
       } else if (f.type === 'blast') {
-        const p = this.project(f.x - GW * 0.5 + 0.48, 0.5, f.y - GH * 0.5 + 0.48, mvp, W, H);
+        const wb = this.tileToWorld(f.x, f.y);
+        const p = this.project(wb.x, 0.5, wb.z, mvp, W, H);
         if (p) {
           c.save();
-          c.strokeStyle = `rgba(249, 115, 22, ${1 - age})`;
-          c.lineWidth = 4 * (1 - age) + 1;
+          c.strokeStyle = `rgba(249, 115, 22, ${1 - age})`; c.lineWidth = 4 * (1 - age) + 1;
           c.beginPath(); c.arc(p.x, p.y, 12 + age * 68, 0, Math.PI * 2); c.stroke();
           c.fillStyle = `rgba(254, 240, 138, ${(1 - age) * 0.45})`;
           c.beginPath(); c.arc(p.x, p.y, 8 + age * 36, 0, Math.PI * 2); c.fill();
           c.restore();
         }
-      } else if (f.type === 'dmg') {
-        const p = this.project(f.x - GW * 0.5 + 0.48, 1.3 + age * 1.2, f.y - GH * 0.5 + 0.48, mvp, W, H);
+      } else if (f.type === 'scan') {
+        const ws = this.tileToWorld(f.x, f.y);
+        const p = this.project(ws.x, 0.5, ws.z, mvp, W, H);
         if (p) {
-          c.fillStyle = f.color || '#ef4444';
-          c.font = 'bold 15px monospace';
-          c.textAlign = 'center';
-          c.fillText('-' + f.val, p.x, p.y);
+          c.save();
+          c.strokeStyle = `rgba(56, 189, 248, ${(1 - age) * 0.9})`; c.lineWidth = 3.5 * (1 - age) + 1;
+          c.beginPath(); c.ellipse(p.x, p.y, 20 + age * 240, 12 + age * 135, 0, 0, Math.PI * 2); c.stroke();
+          c.restore();
+        }
+      } else if (f.type === 'dmg') {
+        const wd = this.tileToWorld(f.x, f.y);
+        const p = this.project(wd.x, 1.35 + age * 1.4, wd.z, mvp, W, H);
+        if (p) {
+          c.save();
+          c.globalAlpha = Math.max(0, 1 - age * 0.85);
+          c.font = 'bold 14px monospace'; c.textAlign = 'center';
+          const txt = typeof f.val === 'number' ? ('-' + f.val) : String(f.val);
+          c.fillStyle = '#020617'; c.fillText(txt, p.x + 1.5, p.y + 1.5);
+          c.fillStyle = f.color || '#ef4444'; c.fillText(txt, p.x, p.y);
+          c.restore();
         }
       }
     }
@@ -797,32 +1000,24 @@ const GL3D = {
       const alpha = Math.max(0, (1 - introEase) * 0.72);
       const rVortex = (0.18 + introEase * 0.95) * Math.min(W, H);
       c.save();
-      c.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
-      c.lineWidth = 4 * (1 - introEase) + 1;
-      c.beginPath();
-      c.arc(W * 0.5, H * 0.5, rVortex, 0, Math.PI * 2);
-      c.stroke();
-      c.strokeStyle = `rgba(224, 242, 254, ${alpha * 0.75})`;
-      c.lineWidth = 2;
-      c.beginPath();
-      c.arc(W * 0.5, H * 0.5, rVortex * 0.72, 0, Math.PI * 2);
-      c.stroke();
+      c.strokeStyle = `rgba(56, 189, 248, ${alpha})`; c.lineWidth = 4 * (1 - introEase) + 1;
+      c.beginPath(); c.arc(W * 0.5, H * 0.5, rVortex, 0, Math.PI * 2); c.stroke();
+      c.strokeStyle = `rgba(224, 242, 254, ${alpha * 0.75})`; c.lineWidth = 2;
+      c.beginPath(); c.arc(W * 0.5, H * 0.5, rVortex * 0.72, 0, Math.PI * 2); c.stroke();
       c.restore();
     }
 
-    // 3D Mode Status Badge (shows active Planet & Canon Biome!)
+    // 3D Mode Status Badge (shows active Planet, 3D-Hex vs 3D-Grid & Canon Biome!)
     const pObj = (C.mission && C.mission.planet && typeof PLANETS !== 'undefined') ? PLANETS[C.mission.planet] : null;
     const pLabel = pObj ? pObj.name.toUpperCase() : 'OFFWORLD';
     const bLabel = String(C.theme || 'desert').toUpperCase();
+    const gLabel = isHex ? '⬡ 3D-HEX' : '▦ 3D-VOXEL';
     c.fillStyle = 'rgba(6, 12, 22, 0.86)';
-    c.fillRect(10, H - 30, 560, 22);
-    c.strokeStyle = '#38bdf8';
-    c.lineWidth = 1;
-    c.strokeRect(10, H - 30, 560, 22);
-    c.fillStyle = '#7dd3fc';
-    c.font = 'bold 10px monospace';
-    c.textAlign = 'left';
-    c.fillText(`🌐 3D-WEBGL · ${pLabel} [${bLabel}] · ZOOM ${Math.round(zoom * 100)}% · DRAG / Q,E = 360°`, 18, H - 15);
+    c.fillRect(10, H - 30, 620, 22);
+    c.strokeStyle = '#38bdf8'; c.lineWidth = 1;
+    c.strokeRect(10, H - 30, 620, 22);
+    c.fillStyle = '#7dd3fc'; c.font = 'bold 10px monospace'; c.textAlign = 'left';
+    c.fillText(`🌐 ${gLabel} · ${pLabel} [${bLabel}] · ZOOM ${Math.round(zoom * 100)}% · [H] HEX/GRID · [S] MALP-SCAN · Q/E 360°`, 18, H - 15);
   },
 
   // ---------- 5. 3D Holographic Star Map (Astria Porta Cartouche Projector) ----------
