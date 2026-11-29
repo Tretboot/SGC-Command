@@ -192,12 +192,18 @@ const VOXEL_ASSETS = {
     }
   },
 
-  // 9. True 3D Voxel SG-1 Soldier / Hero Figure (Articulated Legs, Vest, Head, Canon Details & 3D Held Weapon)
+  // 9. True 3D Voxel SG-1 Soldier / Hero Figure (Articulated Legs, Arms, Recoil, Flinch, Overwatch & 3D Held Weapon)
   pushSoldier3D(gl, cx, y0, cz, unit, member, now) {
-    const isMoving = !!(unit._animFrom && unit._animT0 && (now - unit._animT0) < 260);
+    const isMoving = !!(unit._animFrom && unit._animT0 && (now - unit._animT0) < 280);
+    const fireAge = unit._fireT0 ? (now - unit._fireT0) / 260 : 2;
+    const isFiring = fireAge >= 0 && fireAge < 1;
+    const recoil = isFiring ? Math.sin(fireAge * Math.PI) * 0.11 : 0;
+    const hitAge = unit._hitT0 ? (now - unit._hitT0) / 280 : 2;
+    const flinch = (hitAge >= 0 && hitAge < 1) ? -Math.sin(hitAge * Math.PI) * 0.12 : 0;
     const phase = (now * 0.008) + (unit.id || 0) * 1.7;
-    const stride = isMoving ? Math.sin(now * 0.038) * 0.11 : 0;
-    const bob = unit.downed ? -0.35 : (Math.abs(stride) * 0.25 + Math.sin(phase * 0.45) * 0.018);
+    const stride = isMoving ? Math.sin(now * 0.042) * 0.14 : 0;
+    const armSwing = isMoving ? -stride * 0.75 : (unit.overwatch ? 0.08 : 0);
+    const bob = unit.downed ? -0.35 : (Math.abs(stride) * 0.28 + Math.sin(phase * 0.45) * 0.02);
     const by = y0 + Math.max(0, bob);
     const alpha = unit.downed ? 0.55 : 0.99;
 
@@ -228,6 +234,8 @@ const VOXEL_ASSETS = {
     const isSel = (typeof C !== 'undefined' && C.selected === unit);
     const rimCol = isSel ? '#fde047' : unit.overwatch ? '#f97316' : '#38bdf8';
     gl.pushCylinder(cx, y0 + 0.01, cz, 0.34, 0.36, 0.045, 10, rimCol, '#0c4a6e', isSel ? 0.92 : 0.72);
+    // Subtle directional chevron pointer on base ring so facing is 100% readable!
+    gl.pushPyramid(cx, y0 + 0.04, cz + 0.33, 0.07, 0.06, rimCol, '#0284c7', 0.88);
 
     // Boots & Articulated Legs
     gl.pushBox(cx - 0.14, by + 0.04, cz - 0.07 + stride, cx - 0.03, by + 0.17, cz + 0.08 + stride, '#1c1917', '#0c0a09', alpha);
@@ -235,42 +243,49 @@ const VOXEL_ASSETS = {
     gl.pushBox(cx - 0.13, by + 0.17, cz - 0.06 + stride * 0.7, cx - 0.03, by + 0.44, cz + 0.07 + stride * 0.7, uniformTop, uniformSide, alpha);
     gl.pushBox(cx + 0.03, by + 0.17, cz - 0.06 - stride * 0.7, cx + 0.13, by + 0.44, cz + 0.07 - stride * 0.7, uniformTop, uniformSide, alpha);
 
-    // Armored Tactical Torso + Shoulders + Arms + Pack
-    gl.pushBox(cx - 0.17, by + 0.43, cz - 0.11, cx + 0.17, by + 0.84, cz + 0.11, vestTop, vestSide, alpha);
-    gl.pushBox(cx - 0.24, by + 0.67, cz - 0.08, cx - 0.16, by + 0.84, cz + 0.09, uniformTop, uniformSide, alpha);
-    gl.pushBox(cx + 0.16, by + 0.67, cz - 0.08, cx + 0.24, by + 0.84, cz + 0.09, uniformTop, uniformSide, alpha);
-    gl.pushBox(cx - 0.23, by + 0.48, cz - 0.06, cx - 0.16, by + 0.68, cz + 0.12, uniformTop, uniformSide, alpha);
-    gl.pushBox(cx + 0.16, by + 0.48, cz - 0.06, cx + 0.23, by + 0.68, cz + 0.16, uniformTop, uniformSide, alpha);
-    gl.pushBox(cx - 0.12, by + 0.48, cz - 0.19, cx + 0.12, by + 0.79, cz - 0.10, '#3f4f3c', '#263024', alpha);
-    gl.pushBox(cx - 0.04, by + 0.66, cz + 0.105, cx + 0.04, by + 0.74, cz + 0.125, (member && member.cls === 'medic') ? '#ef4444' : '#eab308', '#a16207', alpha);
+    // Armored Tactical Torso + Shoulders + Animated Arms + Pack (shifts with recoil/flinch!)
+    const zBody = cz + flinch - recoil * 0.35;
+    gl.pushBox(cx - 0.17, by + 0.43, zBody - 0.11, cx + 0.17, by + 0.84, zBody + 0.11, vestTop, vestSide, alpha);
+    gl.pushBox(cx - 0.24, by + 0.67, zBody - 0.08, cx - 0.16, by + 0.84, zBody + 0.09, uniformTop, uniformSide, alpha);
+    gl.pushBox(cx + 0.16, by + 0.67, zBody - 0.08, cx + 0.24, by + 0.84, zBody + 0.09, uniformTop, uniformSide, alpha);
+    gl.pushBox(cx - 0.23, by + 0.48, zBody - 0.06 + armSwing, cx - 0.16, by + 0.68, zBody + 0.12 + armSwing, uniformTop, uniformSide, alpha);
+    gl.pushBox(cx + 0.16, by + 0.48 + (unit.overwatch ? 0.06 : 0), zBody - 0.06 - recoil, cx + 0.23, by + 0.68 + (unit.overwatch ? 0.06 : 0), zBody + 0.18 - recoil, uniformTop, uniformSide, alpha);
+    gl.pushBox(cx - 0.12, by + 0.48, zBody - 0.19, cx + 0.12, by + 0.79, zBody - 0.10, '#3f4f3c', '#263024', alpha);
+    gl.pushBox(cx - 0.04, by + 0.66, zBody + 0.105, cx + 0.04, by + 0.74, zBody + 0.125, (member && member.cls === 'medic') ? '#ef4444' : '#eab308', '#a16207', alpha);
 
     // Head + Canon Hero Details
-    gl.pushBox(cx - 0.11, by + 0.85, cz - 0.10, cx + 0.11, by + 1.07, cz + 0.11, skinTop, skinSide, alpha);
+    gl.pushBox(cx - 0.11, by + 0.85, zBody - 0.10, cx + 0.11, by + 1.07, zBody + 0.11, skinTop, skinSide, alpha);
     if (isTealc) {
-      gl.pushBox(cx - 0.045, by + 0.96, cz + 0.105, cx + 0.045, by + 1.03, cz + 0.135, '#facc15', '#b45309', alpha);
+      gl.pushBox(cx - 0.045, by + 0.96, zBody + 0.105, cx + 0.045, by + 1.03, zBody + 0.135, '#facc15', '#b45309', alpha);
     } else if (hasCap) {
-      gl.pushBox(cx - 0.12, by + 1.03, cz - 0.11, cx + 0.12, by + 1.12, cz + 0.13, '#365314', '#1a2e05', alpha);
-      gl.pushBox(cx - 0.11, by + 1.02, cz + 0.11, cx + 0.11, by + 1.06, cz + 0.19, '#1a2e05', '#142404', alpha);
+      gl.pushBox(cx - 0.12, by + 1.03, zBody - 0.11, cx + 0.12, by + 1.12, zBody + 0.13, '#365314', '#1a2e05', alpha);
+      gl.pushBox(cx - 0.11, by + 1.02, zBody + 0.11, cx + 0.11, by + 1.06, zBody + 0.19, '#1a2e05', '#142404', alpha);
     } else {
-      gl.pushBox(cx - 0.12, by + 1.02, cz - 0.12, cx + 0.12, by + 1.11, cz + 0.11, hairCol, '#1c1917', alpha);
+      gl.pushBox(cx - 0.12, by + 1.02, zBody - 0.12, cx + 0.12, by + 1.11, zBody + 0.11, hairCol, '#1c1917', alpha);
     }
     if (hasGlasses) {
-      gl.pushBox(cx - 0.09, by + 0.93, cz + 0.108, cx + 0.09, by + 0.98, cz + 0.125, '#38bdf8', '#0284c7', 0.95);
+      gl.pushBox(cx - 0.09, by + 0.93, zBody + 0.108, cx + 0.09, by + 0.98, zBody + 0.125, '#38bdf8', '#0284c7', 0.95);
     }
 
-    // 3D Held Weapon
+    // 3D Held Weapon (animated aim lift + firing recoil + 3D muzzle flash!)
     const wId = (member && member.weapon) || 'p90';
+    const aimY = unit.overwatch || isFiring ? 0.07 : 0;
+    const zWep = zBody - recoil;
     if (wId === 'staff' || wId === 'staffLong') {
-      gl.pushCylinder(cx + 0.22, by + 0.15, cz + 0.15, 0.035, 0.035, 1.18, 6, '#b45309', '#78350f', alpha);
-      gl.pushBox(cx + 0.17, by + 1.24, cz + 0.10, cx + 0.27, by + 1.38, cz + 0.21, '#fb923c', '#ea580c', 0.98);
+      gl.pushCylinder(cx + 0.22, by + 0.15 + aimY, zWep + 0.15, 0.035, 0.035, 1.18, 6, '#b45309', '#78350f', alpha);
+      gl.pushBox(cx + 0.17, by + 1.24 + aimY, zWep + 0.10, cx + 0.27, by + 1.38 + aimY, zWep + 0.21, '#fb923c', '#ea580c', 0.98);
     } else if (wId === 'zat') {
-      gl.pushBox(cx + 0.17, by + 0.54, cz + 0.12, cx + 0.24, by + 0.65, cz + 0.36, '#38bdf8', '#0369a1', alpha);
+      gl.pushBox(cx + 0.17, by + 0.54 + aimY, zWep + 0.12, cx + 0.24, by + 0.65 + aimY, zWep + 0.36, '#38bdf8', '#0369a1', alpha);
     } else if (wId === 'kullDisruptor' || wId === 'asgardPulse') {
-      gl.pushBox(cx + 0.13, by + 0.54, cz + 0.06, cx + 0.26, by + 0.68, cz + 0.44, '#94a3b8', '#475569', alpha);
-      gl.pushBox(cx + 0.16, by + 0.57, cz + 0.40, cx + 0.23, by + 0.64, cz + 0.49, '#38bdf8', '#0284c7', 0.98);
+      gl.pushBox(cx + 0.13, by + 0.54 + aimY, zWep + 0.06, cx + 0.26, by + 0.68 + aimY, zWep + 0.44, '#94a3b8', '#475569', alpha);
+      gl.pushBox(cx + 0.16, by + 0.57 + aimY, zWep + 0.40, cx + 0.23, by + 0.64 + aimY, zWep + 0.49, '#38bdf8', '#0284c7', 0.98);
     } else {
-      gl.pushBox(cx + 0.14, by + 0.54, cz + 0.06, cx + 0.23, by + 0.65, cz + 0.40, '#1e293b', '#0f172a', alpha);
-      gl.pushBox(cx + 0.15, by + 0.64, cz + 0.10, cx + 0.22, by + 0.68, cz + 0.33, '#64748b', '#334155', alpha);
+      gl.pushBox(cx + 0.14, by + 0.54 + aimY, zWep + 0.06, cx + 0.23, by + 0.65 + aimY, zWep + 0.40, '#1e293b', '#0f172a', alpha);
+      gl.pushBox(cx + 0.15, by + 0.64 + aimY, zWep + 0.10, cx + 0.22, by + 0.68 + aimY, zWep + 0.33, '#64748b', '#334155', alpha);
+    }
+    if (isFiring) {
+      const mCol = (wId === 'zat' || wId === 'kullDisruptor' || wId === 'asgardPulse') ? '#7dd3fc' : '#fef08a';
+      gl.pushBox(cx + 0.12, by + 0.54 + aimY, zWep + 0.42, cx + 0.27, by + 0.70 + aimY, zWep + 0.58, mCol, '#f97316', 0.95);
     }
 
     if ((unit.shieldTurns || 0) > 0) {
@@ -278,12 +293,17 @@ const VOXEL_ASSETS = {
     }
   },
 
-  // 10. True 3D Voxel Enemy Figure (Jaffa Serpent Guard, Goa'uld System Lord, Replicator Spider, Civilian)
+  // 10. True 3D Voxel Enemy Figure (Animated Stride, Firing Recoil, Hit Flinch & Directional Facing)
   pushEnemy3D(gl, cx, y0, cz, unit, now) {
-    const isMoving = !!(unit._animFrom && unit._animT0 && (now - unit._animT0) < 260);
-    const stride = isMoving ? Math.sin(now * 0.036) * 0.11 : 0;
+    const isMoving = !!(unit._animFrom && unit._animT0 && (now - unit._animT0) < 280);
+    const fireAge = unit._fireT0 ? (now - unit._fireT0) / 260 : 2;
+    const isFiring = fireAge >= 0 && fireAge < 1;
+    const recoil = isFiring ? Math.sin(fireAge * Math.PI) * 0.11 : 0;
+    const hitAge = unit._hitT0 ? (now - unit._hitT0) / 280 : 2;
+    const flinch = (hitAge >= 0 && hitAge < 1) ? -Math.sin(hitAge * Math.PI) * 0.13 : 0;
+    const stride = isMoving ? Math.sin(now * 0.040) * 0.14 : 0;
     const phase = (now * 0.006) + (unit.id || 0) * 2.1;
-    const bob = unit.downed ? -0.30 : (Math.sin(phase) * 0.02);
+    const bob = unit.downed ? -0.30 : (Math.abs(stride) * 0.22 + Math.sin(phase) * 0.02);
     const by = y0 + Math.max(0, bob);
     const alpha = unit.downed ? 0.55 : 0.99;
     const t = unit.type || 'jaffa';
@@ -297,18 +317,20 @@ const VOXEL_ASSETS = {
 
     const ringCol = unit.panickedTurns > 0 ? '#facc15' : unit.scannedTurns > 0 ? '#38bdf8' : '#ef4444';
     gl.pushCylinder(cx, y0 + 0.01, cz, 0.35, 0.37, 0.045, 10, ringCol, '#7f1d1d', 0.80);
+    gl.pushPyramid(cx, y0 + 0.04, cz + 0.34, 0.07, 0.06, ringCol, '#991b1b', 0.85);
 
     if (t === 'repl' || t === 'drone' || t === 'queen') {
       const sc = t === 'queen' ? 1.35 : (t === 'drone' ? 0.88 : 1.0);
-      const lift = by + 0.22 * sc + Math.sin(now * 0.012 + cx) * 0.04;
-      gl.pushBox(cx - 0.20 * sc, lift, cz - 0.18 * sc, cx + 0.20 * sc, lift + 0.22 * sc, cz + 0.18 * sc, '#cbd5e1', '#475569', alpha);
-      gl.pushBox(cx - 0.12 * sc, lift + 0.22 * sc, cz - 0.11 * sc, cx + 0.12 * sc, lift + 0.34 * sc, cz + 0.11 * sc, '#e2e8f0', '#64748b', alpha);
-      gl.pushBox(cx - 0.07 * sc, lift + 0.12 * sc, cz + 0.16 * sc, cx + 0.07 * sc, lift + 0.21 * sc, cz + 0.22 * sc, t === 'queen' ? '#f43f5e' : '#38bdf8', '#0284c7', 0.99);
-      const legWave = Math.sin(now * 0.02 + cx) * 0.06;
+      const lift = by + 0.22 * sc + Math.sin(now * 0.014 + cx) * 0.04;
+      const zR = cz + flinch;
+      gl.pushBox(cx - 0.20 * sc, lift, zR - 0.18 * sc, cx + 0.20 * sc, lift + 0.22 * sc, zR + 0.18 * sc, '#cbd5e1', '#475569', alpha);
+      gl.pushBox(cx - 0.12 * sc, lift + 0.22 * sc, zR - 0.11 * sc, cx + 0.12 * sc, lift + 0.34 * sc, zR + 0.11 * sc, '#e2e8f0', '#64748b', alpha);
+      gl.pushBox(cx - 0.07 * sc, lift + 0.12 * sc, zR + 0.16 * sc, cx + 0.07 * sc, lift + 0.21 * sc, zR + 0.22 * sc, t === 'queen' ? '#f43f5e' : '#38bdf8', '#0284c7', 0.99);
+      const legWave = Math.sin(now * (isMoving ? 0.04 : 0.02) + cx) * 0.08;
       [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz], li) => {
         const lw = (li % 2 === 0 ? legWave : -legWave);
-        gl.pushBox(cx + sx * 0.18 * sc, lift + 0.04, cz + sz * 0.10 * sc, cx + sx * 0.36 * sc, lift + 0.14 * sc, cz + sz * 0.20 * sc, '#94a3b8', '#334155', alpha);
-        gl.pushBox(cx + sx * 0.31 * sc, by + 0.04 + Math.max(0, lw), cz + sz * 0.18 * sc, cx + sx * 0.39 * sc, lift + 0.08, cz + sz * 0.27 * sc, '#64748b', '#1e293b', alpha);
+        gl.pushBox(cx + sx * 0.18 * sc, lift + 0.04, zR + sz * 0.10 * sc, cx + sx * 0.36 * sc, lift + 0.14 * sc, zR + sz * 0.20 * sc, '#94a3b8', '#334155', alpha);
+        gl.pushBox(cx + sx * 0.31 * sc, by + 0.04 + Math.max(0, lw), zR + sz * 0.18 * sc, cx + sx * 0.39 * sc, lift + 0.08, zR + sz * 0.27 * sc, '#64748b', '#1e293b', alpha);
       });
       return;
     }
@@ -319,28 +341,32 @@ const VOXEL_ASSETS = {
     const armorSide = isBoss ? '#a16207' : isElite ? '#78350f' : '#475569';
     const trimCol = isBoss ? '#dc2626' : isElite ? '#fde047' : '#ca8a04';
     const scaleH = isBoss ? 1.18 : isElite ? 1.06 : 1.0;
+    const zB = cz + flinch - recoil * 0.35;
 
     gl.pushBox(cx - 0.14, by + 0.04, cz - 0.07 + stride, cx - 0.03, by + 0.44 * scaleH, cz + 0.08 + stride, '#1e293b', '#0f172a', alpha);
     gl.pushBox(cx + 0.03, by + 0.04, cz - 0.07 - stride, cx + 0.14, by + 0.44 * scaleH, cz + 0.08 - stride, '#1e293b', '#0f172a', alpha);
-    gl.pushBox(cx - 0.19, by + 0.43 * scaleH, cz - 0.12, cx + 0.19, by + 0.87 * scaleH, cz + 0.12, armorTop, armorSide, alpha);
-    gl.pushBox(cx - 0.28, by + 0.70 * scaleH, cz - 0.11, cx - 0.17, by + 0.89 * scaleH, cz + 0.11, trimCol, armorSide, alpha);
-    gl.pushBox(cx + 0.17, by + 0.70 * scaleH, cz - 0.11, cx + 0.28, by + 0.89 * scaleH, cz + 0.11, trimCol, armorSide, alpha);
+    gl.pushBox(cx - 0.19, by + 0.43 * scaleH, zB - 0.12, cx + 0.19, by + 0.87 * scaleH, zB + 0.12, armorTop, armorSide, alpha);
+    gl.pushBox(cx - 0.28, by + 0.70 * scaleH, zB - 0.11, cx - 0.17, by + 0.89 * scaleH, zB + 0.11, trimCol, armorSide, alpha);
+    gl.pushBox(cx + 0.17, by + 0.70 * scaleH, zB - 0.11, cx + 0.28, by + 0.89 * scaleH, zB + 0.11, trimCol, armorSide, alpha);
 
     if (isBoss) {
-      gl.pushBox(cx - 0.22, by + 0.14, cz - 0.19, cx + 0.22, by + 0.86 * scaleH, cz - 0.12, '#b91c1c', '#7f1d1d', alpha);
+      gl.pushBox(cx - 0.22, by + 0.14, zB - 0.19, cx + 0.22, by + 0.86 * scaleH, zB - 0.12, '#b91c1c', '#7f1d1d', alpha);
     }
 
-    gl.pushBox(cx - 0.12, by + 0.87 * scaleH, cz - 0.12, cx + 0.12, by + 1.12 * scaleH, cz + 0.12, armorTop, armorSide, alpha);
-    gl.pushPyramid(cx, by + 1.12 * scaleH, cz, 0.14, isBoss ? 0.36 : 0.26, trimCol, armorSide, alpha);
+    gl.pushBox(cx - 0.12, by + 0.87 * scaleH, zB - 0.12, cx + 0.12, by + 1.12 * scaleH, zB + 0.12, armorTop, armorSide, alpha);
+    gl.pushPyramid(cx, by + 1.12 * scaleH, zB, 0.14, isBoss ? 0.36 : 0.26, trimCol, armorSide, alpha);
     const eyeGlow = 0.75 + 0.25 * Math.sin(now / 180 + cx);
-    gl.pushBox(cx - 0.08, by + 0.96 * scaleH, cz + 0.11, cx + 0.08, by + 1.02 * scaleH, cz + 0.14, isBoss ? '#fef08a' : '#fb923c', '#ea580c', eyeGlow);
+    gl.pushBox(cx - 0.08, by + 0.96 * scaleH, zB + 0.11, cx + 0.08, by + 1.02 * scaleH, zB + 0.14, isBoss ? '#fef08a' : '#fb923c', '#ea580c', eyeGlow);
 
     if (isBoss) {
-      gl.pushBox(cx + 0.20, by + 0.58 * scaleH, cz + 0.12, cx + 0.30, by + 0.70 * scaleH, cz + 0.26, '#fde047', '#b45309', 0.98);
-      gl.pushBox(cx + 0.22, by + 0.60 * scaleH, cz + 0.24, cx + 0.28, by + 0.67 * scaleH, cz + 0.32, '#ef4444', '#b91c1c', 0.95);
+      gl.pushBox(cx + 0.20, by + 0.58 * scaleH, zB + 0.12 - recoil, cx + 0.30, by + 0.70 * scaleH, zB + 0.26 - recoil, '#fde047', '#b45309', 0.98);
+      gl.pushBox(cx + 0.22, by + 0.60 * scaleH, zB + 0.24 - recoil, cx + 0.28, by + 0.67 * scaleH, zB + 0.34 - recoil, '#ef4444', '#b91c1c', 0.95);
     } else {
-      gl.pushCylinder(cx + 0.24, by + 0.12, cz + 0.14, 0.036, 0.036, 1.24 * scaleH, 6, '#b45309', '#78350f', alpha);
-      gl.pushBox(cx + 0.19, by + 1.26 * scaleH, cz + 0.09, cx + 0.29, by + 1.42 * scaleH, cz + 0.20, '#fb923c', '#ea580c', 0.98);
+      gl.pushCylinder(cx + 0.24, by + 0.12, zB + 0.14 - recoil, 0.036, 0.036, 1.24 * scaleH, 6, '#b45309', '#78350f', alpha);
+      gl.pushBox(cx + 0.19, by + 1.26 * scaleH, zB + 0.09 - recoil, cx + 0.29, by + 1.42 * scaleH, zB + 0.20 - recoil, isFiring ? '#fef08a' : '#fb923c', '#ea580c', 0.99);
+    }
+    if (isFiring) {
+      gl.pushBox(cx + 0.16, by + 0.64 * scaleH, zB + 0.32, cx + 0.32, by + 0.80 * scaleH, zB + 0.48, '#fb923c', '#ef4444', 0.95);
     }
   },
 

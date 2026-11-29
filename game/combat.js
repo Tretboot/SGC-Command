@@ -541,6 +541,8 @@ if(typeof window!=='undefined'){
   window.deploySmokeCloud=deploySmokeCloud;
   window.applyMoraleShock=applyMoraleShock;
   window.initSecondaryObjective=initSecondaryObjective;
+  window.toggleAutoSpeed=toggleAutoSpeed;
+  window.setCinematicBanner=setCinematicBanner;
 }
 
 function startCombat(mission,teamIds){
@@ -786,6 +788,10 @@ function attackTargets(unit){
 function doAttack(attacker,target){
   const w=WEAPONS[attacker.weapon]||WEAPONS.rifle;
   attacker.facing=facingToward(attacker,target);
+  attacker._fireT0=performance.now();
+  if(C.autoBattle&&typeof setCinematicBanner==='function'){
+    setCinematicBanner(`🎬 ${attacker.name.toUpperCase()} · ${(w.name||'FEUER').toUpperCase()}`, `Ziel: ${target.name}`, attacker.side==='player'?'#38bdf8':'#ef4444', target, 1.18);
+  }
   let hit=w.hit;
   if(attacker.x!==target.x&&attacker.y!==target.y)hit-=20;
   const cover=coverRating(target),coverAngle=coverFacing(target,attacker);
@@ -837,6 +843,7 @@ function doAttack(attacker,target){
     if(arm)dmg=Math.max(1,Math.round(dmg*(1-arm.reduction)));
     if(target.shieldTurns>0)dmg=Math.max(1,Math.round(dmg*0.5));
     target.hp-=dmg;
+    target._hitT0=performance.now();
     // v0.31: dynamische Musik – erster Treffer / eigener Verwundeter
     if(typeof MUSIC_PROGRESS!=='undefined')MUSIC_PROGRESS.onCombatEvent(target.side==='player'?'wound':'shot');
     spawnDamage(target.x,target.y,dmg,'#ffd23a');
@@ -1219,24 +1226,49 @@ function checkReactionFire(target){
   }
   return fired;
 }
+function setCinematicBanner(title,sub,color,focusPos,zoom){
+  C.cinematicBanner={title,sub:sub||'',color:color||'#38bdf8',t0:performance.now()};
+  if(focusPos&&typeof focusPos.x==='number'){
+    C.cinematicFocus={x:focusPos.x,y:focusPos.y,zoom:zoom||1.08,t0:performance.now()};
+  }
+}
+function scheduleAutoBattle(delayMs){
+  if(C._autoTimer){clearTimeout(C._autoTimer);C._autoTimer=null;}
+  if(!C.active||C.result||!C.autoBattle)return;
+  const spd=C.autoSpeed||1;
+  const ms=Math.max(90,Math.round((delayMs||420)/spd));
+  C._autoTimer=setTimeout(()=>{
+    C._autoTimer=null;
+    runAutoBattleTurn();
+  },ms);
+}
 function nextUnit(){
   if(C.result)return;
   const units=Object.values(C.units).filter(u=>u.side==='player'&&!u.dead&&!u.downed&&u.ap>0);
   if(units.length===0){endPlayerPhase();return;}
   C.selected=units[0];focusCombatUnit(C.selected);C.moveRange=moveRange(C.selected);C.atkRange=tutorialAllowsAttack(C.selected)?attackTargets(C.selected):[];C.coverRange=tutorialAllowsAttack(C.selected)?coverTargets(C.selected):[];
   if(C.autoBattle&&C.phase==='player'&&!C.result){
-    setTimeout(runAutoBattleTurn,160);
+    scheduleAutoBattle(360);
   }
 }
 function toggleAutoBattle(){
   C.autoBattle=!C.autoBattle;
+  if(!C.autoSpeed)C.autoSpeed=1;
+  if(C._autoTimer){clearTimeout(C._autoTimer);C._autoTimer=null;}
   if(C.autoBattle){
-    clog(I18N.T('game.dyn.cui.autobattle_on')||'🤖 Auto-Kampf aktiviert: SG-Einheiten agieren taktisch.');
-    if(C.phase==='player'&&!C.result)runAutoBattleTurn();
+    clog(I18N.T('game.dyn.cui.autobattle_on')||'🤖 Cineastischer Auto-Kampf aktiviert: SG-Einheiten agieren taktisch.');
+    setCinematicBanner('🎬 AUTO-KAMPF AKTIV · TAKTIK-KAMERA', `Runde ${C.round} · Tempo ${C.autoSpeed}×`, '#4ade80', C.selected);
+    if(C.phase==='player'&&!C.result)scheduleAutoBattle(180);
   }else{
     clog(I18N.T('game.dyn.cui.autobattle_off')||'🤖 Auto-Kampf pausiert.');
+    C.cinematicFocus=null;
   }
-  if(typeof renderCombatUI==='function')renderCombatUI();
+  if(typeof renderCombatUI==='function')renderCombatUI(true);
+}
+function toggleAutoSpeed(){
+  C.autoSpeed=(C.autoSpeed===2)?1:2;
+  if(typeof toast==='function')toast(`⏩ Auto-Kampf Tempo: ${C.autoSpeed}×`);
+  if(typeof renderCombatUI==='function')renderCombatUI(true);
 }
 function nearestEnemyFor(u){
   let best=null,bd=999;
@@ -1248,72 +1280,103 @@ function nearestEnemyFor(u){
   return best;
 }
 function runAutoBattleTurn(){
-  if(!C.active||C.result||!C.autoBattle||C.phase!=='player')return;
+  if(!C.active||C.result||!C.autoBattle)return;
+  if(C.phase!=='player'){scheduleAutoBattle(300);return;}
+  // Auto-advance field banter dialogs so Auto-Battle NEVER freezes on a loot dialog!
+  if(C.dialogueActive){
+    const nxt=typeof document!=='undefined'&&document.getElementById('story-next');
+    if(nxt&&typeof nxt.click==='function'){nxt.click();}
+    else{C.dialogueActive=false;}
+    scheduleAutoBattle(650);
+    return;
+  }
   const readyUnits=Object.values(C.units).filter(u=>u.side==='player'&&!u.dead&&!u.downed&&u.ap>0);
   if(readyUnits.length===0){
+    setCinematicBanner('🎬 FEIND-PHASE', `Runde ${C.round} · Gegnerische Einheiten reagieren`, '#ef4444');
     endPlayerPhase();
     if(C.active&&!C.result&&C.autoBattle&&C.phase==='player'){
-      setTimeout(runAutoBattleTurn,250);
+      scheduleAutoBattle(520);
     }
     return;
   }
   const u=readyUnits[0];
   C.selected=u;
-  // Center camera on acting unit in auto-battle watch mode
+  const apBefore=u.ap;
   if(typeof panCombatCamera==='function'&&typeof VIEW_W!=='undefined'&&typeof VIEW_H!=='undefined'){
     panCombatCamera(Math.round(u.x-VIEW_W/2),Math.round(u.y-VIEW_H/2));
   }
-  // 1. Can we heal an injured teammate or self if holding medkit and HP < 65%?
+
+  // Helper: execute move via BFS pathStep fallback & guarantee progress (anti-oscillation!)
+  const trySmartMoveTo=(dest)=>{
+    if(!dest)return false;
+    const range=moveRange(u).filter(p=>!(u._lastPos&&p.x===u._lastPos.x&&p.y===u._lastPos.y));
+    const curDist=C.distance(u.x,u.y,dest.x,dest.y);
+    let pick=null;
+    if(range.length){
+      range.sort((a,b)=>{
+        const da=C.distance(a.x,a.y,dest.x,dest.y),db=C.distance(b.x,b.y,dest.x,dest.y);
+        if(da!==db)return da-db;
+        return coverRating(b)-coverRating(a);
+      });
+      if(C.distance(range[0].x,range[0].y,dest.x,dest.y)<curDist)pick=range[0];
+    }
+    if(!pick){
+      const bfs=pathStep(u,dest);
+      if(bfs&&!(u._lastPos&&bfs.x===u._lastPos.x&&bfs.y===u._lastPos.y)&&C.distance(u.x,u.y,bfs.x,bfs.y)<=u.move)pick=bfs;
+    }
+    if(pick&&isWalkable(pick.x,pick.y)&&!unitAt(pick.x,pick.y)){
+      u._lastPos={x:u.x,y:u.y};
+      playerMove(u,pick.x,pick.y);
+      setCinematicBanner(`🎬 ${u.name.toUpperCase()} · VORSTOSS`, `Position (${u.x+1},${u.y+1})`, '#38bdf8', u, 1.06);
+      return true;
+    }
+    return false;
+  };
+
+  // 0. Smart MALP-1 Auto-AI (Radar Scan + Scout PoIs — never tries to shoot!)
+  if(u.isMalp){
+    if((u.scanCd||0)===0&&typeof malpScanPulse==='function'){
+      malpScanPulse(u);
+      setCinematicBanner('🎬 MALP-1 · RADAR-IMPULS', 'Deckt Feinde & PoIs im Sektor auf (+15% Treffer)', '#38bdf8', u, 1.12);
+    }else{
+      const poi=(C.loot||[]).find(l=>!l.collected);
+      if(!trySmartMoveTo(poi||nearestEnemyFor(u))){
+        playerWait(u);
+      }
+    }
+    if(u.ap===apBefore)playerWait(u); // Watchdog!
+    if(typeof renderCombatUI==='function')renderCombatUI(false);
+    scheduleAutoBattle(440);
+    return;
+  }
+
+  // 1. Heal self if holding Medkit & HP < 65%
   if(u.special==='medkit'&&!u.specialUsed&&u.hp<u.maxHp*0.65&&u.ap>=1){
     useSpecial(u);
-    if(typeof renderCombatUI==='function')renderCombatUI();
-    setTimeout(runAutoBattleTurn,180);
-    return;
+    setCinematicBanner(`🎬 ${u.name.toUpperCase()} · MEDKIT`, `Feldversorgung (+15 HP)`, '#4ade80', u, 1.10);
   }
-  // 2. Can we attack any enemy in range & LOS?
-  const targets=attackTargets(u);
-  if(targets.length>0&&u.ap>=1){
-    targets.sort((a,b)=>a.hp-b.hp);
-    playerAttack(u,targets[0]);
-    if(typeof renderCombatUI==='function')renderCombatUI();
-    setTimeout(runAutoBattleTurn,220);
-    return;
-  }
-  // 3. Move closer to nearest enemy or into cover
-  const enemy=nearestEnemyFor(u);
-  if(enemy&&u.ap>=1){
-    const range=moveRange(u);
-    if(range.length>0){
-      const w=WEAPONS[u.weapon]||WEAPONS.rifle;
-      range.sort((a,b)=>{
-        const da=C.distance(a.x,a.y,enemy.x,enemy.y);
-        const db=C.distance(b.x,b.y,enemy.x,enemy.y);
-        const ca=coverRating({x:a.x,y:a.y});
-        const cb=coverRating({x:b.x,y:b.y});
-        if(da<=w.range&&db<=w.range&&ca!==cb)return cb-ca;
-        return da-db;
-      });
-      const best=range[0];
-      const curDist=C.distance(u.x,u.y,enemy.x,enemy.y);
-      if(best&&(C.distance(best.x,best.y,enemy.x,enemy.y)<curDist||coverRating(best)>coverRating(u))){
-        playerMove(u,best.x,best.y);
-        if(typeof renderCombatUI==='function')renderCombatUI();
-        setTimeout(runAutoBattleTurn,200);
-        return;
+  // 2. Attack enemy in range & LOS
+  else{
+    const targets=attackTargets(u);
+    if(targets.length>0&&u.ap>=1){
+      targets.sort((a,b)=>a.hp-b.hp);
+      playerAttack(u,targets[0]);
+    }else{
+      const enemy=nearestEnemyFor(u);
+      if(enemy&&u.ap>=1&&trySmartMoveTo(enemy)){
+        // moved!
+      }else if(u.ap>=1&&!u.overwatch){
+        playerOverwatch(u);
+        setCinematicBanner(`🎬 ${u.name.toUpperCase()} · FEUERBEREITSCHAFT`, 'Sichert Schussfeld per Reaktionsfeuer', '#f59e0b', u, 1.05);
+      }else{
+        playerWait(u);
       }
     }
   }
-  // 4. If no good move or already well positioned, stand guard / overwatch!
-  if(u.ap>=1&&!u.overwatch){
-    playerOverwatch(u);
-    if(typeof renderCombatUI==='function')renderCombatUI();
-    setTimeout(runAutoBattleTurn,180);
-    return;
-  }
-  // 5. Otherwise wait
-  playerWait(u);
-  if(typeof renderCombatUI==='function')renderCombatUI();
-  setTimeout(runAutoBattleTurn,150);
+  // Hard Deadlock Watchdog: if AP did not decrease for ANY reason, force wait!
+  if(!u.dead&&u.ap>=apBefore)playerWait(u);
+  if(typeof renderCombatUI==='function')renderCombatUI(false);
+  scheduleAutoBattle(480);
 }
 // ---------- Gegner-Phase (OpenXcom Tactical AI: Patrol / Alert / Panic / Flank) ----------
 function endPlayerPhase(){

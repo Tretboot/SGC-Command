@@ -173,6 +173,21 @@ const GL3D = {
     this.verts.length = 0;
   },
 
+  // v0.44: Rotate recently emitted 3D voxel vertices & lighting normals around (cx, cz) by yawRad
+  rotateBatchAroundY(startIdx, cx, cz, yawRad) {
+    if (!yawRad || startIdx >= this.verts.length) return;
+    const s = Math.sin(yawRad), co = Math.cos(yawRad);
+    const v = this.verts;
+    for (let i = startIdx; i < v.length; i += 10) {
+      const dx = v[i] - cx, dz = v[i + 2] - cz;
+      v[i] = cx + dx * co + dz * s;
+      v[i + 2] = cz - dx * s + dz * co;
+      const nx = v[i + 3], nz = v[i + 5];
+      v[i + 3] = nx * co + nz * s;
+      v[i + 5] = -nx * s + nz * co;
+    }
+  },
+
   pushTri(p1, p2, p3, nx, ny, nz, r, g, b, a) {
     const v = this.verts;
     v.push(
@@ -536,16 +551,34 @@ const GL3D = {
     const shakeX = (C.shake || 0) > 0 ? (Math.random() - 0.5) * C.shake * 0.045 : 0;
     const shakeZ = (C.shake || 0) > 0 ? (Math.random() - 0.5) * C.shake * 0.045 : 0;
 
-    const camTargetX = (inIntro ? (gateW.x * (1 - introEase) + centerW.x * introEase) : centerW.x) + shakeX;
-    const camTargetY = inIntro ? (1.15 * (1 - introEase) + 0.2 * introEase) : 0.2;
-    const camTargetZ = (inIntro ? (gateW.z * (1 - introEase) + centerW.z * introEase) : centerW.z) + shakeZ;
+    // v0.44: Smooth Cinematic Focus Tracking & Subtle Dramatic Zoom during Auto-Battle / Attacks
+    let targetGoalX = inIntro ? (gateW.x * (1 - introEase) + centerW.x * introEase) : centerW.x;
+    let targetGoalZ = inIntro ? (gateW.z * (1 - introEase) + centerW.z * introEase) : centerW.z;
+    let cinZoom = 1.0;
+    if (!inIntro && C.cinematicFocus && (now - (C.cinematicFocus.t0 || 0)) < 1800) {
+      const cfW = this.tileToWorld(C.cinematicFocus.x, C.cinematicFocus.y);
+      const blend = C.autoBattle ? 0.58 : 0.25;
+      targetGoalX = centerW.x * (1 - blend) + cfW.x * blend;
+      targetGoalZ = centerW.z * (1 - blend) + cfW.z * blend;
+      if (C.cinematicFocus.zoom) cinZoom = C.cinematicFocus.zoom;
+    }
+    if (this._camX === undefined) { this._camX = targetGoalX; this._camZ = targetGoalZ; this._camZoom = 1.0; }
+    const lerp = inIntro ? 0.35 : 0.14;
+    this._camX += (targetGoalX - this._camX) * lerp;
+    this._camZ += (targetGoalZ - this._camZ) * lerp;
+    this._camZoom += (cinZoom - this._camZoom) * 0.10;
 
-    const baseEyeY = Math.max(2.2, 11.5 / Math.sqrt(zoom) + (this.pitchOffset || 0));
+    const camTargetX = this._camX + shakeX;
+    const camTargetY = inIntro ? (1.15 * (1 - introEase) + 0.2 * introEase) : 0.2;
+    const camTargetZ = this._camZ + shakeZ;
+
+    const effDist = dist / Math.max(0.85, Math.min(1.32, this._camZoom));
+    const baseEyeY = Math.max(2.2, 11.5 / Math.sqrt(zoom * this._camZoom) + (this.pitchOffset || 0));
     const eyeY = inIntro ? (3.8 * (1 - introEase) + baseEyeY * introEase) : baseEyeY;
     const eye = [
-      camTargetX + Math.sin(yaw) * dist,
+      camTargetX + Math.sin(yaw) * effDist,
       eyeY,
-      camTargetZ + Math.cos(yaw) * dist
+      camTargetZ + Math.cos(yaw) * effDist
     ];
     const proj = this.mat4Perspective(0.68, W / Math.max(1, H), 0.5, 120.0);
     const view = this.mat4LookAt(eye, [camTargetX, camTargetY, camTargetZ], [0, 1, 0]);
@@ -742,6 +775,19 @@ const GL3D = {
         const uw = this.tileToWorld(ux, uy);
         const uv = (typeof getVoxelInfo === 'function') ? getVoxelInfo(u.x, u.y) : { baseZ: 1.0 };
         const uy0 = Math.max(0, (uv.baseZ - 1.0) * 0.85);
+        // Smooth 3D directional facing rotation around Y-axis!
+        const fx = (u.facing && typeof u.facing.x === 'number') ? u.facing.x : 0;
+        const fy = (u.facing && typeof u.facing.y === 'number') ? u.facing.y : 1;
+        const targetYaw = (fx === 0 && fy === 0) ? 0 : Math.atan2(fx, fy);
+        if (typeof u._renderYaw !== 'number' || isNaN(u._renderYaw)) {
+          u._renderYaw = targetYaw;
+        } else {
+          let diff = targetYaw - u._renderYaw;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          u._renderYaw += diff * 0.28;
+        }
+        const vStart = this.verts.length;
         if (u.isMalp) {
           VOXEL_ASSETS.pushMalpRover3D(this, uw.x, uy0, uw.z, now);
         } else if (u.side === 'player' && typeof VOXEL_ASSETS.pushSoldier3D === 'function') {
@@ -750,6 +796,7 @@ const GL3D = {
         } else if (typeof VOXEL_ASSETS.pushEnemy3D === 'function') {
           VOXEL_ASSETS.pushEnemy3D(this, uw.x, uy0, uw.z, u, now);
         }
+        this.rotateBatchAroundY(vStart, uw.x, uw.z, u._renderYaw);
       }
     }
 
@@ -1061,6 +1108,29 @@ const GL3D = {
       c.beginPath(); c.arc(W * 0.5, H * 0.5, rVortex, 0, Math.PI * 2); c.stroke();
       c.strokeStyle = `rgba(224, 242, 254, ${alpha * 0.75})`; c.lineWidth = 2;
       c.beginPath(); c.arc(W * 0.5, H * 0.5, rVortex * 0.72, 0, Math.PI * 2); c.stroke();
+      c.restore();
+    }
+
+    // v0.44: Cinematic Action Banner (Auto-Battle & Key Tactical Moments!)
+    if (C.cinematicBanner && (now - (C.cinematicBanner.t0 || 0)) < 2400) {
+      const bAge = (now - C.cinematicBanner.t0) / 2400;
+      const bAlpha = bAge < 0.12 ? (bAge / 0.12) : bAge > 0.82 ? Math.max(0, (1 - bAge) / 0.18) : 1;
+      const bw = Math.min(540, W - 40), bx = (W - bw) * 0.5, by = 14;
+      c.save();
+      c.globalAlpha = bAlpha;
+      c.fillStyle = 'rgba(5, 11, 20, 0.90)';
+      c.fillRect(bx, by, bw, 46);
+      c.strokeStyle = C.cinematicBanner.color || '#38bdf8';
+      c.lineWidth = 2;
+      c.strokeRect(bx, by, bw, 46);
+      c.fillStyle = C.cinematicBanner.color || '#38bdf8';
+      c.fillRect(bx, by, 5, 46);
+      c.font = 'bold 13px monospace'; c.textAlign = 'center';
+      c.fillStyle = '#f8fafc';
+      c.fillText(C.cinematicBanner.title || '', W * 0.5, by + 20);
+      c.font = '11px monospace';
+      c.fillStyle = '#93c5fd';
+      c.fillText(C.cinematicBanner.sub || '', W * 0.5, by + 37);
       c.restore();
     }
 

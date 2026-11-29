@@ -263,6 +263,10 @@ function closeArmoryModal(){
  if($('modal'))$('modal').style.display='none';
 }
 
+let _armoryFilter = 'all';
+function setArmoryFilter(f){ _armoryFilter = f || 'all'; showArmoryModal(_armoryModalTab); }
+if(typeof window!=='undefined') window.setArmoryFilter = setArmoryFilter;
+
 function showArmoryModal(tab){
  hideMenu();
  if(tab&&['workshop','armory','storage'].includes(tab))_armoryModalTab=tab;
@@ -271,14 +275,14 @@ function showArmoryModal(tab){
  if(!S.inventory.specials)S.inventory.specials=S.inventory.special;
  const en=isEn();
  const rec=S.roster.filter(p=>p.recruited&&!p.dead);
- const rangedKeys=['pistol','mp5','p90','m16','sniper','mg','shotgun','zat','staff','rifle','hammer'].filter(k=>WEAPONS[k]);
+ const rangedKeys=['pistol','mp5','p90','m16','sniper','mg','shotgun','zat','staff','staffLong','kullDisruptor','karaKesh','asgardPulse','rifle','hammer'].filter(k=>WEAPONS[k]);
 
  const wStock=Object.entries(WEAPONS).filter(([k,v])=>v.cost).map(([k,v])=>{
   const cnt=(S.inventory.weapons&&S.inventory.weapons[k])||0;
   const unlim=['pistol','rifle'].includes(k);
   return `<div style="background:#0b1320;border:1px solid #1e293b;border-radius:4px;padding:6px 8px;display:flex;justify-content:space-between;align-items:center">
    <span>🔫 <b>${L_(v,'name')}</b> <small style="color:#64748b">(${v.min}–${v.max}, R.${v.range})</small></span>
-   <span class="tag" style="background:${cnt>0||unlim?'#064e3b':'#1e293b'};color:${cnt>0||unlim?'#4ade80':'#94a3b8'}">${unlim?(en?'Std + ':'Std + ')+cnt:cnt+'×'}</span>
+   <span class="tag" style="background:${cnt>0||unlim?'#064e3b':'#1e293b'};color:${cnt>0||unlim?'#4ade80':'#94a3b8'}">${unlim?'Std + '+cnt:cnt+'×'}</span>
   </div>`;
  }).join('');
 
@@ -298,40 +302,67 @@ function showArmoryModal(tab){
   </div>`;
  }).join('');
 
- const recipeCards=Object.entries(RECIPES).map(([k,rc])=>{
-  const costStr=Object.entries(rc.cost).map(([rk,rv])=>`${RES_ICON[rk]}${rv}`).join(' · ');
-  const count=(S.inventory[rc.cat]&&S.inventory[rc.cat][rc.item])||0;
+ const filteredRecipes = Object.entries(RECIPES).filter(([k,rc])=>{
+  const locked=rc.req&&!(S.research&&S.research.done&&S.research.done.includes(rc.req));
+  const canAfford=!locked&&Object.entries(rc.cost).every(([rk,rv])=>(S.res[rk]||0)>=rv);
+  if(_armoryFilter==='weapons') return rc.cat==='weapons';
+  if(_armoryFilter==='armor') return rc.cat==='armor';
+  if(_armoryFilter==='specials') return rc.cat==='specials'||rc.cat==='special';
+  if(_armoryFilter==='ready') return canAfford;
+  return true;
+ });
+
+ const recipeCards=filteredRecipes.map(([k,rc])=>{
+  const invCat = rc.cat==='special'?'specials':rc.cat;
+  const equipSlot = rc.cat==='weapons'?'weapon':rc.cat==='armor'?'armor':'special';
+  const count=(S.inventory[invCat]&&S.inventory[invCat][rc.item])||0;
   const locked=rc.req&&!(S.research&&S.research.done&&S.research.done.includes(rc.req));
   const canAfford=!locked&&Object.entries(rc.cost).every(([rk,rv])=>(S.res[rk]||0)>=rv);
   const tbl=rc.cat==='weapons'?WEAPONS:rc.cat==='armor'?ARMORS:SPECIALS;
   const spec=tbl&&tbl[rc.item];
-  const statDesc=spec?(rc.cat==='weapons'?`${en?'Damage':'Schaden'} ${spec.min}–${spec.max} · ${en?'Range':'Reichweite'} ${spec.range}`:L_(spec,'desc')):'';
-  return `<div style="background:#0b1320;border:1px solid ${locked?'#334155':canAfford?'#0284c7':'#1e293b'};border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;gap:6px">
+  const statDesc=spec?(rc.cat==='weapons'?`⚔ ${spec.min}–${spec.max} DMG · 🎯 ${spec.hit||75}% · 📏 R.${spec.range}${spec.ignoreCover?' · Ignoriert Deckung':''}`:L_(spec,'desc')):'';
+  const costPills=Object.entries(rc.cost).map(([rk,rv])=>{
+   const have=Math.floor(S.res[rk]||0), ok=have>=rv;
+   return `<span class="tag" style="background:${ok?'#064e3b':'#450a0a'};color:${ok?'#86efac':'#fca5a5'};border:1px solid ${ok?'#16a34a':'#b91c1c'}">${RES_ICON[rk]} ${rv} <small>(${have})</small></span>`;
+  }).join(' ');
+  const reqTech = locked && typeof getTech==='function' ? getTech(rc.req) : null;
+  const catLabel = rc.cat==='weapons'?'🔫 Waffe':rc.cat==='armor'?'🛡 Rüstung':'✚ Taktik';
+  return `<div style="background:#0b1320;border:1px solid ${locked?'#334155':canAfford?'#22c55e':'#334155'};border-left:3px solid ${locked?'#64748b':canAfford?'#22c55e':'#f59e0b'};border-radius:6px;padding:9px 10px;display:flex;flex-direction:column;justify-content:space-between;gap:7px">
    <div>
-    <div style="display:flex;justify-content:space-between;align-items:center">
-     <b style="color:#f8fafc;font-size:12.5px">${L_(rc,'name')}</b>
-     <span class="tag" style="background:#162436;color:#4ade80">${en?'Stock':'Bestand'}: ${count}</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+     <b style="color:${locked?'#94a3b8':'#f8fafc'};font-size:13px">${L_(rc,'name')}</b>
+     <span class="tag" style="background:${count>0?'#064e3b':'#162436'};color:${count>0?'#4ade80':'#94a3b8'}">${en?'Stock':'Lager'}: ${count}×</span>
     </div>
-    <div style="font-size:11px;color:#94a3b8;margin-top:3px">${statDesc}</div>
+    <div style="font-size:10.5px;color:#38bdf8;margin-top:2px">${catLabel} · <span style="color:#cbd5e1">${statDesc}</span></div>
+    <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">${costPills}</div>
    </div>
-   <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #1e293b;padding-top:6px">
-    <span style="font-size:11.5px;color:#fbbf24;font-weight:bold">${costStr}${locked?` · <span style="color:#f87171">🔒 ${en?'Tech':'Forschung'} ${rc.req}</span>`:''}</span>
-    <button class="winamp-btn" style="padding:4px 10px;background:${canAfford?'#166534':'#1e293b'};border-color:${canAfford?'#22c55e':'#475569'};color:#fff;font-size:11px" ${!canAfford?'disabled':''} onclick="act(craftItem('${k}'));showArmoryModal('${_armoryModalTab}')">🔨 ${en?'Craft':'Herstellen'}</button>
+   <div style="display:flex;gap:6px;align-items:center;border-top:1px solid #1e293b;padding-top:7px;flex-wrap:wrap">
+    ${locked?`
+     <button class="winamp-btn" style="flex:1;padding:5px 8px;background:#0c4a6e;border-color:#38bdf8;color:#e0f2fe;font-size:11px" onclick="closeArmoryModal();showResearchModal()">🔬 ${en?'Unlock via Research':'Forschung öffnen'}: ${reqTech?reqTech.name:rc.req}</button>
+    `:`
+     <button class="winamp-btn" style="flex:1;padding:5px 10px;background:${canAfford?'#166534':'#1e293b'};border-color:${canAfford?'#4ade80':'#475569'};color:${canAfford?'#fff':'#64748b'};font-size:11.5px" ${!canAfford?'disabled':''} onclick="act(craftItem('${k}'));showArmoryModal('${_armoryModalTab}')">🔨 ${canAfford?(en?'Craft Now':'Jetzt herstellen'):(en?'Need Resources':'Ressourcen fehlen')}</button>
+    `}
+    ${count>0?`
+     <select style="font-size:11px;padding:4px 6px;background:#0f172a;border-color:#38bdf8;color:#e0f2fe;max-width:140px" onchange="if(this.value!==''){act(equipItem(parseInt(this.value),'${equipSlot}','${rc.item}'));showArmoryModal('${_armoryModalTab}');}">
+      <option value="">🎖 ${en?'Equip on...':'Anlegen bei...'}</option>
+      ${rec.map(p=>`<option value="${p.id}">${p.name.split(' ')[0]}</option>`).join('')}
+     </select>
+    `:''}
    </div>
   </div>`;
  }).join('');
 
- let h=`<div class="mbox" style="width:min(920px,96vw);max-height:90vh;border-color:#f59e0b;background:radial-gradient(ellipse at top,#172234,#090e17 80%)">
-  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #f59e0b;padding-bottom:8px">
+ let h=`<div class="mbox" style="width:min(960px,96vw);max-height:92vh;border-color:#f59e0b;background:radial-gradient(ellipse at top,#172234,#090e17 80%)" onclick="event.stopPropagation()">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #f59e0b;padding-bottom:8px;flex-wrap:wrap;gap:8px">
    <div>
     <h3 style="margin:0;color:#fbbf24;font-size:17px">🛠 ${en?'SGC ARMORY, WORKSHOP & STORAGE DEPOT':'SGC WAFFENKAMMER, WERKSTATT & HAUPTLAGER'}</h3>
-    <small style="color:#94a3b8">${en?'Master Sgt. Sylvester Siler · Level 15/16 & Level 4 Quartermaster Logistics':'Master Sgt. Sylvester Siler · Ebene 15/16 & Ebene 4 Quartiermeister-Logistik'}</small>
+    <small style="color:#94a3b8">${en?'Master Sgt. Sylvester Siler · Craft gear and equip SG teams directly':'Master Sgt. Sylvester Siler · Ausrüstung herstellen & direkt an SG-Teams ausgeben'}</small>
    </div>
    <div style="display:flex;gap:8px;align-items:center">
     <div style="font-family:monospace;font-size:12px;background:#090d14;padding:5px 10px;border-radius:4px;border:1px solid #334155">
      ⛏ <b style="color:#fbbf24">${Math.floor(S.res.ore||0)}</b> · ⚙ <b style="color:#38bdf8">${Math.floor(S.res.tech||0)}</b> · ✚ <b style="color:#4ade80">${Math.floor(S.res.medicine||0)}</b> · 🍞 <b style="color:#a78bfa">${Math.floor(S.res.food||0)}</b>
     </div>
-    <button class="winamp-btn" style="padding:4px 10px;background:#78350f;border-color:#f59e0b;color:#fff" onclick="closeArmoryModal()">✕ ${I18N.T('game.dyn.btn.close')||(en?'Close':'Schließen')}</button>
+    <button class="winamp-btn" style="padding:5px 12px;background:#78350f;border-color:#f59e0b;color:#fff" onclick="closeArmoryModal()">✕ ${I18N.T('game.dyn.btn.close')||(en?'Close':'Schließen')}</button>
    </div>
   </div>
 
@@ -345,13 +376,18 @@ function showArmoryModal(tab){
 
    <!-- Live Animated Room Graphic -->
    <div style="border:1px solid #334155;border-radius:6px;overflow:hidden;margin-bottom:10px;background:#070b12">
-    <canvas id="armory-modal-cv" width="680" height="142" style="width:100%;height:auto;display:block"></canvas>
+    <canvas id="armory-modal-cv" width="680" height="126" style="width:100%;height:auto;display:block"></canvas>
    </div>
 
-   <!-- Section 1: Workshop Crafting -->
-   <h4 style="margin:6px 0;color:#fbbf24;font-size:13px">🔨 ${en?'WORKSHOP FABRICATION &WEAPON FORGE (RECIPES)':'WERKSTATT-FERTIGUNG & WAFFENSCHMIEDE (BAUPLÄNE)'}</h4>
-   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:8px;margin-bottom:12px">
-    ${recipeCards}
+   <!-- Section 1: Workshop Crafting with Filter Pills -->
+   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0 8px">
+    <h4 style="margin:0;color:#fbbf24;font-size:13px">🔨 ${en?'WORKSHOP FABRICATION & FORGE':'WERKSTATT-FERTIGUNG & BAUPLÄNE'} (${filteredRecipes.length})</h4>
+    <div style="display:flex;gap:4px;flex-wrap:wrap">
+     ${[['all','Alle'],['ready','✔ Baufertig'],['weapons','🔫 Waffen'],['armor','🛡 Rüstungen'],['specials','✚ Taktik']].map(([fk,fl])=>`<button class="winamp-btn ${_armoryFilter===fk?'active':''}" style="padding:3px 9px;font-size:11px" onclick="setArmoryFilter('${fk}')">${fl}</button>`).join('')}
+    </div>
+   </div>
+   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:8px;margin-bottom:14px">
+    ${recipeCards || `<div style="grid-column:1/-1;color:#94a3b8;padding:12px;text-align:center;border:1px dashed #334155;border-radius:6px">${en?'No blueprints match this filter.':'Keine Baupläne für diesen Filter verfügbar.'}</div>`}
    </div>
 
    <!-- Section 2: Storage & Stockpile -->
@@ -1730,13 +1766,20 @@ function renderBaseSide(){
  }
  h+=`<h3>${I18N.T('game.dyn.rooms')} <small>${I18N.T('game.dyn.rooms.hint')}</small></h3>`;
  const rooms=Object.values(S.base.rooms);
+ const allRec=S.roster.filter(m=>m&&m.recruited&&!m.dead);
  h+=rooms.map(r=>{
   const R=ROOMS[r.type],out=roomOutput(r);
   const staff=r.staff.map(id=>S.roster[id]).filter(m=>m&&m.recruited&&!m.dead);
+  const canAdd=R.staff>0 && staff.length<R.staff;
+  const assignable=canAdd?allRec.filter(m=>m.room!==r.id):[];
   return `<div class="item ${B.selRoom===r.id?'warnbox':''}" style="cursor:pointer" onclick="B.selRoom=${r.id};renderAll()">
    <b>${R.icon} ${L_(R,'name')}</b> ${r.type!=='gate'?`<button class="small" style="float:right" onclick="event.stopPropagation();act(demolishRoom(${r.id}))">✕</button>`:''}
-   <br><small>${I18N.T('game.dyn.room.staff',[staff.length,R.staff])} ${out?`· Output ${out}`:''}
-   ${staff.length?'<br>'+staff.map(m=>`<span class="tag" style="background:#1a2535;color:#4fc3f7">${m.name.split(' ')[0]}</span>`).join(' '):''}</small>
+   <br><small>${r.type==='medbay'?`🛏 ${staff.length}/${R.staff} Betten`:I18N.T('game.dyn.room.staff',[staff.length,R.staff])} ${out?`· Output ${out}`:''}</small>
+   ${staff.length?`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">${staff.map(m=>`<span class="tag" style="background:#16263a;border:1px solid #38bdf8;color:#e0f2fe;display:inline-flex;align-items:center;gap:4px">👤 ${m.name.split(' ')[0]} <button style="background:none;border:none;color:#f87171;padding:0 2px;font-size:10px;cursor:pointer" title="Abziehen" onclick="event.stopPropagation();act(assignRoom(${m.id},-1))">✕</button></span>`).join('')}</div>`:''}
+   ${canAdd&&assignable.length?`<select style="width:100%;margin-top:5px;font-size:11px;padding:3px 5px;background:#0a1220;border-color:#334155" onclick="event.stopPropagation()" onchange="event.stopPropagation();if(this.value!=='')act(assignRoom(parseInt(this.value),${r.id}))">
+    <option value="">+ ${r.type==='medbay'?'Patient ins Bett legen...':'Personal zuweisen...'}</option>
+    ${assignable.map(m=>`<option value="${m.id}">${m.name} (${m.hp}/${m.maxHp} HP${m.room>=0?' · versetzen':''})</option>`).join('')}
+   </select>`:''}
    ${r.type==='medbay'?`<button class="small" style="background:#134e4a;border-color:#2dd4bf;color:#ccfbf1;margin-top:6px;width:100%" onclick="event.stopPropagation();setTab('medbay')">${I18N.T('game.dyn.btn.medbay_open')}</button>`:''}
    ${r.type==='lab'?`<button class="small" style="background:#0e7490;border-color:#38bdf8;color:#cffafe;margin-top:6px;width:100%" onclick="event.stopPropagation();showResearchModal()">${I18N.T('game.dyn.btn.lab_open')}</button>`:''}
    ${(r.type==='armory'||r.type==='workshop'||r.type==='storage')?`<button class="small" style="background:#78350f;border-color:#f59e0b;color:#fef08a;margin-top:6px;width:100%" onclick="event.stopPropagation();showArmoryModal('${r.type}')">🛠 ${en?'Open '+L_(R,'name'):L_(R,'name')+' öffnen'}</button>`:''}</div>`;
@@ -2114,8 +2157,11 @@ function getCombatTileFromMouse(cv,mx,my){
  return {x:Math.floor(mx/TILE)+C.cameraX,y:Math.floor(my/TILE)+C.cameraY};
 }
 
+let _uiPointerDownInCombatBar = false;
+let _modalBackdropDown = false;
 function combatClick(e){
- if(C.justPanned){C.justPanned=false;return;}
+ if(C.justPanned && (performance.now() - (C._justPannedAt||0) < 280)){C.justPanned=false;return;}
+ C.justPanned=false;
  if(!C.active)return;
  if(C.result){combatEnd();return;}
  const cv=$('combat-cv'),r=cv.getBoundingClientRect(),sx=cv.width/r.width,sy=cv.height/r.height;
@@ -2166,16 +2212,20 @@ function combatPointerDown(e){
   orbit:orbitMode,
   yaw0:is3D?(GL3D.yawOffset||0):0,
   pitch0:is3D?(GL3D.pitchOffset||0):0,
-  moved:false
+  moved:false,captured:false
  };
- if(e.target.setPointerCapture)e.target.setPointerCapture(e.pointerId);
 }
 function combatPointerMove(e){
  combatHover(e);
  if(!combatPanDrag||combatPanDrag.id!==e.pointerId)return;
  const cv=$('combat-cv'),rect=cv.getBoundingClientRect();
  const dx=e.clientX-combatPanDrag.x,dy=e.clientY-combatPanDrag.y;
- if(Math.abs(dx)+Math.abs(dy)>6)combatPanDrag.moved=true;
+ if(!combatPanDrag.moved && Math.hypot(dx,dy)>14){
+  combatPanDrag.moved=true;
+  if(!combatPanDrag.captured&&e.target&&e.target.setPointerCapture){
+   try{e.target.setPointerCapture(e.pointerId);combatPanDrag.captured=true;}catch(err){}
+  }
+ }
  if(combatPanDrag.moved){
   if(combatPanDrag.orbit&&typeof GL3D!=='undefined'){
    GL3D.yawOffset=combatPanDrag.yaw0-dx*0.0085;
@@ -2189,7 +2239,9 @@ function combatPointerMove(e){
 }
 function combatPointerUp(e){
  if(!combatPanDrag||combatPanDrag.id!==e.pointerId)return;
- C.justPanned=combatPanDrag.moved;combatPanDrag=null;
+ if(combatPanDrag.moved){C.justPanned=true;C._justPannedAt=performance.now();}
+ else{C.justPanned=false;}
+ combatPanDrag=null;
 }
 function combatEnd(){
  if(!C.result)return;
@@ -2224,6 +2276,7 @@ function renderCombatUI(force=false){
  const curZoom=(typeof ISO!=='undefined'&&ISO.zoom)?ISO.zoom:1.0;
  const hexOn=typeof S!=='undefined'&&S&&S.hexMode!==false;
  const key=`${sel?sel.id:'none'}_${sel?sel.ap:0}_${sel?sel.hp:0}_${sel?sel.specialUsed:0}_${sel?sel.overwatch:false}_${sel?sel.scanCd:0}_${C.autoBattle}_${C.round}_${C.phase}_${C.log.length}_${C.buildType}_${_combatBuildMenuOpen}_${hexOn}_${typeof getGfxMode==='function'?getGfxMode():'webgl3d'}_${curZoom}`;
+ if(!force && _uiPointerDownInCombatBar) return;
  if(!force && key===_lastCombatUIKey && panel.style.display==='flex') return;
  _lastCombatUIKey=key;
  panel.style.display='flex';
@@ -2284,10 +2337,12 @@ function renderCombatUI(force=false){
   h+=`<span style="color:#94a3b8;font-size:11px;padding:0 6px">${I18N.T('game.dyn.cui.no_ap')}</span>`;
  }
  const autoOn=!!C.autoBattle;
+ const autoSpd=C.autoSpeed||1;
  h+=`<button class="cui-btn" style="padding:4px 8px;font-size:11px" onclick="toggleHexMode()" title="Zwischen 3D-Hex-Prismen und 3D-Quadrat-Voxels umschalten (Taste H)">[H] ${hexOn?'⬡ 3D-Hex':'▦ 3D-Grid'}</button>`;
  h+=`<button class="cui-btn" style="padding:4px 8px;font-size:11px" onclick="if(typeof rotateIsoCamera==='function')rotateIsoCamera(-1)" title="Kamera links (Q)">↶Q</button>`;
  h+=`<button class="cui-btn" style="padding:4px 8px;font-size:11px" onclick="if(typeof rotateIsoCamera==='function')rotateIsoCamera(1)" title="Kamera rechts (E)">↷E</button>`;
- h+=`<button class="cui-btn" style="padding:4px 8px;font-size:11px;border-color:${autoOn?'#22c55e':'#475569'};color:${autoOn?'#86efac':'#94a3b8'}" onclick="toggleAutoBattle()" title="${I18N.T('game.dyn.cui.autobattle.title')}">${autoOn?'🤖 Auto AN':'🤖 Auto'}</button>`;
+ h+=`<button class="cui-btn" style="padding:4px 8px;font-size:11px;border-color:${autoOn?'#22c55e':'#475569'};color:${autoOn?'#86efac':'#94a3b8'}" onclick="toggleAutoBattle()" title="${I18N.T('game.dyn.cui.autobattle.title')}">${autoOn?'🎬 Auto AN':'🤖 Auto'}</button>`;
+ if(autoOn)h+=`<button class="cui-btn" style="padding:4px 7px;font-size:11px;border-color:#38bdf8;color:#7dd3fc" onclick="toggleAutoSpeed()" title="Auto-Kampf Geschwindigkeit umschalten (1× Cineastisch / 2× Schnell)">⏩ ${autoSpd}×</button>`;
  h+=`</div>`;
 
  if(_combatBuildMenuOpen&&typeof OFFWORLD_BUILDINGS!=='undefined'&&!C.mission.peaceful){
@@ -2355,9 +2410,12 @@ function renderRoster(){
   const dos=typeof DOSSIERS!=='undefined'&&DOSSIERS[m.name];
   const curTeam=m.team||(m.sg1?'sg1':'sg2');
   const tInfo=SG_TEAMS&&SG_TEAMS[curTeam];
-  const rangedKeys=['pistol','mp5','p90','m16','sniper','mg','shotgun','zat','staff','rifle','hammer'];
-  const meleeKeys=['knife','blade','chakram'];
-  return `<div class="rc" title="${L_(m,'talent')}"><div style="display:flex;flex-direction:column;align-items:center">${pic(m,'pt big')}</div><div class="ri" style="flex:1">
+  const rangedKeys=['pistol','mp5','p90','m16','sniper','mg','shotgun','zat','staff','staffLong','kullDisruptor','karaKesh','asgardPulse','rifle','hammer'];
+  const curRoom=m.room>=0&&S.base.rooms[m.room]?S.base.rooms[m.room]:null;
+  const inMedbay=curRoom&&curRoom.type==='medbay';
+  const trainingRoom=Object.values(S.base.rooms).find(r=>r.type==='training'&&r.staff.length<(ROOMS.training.staff||2));
+  const needsMed=m.hp<m.maxHp||(m.injuries||0)>0||(m.fatigue||0)>=40;
+  return `<div class="rc" title="${L_(m,'talent')}"><div style="display:flex;flex-direction:column;align-items:center;gap:4px">${pic(m,'pt big')}<span class="tag" style="background:${inMedbay?'#0c4a6e':'#131e2e'};color:${inMedbay?'#7dd3fc':'#94a3b8'};font-size:9.5px">${curRoom?(ROOMS[curRoom.type].icon+' '+L_(ROOMS[curRoom.type],'name')):'🏢 Bereit'}</span></div><div class="ri" style="flex:1">
    <div style="display:flex;justify-content:space-between;align-items:center">
     <b>${m.name}</b>
     <span class="tag" style="background:#14202e;border:1px solid ${tInfo?tInfo.color:'#4fc3f7'};color:${tInfo?tInfo.color:'#4fc3f7'}">${tInfo?tInfo.name:'SG'}</span>
@@ -2367,7 +2425,11 @@ function renderRoster(){
    <small class="tal">${L_(m,'talent')}</small>
    <div class="loadout-grid">
     <select title="${I18N.T('game.dyn.roster.st.station')}" onchange="act(assignRoom(${m.id},parseInt(this.value)))"><option value="-1" ${m.room<0?'selected':''}>🏢 ${I18N.T('game.dyn.standby')}</option>
-     ${Object.values(S.base.rooms).map(r=>`<option value="${r.id}" ${m.room===r.id?'selected':''}>🏢 ${L_(ROOMS[r.type],'name')}</option>`).join('')}</select>
+     ${Object.values(S.base.rooms).filter(r=>ROOMS[r.type]&&ROOMS[r.type].staff>0).map(r=>{
+      const cap=ROOMS[r.type].staff;
+      const full=r.staff.length>=cap&&m.room!==r.id;
+      return `<option value="${r.id}" ${m.room===r.id?'selected':''} ${full?'disabled':''}>${ROOMS[r.type].icon} ${L_(ROOMS[r.type],'name')} (${r.staff.length}/${cap}${r.type==='medbay'?' Betten':''})</option>`;
+     }).join('')}</select>
     <select title="${I18N.T('game.dyn.roster.st.team')}" onchange="act(assignTeam(${m.id},this.value))">
      ${Object.entries(SG_TEAMS).map(([tid,ti])=>`<option value="${tid}" ${curTeam===tid?'selected':''}>🎖 ${ti.name}</option>`).join('')}
     </select>
@@ -2392,159 +2454,165 @@ function renderRoster(){
      }).join('')}
     </select>
     ${dos?`<button class="small" onclick="showDossier(${m.id})" title="${I18N.T('game.dyn.btn.dossier.title')}">${I18N.T('game.dyn.btn.dossier')}</button>`:`<span></span>`}
-    ${m.hp<m.maxHp||(m.injuries||0)>0?`<button class="small" style="background:#4a151b;border-color:#ef4444;color:#fca5a5;grid-column:span 2" onclick="setTab('medbay')">${I18N.T('game.dyn.btn.medbay_treat',[m.hp,m.maxHp])}</button>`:''}
+    ${needsMed&&!inMedbay?`<button class="small" style="background:#0c4a6e;border-color:#38bdf8;color:#e0f2fe" onclick="act(healPatient(${m.id},'rest'))">🛏 Ins Krankenbett</button>`:(inMedbay?`<button class="small" style="background:#134e4a;border-color:#2dd4bf;color:#ccfbf1" onclick="setTab('medbay')">🏥 Krankenstation</button>`:(trainingRoom&&m.room!==trainingRoom.id?`<button class="small" style="background:#1e293b;border-color:#eab308;color:#fde68a" onclick="act(assignRoom(${m.id},${trainingRoom.id}))">🎓 Training</button>`:''))}
+    ${m.hp<m.maxHp||(m.injuries||0)>0?`<button class="small" style="background:#4a151b;border-color:#ef4444;color:#fca5a5" onclick="setTab('medbay')">${I18N.T('game.dyn.btn.medbay_treat',[m.hp,m.maxHp])}</button>`:''}
    </div>
   </div></div>`;
  }).join('');
  $('roster-body').innerHTML=topHtml+cardsHtml;
 }
 
-// ===================== Krankenstation (Ebene 21 / Dr. Janet Fraiser) =====================
+// ===================== Krankenstation (Ebene 21 / Visuelle 4-Betten-Station pro Raum) =====================
 function renderMedbayView(){
   const body = $('medbay-body');
   if(!body) return;
   const en = isEn();
 
-  const medbayRoom = Object.values(S.base.rooms).find(r => r.type === 'medbay');
-  const staff = (medbayRoom ? medbayRoom.staff.map(id => S.roster[id]).filter(m => m && m.recruited && !m.dead) : []);
-  const medBoost = 1 + (staff.length * 0.5);
+  const medbayRooms = Object.values(S.base.rooms).filter(r => r.type === 'medbay');
+  const bedsPerRoom = (ROOMS.medbay && ROOMS.medbay.staff) || 4;
+  const totalBeds = medbayRooms.length * bedsPerRoom;
+  const occupiedCount = medbayRooms.reduce((sum, r) => sum + r.staff.filter(id => S.roster[id] && !S.roster[id].dead).length, 0);
+  const medBoost = 1 + (medbayRooms.length - 1) * 0.25 + (has('A2') ? 0.5 : 0);
 
   const fraiserPortrait = portrait({name: 'Dr. Janet Fraiser', cls: 'medic'});
   const rec = S.roster.filter(m => m.recruited && !m.dead);
   const wounded = rec.filter(m => m.hp < m.maxHp || (m.injuries || 0) > 0 || (m.fatigue || 0) > 0);
   const critical = rec.filter(m => m.hp < 25 || (m.injuries || 0) >= 2);
+  const notInBed = rec.filter(m => !medbayRooms.some(r => r.id === m.room))
+    .sort((a, b) => (a.hp / a.maxHp - b.hp / b.maxHp) || ((b.fatigue || 0) - (a.fatigue || 0)));
 
   let fraiserQuote = '';
   if(critical.length > 0){
     fraiserQuote = en
-      ? `"EMERGENCY ON LEVEL 21! ${critical.map(m=>m.name.split(' ')[0]).join(', ')} is in critical condition. We must operate immediately or deploy the Goa'uld Healing Device!"`
-      : `„NOTFALL AUF EBENE 21! ${critical.map(m=>m.name.split(' ')[0]).join(', ')} schwebt in Lebensgefahr. Wir müssen sofort operieren oder das Antike Heilgerät einsetzen!“`;
+      ? `"EMERGENCY ON LEVEL 21! ${critical.map(m=>m.name.split(' ')[0]).join(', ')} is in critical condition. Assign a bed or use the Healing Device immediately!"`
+      : `„NOTFALL AUF EBENE 21! ${critical.map(m=>m.name.split(' ')[0]).join(', ')} ist kritisch verletzt. Sofort auf ein Krankenbett legen oder mit Medizin / Heilgerät behandeln!“`;
   } else if(wounded.length > 0){
     fraiserQuote = en
-      ? `"Welcome to Level 21, Commander. We have ${wounded.length} wounded personnel in the ward. Beds are prepped — first aid with medicine or inpatient bed rest will get them back on their feet."`
-      : `„Willkommen auf Ebene 21, Commander. Wir haben ${wounded.length} verwundete Soldaten auf Station. Die Betten sind vorbereitet – eine Erstversorgung mit Medizin oder Bettruhe wird sie schnell wieder auf die Beine bringen.“`;
+      ? `"We have ${wounded.length} wounded/fatigued soldiers and ${totalBeds - occupiedCount} free beds. Patients lying in a bed recover automatically every day — or treat them instantly with Medicine."`
+      : `„Wir haben ${wounded.length} verwundete/erschöpfte Soldaten und ${totalBeds - occupiedCount} freie Betten. Wer im Bett liegt, heilt jeden Tag automatisch (+${Math.round(35*medBoost)} HP) – oder du behandelst direkt mit Medizin.“`;
   } else {
     fraiserQuote = en
-      ? `"Good news, Commander: All SG teams are in peak physical condition and cleared for offworld duty! Our stocks of bandages and Tretonin are fully replenished."`
-      : `„Gute Nachrichten, Commander: Alle SG-Teams sind vollkommen gesund und diensttauglich! Unsere Bestände an Verbandsmaterial und Tretonin sind aufgestockt.“`;
+      ? `"All SG teams are at 100% health! Each MedBay room provides ${bedsPerRoom} patient beds. You can assign personnel from the beds below or directly from the Roster."`
+      : `„Alle SG-Teams sind voll einsatzfähig! Jede gebaute Krankenstation stellt ${bedsPerRoom} Betten bereit. Soldaten kannst du direkt hier ins Bett legen oder im Roster zuweisen.“`;
   }
 
   let h = `
-  <div style="background:#0f1622;border:1px solid #243248;border-radius:6px;padding:12px;margin-bottom:12px">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #1f2c3f;padding-bottom:10px;margin-bottom:12px">
+  <div style="background:#0f1622;border:1px solid #243248;border-radius:8px;padding:12px;margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #1f2c3f;padding-bottom:10px;margin-bottom:10px">
       <div style="display:flex;align-items:center;gap:12px">
-        <img src="${fraiserPortrait}" style="width:48px;height:48px;image-rendering:pixelated;border:2px solid #ef4444;border-radius:4px;background:#14202e">
+        <img src="${fraiserPortrait}" style="width:48px;height:48px;image-rendering:pixelated;border:2px solid #2dd4bf;border-radius:6px;background:#14202e">
         <div>
           <div style="font-size:16px;font-weight:bold;color:#f8fafc;letter-spacing:1px">${en?'🏥 SGC INFIRMARY / MEDBAY · LEVEL 21':'🏥 KRANKENSTATION · EBENE 21'}</div>
-          <div style="font-size:12px;color:#94a3b8">${en?'CHIEF MEDICAL OFFICER DR. JANET FRAISER · CHEYENNE MOUNTAIN COMPLEX':'CHEFÄRZTIN DR. JANET FRAISER · CHEYENNE MOUNTAIN KOMPLEX'}</div>
+          <div style="font-size:12px;color:#94a3b8">${en?'CHIEF MEDICAL OFFICER DR. JANET FRAISER · 4 Beds per MedBay Room':'CHEFÄRZTIN DR. JANET FRAISER · 4 Betten pro gebauter Krankenstation'} · <b style="color:#2dd4bf">🛏 ${occupiedCount}/${totalBeds} ${en?'Beds Occupied':'Betten belegt'}</b></div>
         </div>
       </div>
-      <div style="display:flex;gap:12px;font-family:monospace;font-size:13px;background:#090d14;padding:8px 14px;border-radius:4px;border:1px solid #1e293b">
+      <div style="display:flex;gap:12px;font-family:monospace;font-size:13px;background:#090d14;padding:8px 14px;border-radius:6px;border:1px solid #1e293b">
         <span>✚ ${(en?RES_EN:RES_DE).medicine}: <b style="color:#4ade80">${S.res.medicine||0}</b></span>
         <span>⚙ ${(en?RES_EN:RES_DE).tech}: <b style="color:#38bdf8">${S.res.tech||0}</b></span>
         <span>⛏ ${(en?RES_EN:RES_DE).ore}: <b style="color:#fbbf24">${S.res.ore||0}</b></span>
       </div>
     </div>
 
-    <!-- EKG & Status Monitor -->
-    <div style="display:flex;align-items:center;justify-content:space-between;background:#071018;border:1px solid #164e63;padding:8px 14px;border-radius:4px;margin-bottom:12px">
-      <div style="display:flex;align-items:center;gap:10px">
-        <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e"></span>
-        <span style="font-family:monospace;font-size:12px;color:#38bdf8">${en?'BIO-TELEMETRY: ♥ 72 BPM · NORMAL SINUS RHYTHM · VITALS STABLE':'BIO-TELEMETRIE: ♥ 72 BPM · NORMALER SINUSRHYTHMUS · SCHWINGUNG STABIL'}</span>
-      </div>
-      <div style="font-size:12px;color:#94a3b8">
-        ${en?'Ward Recovery':'Stations-Heilung'}: <b style="color:#4ade80">+${Math.round(35*medBoost)} HP/${I18N.T('game.dyn.day')}</b> ${staff.length?`(${en?'Doctors':'Ärzte'}: ${staff.map(s=>s.name.split(' ')[0]).join(', ')})`:(en?'(No medic assigned)':'(Kein Arzt zugewiesen)')}
-      </div>
-    </div>
-
-    <!-- Dr. Fraiser Briefing -->
-    <div style="background:#131c2a;border-left:4px solid #ef4444;padding:10px 14px;border-radius:0 4px 4px 0;margin-bottom:14px;color:#cbd5e1;font-size:13px;line-height:1.5">
+    <div style="background:#111c2b;border-left:4px solid #2dd4bf;padding:9px 14px;border-radius:0 6px 6px 0;margin-bottom:10px;color:#cbd5e1;font-size:13px;line-height:1.5">
       ${fraiserQuote}
     </div>
 
-    <!-- Schnellauswahl-Aktionen -->
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
       <button class="btn" style="background:#166534;border-color:#4ade80;color:#fff" ${wounded.length===0||(S.res.medicine||0)<15?'disabled':''} onclick="act(healAllEmergency())">
-        💊 ${en?'Emergency First Aid for All Wounded (-15 ✚ per soldier)':'Alle Verwundeten erstversorgen (-15 ✚ pro Soldat)'}
+        💊 ${en?'First Aid All Wounded (-15 ✚ each)':'Alle Verwundeten erstversorgen (-15 ✚)'}
       </button>
       <button class="btn" style="background:#1e293b;border-color:#38bdf8;color:#e0f2fe" onclick="showMedbayIncidentModal()">
-        ☣ ${en?'Simulate Stargate Medical Crisis (Broca / Symbiote / Healing Cube)':'Stargate-Medizinvorfall simulieren (Broca / Symbiont / Heilwürfel)'}
+        ☣ ${en?'Medical Crisis Event':'Stargate-Medizinvorfall'}
+      </button>
+      <button class="btn" style="background:#0f172a;border-color:#64748b;color:#cbd5e1" onclick="setTab('roster')">
+        👥 ${en?'Open Roster':'Zum Roster'}
       </button>
       <button class="btn" style="background:#0f172a;border-color:#64748b;color:#cbd5e1" onclick="setTab('base')">
-        🏢 ${en?'Return to Base View (Upgrade Level 21)':'Zur Basisansicht (Ebene 21 ausbauen)'}
+        🏗 ${en?'Build More Beds (Base)':'Weitere Krankenstation bauen'}
       </button>
     </div>
   </div>`;
 
-  // Patienten-Bereich
-  h += `<h3 style="margin-bottom:10px">🩺 ${en?`Patient Files & Ward Occupancy (${wounded.length} Wounded)`:`Patientenakte &amp; Stationäre Belegung (${wounded.length} Verwundete)`}</h3>`;
-
-  if(wounded.length === 0){
-    h += `
-    <div style="background:#0f1622;border:1px dashed #22c55e;border-radius:6px;padding:24px;text-align:center;color:#86efac;margin-bottom:16px">
-      <div style="font-size:24px;margin-bottom:8px">✔ ${en?'No Patients in Ward':'Keine Patienten auf Station'}</div>
-      <div style="font-size:13px;color:#94a3b8">${en?'All members of SG-1 and support teams are fully operational at 100% HP.':'Alle Teammitglieder von SG-1 und den Unterstützungseinheiten sind voll einsatzfähig und haben 100% HP.'}</div>
+  // === VISUELLE 4-BETTEN-STATION PRO KRANKENSTATIONS-RAUM ===
+  if(medbayRooms.length === 0){
+    h += `<div style="background:#1a0f14;border:2px dashed #ef4444;border-radius:8px;padding:20px;text-align:center;color:#fca5a5;margin-bottom:14px">
+      ⚠ ${en?'No MedBay room built! Build a MedBay on the Base tab to unlock 4 hospital beds.':'Keine Krankenstation gebaut! Baue im Basis-Tab eine Krankenstation für 4 Patientenbetten.'}
     </div>`;
   } else {
-    h += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-bottom:16px">`;
-    wounded.forEach(m => {
-      const inBed = m.room >= 0 && S.base.rooms[m.room] && S.base.rooms[m.room].type === 'medbay';
-      const isCritical = m.hp < 25 || (m.injuries || 0) >= 2;
-      const borderCol = isCritical ? '#ef4444' : inBed ? '#38bdf8' : '#f59e0b';
+    medbayRooms.forEach((room, rIdx) => {
+      const patients = room.staff.map(id => S.roster[id]).filter(m => m && !m.dead);
+      h += `<div style="background:#0a1320;border:1px solid #1e3a5f;border-radius:8px;padding:12px;margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid #1e293b;padding-bottom:6px">
+          <b style="color:#2dd4bf;font-size:14px">🏥 ${en?'Infirmary Ward':'Krankenstation'} #${rIdx + 1} (Ebene ${BASE_LEVELS - room.y})</b>
+          <span class="tag" style="background:#134e4a;color:#99f6e4">🛏 ${patients.length} / ${bedsPerRoom} ${en?'Beds':'Betten'} · +${Math.round(35*medBoost)} HP/${en?'day':'Tag'}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px">`;
 
-      h += `
-      <div style="background:#0f1622;border:2px solid ${borderCol};border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:8px">
-        <div style="display:flex;align-items:center;gap:10px">
-          ${pic(m, 'pt big')}
-          <div style="flex:1">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <b>${m.name}</b>
-              <span class="tag" style="background:${inBed?'#0369a1':'#374151'};color:#fff">${inBed?(en?'🛏 Inpatient Bed':'🛏 Im Krankenbett'):(en?'Outpatient':'Ambulant')}</span>
+      for(let bi = 0; bi < bedsPerRoom; bi++){
+        const p = patients[bi] || null;
+        if(p){
+          const isCrit = p.hp < 25 || (p.injuries || 0) >= 2;
+          const bCol = isCrit ? '#ef4444' : p.hp < p.maxHp ? '#38bdf8' : '#22c55e';
+          h += `<div class="med-bed occupied" style="background:linear-gradient(180deg,#0e1e30,#09121e);border:2px solid ${bCol};border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-family:monospace">
+              <span style="color:${bCol};font-weight:bold">🛏 BETT ${bi + 1} · BELEGT</span>
+              <span style="color:${isCrit?'#fca5a5':'#4ade80'}">${isCrit?'♥ 118 BPM ⚠':'♥ 72 BPM ✔'}</span>
             </div>
-            <small style="color:#94a3b8">${clsName(m.cls)} · Lv ${m.lvl}</small>
-          </div>
-        </div>
+            <!-- Visuelles Bett-Grafikfeld mit liegendem Patienten & EKG -->
+            <div style="position:relative;background:#07131e;border:1px solid #1e3a5f;border-radius:6px;padding:8px;display:flex;align-items:center;gap:10px;overflow:hidden">
+              <div style="position:relative;flex:none">
+                ${pic(p, 'pt big')}
+                <div style="position:absolute;bottom:-2px;left:-2px;right:-2px;height:14px;background:rgba(56,189,248,0.35);border-top:2px solid #7dd3fc;border-radius:0 0 4px 4px;font-size:9px;text-align:center;color:#e0f2fe;font-weight:bold">DECKE</div>
+              </div>
+              <div style="flex:1;min-width:0">
+                <b style="color:#f8fafc;font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</b>
+                <div style="font-size:10.5px;color:#94a3b8;margin-bottom:4px">${clsName(p.cls)} · Lv ${p.lvl}</div>
+                <div style="font-size:11px;font-family:monospace">❤ ${bar(p.hp/p.maxHp*100, bCol)} <b>${p.hp}/${p.maxHp}</b></div>
+                <div style="font-size:10.5px;font-family:monospace;color:#cbd5e1;margin-top:2px">🩹 ${p.injuries||0} · 💤 ${p.fatigue||0}%</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+              <button class="small" style="background:#14382a;border-color:#22c55e;color:#bbf7d0;font-size:11px" ${(S.res.medicine||0)<15?'disabled':''} onclick="act(healPatient(${p.id},'medicine'))" title="15 ✚ Medizin: +35 HP &amp; 1 Wunde heilen">💊 +35 HP (15✚)</button>
+              <button class="small" style="background:#0c2d48;border-color:#38bdf8;color:#bae6fd;font-size:11px" ${(S.res.tech||0)<20||(S.res.ore||0)<15?'disabled':''} onclick="act(healPatient(${p.id},'tech_goauld'))" title="20 ⚙ Tech, 15 ⛏ Erz: 100% HP sofort">✨ 100% (20⚙)</button>
+              <button class="small" style="background:#2e1065;border-color:#a855f7;color:#e9d5ff;font-size:11px" ${(S.res.medicine||0)<10||(S.res.tech||0)<10?'disabled':''} onclick="act(healPatient(${p.id},'tretonin'))">🧪 Tretonin</button>
+              <button class="small" style="background:#334155;border-color:#64748b;color:#f1f5f9;font-size:11px" onclick="act(assignRoom(${p.id},-1))">🚶 Entlassen</button>
+            </div>
+          </div>`;
+        } else {
+          h += `<div class="med-bed empty" style="background:#08101a;border:1px dashed #25405c;border-radius:8px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:175px">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-family:monospace;color:#64748b">
+              <span>🛏 BETT ${bi + 1} · FREI</span>
+              <span style="color:#22c55e">● BEREIT</span>
+            </div>
+            <div style="text-align:center;padding:12px 6px;background:#0b1624;border-radius:6px;border:1px solid #16283f">
+              <div style="font-size:28px;opacity:.65">🛏</div>
+              <div style="font-size:11px;color:#64748b;margin-top:4px">${en?'Empty Hospital Bed':'Freies Krankenbett'}</div>
+            </div>
+            <select style="width:100%;font-size:11.5px;padding:6px;background:#0f172a;border-color:#2dd4bf;color:#e2e8f0" onchange="if(this.value!=='')act(assignRoom(parseInt(this.value),${room.id}))">
+              <option value="">+ ${en?'Assign soldier to bed...':'SG-Mitglied ins Bett legen...'}</option>
+              ${notInBed.map(m => {
+                const tag = (m.hp < m.maxHp || m.injuries > 0) ? `⚠ ${m.hp}/${m.maxHp} HP` : (m.fatigue > 0 ? `💤 ${m.fatigue}%` : `✔ ${m.hp} HP`);
+                return `<option value="${m.id}">${m.name} (${tag})</option>`;
+              }).join('')}
+            </select>
+          </div>`;
+        }
+      }
+      h += `</div></div>`;
+    });
+  }
 
-        <div style="background:#090d14;padding:6px 10px;border-radius:4px;font-size:12px;font-family:monospace">
-          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
-            <span>${en?'Health (HP):':'Gesundheit (HP):'}</span>
-            <b style="color:${m.hp<30?'#ef4444':'#4ade80'}">${m.hp} / ${m.maxHp}</b>
-          </div>
-          ${bar(m.hp/m.maxHp*100, m.hp<30?'#ef4444':'#4ade80')}
-          <div style="display:flex;justify-content:space-between;margin-top:4px">
-            <span>${en?'Injuries':'Verletzungen'}: <b style="color:${m.injuries>0?'#ef4444':'#4ade80'}">${m.injuries||0}</b></span>
-            <span>${en?'Fatigue':'Erschöpfung'}: <b>${m.fatigue||0}%</b></span>
-            <span>${en?'Morale':'Moral'}: <b>${m.morale||0}%</b></span>
-          </div>
-        </div>
-
-        <!-- Behandlungs-Buttons -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:2px">
-          ${inBed ? `
-            <button class="small" style="background:#334155;color:#e2e8f0;grid-column:span 2" onclick="act(assignRoom(${m.id},-1))">
-              🚶 ${en?'Discharge from Medbay Bed':'Aus dem Krankenbett entlassen'}
-            </button>
-          ` : `
-            <button class="small" style="background:#0369a1;color:#fff;grid-column:span 2" onclick="act(healPatient(${m.id},'rest'))">
-              🛏 ${en?`Admit to Ward (+${Math.round(35*medBoost)} HP/day)`:`Stationär aufnehmen (+${Math.round(35*medBoost)} HP/Tag)`}
-            </button>
-          `}
-          
-          <button class="small" style="background:#1e293b;border-color:#22c55e;color:#bbf7d0" ${(S.res.medicine||0)<15?'disabled':''} onclick="act(healPatient(${m.id},'medicine'))" title="${en?'15 ✚ Medicine: +35 HP, cure 1 injury':'15 ✚ Medizin: +35 HP, 1 Verletzung heilen'}">
-            💊 ${en?'First Aid (15 ✚)':'Erstversorgung (15 ✚)'}
-          </button>
-
-          <button class="small" style="background:#1e293b;border-color:#38bdf8;color:#bae6fd" ${(S.res.tech||0)<20||(S.res.ore||0)<15?'disabled':''} onclick="act(healPatient(${m.id},'tech_goauld'))" title="${en?'20 ⚙ Tech, 15 ⛏ Ore: 100% HP & cure all injuries':'20 ⚙ Tech, 15 ⛏ Erz: 100% HP & alle Verletzungen entfernen'}">
-            ✨ ${en?'Healing Device (20⚙, 15⛏)':'Heilgerät (20⚙, 15⛏)'}
-          </button>
-
-          <button class="small" style="background:#1e293b;border-color:#a855f7;color:#e9d5ff" ${(S.res.medicine||0)<10||(S.res.tech||0)<10?'disabled':''} onclick="act(healPatient(${m.id},'tretonin'))" title="${en?'10 ✚, 10 ⚙: +50 HP, +5 MaxHP, +15 Morale':'10 ✚, 10 ⚙: +50 HP, +5 MaxHP, +15 Moral'}">
-            🧪 Tretonin (10✚, 10⚙)
-          </button>
-
-          <button class="small" style="background:${isCritical?'#7f1d1d':'#374151'};border-color:#ef4444;color:#fecaca" ${(S.res.medicine||0)<25||(S.res.tech||0)<10?'disabled':''} onclick="act(healPatient(${m.id},'surgery'))" title="${en?'25 ✚, 10 ⚙: Emergency surgery by Dr. Fraiser (HP to 85%, cure all wounds)':'25 ✚, 10 ⚙: Not-Operation durch Dr. Fraiser (HP auf 85%, alle Wunden heilen)'}">
-            💉 ${en?'Surgery Fraiser (25✚)':'Not-OP Fraiser (25✚)'}
-          </button>
+  // Ambulante Verwundete (noch nicht im Bett)
+  const outpatient = wounded.filter(m => !medbayRooms.some(r => r.id === m.room));
+  if(outpatient.length > 0){
+    h += `<h3 style="margin-bottom:8px">🩺 ${en?`Wounded / Fatigued Waiting for Bed (${outpatient.length})`:`Ambulant / Warten auf Bett (${outpatient.length})`}</h3>`;
+    h += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px;margin-bottom:14px">`;
+    outpatient.forEach(m => {
+      h += `<div style="background:#0f1622;border:1px solid #f59e0b;border-radius:6px;padding:10px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div style="display:flex;align-items:center;gap:8px">${pic(m,'pt')}<div><b>${m.name}</b><br><small style="color:#fca5a5">❤ ${m.hp}/${m.maxHp} · 🩹 ${m.injuries||0} · 💤 ${m.fatigue||0}%</small></div></div>
+        <div style="display:flex;gap:4px">
+          <button class="small" style="background:#0369a1;border-color:#38bdf8;color:#fff" onclick="act(healPatient(${m.id},'rest'))">🛏 Bett</button>
+          <button class="small" style="background:#166534;border-color:#4ade80;color:#fff" ${(S.res.medicine||0)<15?'disabled':''} onclick="act(healPatient(${m.id},'medicine'))">💊 15✚</button>
         </div>
       </div>`;
     });
@@ -2552,16 +2620,15 @@ function renderMedbayView(){
   }
 
   // Gesunder Kader
-  const healthy = rec.filter(m => m.hp >= m.maxHp && (m.injuries||0) === 0);
-  h += `<h3 style="margin-top:16px;margin-bottom:8px">🎖 ${en?`Active Duty Personnel (${healthy.length} Soldiers Ready)`:`Diensttaugliches Personal (${healthy.length} Soldaten einsatzbereit)`}</h3>`;
+  const healthy = rec.filter(m => m.hp >= m.maxHp && (m.injuries||0) === 0 && (m.fatigue||0) === 0);
+  h += `<h3 style="margin-top:12px;margin-bottom:8px">🎖 ${en?`Active Duty Personnel (${healthy.length} Ready)`:`Diensttaugliches Personal (${healthy.length} Soldaten einsatzbereit)`}</h3>`;
   h += `<div style="display:flex;flex-wrap:wrap;gap:8px">`;
   healthy.forEach(m => {
-    h += `
-    <div style="background:#090d14;border:1px solid #1e293b;border-radius:4px;padding:6px 10px;display:flex;align-items:center;gap:8px">
+    h += `<div style="background:#090d14;border:1px solid #1e293b;border-radius:4px;padding:6px 10px;display:flex;align-items:center;gap:8px">
       ${pic(m, 'pt')}
       <div>
         <div style="font-size:12px;font-weight:bold;color:#f1f5f9">${m.name}</div>
-        <div style="font-size:11px;color:#22c55e">✔ ${en?`Fit for Duty (${m.hp}/${m.maxHp} HP)`:`Voll einsatzbereit (${m.hp}/${m.maxHp} HP)`}</div>
+        <div style="font-size:11px;color:#22c55e">✔ ${m.hp}/${m.maxHp} HP</div>
       </div>
     </div>`;
   });
@@ -3198,7 +3265,15 @@ function init(){
  window.addEventListener('resize',resizeCombatViewport);
  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
  $('go').onclick=()=>(typeof handleEndDayButton==='function'?handleEndDayButton():doDay());$('reset').onclick=()=>resetGame(false);
- if($('modal'))$('modal').onclick=e=>{if(e.target===$('modal')&&!_activeIncident){if(_reportModalOpen)startNextDay();else closeArmoryModal();}};
+ if($('modal')){
+  $('modal').onpointerdown=e=>{_modalBackdropDown=(e.target===$('modal'));};
+  $('modal').onclick=e=>{if(e.target===$('modal')&&_modalBackdropDown&&!_activeIncident){if(_reportModalOpen)startNextDay();else closeArmoryModal();}_modalBackdropDown=false;};
+ }
+ if($('combat-ui')){
+  $('combat-ui').onpointerdown=()=>{_uiPointerDownInCombatBar=true;};
+ }
+ window.addEventListener('pointerup',()=>{if(_uiPointerDownInCombatBar){_uiPointerDownInCombatBar=false;setTimeout(()=>{if(C.active&&!C.result)renderCombatUI(false);},40);}});
+ window.addEventListener('pointercancel',()=>{_uiPointerDownInCombatBar=false;});
  $('gate-cv').onclick=()=>skipGate();
  if($('gate-overlay'))$('gate-overlay').onclick=()=>skipGate();
  if($('gate-skip'))$('gate-skip').onclick=e=>{e.stopPropagation();skipGate();};

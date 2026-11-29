@@ -1745,6 +1745,68 @@ for(const fn of loadFns){
   assert(idxHtml.includes('class="boot-hero"') && idxHtml.includes('id="boot-bg-cv"') && idxHtml.includes('id="boot-quick-btn"'), 'v0.43: Full-Bleed Startbildschirm mit Live-Stargate-Backdrop & Direktstart aktiv');
 }
 
+// =========================================================================
+// v0.44: Click Reliability, 3D Facing/Animations, Deadlock-Free Cinematic
+//        Auto-Battle, Overhauled Crafting, 4-Bed Infirmary & Bidirectional UI
+// =========================================================================
+{
+  // 1. 3D Directional Rotation (rotateBatchAroundY) + Fire/Hit Animations
+  GL3D.beginBatch();
+  const v0 = GL3D.verts.length;
+  VOXEL_ASSETS.pushSoldier3D(GL3D, 2, 0, 2, { id: 1, charId: 0, side: 'player', ap: 2, _fireT0: 1000, _hitT0: 1000, overwatch: true }, S.roster[0], 1080);
+  const beforeX = GL3D.verts[v0];
+  GL3D.rotateBatchAroundY(v0, 2, 2, Math.PI / 2);
+  assert(GL3D.verts.length > v0 && Math.abs(GL3D.verts[v0] - beforeX) > 0.001, 'v0.44: 3D-Figuren drehen sich real per rotateBatchAroundY in Blickrichtung (+ Recoil/Flinch/Overwatch)');
+
+  // 2. Deadlock-Free Cinematic Auto-Battle (MALP + SG-1 + AP Watchdog + Banner + Speed 1x/2x)
+  newGame();
+  const abM = {
+    id: 'ab_test_v44', name: 'Auto-Kampf Test', planet: 'chulak',
+    map: 'chulak', theme: 'jungle', type: 'assault',
+    enemies: { jaffa: 2 }, reward: { ore: 40, tech: 20 }
+  };
+  startCombat(abM, [0, 1]);
+  C.autoBattle = true;
+  C.autoSpeed = 2;
+  const totalApBefore = Object.values(C.units).filter(u => u.side === 'player' && !u.dead).reduce((s, u) => s + u.ap, 0);
+  runAutoBattleTurn();
+  const totalApAfter = Object.values(C.units).filter(u => u.side === 'player' && !u.dead).reduce((s, u) => s + u.ap, 0);
+  assert(totalApAfter < totalApBefore, 'v0.44: Auto-Battler verbraucht garantiert AP ohne Deadlock (' + totalApBefore + ' -> ' + totalApAfter + ')');
+  assert(!!C.cinematicBanner && typeof C.cinematicBanner.title === 'string', 'v0.44: Cineastisches Auto-Kampf-Aktionsbanner aktiv (' + C.cinematicBanner.title + ')');
+  toggleAutoSpeed();
+  assert(C.autoSpeed === 1, 'v0.44: Auto-Kampf Geschwindigkeit schaltet sauber zwischen 2x und 1x');
+  C.autoBattle = false;
+  if (C._autoTimer) { clearTimeout(C._autoTimer); C._autoTimer = null; }
+  C.active = false;
+
+  // 3. Space Combat HUD Click Stability (separate #space-telemetry so buttons aren't recreated at 60fps!)
+  const scSrc = fs.readFileSync(path.join(__dirname, 'game', 'space-combat.js'), 'utf8');
+  assert(scSrc.includes('_lastSpaceHudKey') && scSrc.includes('space-telemetry'), 'v0.44: Space-Combat HUD trennt statische Buttons von Live-Telemetrie (keine verlorenen Klicks)');
+
+  // 4. Overhauled Crafting & Armory Modal (Category Filters, Cost Pills, Direct Equip & Research Jump)
+  setArmoryFilter('weapons');
+  const armHtml = els['modal'].innerHTML;
+  assert(armHtml.includes('setArmoryFilter') && armHtml.includes('Baufertig') && armHtml.includes('Forschung öffnen'), 'v0.44: Überarbeitete Werkstatt zeigt Kategorie-Filter, Ressourcen-Pills & Forschungs-Direktlink');
+  closeArmoryModal();
+
+  // 5. Visual 4-Bed Infirmary Ward (4 Beds per Built MedBay Room!) + Bidirectional Roster <-> Room Assignment
+  assert(ROOMS.medbay.staff === 4, 'v0.44: Jede gebaute Krankenstation bietet 4 Patientenbetten');
+  S.roster[0].hp = 40; S.roster[0].injuries = 1;
+  const admitRes = healPatient(0, 'rest');
+  assert(admitRes.ok && S.roster[0].room >= 0, 'v0.44: Verwundetes SG-Mitglied erfolgreich in Krankenbett aufgenommen');
+  renderMedbayView();
+  const medHtml = els['medbay-body'].innerHTML;
+  assert(medHtml.includes('BETT 1 · BELEGT') && medHtml.includes('BETT 4 · FREI') && medHtml.includes('DECKE'), 'v0.44: Visuelle 4-Betten-Krankenstation zeigt liegenden Patienten & freie Betten mit Direkt-Zuweisung');
+
+  renderRoster();
+  const rosHtml = els['roster-body'].innerHTML;
+  assert(rosHtml.includes('assignRoom(') && rosHtml.includes('Krankenstation'), 'v0.44: Roster erlaubt direkte Raum-/Krankenbett-/Trainings-Zuweisung');
+
+  renderBaseSide();
+  const baseSideHtml = els['base-side'].innerHTML;
+  assert(baseSideHtml.includes('Personal zuweisen') || baseSideHtml.includes('Patient ins Bett legen'), 'v0.44: Basis-Räume erlauben bidirektionale Personal-/Patienten-Zuweisung direkt im Raum');
+}
+
 for(let i=0;i<5;i++){
   now+=16;
   const cb=rafCb; rafCb=null;

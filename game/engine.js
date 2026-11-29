@@ -529,7 +529,7 @@ const ROOMS={
  lab:{name:'Labor',nameEn:'Lab',w:1,h:1,power:-2,staff:2,cost:{ore:350,tech:30},icon:'🔬',desc:'+10 RP/Staff',descEn:'+10 RP/staff'},
  workshop:{name:'Werkstatt',nameEn:'Workshop',w:1,h:1,power:-3,staff:2,cost:{ore:300,tech:30},icon:'🛠',desc:'+Erz/Staff',descEn:'+Ore/staff'},
  barracks:{name:'Kaserne',nameEn:'Barracks',w:1,h:1,power:-1,staff:4,cost:{ore:220},icon:'🛏',desc:'Beherbergt 4, +Morale',descEn:'Houses 4, +morale'},
- medbay:{name:'MedBay',nameEn:'MedBay',w:1,h:1,power:-2,staff:2,cost:{ore:380,tech:25},icon:'⚕',desc:'+10 HP/Staff',descEn:'+10 HP/staff'},
+ medbay:{name:'Krankenstation',nameEn:'MedBay',w:1,h:1,power:-2,staff:4,cost:{ore:380,tech:25},icon:'⚕',desc:'4 Betten · +35 HP/Tag pro Patient',descEn:'4 beds · +35 HP/day per patient'},
  training:{name:'Training',nameEn:'Training',w:1,h:2,power:-2,staff:2,cost:{ore:500,tech:50},icon:'🏋',desc:'+2 XP/Staff',descEn:'+2 XP/staff'},
  armory:{name:'Armory',nameEn:'Armory',w:1,h:2,power:-2,staff:1,cost:{ore:450,tech:50},icon:'🔫',desc:'+Schaden',descEn:'+damage'},
  water:{name:'Wasserwerk',nameEn:'Water Works',w:1,h:1,power:-1,staff:1,cost:{ore:260,tech:20},icon:'💧',desc:'Life-Support (Pflicht)',descEn:'Life support (required)'},
@@ -1443,11 +1443,13 @@ function healPatient(charId, method){
   if(m.dead) return R(false, `${m.name} ist gefallen und kann nicht mehr behandelt werden.`);
 
   if(method === 'rest'){
-    const medbay = Object.values(S.base.rooms).find(r => r.type === 'medbay');
-    if(!medbay) return R(false, 'Keine Krankenstation im SGC vorhanden!');
-    if(m.room === medbay.id) return R(false, `${m.name} belegt bereits ein Bett auf Ebene 21.`);
-    const res = assignRoom(charId, medbay.id);
-    if(res.ok) note(`🛏 ${m.name} wurde auf Ebene 21 stationär aufgenommen.`);
+    const medbays = Object.values(S.base.rooms).filter(r => r.type === 'medbay');
+    if(!medbays.length) return R(false, 'Keine Krankenstation im SGC vorhanden!');
+    if(medbays.some(r => r.id === m.room)) return R(false, `${m.name} liegt bereits in einem Krankenbett.`);
+    const freeRoom = medbays.find(r => r.staff.length < (ROOMS.medbay.staff || 4));
+    if(!freeRoom) return R(false, `Alle ${medbays.length * (ROOMS.medbay.staff || 4)} Krankenbetten belegt! Baue eine weitere Krankenstation.`);
+    const res = assignRoom(charId, freeRoom.id);
+    if(res.ok) note(`🛏 ${m.name} wurde auf Krankenstation (Bett ${freeRoom.staff.length}/${ROOMS.medbay.staff || 4}) aufgenommen.`);
     return res;
   }
 

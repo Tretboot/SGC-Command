@@ -704,23 +704,38 @@ function closeSpaceCombat() {
   if (typeof renderAll === 'function') renderAll();
 }
 
-function updateSpaceCombatHud() {
+let _lastSpaceHudKey = '';
+function updateSpaceCombatHud(force) {
   const hud = document.getElementById('space-hud');
   if (!hud) return;
   const sel = SPACE_COMBAT.playerShips.find(s => s.id === SPACE_COMBAT.selectedId) || SPACE_COMBAT.playerShips[0];
-  hud.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between">
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button class="winamp-btn" onclick="toggleSpacePause()">${SPACE_COMBAT.paused ? '▶ Weiter [Space]' : '⏸ Pause [Space]'}</button>
-        <button class="winamp-btn" onclick="triggerSpaceEvasiveRoll()" ${!sel || sel.dead || sel.rollCd > 0 ? 'disabled' : ''}>🌀 Ausweichrolle [R] ${sel && sel.rollCd > 0 ? '(' + sel.rollCd.toFixed(1) + 's)' : ''}</button>
-        <button class="winamp-btn" onclick="fireSpaceMissile()" ${!sel || sel.dead || sel.missiles <= 0 ? 'disabled' : ''}>🚀 Rakete feuern [M] (${sel ? sel.missiles : 0})</button>
-        ${['balanced', 'engines', 'weapons', 'shields'].map(st => `<button class="winamp-btn" style="${SPACE_COMBAT.stance === st ? 'background:#0284c7;border-color:#7dd3fc;color:#fff' : ''}" onclick="setSpaceStance('${st}')">${st === 'balanced' ? '⚖ Balance' : st === 'engines' ? '⚡ Antrieb' : st === 'weapons' ? '🔫 Waffen' : '🛡 Schilde'}</button>`).join('')}
-      </div>
-      <div style="font-size:11px;color:#93c5fd">
-        ${sel ? `<b>${sel.name}</b> · ❤ ${Math.ceil(sel.hp)}/${sel.maxHp} · 🛡 ${Math.ceil(sel.shield)} · ⛽ ${Math.ceil(sel.fuel)}%` : ''}
-      </div>
-      <button class="winamp-btn" style="background:${SPACE_COMBAT.result ? '#166534' : '#7f1d1d'};color:#fff" onclick="closeSpaceCombat()">${SPACE_COMBAT.result ? '✔ Zurück zum SGC' : '⏏ Rückzug'}</button>
-    </div>`;
+  const rollReady = !!(sel && !sel.dead && sel.rollCd <= 0);
+  const missiles = sel ? sel.missiles : 0;
+  const key = `${SPACE_COMBAT.paused}|${SPACE_COMBAT.stance}|${SPACE_COMBAT.result || ''}|${sel ? sel.id : -1}|${rollReady}|${missiles}`;
+
+  // Only rebuild buttons when control state actually changes — NEVER destroy buttons at 60fps mid-click!
+  if (force || key !== _lastSpaceHudKey || !document.getElementById('space-telemetry')) {
+    _lastSpaceHudKey = key;
+    hud.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="winamp-btn" onclick="toggleSpacePause()">${SPACE_COMBAT.paused ? '▶ Weiter [Space]' : '⏸ Pause [Space]'}</button>
+          <button id="space-roll-btn" class="winamp-btn" onclick="triggerSpaceEvasiveRoll()" ${!rollReady ? 'disabled' : ''}>🌀 Ausweichrolle [R]</button>
+          <button class="winamp-btn" onclick="fireSpaceMissile()" ${!sel || sel.dead || missiles <= 0 ? 'disabled' : ''}>🚀 Rakete feuern [M] (${missiles})</button>
+          ${['balanced', 'engines', 'weapons', 'shields'].map(st => `<button class="winamp-btn" style="${SPACE_COMBAT.stance === st ? 'background:#0284c7;border-color:#7dd3fc;color:#fff' : ''}" onclick="setSpaceStance('${st}')">${st === 'balanced' ? '⚖ Balance' : st === 'engines' ? '⚡ Antrieb' : st === 'weapons' ? '🔫 Waffen' : '🛡 Schilde'}</button>`).join('')}
+        </div>
+        <div id="space-telemetry" style="font-size:11px;color:#93c5fd;font-family:monospace"></div>
+        <button class="winamp-btn" style="background:${SPACE_COMBAT.result ? '#166534' : '#7f1d1d'};color:#fff" onclick="closeSpaceCombat()">${SPACE_COMBAT.result ? '✔ Zurück zum SGC' : '⏏ Rückzug'}</button>
+      </div>`;
+  }
+  const tel = document.getElementById('space-telemetry');
+  if (tel) {
+    tel.textContent = sel ? `${sel.name} · ❤ ${Math.ceil(sel.hp)}/${sel.maxHp} · 🛡 ${Math.ceil(sel.shield)} · ⛽ ${Math.ceil(sel.fuel)}%` : '';
+  }
+  const rBtn = document.getElementById('space-roll-btn');
+  if (rBtn && sel) {
+    rBtn.textContent = sel.rollCd > 0 ? `🌀 Rolle [R] (${sel.rollCd.toFixed(1)}s)` : '🌀 Ausweichrolle [R]';
+  }
 }
 
 function renderSpaceCombatModal() {

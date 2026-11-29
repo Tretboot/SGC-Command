@@ -1,9 +1,9 @@
-<!-- 0.43 "OpenXcom Overhaul: 3D Figures, X-COM/TFTD Classics, Research Fix & Full-Bleed Launch": siehe blog/captains-log-043.md und HANDOFF.md -->
+<!-- 0.44 "Timekeepers Lessons: Click-Safe UI, 3D Facing & Animations, Cinematic Auto-Battle, 4-Bed Infirmary & Crafting": siehe blog/captains-log-044.md und HANDOFF.md -->
 > **Legal notice:** This is a strictly non-commercial fan project. Stargate is a registered trademark of MGM Studios / Amazon. No copyright infringement intended. This project is unofficial and is not affiliated with, endorsed by, or sponsored by MGM Studios, Amazon, or any Stargate rights holder.
 >
 > **License scope:** The AGPL-3.0-or-later license in this repository applies to the program code identified in [LICENSE](LICENSE). It does not grant any rights to Stargate, its universe, names, characters, settings, story elements, dialogue, trademarks, or any artwork, audio, screenshots, or other non-code material. Rights to third-party materials remain with their respective owners.
 
-### SGC Command 0.43 ("OpenXcom Overhaul: 3D Figures, X-COM/TFTD Classics & Full-Bleed Command UI")
+### SGC Command 0.44 ("Click-Safe UI, 3D Character Animations, Cinematic Auto-Battle, 4-Bed Infirmary & Crafting")
 
 An experimental, non-commercial fan-made tactical strategy game prototype. Manage the 28 subterranean levels of the Cheyenne Mountain Complex, lead SG teams through the Stargate, establish offworld colonies, research alien technology, and fight turn-based tactical battles — powered by a high-octane algorithmic Strudel live-coding audio engine and Roland TR-808 drum synthesizers.
 

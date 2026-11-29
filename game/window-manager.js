@@ -54,18 +54,22 @@
     function up() { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); }
     document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up);
   });
-  /* Wenn das Modal neu gerendert wird, Verschiebung beibehalten & Resize merken */
-  if (typeof MutationObserver !== 'undefined') new MutationObserver(function () {
-    var b = document.querySelector('#modal > *'); if (b && (off.x || off.y)) b.style.transform = 'translate(' + off.x + 'px,' + off.y + 'px)';
-    if (b && b.classList.contains('winamp-chassis') && typeof ResizeObserver !== 'undefined' && !b._observed) {
-      b._observed = true;
-      new ResizeObserver(function () {
-        if (b.style.width || b.style.height) {
-          try { localStorage.setItem('sgc_winamp_size', JSON.stringify({ w: b.style.width, h: b.style.height })); } catch (e) { }
-        }
-      }).observe(b);
-    }
-  }).observe(document.getElementById('modal') || document.body, { childList: true });
+  /* Wenn das Modal neu gerendert wird, Verschiebung beibehalten & Resize merken; beim Schließen Offset zurücksetzen */
+  var modalEl = document.getElementById('modal');
+  if (typeof MutationObserver !== 'undefined' && modalEl) {
+    new MutationObserver(function () {
+      if (modalEl.style.display === 'none') { off.x = 0; off.y = 0; return; }
+      var b = document.querySelector('#modal > *'); if (b && (off.x || off.y)) b.style.transform = 'translate(' + off.x + 'px,' + off.y + 'px)';
+      if (b && b.classList.contains('winamp-chassis') && typeof ResizeObserver !== 'undefined' && !b._observed) {
+        b._observed = true;
+        new ResizeObserver(function () {
+          if (b.style.width || b.style.height) {
+            try { localStorage.setItem('sgc_winamp_size', JSON.stringify({ w: b.style.width, h: b.style.height })); } catch (e) { }
+          }
+        }).observe(b);
+      }
+    }).observe(modalEl, { childList: true, attributes: true, attributeFilter: ['style'] });
+  }
 
   /* ===================== PIANOROLL (Mini-Fenster) =====================
      Zeichnet jede gespielte Note als Balken: x = Zeit (läuft nach links),
