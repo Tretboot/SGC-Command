@@ -346,9 +346,11 @@ function startCombat(mission,teamIds){
     const uid=C.nextId++;
     const arm=typeof ARMORS!=='undefined'&&m.armor&&ARMORS[m.armor];
     const effMove=Math.max(2,m.move-(arm?arm.movePenalty:0));
+    const tacOrd=(typeof TACTICAL_ORDERS!=='undefined'&&mission.tacticalOrder&&TACTICAL_ORDERS[mission.tacticalOrder])||null;
+    C.tacticalOrder=tacOrd;
     C.units[uid]={id:uid,side:'player',name:m.name,cls:m.cls,
       x:pos.x,y:pos.y,
-      hp:m.hp,maxHp:m.maxHp,move:effMove,ap:2,
+      hp:m.hp,maxHp:m.maxHp,move:effMove,ap:2+(tacOrd?tacOrd.startApBonus:0),
       weapon:m.weapon,melee:m.melee,armor:m.armor||null,special:m.special||null,
       shieldTurns:0,smokeTurns:0,tretoninTurns:0,sg1:m.sg1,
       downed:false,dead:false,charId:m.id,specialUsed:false,facing:{x:0,y:1}};
@@ -517,6 +519,7 @@ function doAttack(attacker,target){
   else if(cover&&coverAngle<=-0.5)hit+=15;
   if(target.smokeTurns>0)hit-=25;
   if(target.overwatch)hit-=15; // Wache & Reaktionsfeuer: defensive Wachhaltung (+15% Evasion)
+  if(target.side==='player'&&C.tacticalOrder&&C.tacticalOrder.evadeBonus)hit-=C.tacticalOrder.evadeBonus;
   if(w.ignoreCover)hit+=25;
   const attackerCover=coverRating(attacker);
   if(attackerCover)hit+=attackerCover===2?12:7;
@@ -544,6 +547,7 @@ function doAttack(attacker,target){
     if(attacker.weapon==='kullDisruptor'&&target.type&&['elite','goauld'].includes(target.type))dmg=Math.round(dmg*1.35);
     if(attacker.weapon==='asgardPulse'&&target.type&&['repl','drone','queen'].includes(target.type))dmg=Math.round(dmg*1.45);
     if(attacker.side==='player'){
+      if(C.tacticalOrder&&C.tacticalOrder.dmgMult&&C.tacticalOrder.dmgMult!==1)dmg=Math.round(dmg*C.tacticalOrder.dmgMult);
       if(has('W2')&&target.type&&['goauld','repl','drone','queen'].includes(target.type))dmg=Math.round(dmg*1.2);
       if(has('W3'))dmg=Math.round(dmg*1.1);
       if(S.commander==='landry')dmg=Math.round(dmg*1.1);

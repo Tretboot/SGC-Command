@@ -1,9 +1,9 @@
-<!-- 0.40 "Chevron 9: 3D-Kanon & Planeten-Biome": siehe blog/captains-log-040.md und HANDOFF.md -->
+<!-- 0.41 "Voxel-3D, Raumkämpfe, SGC-Abteilungen & SoundEngine": siehe blog/captains-log-041.md und HANDOFF.md -->
 > **Legal notice:** This is a strictly non-commercial fan project. Stargate is a registered trademark of MGM Studios / Amazon. No copyright infringement intended. This project is unofficial and is not affiliated with, endorsed by, or sponsored by MGM Studios, Amazon, or any Stargate rights holder.
 >
 > **License scope:** The AGPL-3.0-or-later license in this repository applies to the program code identified in [LICENSE](LICENSE). It does not grant any rights to Stargate, its universe, names, characters, settings, story elements, dialogue, trademarks, or any artwork, audio, screenshots, or other non-code material. Rights to third-party materials remain with their respective owners.
 
-### SGC Command 0.40 ("Chevron 9: 3D-Kanon & Planeten-Biome")
+### SGC Command 0.41 ("Voxel-3D, Raumkämpfe, SGC-Abteilungen & Unified SoundEngine")
 
 An experimental, non-commercial fan-made tactical strategy game prototype. Manage the 28 subterranean levels of the Cheyenne Mountain Complex, lead SG teams through the Stargate, establish offworld colonies, research alien technology, and fight turn-based tactical battles — powered by a high-octane algorithmic Strudel live-coding audio engine and Roland TR-808 drum synthesizers.
 
@@ -124,7 +124,15 @@ The codebase was iteratively developed, architected, and debugged across multipl
 6. **Phase 6 (Gemini 3.8 Flash High):** Canonical 2×2 Gateroom layout in far-left corner (Level 28 & 27), Walter Harriman control room, briefing room, General's office, Level 28 tactical defense map (`MAPS.sgc`) & Foothold mission, in-combat audio/SGC-AMP access, autobattler watch mode with dynamic camera tracking, canonical expansion to 47 planets & 32 missions, 3 new Strudel remixes, and sticky sidebar polish.
 7. **Phase 7 (Gemini 4 Argon · Claude Opus 5.5):** Release 0.37 "Chevron 8: Die dritte Dimension" — zero-dependency 3D-WebGL engine (`game/gl3d.js`, `PIXEL ⇄ ASCII ⇄ 3D-GL ⇄ 2D`), 9-language i18n with 100% key coverage, 55 planets & 51 missions with guaranteed playability, jukebox/codevault progression, armory/workshop/storage quartermaster window, canonical Cheyenne Mountain tunnel entrance, 3D hex tactics with full zoom, free 360° orbit camera and gate-emergence intro.
 8. **Phase 8 (Qwen 3.8 / 3.5):** 0.37 finalization pass — release audit, repository hygiene (`.gitattributes`, folder naming), documentation sync and release packaging (captain's log 038 postmortem).
-10. **Phase 10 (current):** Release 0.40 „Chevron 9: 3D-Kanon & Planeten-Biome" — WebGL 3D procedural meshes (extruded Stargate + DHD + Kawoosh, pyramids, pines, magma rivers, fog), 11 SG-1 canon planet biomes across all 55 worlds, canon weapons & gear (FN P90, Kull Disruptor, Kara Kesh, Asgard ARG, C4, GDO, Tretonin, Zat 2-shot rule), 391/391 tests green.
+10. **Phase 10:** Release 0.40 „Chevron 9: 3D-Kanon & Planeten-Biome" — WebGL 3D procedural meshes (extruded Stargate + DHD + Kawoosh, pyramids, pines, magma rivers, fog), 11 SG-1 canon planet biomes across all 55 worlds, canon weapons & gear (FN P90, Kull Disruptor, Kara Kesh, Asgard ARG, C4, GDO, Tretonin, Zat 2-shot rule), 391/391 tests green.
+11. **Phase 11 (current):** Release 0.41 „Voxel-3D, Raumkämpfe, SGC-Abteilungen & Unified SoundEngine" — **3D-Voxel WebGL default everywhere** with terraced terrain elevation & 3D Stargate Wormhole Opening Intro (Pixel-Iso/ASCII-3D/2D cleanly nested under Advanced Menu), **Xenonauts-2 style Real-Time-With-Pause Space Combat** (`game/space-combat.js`: F-302 / BC-303 Prometheus / BC-304 Daedalus vs Death Gliders / Al'kesh / Ha'tak, Spacebar pause, evasive barrel roll, missile lock cones, auto-resolve & crash-site ground recovery), **5 Canon SGC Departments + Hammond's Desk Stack + Level-27 Mission Briefing Room + 5-Step Interactive Tutorial** (`game/departments.js`), **8 Original 4-Stage Dynamic Planet-Biome Themes** (`game/planet-themes.js`), and the **Unified SoundEngine** (`game/soundengine.js`: warm EQ + compressor mastering bus, 8-rack Live Instrument Shuffle, 3 embedded Stargate MIDIs incl. SG-1 / Atlantis / 1994 Movie March, ported Solo Wing 1990 Amiga 4-Ch `.MOD` engine + custom `.mid`/`.mod` uploader).
+
+## ♥ Special Thanks & Credits
+
+- **HUGE THANKS TO SWITCH ANGEL** — For pioneering live-coded Strudel synthesis, open community techniques (`acidenv`, `rlpf`, `trancegate`, `blockArrange`, `dly`, `glide`, `strum`, `bend`), and inspiring the entire live-coding audio engine of *SGC Command*! We intentionally trimmed our vault down to 4 curated homage tracks (including *In The Beginning*) while composing 8 original dynamic planet themes, and Switch Angel's inspiration remains at the heart of `game/soundengine.js`.
+- **Strudel / TidalCycles & Superdough Contributors** — For making live algorithmic music accessible directly in the browser.
+- **Solo Wing 1990** — For the zero-dependency Amiga Paula 4-Channel ProTracker `.MOD` replay engine and multi-instrumentation shuffle concept.
+- **David Arnold & Joel Goldsmith** — For the unforgettable musical legacy of Stargate.
 9. **Phase 9:** Release 0.39 „Blue Monday" — 80s/90s hit jukebox with 7 unlockable vault tracks (Blue Monday + Confusion ×3 from MIDI transcriptions, 3 style homages), „Stand Orders" generated song struck, `switch-angel/` source folder removed, 391/391 tests (captain's log 039).
 
 For full research notes and documentation, see [`blog/uni-osnabrueck-ai-study.md`](blog/uni-osnabrueck-ai-study.md) and the comprehensive [Captain's Log Series](blog/).

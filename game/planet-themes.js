@@ -1,0 +1,341 @@
+'use strict';
+// ===================== SGC COMMAND v0.41 – Original Dynamic Planet-Biome Themes =====================
+// 8 eigenständige, vom Stargate-Serienkanon inspirierte Strudel-Kompositionen.
+// Jedes Planeten-Theme besitzt 4 echte dynamische Eskalationsstufen:
+//   Stage 0: Recon / Landung (Atmosphäre, Skalen-Motiv, minimaler Puls)
+//   Stage 1: Tension / Kontakt (Basslinie & leichte Percussion setzen ein)
+//   Stage 2: Combat / Feuergefecht (volle Drums, treibende Leads & Filteröffnung)
+//   Stage 3: Climax / Boss / Kritisch (Overdrive, Acid/Breakbeat-Eskalation)
+// Lizenz: AGPL-3.0-or-later (Originalkompositionen für SGC Command).
+
+const PLANET_THEMES = {
+  planet_abydos: {
+    id: 'planet_abydos',
+    title: 'Abydos · Dunes of Ra',
+    role: 'planet',
+    bpm: 122,
+    biomes: ['desert'],
+    style: 'Phrygian Desert Synth (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// Abydos · Stage 0: Wüstenwind & Pyramiden-Horizont (D Phrygian)
+setCpm(104/4)
+setScale("d:phrygian")
+$DRONE: note("<d2 d2 eb2 d2>").s("sine").attack(0.18).decay(0.8).sustain(0.6).lpf(420).gain(0.75)
+$OUD: n("<0 1 3 4 3 1 0 ~>").sc().s("triangle").lpf(1600).decay(0.28).delay(0.42).room(0.55).gain(0.58)
+$WIND: s("pink*4").lpf(900).decay(0.18).gain(0.16)`,
+      `// Abydos · Stage 1: Jaffa-Spuren im Sand
+setCpm(116/4)
+setScale("d:phrygian")
+$KICK: s("bd:1 ~ ~ bd:1").gain(0.72)
+$BASS: note("<d2 d2 eb2 c2>*2").s("sawtooth").lpf(680).decay(0.22).sustain(0.28).gain(0.76)
+$OUD: n("<0 1 3 4> <7 4 3 1>").sc().s("triangle").lpf(2100).decay(0.22).delay(0.38).room(0.45).gain(0.64)
+$PERC: s("~ rim ~ [hh rim]").lpf(3200).gain(0.32)`,
+      `// Abydos · Stage 2: Feuergefecht an der Oase
+setCpm(128/4)
+setScale("d:phrygian")
+$KICK: s("bd:2!4").gain(0.86)
+$SNARE: s("~ sd:2 ~ sd:3").room(0.35).gain(0.68)
+$HAT: s("hh*8").decay(0.06).gain(0.36)
+$BASS: note("[d2 d2 eb2 d2] [f2 eb2 d2 c2]").s("sawtooth").lpf(1150).decay(0.18).sustain(0.32).gain(0.84)
+$LEAD: n("<0 1 4 3 7 4 1 0>*2").sc().s("square").lpf(2400).decay(0.16).delay(0.32).gain(0.66)`,
+      `// Abydos · Stage 3: Zorn des Sonnengottes (Climax)
+setCpm(138/4)
+setScale("d:phrygian")
+$KICK: s("sbd!4").gain(0.92)
+$SNARE: s("~ sd:4 ~ [sd:4 cp]").room(0.45).gain(0.76)
+$HAT: s("hh*16").decay(0.045).gain(0.42)
+$BASS: note("[d2 eb2 d2 d2] [g2 f2 eb2 d2]").s("sawtooth").lpf(1850).decay(0.14).sustain(0.35).gain(0.88)
+$LEAD: n("<0 1 3 4 7 8 7 4>*4").sc().s("sawtooth").lpf(3200).decay(0.12).delay(0.35).room(0.4).gain(0.72)`
+    ]
+  },
+
+  planet_chulak: {
+    id: 'planet_chulak',
+    title: 'Chulak · March of the Free Jaffa',
+    role: 'combat',
+    bpm: 126,
+    biomes: ['jungle', 'chulak'],
+    style: 'Tribal Forest Percussion (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// Chulak · Stage 0: Wälder von Chulak (E Minor)
+setCpm(108/4)
+setScale("e:minor")
+$DRONE: note("<e2 e2 c2 d2>").s("triangle").attack(0.12).decay(0.65).sustain(0.5).lpf(520).gain(0.74)
+$HORN: note("<e3 ~ g3 b3> <a3 ~ f#3 e3>").s("sawtooth").lpf(920).attack(0.08).decay(0.48).room(0.6).gain(0.54)
+$MIST: s("pink*4").lpf(1400).decay(0.12).gain(0.18)`,
+      `// Chulak · Stage 1: Aufmarsch der Schlangengarde
+setCpm(120/4)
+setScale("e:minor")
+$KICK: s("bd:3 ~ bd:3 ~").gain(0.80)
+$TOM: s("~ lt ~ [lt ~]").gain(0.52)
+$BASS: note("<e2 e2 g2 d2>*2").s("sawtooth").lpf(760).decay(0.20).sustain(0.30).gain(0.80)
+$MOTIF: n("<0 2 4 3> <4 5 4 2>").sc().s("triangle").lpf(2200).decay(0.20).delay(0.30).gain(0.62)`,
+      `// Chulak · Stage 2: Befreiungskampf (Kree!)
+setCpm(132/4)
+setScale("e:minor")
+$KICK: s("bd:3!4").gain(0.88)
+$SNARE: s("~ sd:1 ~ [sd:2 rim]").gain(0.70)
+$HAT: s("oh*4 hh*8").decay(0.07).gain(0.36)
+$BASS: note("[e2 e2 g2 e2] [c2 d2 e2 b1]").s("sawtooth").lpf(1280).decay(0.16).sustain(0.34).gain(0.86)
+$LEAD: n("<0 2 4 7 6 4 2 0>*2").sc().s("square").lpf(2500).decay(0.15).delay(0.28).gain(0.68)`,
+      `// Chulak · Stage 3: Aufstand der Freien Jaffa (Climax)
+setCpm(142/4)
+setScale("e:minor")
+$KICK: s("sbd!4").gain(0.94)
+$SNARE: s("~ sd:4 ~ [sd:4 cp:1]").room(0.4).gain(0.78)
+$HAT: s("hh*16").decay(0.04).gain(0.42)
+$BASS: note("[e2 g2 e2 e2] [a2 g2 f#2 d2]").s("sawtooth").lpf(2100).decay(0.14).sustain(0.36).gain(0.90)
+$LEAD: n("<0 4 7 9 7 4 2 4>*4").sc().s("sawtooth").lpf(3400).decay(0.12).delay(0.32).gain(0.74)`
+    ]
+  },
+
+  planet_cimmeria: {
+    id: 'planet_cimmeria',
+    title: "Cimmeria · Thor's Hammer",
+    role: 'planet',
+    bpm: 118,
+    biomes: ['nordic', 'asgard'],
+    style: 'Nordic Asgard Synth (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// Cimmeria · Stage 0: Runenstein & Nordlicht (A Minor)
+setCpm(98/4)
+setScale("a:minor")
+$PAD: note("<a2 f2 g2 e2>").s("sine").attack(0.15).decay(0.75).sustain(0.62).lpf(720).room(0.65).gain(0.76)
+$BELL: n("<0 4 7 4> <2 5 7 9>").sc().s("sine").lpf(3400).decay(0.38).delay(0.48).room(0.6).gain(0.56)`,
+      `// Cimmeria · Stage 1: Hallen von Asgard
+setCpm(112/4)
+setScale("a:minor")
+$KICK: s("bd:0 ~ ~ bd:0").gain(0.74)
+$BASS: note("<a1 a1 f1 g1>*2").s("triangle").lpf(680).decay(0.24).sustain(0.36).gain(0.78)
+$HARP: n("<0 2 4 7 4 2 0 4>").sc().s("triangle").lpf(2600).decay(0.22).delay(0.40).room(0.5).gain(0.64)
+$HAT: s("~ hh ~ hh").decay(0.05).gain(0.26)`,
+      `// Cimmeria · Stage 2: Sturm über den Fjorden
+setCpm(124/4)
+setScale("a:minor")
+$KICK: s("bd:1!4").gain(0.84)
+$SNARE: s("~ sd:0 ~ sd:2").room(0.4).gain(0.66)
+$HAT: s("hh*8").decay(0.06).gain(0.34)
+$BASS: note("[a1 a1 c2 a1] [f1 g1 a1 e1]").s("sawtooth").lpf(1180).decay(0.18).sustain(0.32).gain(0.84)
+$LEAD: n("<0 4 7 9 7 5 4 2>*2").sc().s("triangle").lpf(2900).decay(0.16).delay(0.34).gain(0.68)`,
+      `// Cimmeria · Stage 3: Biliskner Orbitalschlag (Climax)
+setCpm(134/4)
+setScale("a:minor")
+$KICK: s("sbd!4").gain(0.92)
+$SNARE: s("~ sd:3 ~ [sd:3 cp]").room(0.48).gain(0.76)
+$HAT: s("oh*4 hh*12").decay(0.05).gain(0.40)
+$BASS: note("[a1 c2 d2 a1] [f1 g1 a1 b1]").s("sawtooth").lpf(1950).decay(0.14).sustain(0.35).gain(0.88)
+$LEAD: n("<7 9 11 9 7 4 5 7>*4").sc().s("square").lpf(3500).decay(0.12).delay(0.36).gain(0.72)`
+    ]
+  },
+
+  planet_kheb: {
+    id: 'planet_kheb',
+    title: 'Kheb · Temple of Ascension',
+    role: 'peaceful',
+    bpm: 96,
+    biomes: ['mystic'],
+    style: 'Zen Pentatonic Ambient (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// Kheb · Stage 0: Nebeltempel der Oma Desala (G Major Pentatonic)
+setCpm(84/4)
+setScale("g:major:pentatonic")
+$PAD: note("<g2 d2 e2 c2>").s("sine").attack(0.22).decay(0.85).sustain(0.65).lpf(620).room(0.75).gain(0.74)
+$CHIME: n("<0 ~ 2 4> <~ 3 2 0>").sc().s("sine").lpf(3600).decay(0.46).delay(0.55).room(0.7).gain(0.54)`,
+      `// Kheb · Stage 1: Pfad der Erleuchtung
+setCpm(96/4)
+setScale("g:major:pentatonic")
+$BASS: note("<g2 e2 c2 d2>").s("triangle").lpf(580).decay(0.38).sustain(0.45).gain(0.74)
+$BELL: n("<0 2 4 5 4 2 1 0>").sc().s("piano").lpf(2800).decay(0.32).delay(0.48).room(0.6).gain(0.62)
+$SHAKER: s("pink*8").lpf(2400).decay(0.04).gain(0.18)`,
+      `// Kheb · Stage 2: Wächter im Nebel
+setCpm(110/4)
+setScale("g:major:pentatonic")
+$KICK: s("bd:0 ~ bd:0 ~").gain(0.76)
+$RIM: s("~ rim ~ [rim cp]").room(0.45).gain(0.54)
+$BASS: note("[g2 g2 e2 d2] [c2 d2 e2 g2]").s("triangle").lpf(980).decay(0.22).sustain(0.36).gain(0.80)
+$LEAD: n("<0 2 4 7 5 4 2 0>*2").sc().s("triangle").lpf(2900).decay(0.20).delay(0.42).room(0.55).gain(0.66)`,
+      `// Kheb · Stage 3: Licht des Aufstiegs (Climax)
+setCpm(122/4)
+setScale("g:major:pentatonic")
+$KICK: s("bd:2!4").gain(0.86)
+$SNARE: s("~ sd:1 ~ sd:2").room(0.5).gain(0.68)
+$HAT: s("hh*12").decay(0.05).gain(0.34)
+$BASS: note("[g2 d2 e2 c2]*2").s("sawtooth").lpf(1450).decay(0.18).sustain(0.34).gain(0.84)
+$LEAD: n("<4 5 7 9 7 5 4 2>*4").sc().s("sine").lpf(4200).decay(0.16).delay(0.45).room(0.65).gain(0.72)`
+    ]
+  },
+
+  planet_tollana: {
+    id: 'planet_tollana',
+    title: 'Tollana · Crystalline Ion Grid',
+    role: 'planet',
+    bpm: 124,
+    biomes: ['tollan', 'city', 'sgc'],
+    style: 'Futuristic Arpeggio Electro (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// Tollana · Stage 0: Kristalline Architektur (F# Minor)
+setCpm(110/4)
+setScale("f#:minor")
+$PAD: note("<f#2 d2 e2 c#2>").s("triangle").attack(0.12).decay(0.65).sustain(0.52).lpf(880).room(0.55).gain(0.72)
+$ARP: n("<0 2 4 6 4 2 0 4>").sc().s("sine").lpf(3200).decay(0.18).delay(0.44).gain(0.58)`,
+      `// Tollana · Stage 1: Phasenverschiebungs-Scan
+setCpm(120/4)
+setScale("f#:minor")
+$KICK: s("bd:1 ~ bd:1 ~").gain(0.78)
+$BASS: note("<f#2 f#2 d2 e2>*2").s("sawtooth").lpf(840).decay(0.18).sustain(0.28).gain(0.78)
+$ARP: n("<0 2 4 7 6 4 2 0>*2").sc().s("triangle").lpf(2800).decay(0.15).delay(0.36).gain(0.64)
+$HAT: s("hh*8").decay(0.04).gain(0.28)`,
+      `// Tollana · Stage 2: Ionenkanonen-Abwehr
+setCpm(132/4)
+setScale("f#:minor")
+$KICK: s("bd:2!4").gain(0.86)
+$SNARE: s("~ cp ~ sd:2").room(0.32).gain(0.68)
+$HAT: s("hh*16").decay(0.045).gain(0.36)
+$BASS: note("[f#2 f#2 a2 f#2] [d2 e2 f#2 c#2]").s("sawtooth").lpf(1450).decay(0.16).sustain(0.30).gain(0.84)
+$LEAD: n("<0 4 7 6 4 2 3 4>*2").sc().s("square").lpf(2800).decay(0.14).delay(0.30).gain(0.66)`,
+      `// Tollana · Stage 3: Orbitales Schild-Maximum (Climax)
+setCpm(144/4)
+setScale("f#:minor")
+$KICK: s("sbd!4").gain(0.92)
+$SNARE: s("~ sd:4 ~ [sd:4 cp:2]").room(0.38).gain(0.76)
+$HAT: s("oh*4 hh*16").decay(0.04).gain(0.42)
+$BASS: note("[f#2 a2 b2 f#2] [d2 e2 c#2 f#2]").s("sawtooth").lpf(2300).decay(0.12).sustain(0.34).gain(0.90)
+$LEAD: n("<4 7 9 7 6 4 2 7>*4").sc().s("sawtooth").lpf(3600).decay(0.11).delay(0.32).gain(0.74)`
+    ]
+  },
+
+  planet_proclarush: {
+    id: 'planet_proclarush',
+    title: 'Proclarush Taonas · Lost in Fire',
+    role: 'boss',
+    bpm: 132,
+    biomes: ['volcanic', 'hatak'],
+    style: 'Volcanic Industrial Acid (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// Proclarush · Stage 0: Magmakammer unter der Kuppel (C Phrygian)
+setCpm(112/4)
+setScale("c:phrygian")
+$RUMBLE: note("<c2 db2 c2 g1>").s("sawtooth").lpf(380).attack(0.14).decay(0.75).sustain(0.58).gain(0.80)
+$EMBER: n("<0 1 4 3> <1 0 ~ 4>").sc().s("triangle").lpf(1500).decay(0.26).delay(0.42).room(0.5).gain(0.56)`,
+      `// Proclarush · Stage 1: Obsidian-Sturm
+setCpm(124/4)
+setScale("c:phrygian")
+$KICK: s("bd:4 ~ bd:4 ~").gain(0.84)
+$BASS: note("[c2 c2 db2 c2] [c2 g1 ab1 g1]").s("sawtooth").lpf(880).decay(0.18).sustain(0.32).gain(0.84)
+$ACID: n("<0 1 3 4 1 0 3 1>*2").sc().s("sawtooth").lpf(1650).decay(0.16).delay(0.28).gain(0.64)
+$HAT: s("white*8").lpf(3200).decay(0.04).gain(0.26)`,
+      `// Proclarush · Stage 2: Feuerkampf am ZPM-Sitz
+setCpm(136/4)
+setScale("c:phrygian")
+$KICK: s("sbd!4").gain(0.90)
+$SNARE: s("~ sd:4 ~ [sd:4 rim]").gain(0.74)
+$HAT: s("hh*12").decay(0.05).gain(0.38)
+$BASS: note("[c2 db2 c2 g1] [ab1 g1 f1 g1]").s("sawtooth").lpf(1600).decay(0.15).sustain(0.34).gain(0.88)
+$LEAD: n("<0 1 4 5 4 3 1 0>*2").sc().s("square").lpf(2600).decay(0.14).delay(0.25).gain(0.70)`,
+      `// Proclarush · Stage 3: Vulkan-Eruption & Overdrive (Climax)
+setCpm(148/4)
+setScale("c:phrygian")
+$KICK: s("sbd!4").gain(0.96)
+$SNARE: s("~ sd:5 ~ [sd:5 cp:2]").room(0.35).gain(0.80)
+$HAT: s("oh*4 hh*16").decay(0.04).gain(0.44)
+$BASS: note("[c2 c2 db2 g1] [c2 eb2 db2 c2]").s("sawtooth").lpf(2400).decay(0.12).sustain(0.38).gain(0.92)
+$LEAD: n("<0 1 4 7 5 4 1 7>*4").sc().s("sawtooth").lpf(3800).decay(0.10).delay(0.28).gain(0.76)`
+    ]
+  },
+
+  planet_dakara: {
+    id: 'planet_dakara',
+    title: 'Dakara · Ancient Superweapon',
+    role: 'combat',
+    bpm: 128,
+    biomes: ['ancient'],
+    style: 'Ancient Monolith Breakbeat (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// Dakara · Stage 0: Heiliger Tempel der Antiker (B Minor)
+setCpm(106/4)
+setScale("b:minor")
+$MONOLITH: note("<b1 g1 a1 f#1>").s("sine").attack(0.18).decay(0.8).sustain(0.6).lpf(560).room(0.65).gain(0.78)
+$GLYPH: n("<0 2 4 6> <4 2 0 ~>").sc().s("triangle").lpf(2400).decay(0.32).delay(0.48).room(0.6).gain(0.58)`,
+      `// Dakara · Stage 1: Aktivierung der Wählringe
+setCpm(120/4)
+setScale("b:minor")
+$KICK: s("bd:2 ~ ~ [bd:2 ~]").gain(0.80)
+$BASS: note("<b1 b1 g1 a1>*2").s("sawtooth").lpf(780).decay(0.20).sustain(0.32).gain(0.80)
+$SEQ: n("<0 2 4 7 6 4 2 0>*2").sc().s("triangle").lpf(2300).decay(0.16).delay(0.34).gain(0.64)
+$PERC: s("~ rim hh [rim hh]").gain(0.34)`,
+      `// Dakara · Stage 2: Schlacht um den Tempel
+setCpm(134/4)
+setScale("b:minor")
+$KICK: s("bd:3!4").gain(0.88)
+$SNARE: s("~ sd:2 ~ sd:3").room(0.35).gain(0.72)
+$HAT: s("hh*12").decay(0.05).gain(0.36)
+$BASS: note("[b1 b1 d2 b1] [g1 a1 b1 f#1]").s("sawtooth").lpf(1420).decay(0.16).sustain(0.34).gain(0.86)
+$LEAD: n("<0 4 7 6 4 2 4 7>*2").sc().s("square").lpf(2700).decay(0.14).delay(0.30).gain(0.68)`,
+      `// Dakara · Stage 3: Molekular-Welle Entladung (Climax)
+setCpm(146/4)
+setScale("b:minor")
+$KICK: s("sbd!4").gain(0.94)
+$SNARE: s("~ sd:4 ~ [sd:4 cp]").room(0.45).gain(0.78)
+$HAT: s("oh*4 hh*16").decay(0.04).gain(0.42)
+$BASS: note("[b1 d2 e2 b1] [g1 a1 f#1 b1]").s("sawtooth").lpf(2250).decay(0.12).sustain(0.36).gain(0.90)
+$LEAD: n("<4 7 9 11 9 7 4 2>*4").sc().s("sawtooth").lpf(3600).decay(0.11).delay(0.34).gain(0.74)`
+    ]
+  },
+
+  planet_space_combat: {
+    id: 'planet_space_combat',
+    title: 'Earth Orbit · F-302 Scramble',
+    role: 'boss',
+    bpm: 144,
+    biomes: ['space', 'orbit'],
+    style: 'Tactical Orbital Interception (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// Orbit · Stage 0: Tiefraum-Radar & Abfangkurs (D Minor)
+setCpm(124/4)
+setScale("d:minor")
+$RADAR: note("<d4 ~ a4 ~> <f4 ~ e4 ~>").s("sine").lpf(3200).decay(0.24).delay(0.48).gain(0.56)
+$SUB: note("<d2 d2 bb1 c2>").s("triangle").lpf(540).decay(0.35).sustain(0.48).gain(0.78)
+$PULSE: s("hh*8").decay(0.04).gain(0.24)`,
+      `// Orbit · Stage 1: F-302 Nachbrenner Zündung
+setCpm(136/4)
+setScale("d:minor")
+$KICK: s("bd:2!4").gain(0.84)
+$BASS: note("[d2 d2 f2 d2] [bb1 c2 d2 a1]").s("sawtooth").lpf(1100).decay(0.16).sustain(0.30).gain(0.84)
+$ARP: n("<0 2 4 7 4 2 0 4>*2").sc().s("square").lpf(2200).decay(0.14).delay(0.30).gain(0.64)
+$HAT: s("hh*12").decay(0.05).gain(0.34)`,
+      `// Orbit · Stage 2: Raketen-Aufschaltung & Dogfight
+setCpm(146/4)
+setScale("d:minor")
+$KICK: s("sbd!4").gain(0.90)
+$SNARE: s("~ sd:3 ~ [sd:3 cp]").room(0.32).gain(0.74)
+$HAT: s("oh*4 hh*16").decay(0.045).gain(0.40)
+$BASS: note("[d2 f2 g2 d2] [bb1 c2 a1 d2]").s("sawtooth").lpf(1850).decay(0.14).sustain(0.34).gain(0.88)
+$LEAD: n("<0 4 7 5 4 2 3 7>*2").sc().s("sawtooth").lpf(3000).decay(0.12).delay(0.28).gain(0.70)`,
+      `// Orbit · Stage 3: Ha'tak Flaggschiff-Duell (Climax)
+setCpm(156/4)
+setScale("d:minor")
+$KICK: s("sbd!4").gain(0.96)
+$SNARE: s("~ sd:5 ~ [sd:5 cp:2]").room(0.4).gain(0.80)
+$HAT: s("oh*8 hh*16").decay(0.035).gain(0.45)
+$BASS: note("[d2 d2 f2 g2] [bb1 a1 g1 f1]").s("sawtooth").lpf(2600).decay(0.11).sustain(0.38).gain(0.92)
+$LEAD: n("<7 9 10 9 7 5 4 7>*4").sc().s("sawtooth").lpf(4000).decay(0.10).delay(0.30).gain(0.76)`
+    ]
+  }
+};
+
+// Default code = Stage 1 (balanced groove when played directly in SGC-AMP)
+for (const k of Object.keys(PLANET_THEMES)) {
+  PLANET_THEMES[k].code = PLANET_THEMES[k].stages[1];
+}
+
+if (typeof window !== 'undefined') window.PLANET_THEMES = PLANET_THEMES;
+if (typeof globalThis !== 'undefined') globalThis.PLANET_THEMES = PLANET_THEMES;
+if (typeof module !== 'undefined' && module.exports) module.exports = { PLANET_THEMES };

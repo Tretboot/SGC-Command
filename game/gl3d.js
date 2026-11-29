@@ -528,13 +528,16 @@ const GL3D = {
         if (!cell) continue;
         const t = cell.t;
         const wx0 = x - GW * 0.5, wz0 = y - GH * 0.5, wx1 = wx0 + 0.96, wz1 = wz0 + 0.96;
-        let yTop = 0.0;
+        // v0.41 Terraced Voxel-Pixel Terrain Elevation
+        const vInfo = (typeof getVoxelInfo === 'function') ? getVoxelInfo(x, y) : { baseZ: 1.0 };
+        const groundElev = (t === 4 || t === 7) ? 0.0 : Math.max(-0.22, (vInfo.baseZ - 1.0) * 0.85);
+        let yTop = groundElev;
         let topCol = pal.groundTop[(x + y) % 2] || '#475569';
         let sideCol = pal.groundLeft || '#334155';
 
-        if (t === 2) { yTop = 1.35; topCol = pal.wallTop; sideCol = pal.wallLeft; }
-        else if (t === 3) { yTop = 1.65; topCol = pal.wallTop; sideCol = pal.wallRight || pal.wallLeft; }
-        else if (t === 1 || t === 6) { yTop = 0.58; topCol = pal.coverTop; sideCol = pal.coverLeft; }
+        if (t === 2) { yTop = groundElev + 1.35; topCol = pal.wallTop; sideCol = pal.wallLeft; }
+        else if (t === 3) { yTop = groundElev + 1.65; topCol = pal.wallTop; sideCol = pal.wallRight || pal.wallLeft; }
+        else if (t === 1 || t === 6) { yTop = groundElev + 0.58; topCol = pal.coverTop; sideCol = pal.coverLeft; }
         else if (t === 4 || t === 7) {
           yTop = -0.15 + Math.sin(now / 350 + x + y) * 0.06;
           if (pal.isLava) {
@@ -544,17 +547,22 @@ const GL3D = {
             topCol = pal.waterTop || '#0284c7'; sideCol = pal.waterSide || '#0369a1';
           }
         }
-        else if (t === 5) { yTop = 0.28; topCol = '#38bdf8'; sideCol = '#0284c7'; }
-        else if (t === 8) { yTop = 1.45; topCol = '#b45309'; sideCol = '#78350f'; }
-        else if (t === 9 || t === 10) { yTop = 0.06; topCol = pal.roadTop || '#64748b'; sideCol = pal.groundLeft || '#475569'; }
-        else if (t === 11) { yTop = 1.15; topCol = '#38bdf8'; sideCol = '#1e3a8a'; }
-        else if (t === 12) { yTop = 0.92; topCol = '#eab308'; sideCol = '#78350f'; }
-        else if (t === 13) { yTop = 1.3; topCol = '#64748b'; sideCol = '#334155'; }
+        else if (t === 5) { yTop = groundElev + 0.28; topCol = '#38bdf8'; sideCol = '#0284c7'; }
+        else if (t === 8) { yTop = groundElev + 1.45; topCol = '#b45309'; sideCol = '#78350f'; }
+        else if (t === 9 || t === 10) { yTop = groundElev + 0.06; topCol = pal.roadTop || '#64748b'; sideCol = pal.groundLeft || '#475569'; }
+        else if (t === 11) { yTop = groundElev + 1.15; topCol = '#38bdf8'; sideCol = '#1e3a8a'; }
+        else if (t === 12) { yTop = groundElev + 0.92; topCol = '#eab308'; sideCol = '#78350f'; }
+        else if (t === 13) { yTop = groundElev + 1.3; topCol = '#64748b'; sideCol = '#334155'; }
 
         if (atkSet.has(x + ',' + y)) topCol = '#ef4444';
         else if (moveSet.has(x + ',' + y)) topCol = '#38bdf8';
 
-        this.pushBox(wx0, -0.35, wz0, wx1, yTop, wz1, topCol, sideCol, 0.96);
+        // Crisp Voxel-Pixel Block with stepped terrace foundation
+        this.pushBox(wx0, -0.45, wz0, wx1, yTop, wz1, topCol, sideCol, 0.97);
+        if (groundElev > 0.16 && t === 0) {
+          // Subtle voxel pixel-art grass/stone top bevel cap on raised hills
+          this.pushBox(wx0 + 0.06, yTop, wz0 + 0.06, wx1 - 0.06, yTop + 0.05, wz1 - 0.06, topCol, sideCol, 0.98);
+        }
 
         // Biome-Specific 3D Architectural Crowns & Natural Landmarks (v0.40 Canon 3D Meshes)
         const cx = (wx0 + wx1) * 0.5, cz = (wz0 + wz1) * 0.5;
@@ -674,23 +682,29 @@ const GL3D = {
       this.drawStargate3D(c, mvp, gx, 1.35, gz, 1.25, 0.3, now, W, H);
     }
 
-    // 3D Units & Tactical Projections (sorted back-to-front by camera depth)
+    // 3D Units & Tactical Projections (sorted back-to-front by camera depth, elevated to voxel terrace height!)
     const unitList = Object.values(C.units || {}).filter(u => !u.dead).map(u => {
       const wx = u.x - GW * 0.5 + 0.48, wz = u.y - GH * 0.5 + 0.48;
-      const pr = this.project(wx, 0.25, wz, mvp, W, H);
-      return { u, wx, wz, pr };
+      const vInf = (typeof getVoxelInfo === 'function') ? getVoxelInfo(u.x, u.y) : { baseZ: 1.0 };
+      const uElev = Math.max(0, (vInf.baseZ - 1.0) * 0.85);
+      const pr = this.project(wx, uElev + 0.12, wz, mvp, W, H);
+      return { u, wx, wz, uElev, pr };
     }).filter(item => item.pr !== null).sort((a, b) => b.pr.w - a.pr.w);
 
-    for (const { u, wx, wz, pr } of unitList) {
+    for (const { u, wx, wz, uElev, pr } of unitList) {
       const sc = Math.max(0.45, Math.min(1.65, 11.5 / pr.w));
-      const headPr = this.project(wx, 1.25, wz, mvp, W, H) || { x: pr.x, y: pr.y - 28 * sc };
+      const headPr = this.project(wx, uElev + 1.25, wz, mvp, W, H) || { x: pr.x, y: pr.y - 28 * sc };
 
-      // 3D Unit Pedestal Disc
-      c.fillStyle = u.side === 'player' ? 'rgba(56,189,248,0.35)' : u.side === 'neutral' ? 'rgba(250,204,21,0.35)' : 'rgba(239,68,68,0.35)';
-      c.strokeStyle = C.selected === u ? '#fde047' : (u.side === 'player' ? '#38bdf8' : '#ef4444');
-      c.lineWidth = C.selected === u ? 2.5 : 1.2;
+      // Voxel-Pixel Contact Shadow & Tactical Selection Ring
+      c.fillStyle = 'rgba(2, 6, 14, 0.52)';
       c.beginPath();
-      c.ellipse(pr.x, pr.y, 12 * sc, 6 * sc, 0, 0, Math.PI * 2);
+      c.ellipse(pr.x, pr.y + 2 * sc, 13 * sc, 6.2 * sc, 0, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = u.side === 'player' ? 'rgba(56,189,248,0.32)' : u.side === 'neutral' ? 'rgba(250,204,21,0.32)' : 'rgba(239,68,68,0.32)';
+      c.strokeStyle = C.selected === u ? '#fde047' : (u.side === 'player' ? '#38bdf8' : '#ef4444');
+      c.lineWidth = C.selected === u ? 2.6 : 1.3;
+      c.beginPath();
+      c.ellipse(pr.x, pr.y, 12 * sc, 5.6 * sc, 0, 0, Math.PI * 2);
       c.fill(); c.stroke();
 
       if (u.side === 'player') {
@@ -1207,6 +1221,140 @@ const GL3D = {
     const view = this.mat4LookAt([0, 0.3, 4.2], [0, 0, 0], [0, 1, 0]);
     const mvp = this.mat4Multiply(proj, view);
     this.drawStargate3D(c, mvp, 0, -0.1, 0, 1.25, Math.sin(now * 0.0012) * 0.55, now, W, H);
+  },
+
+  // ---------- 9. 3D-WebGL Opening Intro: Dialing, Kawoosh & Wormhole Flight (v0.41) ----------
+  renderIntroFrame(cv, p, now) {
+    if (!cv) return false;
+    const c = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const cx = W * 0.5, cy = H * 0.5;
+    const prog = Math.max(0, Math.min(1, p || 0));
+
+    // Deep-space radial gradient + nebula pulse
+    const bg = c.createRadialGradient(cx, cy, 12, cx, cy, Math.max(W, H) * 0.72);
+    if (prog > 0.70) {
+      bg.addColorStop(0, '#0c4a6e');
+      bg.addColorStop(0.42, '#082f49');
+      bg.addColorStop(1, '#020617');
+    } else {
+      bg.addColorStop(0, '#0f172a');
+      bg.addColorStop(0.55, '#060c1a');
+      bg.addColorStop(1, '#02040a');
+    }
+    c.fillStyle = bg;
+    c.fillRect(0, 0, W, H);
+
+    // 3D Starfield Warp streaks
+    const warp = prog > 0.68 ? 1 + (prog - 0.68) * 10 : 1 + prog * 1.4;
+    for (let i = 0; i < 110; i++) {
+      const ang = (i * 2.39996) + prog * 0.15;
+      const dist0 = ((i * 37 + now * 0.12 * warp) % 620) + 12;
+      const sx = cx + Math.cos(ang) * dist0 * (W / 640);
+      const sy = cy + Math.sin(ang) * dist0 * (H / 640);
+      const len = Math.min(28, (dist0 / 48) * warp);
+      const sx2 = cx + Math.cos(ang) * (dist0 + len) * (W / 640);
+      const sy2 = cy + Math.sin(ang) * (dist0 + len) * (H / 640);
+      c.strokeStyle = i % 4 === 0 ? 'rgba(125,211,252,0.78)' : 'rgba(226,232,240,0.52)';
+      c.lineWidth = i % 5 === 0 ? 1.8 : 1.0;
+      c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx2, sy2); c.stroke();
+    }
+
+    // 3D WebGL Camera approaching Stargate, then diving through the Wormhole
+    const inTunnel = prog > 0.72;
+    const camZ = inTunnel ? (2.2 - (prog - 0.72) * 24.0) : (10.5 - Math.pow(prog / 0.72, 1.35) * 7.8);
+    const camX = Math.sin(prog * 4.2) * (inTunnel ? 0.18 : 0.75 * (1 - prog));
+    const camY = 0.45 * (1 - prog) + Math.cos(prog * 3.1) * 0.12;
+    const proj = this.mat4Perspective(0.72, W / Math.max(1, H), 0.25, 100.0);
+    const view = this.mat4LookAt([camX, camY, camZ], [0, 0, camZ - 6.0], [0, 1, 0]);
+    const mvp = this.mat4Multiply(proj, view);
+
+    this.beginBatch();
+
+    if (!inTunnel) {
+      // Embossed 3D SGC Gate Ramp & Voxel Framing Pillars
+      this.pushBox(-1.6, -2.55, 0.2, 1.6, -2.28, 7.2, '#334155', '#1e293b', 0.96);
+      this.pushBox(-1.75, -2.45, 0.2, -1.55, -2.18, 7.2, '#eab308', '#a16207', 0.96);
+      this.pushBox(1.55, -2.45, 0.2, 1.75, -2.18, 7.2, '#eab308', '#a16207', 0.96);
+      // 3D Extruded Stargate with sequential chevron locking (0..7)
+      const dialEase = Math.min(1.0, prog / 0.62);
+      const kawooshPhase = prog >= 0.56 ? Math.min(1.0, (prog - 0.56) / 0.16) : 0.0;
+      this.pushStargateMesh(0, -0.15, 0, 2.15, Math.sin(prog * 1.8) * 0.18, now, kawooshPhase > 0 ? (0.35 + kawooshPhase * 0.65) : dialEase * 0.99);
+    } else {
+      // 3D Voxel Wormhole Hyperspace Rings streaming past the camera
+      const tNorm = (prog - 0.72) / 0.28;
+      for (let r = 0; r < 14; r++) {
+        const rz = camZ - 1.5 - ((r * 1.8 - tNorm * 18) % 24 + 24) % 24;
+        const rad = 2.1 + Math.sin(r * 0.9 + now * 0.008) * 0.25;
+        const segs = 12;
+        const colA = r % 2 === 0 ? '#38bdf8' : '#818cf8';
+        const colB = r % 2 === 0 ? '#0284c7' : '#4f46e5';
+        for (let s = 0; s < segs; s++) {
+          const a = (s / segs) * Math.PI * 2 + now * 0.0018 * (r % 2 === 0 ? 1 : -1);
+          const bx = Math.cos(a) * rad, by = Math.sin(a) * rad;
+          this.pushBox(bx - 0.18, by - 0.18, rz - 0.22, bx + 0.18, by + 0.18, rz + 0.22, colA, colB, 0.86);
+        }
+      }
+    }
+
+    const usedGL = this.flushWebGL(c, mvp, now, W, H, '#020617', 0.022);
+    if (!usedGL && !inTunnel) {
+      this.drawStargate3D(c, mvp, 0, -0.15, 0, 2.15, Math.sin(prog * 1.8) * 0.18, now, W, H);
+    }
+
+    // Dramatic Kawoosh Plasma Flash at Chevron 7 Lock (p = 0.56 .. 0.74)
+    if (prog >= 0.56 && prog <= 0.76) {
+      const kPeak = Math.sin(((prog - 0.56) / 0.20) * Math.PI);
+      const rad = 45 + kPeak * Math.min(W, H) * 0.52;
+      const kg = c.createRadialGradient(cx, cy, 4, cx, cy, rad);
+      kg.addColorStop(0, `rgba(255,255,255,${(kPeak * 0.92).toFixed(2)})`);
+      kg.addColorStop(0.35, `rgba(125,211,252,${(kPeak * 0.75).toFixed(2)})`);
+      kg.addColorStop(0.75, `rgba(2,132,199,${(kPeak * 0.35).toFixed(2)})`);
+      kg.addColorStop(1, 'rgba(2,132,199,0)');
+      c.fillStyle = kg;
+      c.fillRect(0, 0, W, H);
+    }
+
+    // Crisp Cheyenne Mountain Telemetry & Title Overlay
+    const chevronsLocked = Math.min(7, Math.floor(prog / 0.08) + 1);
+    c.save();
+    c.font = 'bold 12px monospace';
+    c.fillStyle = 'rgba(56, 189, 248, 0.88)';
+    c.textAlign = 'left';
+    c.fillText('CHEYENNE MOUNTAIN COMPLEX · SUB-LEVEL 28 · 3D-VOXEL TELEMETRY', 24, 30);
+    c.fillStyle = chevronsLocked >= 7 ? '#fbbf24' : '#93c5fd';
+    c.fillText(chevronsLocked >= 7 ? '▶ CHEVRON 7 LOCKED — WORMHOLE ENGAGED!' : `▶ ENCODING CHEVRON ${chevronsLocked} / 7 ...`, 24, 50);
+
+    // Chevron status bar at bottom
+    const barW = 280, barX = cx - barW * 0.5, barY = H - 56;
+    for (let i = 0; i < 7; i++) {
+      const lit = i < chevronsLocked;
+      c.fillStyle = lit ? '#f97316' : 'rgba(51,65,85,0.65)';
+      c.fillRect(barX + i * 40, barY, 32, 8);
+      if (lit) {
+        c.fillStyle = '#fef08a';
+        c.fillRect(barX + i * 40 + 8, barY + 2, 16, 4);
+      }
+    }
+
+    // Epic Title Reveal
+    const titleAlpha = prog < 0.12 ? prog / 0.12 : prog > 0.88 ? Math.max(0, (1 - prog) / 0.12) : 1;
+    c.globalAlpha = titleAlpha;
+    c.textAlign = 'center';
+    c.fillStyle = '#e0f2fe';
+    c.font = 'bold 42px "Segoe UI", system-ui, sans-serif';
+    c.fillText('◎ SGC COMMAND', cx, H * 0.18);
+    c.fillStyle = '#38bdf8';
+    c.font = 'bold 14px monospace';
+    c.fillText('STARGATE TACTICAL OPERATIONS · 3D-VOXEL EDITION', cx, H * 0.18 + 26);
+    c.restore();
+
+    // Final white-blue wormhole exit flash
+    if (prog > 0.90) {
+      const f = (prog - 0.90) / 0.10;
+      c.fillStyle = `rgba(224, 242, 254, ${(f * 0.85).toFixed(2)})`;
+      c.fillRect(0, 0, W, H);
+    }
+    return true;
   }
 };
 

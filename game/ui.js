@@ -64,7 +64,7 @@ function setTab(t){UI.tab=t;sfx('click');
 // ===================== Pause-Menü (Escape) =====================
 function showMenu(){if(UI.menuOpen)return;UI.menuOpen=true;$('menu').style.display='flex';
  const sel=$('menu-diff');if(sel)sel.value=S.difficulty||'easy';
- const gfxSel=$('menu-gfx');if(gfxSel)gfxSel.value=S.gfxMode||'pixel';
+ const gfxSel=$('menu-gfx');if(gfxSel)gfxSel.value=S.gfxMode||'webgl3d';
  const cmdSel=$('menu-cmd');if(cmdSel)cmdSel.value=S.commander||'hammond';
  sfx('click');}
 function hideMenu(){UI.menuOpen=false;$('menu').style.display='none';}
@@ -846,6 +846,8 @@ function getWinampTracksForTab(tab, search='', onlyUnlocked=false){
   if(tab==='sa'){
     list=Object.keys(STRUDEL_TRACKS).filter(k=>k.startsWith('sa_'));
     if(typeof MUSIC_PROGRESS!=='undefined')list=MUSIC_PROGRESS.filter(list);
+  }else if(tab==='planet'){
+    list=Object.keys(STRUDEL_TRACKS).filter(k=>k.startsWith('planet_'));
   }else if(tab==='hit'){
     // 80s/90s Hits: gesamtliste (Freischaltung über Planeten, vgl. Codevault)
     list=Object.keys(STRUDEL_TRACKS).filter(k=>k.startsWith('hit_'));
@@ -1004,6 +1006,62 @@ function renderWinampPlaylistHTML(curTrack){
             <br>${I18N.T('game.dyn.str.test2f')}
           </div>
         </div>
+      </div>
+    </div>`;
+  }
+
+  if(WINAMP.tab==='modmidi'){
+    const rack=(typeof SGC_SHUFFLE!=='undefined')?SGC_SHUFFLE.getRack():{id:'orchestral',name:'🎺 Stargate Symphonic'};
+    const autoShuf=typeof SGC_SHUFFLE!=='undefined'&&SGC_SHUFFLE.autoShuffle;
+    const lib=(typeof SGC_MIDI_LIBRARY!=='undefined')?Object.values(SGC_MIDI_LIBRARY):[];
+    const racks=(typeof INSTRUMENT_RACKS!=='undefined')?Object.values(INSTRUMENT_RACKS):[];
+    const midiPlaying=typeof SGC_MIDI_PLAYER!=='undefined'&&SGC_MIDI_PLAYER.playing;
+    const modPlaying=typeof SGC_MOD_PLAYER!=='undefined'&&SGC_MOD_PLAYER.state&&SGC_MOD_PLAYER.state.playing;
+    const nowTitle=midiPlaying?`🎹 ${SGC_MIDI_PLAYER.currentTitle} (${SGC_MIDI_PLAYER.bpm} BPM)`:modPlaying?`🕹 ${SGC_MOD_PLAYER.currentTitle}`:'Bereit — MIDI oder Amiga .MOD wählen';
+    const credits=(typeof SOUNDENGINE_CREDITS!=='undefined')?SOUNDENGINE_CREDITS.message:'Huge thanks to Switch Angel!';
+    return `<div style="padding:12px;background:#090d14;margin:8px;border:1px solid #1e293b;border-radius:6px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid #1e293b;padding-bottom:8px">
+        <div>
+          <div style="font-size:11px;color:#38bdf8;font-weight:bold;letter-spacing:1px">MULTI-TIMBRAL MIDI · AMIGA PROTRACKER .MOD · INSTRUMENT SHUFFLE</div>
+          <div style="font-size:12.5px;color:#f8fafc;margin-top:2px">Aktiv: <b>${nowTitle}</b> · Rack: <b style="color:#fbbf24">${rack.name}</b></div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="winamp-btn" style="background:#0369a1;border-color:#38bdf8;color:#fff" onclick="if(typeof SGC_SHUFFLE!=='undefined')SGC_SHUFFLE.shuffleNow();showStrudelModal()">🔀 Instrumente mischen</button>
+          <button class="winamp-btn" style="${autoShuf?'background:#166534;border-color:#4ade80;color:#fff':''}" onclick="if(typeof SGC_SHUFFLE!=='undefined')SGC_SHUFFLE.toggleAutoShuffle();showStrudelModal()">${autoShuf?'🔁 Auto-Shuffle AN (4 Takte)':'🔁 Auto-Shuffle AUS'}</button>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:11px;color:#fbbf24;font-weight:bold;margin-bottom:6px">🎹 STARGATE MIDI &amp; AMIGA .MOD BIBLIOTHEK (100% OFFLINE)</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px">
+          ${lib.map(item=>`<button class="winamp-btn" style="text-align:left;padding:8px 10px;border-color:${midiPlaying&&SGC_MIDI_PLAYER.currentKey===item.id?'#4ade80':'#334155'}" onclick="if(typeof SGC_MIDI_PLAYER!=='undefined'){var r=SGC_MIDI_PLAYER.playLibrary('${item.id}');if(typeof toast==='function')toast('🎹 '+r.title);}showStrudelModal()">
+            <div style="font-weight:bold;color:#e0f2fe">▶ ${item.title}</div>
+            <div style="font-size:10px;color:#94a3b8">${item.artist} · Live Instrument Shuffle</div>
+          </button>`).join('')}
+          <button class="winamp-btn" style="text-align:left;padding:8px 10px;border-color:${modPlaying?'#4ade80':'#a855f7'}" onclick="if(typeof SGC_MOD_PLAYER!=='undefined'){var r=SGC_MOD_PLAYER.playBuiltinStargateMod();if(typeof toast==='function')toast('🕹 '+r.title);}showStrudelModal()">
+            <div style="font-weight:bold;color:#e9d5ff">🕹 SGC Cheyenne Gate · Amiga 4-Ch .MOD</div>
+            <div style="font-size:10px;color:#94a3b8">Solo Wing 1990 Paula Engine · 4-Kanal Tracker</div>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:11px;color:#7dd3fc;font-weight:bold;margin-bottom:6px">🎛 INSTRUMENTEN-RACKS (8 LIVE-KLANGWELTEN)</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:6px">
+          ${racks.map(rk=>`<button class="winamp-btn" style="padding:6px 8px;font-size:11px;${rk.id===rack.id?'background:#0284c7;border-color:#7dd3fc;color:#fff':''}" onclick="if(typeof SGC_SHUFFLE!=='undefined')SGC_SHUFFLE.selectRack('${rk.id}');showStrudelModal()">${rk.name}</button>`).join('')}
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#0c1322;border:1px solid #334155;border-radius:6px;padding:8px 10px">
+        <div style="font-size:11.5px;color:#cbd5e1">📂 <b>Eigene .MID oder Amiga .MOD Datei abspielen:</b></div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input type="file" accept=".mid,.midi,.mod" style="font-size:11px;color:#94a3b8" onchange="if(this.files&&this.files[0]&&typeof loadCustomAudioFile==='function')loadCustomAudioFile(this.files[0])">
+          <button class="winamp-btn" onclick="if(typeof SGC_MOD_PLAYER!=='undefined')SGC_MOD_PLAYER.shuffleSamples();showStrudelModal()">🎲 MOD Samples mischen</button>
+        </div>
+      </div>
+
+      <div style="background:linear-gradient(90deg,rgba(124,58,237,0.16),rgba(14,165,233,0.16));border:1px solid #7c3aed;border-radius:6px;padding:8px 12px;font-size:11.5px;color:#e9d5ff;line-height:1.5">
+        ♥ <b>CREDITS &amp; DANKSAGUNG:</b> ${credits}
       </div>
     </div>`;
   }
@@ -1358,6 +1416,8 @@ function showStrudelModal(){
     <!-- Playlist Tabs -->
     <div class="winamp-tabs">
       <button class="winamp-tab ${WINAMP.tab==='theme'?'on':''}" onclick="WINAMP.tab='theme';showStrudelModal()">🎺 Stargate Themes (${getWinampTracksForTab('theme','',true).length}/${getWinampTracksForTab('theme','',false).length})</button>
+      <button class="winamp-tab ${WINAMP.tab==='planet'?'on':''}" onclick="WINAMP.tab='planet';showStrudelModal()" title="8 dynamische Planeten-Themes (4 Eskalationsstufen)">🪐 Planeten (${getWinampTracksForTab('planet','',false).length})</button>
+      <button class="winamp-tab ${WINAMP.tab==='modmidi'?'on':''}" onclick="WINAMP.tab='modmidi';showStrudelModal()" title="Stargate MIDI-Bibliothek, Amiga .MOD Player &amp; Live Instrument Shuffle">🎹 MIDI / MOD &amp; Shuffle</button>
       <button class="winamp-tab ${WINAMP.tab==='core'?'on':''}" onclick="WINAMP.tab='core';showStrudelModal()">🛰 SGC Core (${getWinampTracksForTab('core','',true).length}/${getWinampTracksForTab('core','',false).length})</button>
       <button class="winamp-tab ${WINAMP.tab==='sa'?'on':''}" onclick="WINAMP.tab='sa';showStrudelModal()" title="${I18N.T('game.dyn.str.tab_sa_title')}">📦 Codevault (${getWinampTracksForTab('sa','',true).length}/${getWinampTracksForTab('sa','',false).length})</button>
       <button class="winamp-tab ${WINAMP.tab==='hit'?'on':''}" onclick="WINAMP.tab='hit';showStrudelModal()" title="80s/90s Hits – per Planetenfreischaltung (Codevault)">🎧 80s/90s Hits (${getWinampTracksForTab('hit','',true).length}/${getWinampTracksForTab('hit','',false).length})</button>
@@ -1365,8 +1425,14 @@ function showStrudelModal(){
       <button class="winamp-tab ${WINAMP.tab==='midi'?'on':''}" onclick="WINAMP.tab='midi';showStrudelModal()">🎛 MIDI Controller</button>
       <button class="winamp-tab ${WINAMP.tab==='settings'?'on':''}" onclick="WINAMP.tab='settings';showStrudelModal()">${I18N.T('game.dyn.str.tab_settings')}</button>
       <div style="flex:1"></div>
-      <input type="text" id="winamp-search" placeholder="${I18N.T('game.dyn.str.search_ph')}" value="${WINAMP.searchQuery}" oninput="WINAMP.searchQuery=this.value;renderWinampPlaylistItems()" style="background:#0b111a;color:#fff;border:1px solid #374151;font-size:11px;padding:2px 6px;border-radius:3px;max-width:140px">
+      <button class="winamp-btn" style="padding:2px 8px;font-size:10.5px;border-color:#38bdf8;color:#7dd3fc" onclick="if(typeof SGC_SHUFFLE!=='undefined')SGC_SHUFFLE.shuffleNow();showStrudelModal()" title="Instrumenten-Rack sofort wechseln">🔀 ${typeof SGC_SHUFFLE!=='undefined'?SGC_SHUFFLE.getRack().icon:'🔀'} Shuffle</button>
+      <input type="text" id="winamp-search" placeholder="${I18N.T('game.dyn.str.search_ph')}" value="${WINAMP.searchQuery}" oninput="WINAMP.searchQuery=this.value;renderWinampPlaylistItems()" style="background:#0b111a;color:#fff;border:1px solid #374151;font-size:11px;padding:2px 6px;border-radius:3px;max-width:120px">
     </div>
+    ${(STRUDEL_TRACKS[curTrack]&&STRUDEL_TRACKS[curTrack].stages)?`
+    <div style="display:flex;align-items:center;gap:6px;padding:5px 10px;background:#0a1320;border-bottom:1px solid #1e293b;font-size:11px">
+      <span style="color:#38bdf8;font-weight:bold">🎚 DYNAMIK-STUFE:</span>
+      ${['0: Recon','1: Kontakt','2: Gefecht','3: Climax'].map((lbl,si)=>`<button class="winamp-btn" style="padding:2px 8px;font-size:10px;${(STRUDEL.dynamicStage||0)===si?'background:#0284c7;border-color:#7dd3fc;color:#fff':''}" onclick="if(typeof MUSIC_PROGRESS!=='undefined')MUSIC_PROGRESS.setStage(${si});showStrudelModal()">${lbl}</button>`).join('')}
+    </div>`:''}
 
     <!-- Playlist View -->
     <div id="winamp-playlist-container">
@@ -1374,8 +1440,8 @@ function showStrudelModal(){
     </div>
 
     <!-- Bottom status bar -->
-    <div style="padding:6px 10px;background:#111827;border-top:1px solid #374151;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8">
-      <span>Strudel v1.3.0 · Switch Angel Prebake · ReBirth-338 Rack · AGPL-3.0-or-later</span>
+    <div style="padding:6px 10px;background:#111827;border-top:1px solid #374151;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;gap:8px;flex-wrap:wrap">
+      <span>SGC SoundEngine v0.41 · Strudel · MIDI/MOD Shuffle · <b style="color:#c4b5fd">♥ Huge Thanks to Switch Angel</b> · AGPL-3.0-or-later</span>
       <button class="winamp-btn" onclick="closeWinampModal()">${I18N.T('game.dyn.str.close_esc')}</button>
     </div>
   </div>`;
@@ -1567,14 +1633,15 @@ function renderHeader(){
  $('round').innerHTML=`${I18N.T('game.dyn.day')} <b>${S.day}</b> · <span class="integ" title="${I18N.T('game.dyn.power.tooltip')}">⚡ ${pw>=pu?pw-pu:0}/${pw} ${bar(pw>=pu?100:pu/pw*100,pw>=pu?'#4ade80':'#ef4444')}</span> · <span class="diff" style="color:${D.color}" title="${I18N.T('game.dyn.diff.tooltip')}">⚔ ${L_(D,'name')}</span>`;
  const gb=$('gfx-btn');
  if(gb){
-  const gm=typeof getGfxMode==='function'?getGfxMode():'pixel';
-  gb.textContent=gm==='ascii'?'⌨ ASCII':gm==='webgl3d'?'🌐 3D-GL':gm==='topdown'?'🗺 2D':'🖥 PIXEL';
+  const gm=typeof getGfxMode==='function'?getGfxMode():'webgl3d';
+  gb.textContent=gm==='ascii'?'⌨ ASCII':gm==='webgl3d'?'🌐 3D-VOXEL':gm==='topdown'?'🗺 2D':'🖥 PIXEL';
  }
  if(GR.phase!=='idle'&&(!$('gate-overlay')||$('gate-overlay').style.display==='none'||$('gate-overlay').style.display==='')){
   GR.phase='idle';
  }
  $('go').disabled=!!S.over||C.active;
  $('go').title=S.over?I18N.T('game.dyn.go.over'):C.active?I18N.T('game.dyn.go.combat'):I18N.T('game.dyn.go.day');
+ if(typeof updateDeskBadge==='function')updateDeskBadge();
 }
 
 // ===================== Basis (Shelter-Grid + Raum-Innenansicht + Entschlackte Seitenleiste) =====================
@@ -1898,12 +1965,16 @@ function renderMapSide(){
 
 // ===================== Mission-Flow =====================
 function launchMission(mission,teamIds,startWithAuto){
+ if(typeof showMissionBriefingRoom==='function'){
+  showMissionBriefingRoom(mission,teamIds,startWithAuto);
+  return;
+ }
  const briefing=MISSION_BRIEFINGS&&MISSION_BRIEFINGS[mission.id];
  if(briefing){
   showStorySequence(briefing.lines,I18N.T('game.dyn.story.briefing_kicker',[mission.name]),I18N.T('game.dyn.story.btn_dial'),()=>activateMission(mission,teamIds,startWithAuto),'briefing',briefing.objective);
   return;
  }
- activateMission(mission,teamIds);
+ activateMission(mission,teamIds,startWithAuto);
 }
 function activateMission(mission,teamIds,startWithAuto){
  GATE_STATE={teams:[{members:teamIds,mission:0}],roster:S.roster};
@@ -1924,19 +1995,17 @@ function activateMission(mission,teamIds,startWithAuto){
      if(typeof STRUDEL!=='undefined'&&STRUDEL.patterns)delete STRUDEL.patterns.generated_mission;
    }
    if(typeof SFX!=='undefined'){
-    if(mission.peaceful) SFX.music('peaceful');
-    else if(mission.type==='boss'||(mission.enemies&&mission.enemies.goauld)) SFX.music('boss');
-    else if(typeof SONGGEN!=='undefined'&&SONGGEN.fromCombat){
-     const gen=SONGGEN.fromCombat(C,S);
-     if(gen&&typeof STRUDEL!=='undefined'){
-       if(typeof STRUDEL_TRACKS!=='undefined'){
-         STRUDEL_TRACKS.generated_mission={name:gen.title||`Mission ${mission.name}`,artist:'SGC Strudel Bridge',role:'combat',code:gen.code};
-       }
-       STRUDEL.patterns.generated_mission=gen.code;
-       SFX.playTrack('generated_mission');
-     }else{
-       SFX.music('combat');
-     }
+    if(mission.peaceful) {
+     if(typeof MUSIC_PROGRESS!=='undefined'&&MUSIC_PROGRESS.startBiomeTheme) MUSIC_PROGRESS.startBiomeTheme(C.theme==='mystic'?'mystic':C.theme,0);
+     else SFX.music('peaceful');
+    }
+    else if(mission.type==='boss'||(mission.enemies&&mission.enemies.goauld)) {
+     if(typeof MUSIC_PROGRESS!=='undefined'&&MUSIC_PROGRESS.startBiomeTheme) MUSIC_PROGRESS.startBiomeTheme(C.theme,2);
+     else SFX.music('boss');
+    }
+    else if(typeof MUSIC_PROGRESS!=='undefined'&&MUSIC_PROGRESS.startBiomeTheme){
+     // v0.41: Dynamisches 4-Stufen-Planeten-Theme passend zum Biom starten (Stage 0 -> eskaliert im Gefecht!)
+     MUSIC_PROGRESS.startBiomeTheme(C.theme,0);
     }else{
      SFX.music('combat');
     }
@@ -3083,7 +3152,7 @@ function init(){
  resizeCombatViewport();
  window.addEventListener('resize',resizeCombatViewport);
  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
- $('go').onclick=()=>doDay();$('reset').onclick=()=>resetGame(false);
+ $('go').onclick=()=>(typeof handleEndDayButton==='function'?handleEndDayButton():doDay());$('reset').onclick=()=>resetGame(false);
  if($('modal'))$('modal').onclick=e=>{if(e.target===$('modal')&&!_activeIncident){if(_reportModalOpen)startNextDay();else closeArmoryModal();}};
  $('gate-cv').onclick=()=>skipGate();
  if($('gate-overlay'))$('gate-overlay').onclick=()=>skipGate();
@@ -3137,6 +3206,12 @@ function init(){
 
   const t=document.activeElement;
   const inInput=t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA');
+  if(typeof SPACE_COMBAT!=='undefined'&&SPACE_COMBAT.active&&!inInput){
+   if(e.key===' '){e.preventDefault();if(typeof toggleSpacePause==='function')toggleSpacePause();return;}
+   if(e.key==='r'||e.key==='R'){e.preventDefault();if(typeof triggerSpaceEvasiveRoll==='function')triggerSpaceEvasiveRoll();return;}
+   if(e.key==='m'||e.key==='M'){e.preventDefault();if(typeof fireSpaceMissile==='function')fireSpaceMissile();return;}
+   if(e.key==='Escape'){e.preventDefault();if(typeof closeSpaceCombat==='function')closeSpaceCombat();return;}
+  }
   if(typeof GR!=='undefined'&&GR.phase!=='idle'&&(e.key==='Escape'||e.key===' '||e.key==='Enter')){
    e.preventDefault();skipGate();return;
   }

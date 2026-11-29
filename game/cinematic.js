@@ -151,7 +151,20 @@ function drawOpeningCinematic(now){
   const elapsed = (now - introStart);
   const p = Math.min(1.0, elapsed / INTRO_DURATION);
 
-  // Clear dark void
+  // v0.41: True 3D-WebGL Stargate Dialing & Wormhole Flight Intro by default
+  // (Legacy ASCII-3D intro remains available whenever ASCII-3D mode is selected!)
+  const useAsciiIntro = (typeof getGfxMode === 'function' && getGfxMode() === 'ascii');
+  if (!useAsciiIntro && typeof GL3D !== 'undefined' && typeof GL3D.renderIntroFrame === 'function') {
+    GL3D.renderIntroFrame(canvas, p, now);
+    if (p >= 1.0) {
+      finishOpeningCinematic();
+    } else {
+      introFrame = requestAnimationFrame(drawOpeningCinematic);
+    }
+    return;
+  }
+
+  // Clear dark void (Legacy ASCII-3D fallback)
   c.fillStyle = '#020610';
   c.fillRect(0, 0, W, H);
 

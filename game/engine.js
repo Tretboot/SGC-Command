@@ -703,7 +703,7 @@ function newGame(){
     res:{ore:800,tech:140,medicine:50,food:80},
     inventory:defaultInventory(),
     commander:'hammond',
-    gfxMode:'pixel', // 'pixel' (Isometric Voxel) | 'ascii' (asciiid-Mode) | 'topdown'
+    gfxMode:'webgl3d', // 'webgl3d' (3D-Voxel Standard) | 'pixel' | 'ascii' | 'topdown'
     audioDance:true,
     controllerVibration:true,
     keybinds:defaultKeybinds(),
@@ -719,6 +719,7 @@ function newGame(){
     introSeen:false,pilotBriefingSeen:false,
   };
   for(const id in PLANETS)S.planets[id]={disc:PLANETS[id].ch<=0};
+  if(typeof ensureFleetState==='function')ensureFleetState();
   note('Willkommen, Kommandant. SG-1 verliert nie – dieses Dokument regelt nur, wie.');
 }
 
@@ -783,7 +784,7 @@ function load(){
       if(S.introSeen===undefined)S.introSeen=false;
       if(!S.inventory)S.inventory=defaultInventory();
       if(!S.commander)S.commander='hammond';
-      if(!S.gfxMode)S.gfxMode='pixel';
+      if(!S.gfxMode)S.gfxMode='webgl3d';
       if(!S.colonies)S.colonies={};
       if(S.audioDance===undefined)S.audioDance=true;
       if(S.controllerVibration===undefined)S.controllerVibration=true;
@@ -811,6 +812,7 @@ function load(){
         if(m.special===undefined)m.special=null;
         if(!m.team)m.team=defaultTeamForChar(i,m);
       });
+      if(typeof ensureFleetState==='function')ensureFleetState();
       return true;
     }
     function migrateBaseLevels(){
@@ -1110,7 +1112,7 @@ function checkQuests(){
 const DEFAULT_UNLOCKED_TRACKS=['theme_fanfare','theme_remix_0','theme_remix_2','theme_outro','base','map','armory','cheyenne'];
 function isTrackUnlocked(trackKey){
   if(!trackKey)return false;
-  if(trackKey==='generated_seed'||trackKey==='custom'||String(trackKey).startsWith('custom_'))return true;
+  if(trackKey==='generated_seed'||trackKey==='custom'||String(trackKey).startsWith('custom_')||String(trackKey).startsWith('planet_'))return true;
   if(typeof S!=='undefined'&&S&&Array.isArray(S.unlockedTracks)&&S.unlockedTracks.includes(trackKey))return true;
   if(DEFAULT_UNLOCKED_TRACKS.includes(trackKey))return true;
   if(typeof MUSIC_PROGRESS!=='undefined'&&typeof MUSIC_PROGRESS.isUnlocked==='function'&&(String(trackKey).startsWith('sa_')||String(trackKey).startsWith('hit_'))){
@@ -1262,6 +1264,7 @@ function endDay(){
   checkChapterAdvance();
   if(S.integrity<=0&&!S.over)S.over='loss';
   checkQuests();
+  if(typeof tickOrbitThreats==='function')tickOrbitThreats();
   S.day++;
   save();
 }

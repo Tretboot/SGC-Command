@@ -36,11 +36,11 @@ const OFFWORLD_BUILDINGS={
 };
 
 function getGfxMode(){
-  return (typeof S!=='undefined'&&S&&S.gfxMode)?S.gfxMode:'pixel';
+  return (typeof S!=='undefined'&&S&&S.gfxMode)?S.gfxMode:'webgl3d';
 }
 
 function setGfxMode(mode){
-  if(!['pixel','ascii','webgl3d','topdown'].includes(mode))mode='pixel';
+  if(!['webgl3d','pixel','ascii','topdown'].includes(mode))mode='webgl3d';
   if(typeof S!=='undefined'&&S){
     S.gfxMode=mode;
     if(typeof save==='function')save();
@@ -53,13 +53,13 @@ function setGfxMode(mode){
       STRUDEL.setChiptune(false,false);
     }
   }
-  const lbl=mode==='ascii'?'ASCII-3D (asciiid)':mode==='webgl3d'?'3D-WebGL (Holo/Perspektive)':mode==='topdown'?'2D Top-Down':'Pixel-Voxel (Isometrisch)';
+  const lbl=mode==='ascii'?'ASCII-3D (asciiid)':mode==='webgl3d'?'3D-Voxel WebGL (Standard)':mode==='topdown'?'2D Top-Down':'Pixel-Voxel (Isometrisch)';
   if(typeof note==='function'&&typeof S!=='undefined'&&S)note(`🖥 Grafik-Modus: ${lbl}`);
   return {ok:true,msg:`Grafik: ${lbl}`};
 }
 
 function cycleGfxMode(){
-  const order=['pixel','ascii','webgl3d','topdown'];
+  const order=['webgl3d','pixel','ascii','topdown'];
   const cur=getGfxMode();
   const next=order[(order.indexOf(cur)+1)%order.length];
   const res=setGfxMode(next);
@@ -108,17 +108,31 @@ function getVoxelInfo(x,y){
   const h=_isoHash(x,y,C.mapVersion||1);
   let baseZ=1.0;
   if(t===4||t===7){
-    baseZ=0.25; // Wasser tiefer gelegt
+    baseZ=0.25; // Wasser / Lava tiefer gelegt
   }else if(t===9){
     baseZ=1.15; // Brücke über Wasser
   }else if(t===5){
-    baseZ=1.2;  // Gate-Podest
-  }else if(C.theme==='desert'||C.theme==='jungle'){
+    baseZ=1.22; // Gate-Podest
+  }else{
     const distGate=C.gatePos?Math.max(Math.abs(x-C.gatePos.x),Math.abs(y-C.gatePos.y)):10;
-    if(distGate>6&&t!==10&&t!==8){
-      const wave=Math.sin(x*0.24)*Math.cos(y*0.22);
-      if(wave>0.45)baseZ=1.55;
-      else if(wave>0.15)baseZ=1.25;
+    if(distGate>4&&t!==10&&t!==8){
+      const w1=Math.sin(x*0.26+(C.mapVersion||1)*0.4)*Math.cos(y*0.24);
+      const w2=Math.sin((x+y)*0.19)*0.5;
+      const elev=w1+w2;
+      if(C.theme==='volcanic'||C.theme==='nordic'){
+        if(elev>0.55)baseZ=1.82;
+        else if(elev>0.18)baseZ=1.42;
+        else if(elev<-0.45)baseZ=0.82;
+      }else if(C.theme==='desert'||C.theme==='jungle'||C.theme==='mystic'){
+        if(elev>0.48)baseZ=1.62;
+        else if(elev>0.12)baseZ=1.28;
+      }else if(C.theme==='ancient'||C.theme==='tollan'){
+        // Terrassierte Antiker-/Tollaner-Stufenplätze
+        if(distGate>9)baseZ=1.55;
+        else if(distGate>6)baseZ=1.26;
+      }else if(C.theme==='city'||C.theme==='asgard'){
+        if(elev>0.62)baseZ=1.32;
+      }
     }
   }
   let blockH=0;

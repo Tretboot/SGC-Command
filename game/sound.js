@@ -543,7 +543,7 @@ stack(
   }
 };
 
-// Merge Switch Angel tracks into STRUDEL_TRACKS if loaded
+// Merge curated Switch Angel tracks into STRUDEL_TRACKS if loaded
 if(typeof SWITCH_ANGEL_TRACKS!=='undefined'){
   for(const [k,v] of Object.entries(SWITCH_ANGEL_TRACKS)){
     STRUDEL_TRACKS[k]={
@@ -552,6 +552,22 @@ if(typeof SWITCH_ANGEL_TRACKS!=='undefined'){
       role:v.role||'combat',
       bpm:v.bpm||140,
       style:v.style||'Live Strudel',
+      code:v.code
+    };
+  }
+}
+
+// Merge Original Dynamic Planet-Biome Themes (v0.41) into STRUDEL_TRACKS
+if(typeof PLANET_THEMES!=='undefined'){
+  for(const [k,v] of Object.entries(PLANET_THEMES)){
+    STRUDEL_TRACKS[k]={
+      name:`🪐 ${v.title}`,
+      artist:v.artist||'SGC Original',
+      role:v.role||'planet',
+      bpm:v.bpm||124,
+      style:v.style||'Dynamic Planet Theme',
+      biomes:v.biomes||[],
+      stages:v.stages||null,
       code:v.code
     };
   }
@@ -579,10 +595,11 @@ const STRUDEL={
   paused:false,
   chiptuneMode:false,
   _manualChiptune:false,
-  currentTrack:'sa_lets_talk',
+  currentTrack:'base',
   mode:'auto', // 'auto' | trackKey | 'custom'
-  useSwitchAngelAuto:true, // Nutzt Switch Angel Tracks dynamisch für Missionen & Basis
-  dynamicEnabled:true,     // Passt Soundtrack dynamisch an Missions-Spannung an
+  useSwitchAngelAuto:true, // Nutzt dynamische Planeten-Themes, SGC Remixes & kuratierte Switch Angel Tracks
+  dynamicEnabled:true,     // Passt Soundtrack dynamisch in 4 Stufen an Missions-Spannung an
+  dynamicStage:0,          // 0=Recon, 1=Kontakt, 2=Gefecht, 3=Climax
   tension:0.2,             // 0.0 (ruhig) .. 1.0 (kritisch/Boss)
   mutationCount:0,
   customCode:'',
@@ -1253,6 +1270,9 @@ const SFX={
       this.analyser.smoothingTimeConstant=0.8;
       this.master.connect(this.analyser);
       this.analyser.connect(this.ctx.destination);
+      if(typeof SGC_MASTERING!=='undefined'&&SGC_MASTERING.enhance){
+        SGC_MASTERING.enhance(this.ctx,this.master,this.analyser);
+      }
 
       // Route any third-party Web Audio nodes (Superdough / Strudel Web) directly through Master Gain & Analyser
       if(!AudioNode.prototype._sgcHooked){
@@ -1307,7 +1327,7 @@ const SFX={
       STRUDEL.loadCustomTracksFromSave();
       STRUDEL.ensureWebRepl().then(()=>{
         if(!this.muted&&this.musicEnabled){
-          this.playTrack(STRUDEL.currentTrack||'sa_lets_talk');
+          this.playTrack(STRUDEL.currentTrack||'theme_remix_0');
         }
       });
     }catch(e){
@@ -1331,6 +1351,8 @@ const SFX={
 
   stop(){
     STRUDEL.hush();
+    if(typeof SGC_MIDI_PLAYER!=='undefined'&&SGC_MIDI_PLAYER.stop)SGC_MIDI_PLAYER.stop();
+    if(typeof SGC_MOD_PLAYER!=='undefined'&&SGC_MOD_PLAYER.stop)SGC_MOD_PLAYER.stop();
     STRUDEL.playing=false;
     STRUDEL.paused=false;
     if(typeof updateWinampDisplay==='function')updateWinampDisplay();
@@ -1342,7 +1364,7 @@ const SFX={
       STRUDEL.paused=true;
     }else if(STRUDEL.paused){
       STRUDEL.paused=false;
-      this.playTrack(STRUDEL.currentTrack||'sa_lets_talk');
+      this.playTrack(STRUDEL.currentTrack||'theme_remix_0');
     }
     if(typeof updateWinampDisplay==='function')updateWinampDisplay();
   },
@@ -1383,7 +1405,7 @@ const SFX={
     this.musicEnabled=!this.musicEnabled;
     if(this.musicGain)this.musicGain.gain.value=this.musicEnabled?0.48:0;
     if(!this.musicEnabled)STRUDEL.hush();
-    else if(!this.muted)this.playTrack(STRUDEL.currentTrack||'sa_lets_talk');
+    else if(!this.muted)this.playTrack(STRUDEL.currentTrack||'theme_remix_0');
     if(typeof updateWinampDisplay==='function')updateWinampDisplay();
     return this.musicEnabled;
   },
@@ -1393,6 +1415,8 @@ const SFX={
     if(this.ctx&&this.ctx.state==='suspended'){
       try{this.ctx.resume();}catch(e){}
     }
+    if(typeof SGC_MIDI_PLAYER!=='undefined'&&SGC_MIDI_PLAYER.stop)SGC_MIDI_PLAYER.stop();
+    if(typeof SGC_MOD_PLAYER!=='undefined'&&SGC_MOD_PLAYER.stop)SGC_MOD_PLAYER.stop();
     STRUDEL.paused=false;
     STRUDEL.loadCustomTracksFromSave();
     if(trackKey==='custom'&&STRUDEL.customCode){
@@ -1401,7 +1425,7 @@ const SFX={
       if(typeof updateWinampDisplay==='function')updateWinampDisplay();
       return;
     }
-    const tr=STRUDEL_TRACKS[trackKey]||STRUDEL_TRACKS.theme_remix_0||STRUDEL_TRACKS.sa_lets_talk||STRUDEL_TRACKS.base;
+    const tr=STRUDEL_TRACKS[trackKey]||STRUDEL_TRACKS.theme_remix_0||STRUDEL_TRACKS.base;
     STRUDEL.currentTrack=STRUDEL_TRACKS[trackKey]?trackKey:'theme_remix_0';
     STRUDEL.evaluate(tr.code,!this.muted&&this.musicEnabled);
     if(typeof updateWinampDisplay==='function')updateWinampDisplay();
@@ -1423,13 +1447,14 @@ const SFX={
     let target=contextKey;
     if(STRUDEL.useSwitchAngelAuto&&typeof SWITCH_ANGEL_TRACKS!=='undefined'){
       const roleMap={
-        base:['theme_remix_0'], // Basis: Anthem (Patreon Codevault Blend 1)
-        map:['theme_remix_2','hit_sweet_dreams','hit_confusion_v3'],  // Sternenkarte: Goa'uld Assault (Patreon Codevault Blend 3)
-        planet:['theme_atlantis','planet','theme_remix_atlantis_dnb','sa_canyonhopper','sa_openup','sa_mutek4am','sa_sentimental_dnb','hit_billie_jean'],
+        base:['theme_remix_0'], // Basis: Anthem
+        map:['theme_remix_2','hit_sweet_dreams','hit_confusion_v3'],  // Sternenkarte
+        planet:['planet_abydos','planet_cimmeria','planet_tollana','theme_atlantis','planet','theme_remix_atlantis_dnb','hit_billie_jean'],
         gate:['theme_fanfare','gate','theme_midi','sa_in_the_beginning','hit_blue_monday'],
-        combat:['theme_remix_cnc','combat','theme_remix_foothold','theme_remix_1','theme_remix_3','sa_autotomatone','sa_extra_slippy','sa_909workout','sa_hotroller','sa_generative_jungle','sa_amen_infinity','hit_confusion','hit_take_on_me'],
-        peaceful:['theme_asgard','peaceful','theme_funeral','theme_remix_lofi','theme_remix_melancholy','sa_curiosity_piano'],
-        boss:['theme_remix_cnc','boss','theme_remix_apophis','sa_did_i_make_this','sa_whoneedsa303','sa_dubstepacid','hit_confusion_pump'],
+        combat:['planet_chulak','planet_dakara','theme_remix_cnc','combat','theme_remix_foothold','theme_remix_1','theme_remix_3','sa_autotomatone','sa_extra_slippy','sa_amen_infinity','hit_confusion','hit_take_on_me'],
+        peaceful:['planet_kheb','theme_asgard','peaceful','theme_funeral','theme_remix_lofi','theme_remix_melancholy'],
+        boss:['planet_proclarush','planet_space_combat','theme_remix_cnc','boss','theme_remix_apophis','hit_confusion_pump'],
+        space:['planet_space_combat','theme_remix_cnc','boss'],
         victory:['theme_outro','theme_promotion']
       };
       const rawPool=roleMap[contextKey]||[];
@@ -1746,7 +1771,7 @@ const SFX={
 };
 
 // Vorab-Kompilieren des Standard-Patterns
-STRUDEL.compile((STRUDEL_TRACKS.sa_lets_talk||STRUDEL_TRACKS.base).code);
+STRUDEL.compile((STRUDEL_TRACKS.base||STRUDEL_TRACKS.planet_abydos).code);
 
 if(typeof window!=='undefined'){
   window.STRUDEL=STRUDEL;

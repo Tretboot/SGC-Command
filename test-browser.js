@@ -97,10 +97,12 @@ const files=[
   'i18n-game.js',
   'i18n-game-extra.js',
   'i18n-languages.js',
-  'switch-angel.js',
+  'soundengine.js',
+  'planet-themes.js',
   'midi-data.js',
   'sound.js',
   'hit-tracks.js',
+  'music-progress.js',
   'midi.js',
   'midi-controller.js',
   'art.js',
@@ -114,7 +116,9 @@ const files=[
   'combat.js',
   'base.js',
   'cinematic.js',
-  'ui.js'
+  'ui.js',
+  'space-combat.js',
+  'departments.js'
 ];
 for(const f of files){
   const full=path.join(__dirname,'game',f);
@@ -229,8 +233,8 @@ for(const fn of loadFns){
   assert(STRUDEL_TRACKS.theme_remix_0 && STRUDEL_TRACKS.theme_remix_0.code.includes('$KICK'), 'Theme × Switch Angel Remix 1 compiled with $KICK/$THEME/$BASS');
   assert(STRUDEL_TRACKS.sa_autotomatone && STRUDEL_TRACKS.sa_amen_infinity, 'Switch Angel tracks merged into Strudel ('+Object.keys(SWITCH_ANGEL_TRACKS).length+' tracks)');
 
-  // Verify compilation of the 5 previously failing Switch Angel tracks
-  const targetTracks = ['sa_extra_slippy', 'sa_lets_talk', 'sa_mutek4am', 'sa_did_i_make_this', 'sa_autotomatone'];
+  // Verify compilation of the 4 curated Switch Angel tracks (v0.41 trimmed from 20 to 4)
+  const targetTracks = ['sa_in_the_beginning', 'sa_autotomatone', 'sa_amen_infinity', 'sa_extra_slippy'];
   for (const trKey of targetTracks) {
     const v = STRUDEL.compile(STRUDEL_TRACKS[trKey].code);
     assert(v.length > 0, 'Switch Angel track ' + trKey + ' compiled cleanly (' + v.length + ' voices)');
@@ -1477,6 +1481,109 @@ for(const fn of loadFns){
   useSpecial(hero);
   assert(C.fx.some(f => f.type === 'blast'), 'v0.40: C4-Sprengladung erzeugt 3D-Blast-FX & Flaechenschaden');
   setGfxMode('pixel');
+}
+
+// 48. v0.41: 3D-Voxel Default, 3D Intro, Dynamic Planet Themes, Space Combat, 5 Departments, Briefing & Tutorial
+{
+  newGame();
+  assert(getGfxMode() === 'webgl3d' && S.gfxMode === 'webgl3d', 'v0.41: 3D-Voxel WebGL (webgl3d) ist Standard-Grafikmodus bei neuem Spiel');
+
+  // Terraced Voxel Terrain Elevation + 3D-WebGL Opening Intro
+  const pmVolc = getPlanetPatrolMission('proclarush');
+  startCombat(pmVolc, [0, 1, 2]);
+  let sawTerrace = false;
+  for (let y = 0; y < GH; y++) {
+    for (let x = 0; x < GW; x++) {
+      if (getVoxelInfo(x, y).baseZ > 1.35) { sawTerrace = true; break; }
+    }
+    if (sawTerrace) break;
+  }
+  assert(sawTerrace, 'v0.41: Terrassierte Voxel-Hoehenstufen (baseZ > 1.35) auf Proclarush aktiv');
+  assert(GL3D.renderIntroFrame(els['intro-cv'], 0.65, 2500) === true, 'v0.41: 3D-WebGL Stargate Opening Intro (Kawoosh + Wormhole) rendert sauber');
+  assert(GL3D.renderIntroFrame(els['intro-cv'], 0.85, 4200) === true, 'v0.41: 3D-WebGL Wurmloch-Tunnel-Phase rendert sauber');
+
+  // Switch Angel trimmed to 4 curated tracks + 8 Original Dynamic 4-Stage Planet Themes
+  const saKeys = Object.keys(SWITCH_ANGEL_TRACKS);
+  assert(saKeys.length === 4 && saKeys.includes('sa_in_the_beginning'), 'v0.41: Switch Angel auf 4 kuratierte Tracks reduziert (inkl. In The Beginning)');
+  const plKeys = Object.keys(PLANET_THEMES);
+  assert(plKeys.length === 8, 'v0.41: 8 originale dynamische Planeten-Themes registriert');
+  let allStagesOk = true;
+  for (const pk of plKeys) {
+    const pt = PLANET_THEMES[pk];
+    if (!pt.stages || pt.stages.length !== 4) { allStagesOk = false; break; }
+    for (let si = 0; si < 4; si++) {
+      const voices = STRUDEL.compile(pt.stages[si]);
+      if (!voices || voices.length === 0) { allStagesOk = false; break; }
+    }
+  }
+  assert(allStagesOk, 'v0.41: Alle 8 Planeten-Themes × 4 Dynamikstufen (32 Arrangements) kompilieren fehlerfrei');
+  const activeKey = MUSIC_PROGRESS.startBiomeTheme('volcanic', 0);
+  assert(activeKey === 'planet_proclarush' && STRUDEL.dynamicStage === 0, 'v0.41: MUSIC_PROGRESS.startBiomeTheme("volcanic") startet Proclarush Stage 0');
+  MUSIC_PROGRESS.setStage(3);
+  assert(STRUDEL.dynamicStage === 3 && STRUDEL.tension >= 0.9, 'v0.41: Dynamik-Engine eskaliert sauber auf Stage 3 (Climax)');
+
+  // Tactical Space Combat (Xenonauts-2 RTwP) & Earth Fleet Hangar
+  ensureFleetState();
+  assert(S.fleet.length >= 2 && S.fleet[0].type === 'f302', 'v0.41: Startflotte besitzt 2× F-302 Abfangjaeger im Hangar');
+  const bShip = buildFleetShip('f302');
+  assert(bShip.ok && S.fleet.length === 3, 'v0.41: Neuer F-302 im Hangar gebaut');
+  const thId = S.orbitThreats[0].id;
+  const scStart = startSpaceCombat(thId);
+  assert(scStart.ok && SPACE_COMBAT.active && SPACE_COMBAT.playerShips.length >= 2, 'v0.41: Live RTwP Raumkampf gestartet');
+  toggleSpacePause();
+  assert(SPACE_COMBAT.paused === true, 'v0.41: Taktische Pause [Space] im Raumkampf funktioniert');
+  toggleSpacePause();
+  const rollRes = triggerSpaceEvasiveRoll();
+  assert(rollRes.ok && SPACE_COMBAT.playerShips[0].rollTimer > 0, 'v0.41: Ausweichrolle [R] aktiviert Ausweich-Frames & Cooldown');
+  for (let f = 0; f < 30; f++) stepSpaceCombat(0.05);
+  closeSpaceCombat();
+  assert(!SPACE_COMBAT.active, 'v0.41: Raumkampf sauber beendet');
+  const autoSp = autoResolveSpaceCombat(thId);
+  assert(autoSp.won && S.crashSites.length >= 1, 'v0.41: Auto-Abfang siegreich & erzeugt Absturzstellen-Bodenmission');
+
+  // 5 SGC Departments, Desk Stack, Level-27 Briefing Room & 5-Step Interactive Tutorial
+  const depts = getDepartmentStatus();
+  assert(depts.length === 5, 'v0.41: Alle 5 SGC-Abteilungen liefern Live-Status');
+  showDeskChecklistModal(true);
+  assert(els['modal'].innerHTML.includes('HAMMONDS TAGESMAPPE') && els['modal'].innerHTML.includes('Abteilung 5'), 'v0.41: Hammonds Tagesmappe (Schreibtisch-Stapel) rendert alle 5 Abteilungen');
+  closeDeskModal();
+
+  const mTest = CHAPTERS[0].missions[0];
+  showMissionBriefingRoom(mTest, [0, 1, 2], false);
+  assert(els['modal'].innerHTML.includes('BRIEFING ROOM') && els['modal'].innerHTML.includes('Stealth-Infiltration'), 'v0.41: Ebene-27 Briefing Room mit 3 Taktik-Befehlen rendert');
+  selectBriefingOrder('stealth');
+  mTest.tacticalOrder = 'stealth';
+  startCombat(mTest, [0, 1, 2]);
+  const sq0 = Object.values(C.units).find(u => u.side === 'player');
+  assert(sq0 && sq0.ap === 3, 'v0.41: Stealth-Briefing-Befehl gewaehrt +1 Start-AP (3 AP in Runde 1)');
+  C.active = false;
+
+  showTutorialStep(0);
+  assert(els['modal'].innerHTML.includes('1/5') && els['modal'].innerHTML.includes('5 Abteilungen'), 'v0.41: Interaktives 5-Schritte SGC-Tutorial rendert');
+  showTutorialStep(4);
+  assert(els['modal'].innerHTML.includes('5/5') && els['modal'].innerHTML.includes('Raumkämpfe'), 'v0.41: Tutorial Schritt 5/5 (Raumkaempfe) rendert');
+  finishTutorial();
+  assert(S.tutorialDone === true, 'v0.41: Tutorial sauber abgeschlossen');
+
+  // Unified soundengine.js (no switch-angel.js), Mastering, Instrument Shuffle, 3 Stargate MIDIs & Amiga 4-Ch .MOD
+  assert(!fs.existsSync(path.join(__dirname, 'game', 'switch-angel.js')), 'v0.41: game/switch-angel.js durch game/soundengine.js ersetzt');
+  assert(SOUNDENGINE_CREDITS && SOUNDENGINE_CREDITS.primaryThanks === 'Switch Angel', 'v0.41: Prominente Danksagung an Switch Angel in soundengine.js verankert');
+  assert(Object.keys(SGC_MIDI_LIBRARY).length === 3 && SGC_MIDI_LIBRARY.atlantis_theme && SGC_MIDI_LIBRARY.movie_march, 'v0.41: 3 Stargate MIDIs eingebettet (SG-1, Atlantis, 1994 Movie March)');
+  assert(Object.keys(INSTRUMENT_RACKS).length === 8, 'v0.41: 8 Live-Instrumenten-Racks für Instrument Shuffle registriert');
+  const rackBefore = SGC_SHUFFLE.currentRackId;
+  const rackAfter = SGC_SHUFFLE.shuffleNow(true);
+  assert(rackAfter && rackAfter.id !== rackBefore, 'v0.41: SGC_SHUFFLE.shuffleNow wechselt Instrumenten-Rack live (' + rackBefore + ' -> ' + rackAfter.id + ')');
+  const midiRes = SGC_MIDI_PLAYER.playLibrary('atlantis_theme');
+  assert(midiRes.ok && midiRes.notes > 500 && SGC_MIDI_PLAYER.playing, 'v0.41: Stargate Atlantis MIDI startet im Multi-Timbral Player (' + midiRes.notes + ' Noten)');
+  SGC_MIDI_PLAYER.stop();
+  const modRes = SGC_MOD_PLAYER.playBuiltinStargateMod();
+  assert(modRes.ok && modRes.patterns === 2 && SGC_MOD_PLAYER.state.playing, 'v0.41: Amiga ProTracker 4-Ch .MOD Engine (aus Solo Wing 1990) spielt Stargate .MOD');
+  const perm = SGC_MOD_PLAYER.shuffleSamples();
+  assert(Array.isArray(perm) && perm.length === 4, 'v0.41: MOD Sample-Shuffle rotiert Tracker-Instrumente live');
+  SGC_MOD_PLAYER.stop();
+  WINAMP.tab = 'modmidi';
+  showStrudelModal();
+  assert(els['modal'].innerHTML.includes('Switch Angel') && els['modal'].innerHTML.includes('Instrumente mischen'), 'v0.41: SGC-AMP MIDI/MOD & Shuffle Tab + Switch Angel Credits rendern sauber');
 }
 
 for(let i=0;i<5;i++){
