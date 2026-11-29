@@ -1431,6 +1431,54 @@ for(const fn of loadFns){
   assert(!fs.existsSync('switch-angel'), 'switch-angel Quell-Ordner aus dem Repo entfernt (Credit bleibt in game/switch-angel.js)');
 }
 
+// 14. v0.40 "Chevron 9: 3D-Kanon & Planeten-Biome" Tests
+{
+  const planetIds = Object.keys(PLANETS);
+  assert(planetIds.every(id => !!PLANET_PROFILES[id]), 'v0.40: Alle ' + planetIds.length + ' Planeten haben ein Kanon-Profil in PLANET_PROFILES');
+  const canonBiomes = ['desert','jungle','city','sgc','hatak','asgard','volcanic','nordic','mystic','tollan','ancient'];
+  assert(canonBiomes.every(b => typeof _isoBiomePalette === 'function' && _isoBiomePalette(b).groundTop.length === 2), 'v0.40: _isoBiomePalette() deckt alle 11 Kanon-Biome ab');
+  assert(_isoBiomePalette('volcanic').isLava === true && !_isoBiomePalette('desert').isLava, 'v0.40: Vulkan-Biom markiert Lava-Fluesse korrekt');
+  assert(MAPS.volcanic && MAPS.temple && MAPS.tollan, 'v0.40: Neue Kanon-Map-Templates (volcanic, temple, tollan) vorhanden');
+  assert(PLANETS.kheb.descEn.includes('Oma Desala') && PLANETS.ori.descEn.includes('Priors'), 'v0.40: Kanon-Typo-Fixes (Oma Desala / Priors) aktiv');
+
+  // Test 3D WebGL procedural mesh builders (Pyramid, Cylinder, Extruded Stargate + DHD)
+  GL3D.beginBatch();
+  GL3D.pushPyramid(0, 0, 0, 0.5, 1.0, '#dfc48e', '#a88952', 1.0);
+  GL3D.pushCylinder(2, 0, 0, 0.2, 0.15, 0.8, 8, '#7dd3fc', '#0284c7', 1.0);
+  GL3D.pushStargateMesh(4, 1.4, 0, 1.25, 0.3, 1000, 1.0);
+  assert(GL3D.verts.length > 1000, 'v0.40: GL3D 3D-Mesh-Primitives (Pyramid/Cylinder/Stargate+DHD) erzeugen Geometrie (' + (GL3D.verts.length / 10) + ' Vertices)');
+
+  // Test planet-specific patrol & 3D rendering on volcanic, nordic, mystic, tollan, ancient
+  const pVolc = getPlanetPatrolMission('proclarush');
+  assert(pVolc && pVolc.theme === 'volcanic' && pVolc.map === 'volcanic', 'v0.40: Proclarush Taonas Patrouille nutzt volcanic Biom & Karte');
+  const pOth = getPlanetPatrolMission('othala');
+  assert(pOth && pOth.theme === 'asgard' && (pOth.enemies.repl > 0 || pOth.enemies.drone > 0), 'v0.40: Othala Patrouille nutzt Asgard-Biom & Replikatoren');
+  setGfxMode('webgl3d');
+  for (const pid of ['proclarush', 'cimmeria', 'kheb', 'tollana', 'dakara']) {
+    const pm = getPlanetPatrolMission(pid);
+    startCombat(pm, [0, 1, 2]);
+    GL3D.renderCombat(els['combat-cv']);
+  }
+  assert(C.active && C.theme === 'ancient', 'v0.40: 3D-WebGL rendert alle 5 neuen Kanon-Biome (volcanic/nordic/mystic/tollan/ancient) fehlerfrei');
+
+  // Test new SG-1 canon weapons & specials
+  assert(WEAPONS.rifle.name === 'FN P90' && WEAPONS.kullDisruptor && WEAPONS.karaKesh && WEAPONS.asgardPulse, 'v0.40: SG-1 Kanon-Waffen (FN P90, Kull-Disruptor, Kara Kesh, Asgard-ARG) registriert');
+  assert(SPECIALS.c4 && SPECIALS.gdo && SPECIALS.tretonin && RECIPES.c4 && RECIPES.gdo && RECIPES.tretonin, 'v0.40: SG-1 Kanon-Spezialitems (C4, GDO, Tretonin) + Rezepte registriert');
+
+  // Exercise C4, GDO, Tretonin in active combat
+  const hero = Object.values(C.units).find(u => u.side === 'player' && !u.dead);
+  hero.ap = 2; hero.special = 'gdo'; hero.specialUsed = false;
+  useSpecial(hero);
+  assert(C.gdoBoostTurns === 2, 'v0.40: GDO & Iris-Code aktiviert +20% Team-Trefferboost (2 Runden)');
+  hero.ap = 2; hero.hp = 30; hero.special = 'tretonin'; hero.specialUsed = false;
+  useSpecial(hero);
+  assert(hero.hp === 55 && hero.tretoninTurns === 2, 'v0.40: Tretonin-Injektor heilt +25 HP & gewaehrt +1 Bewegung');
+  hero.ap = 2; hero.special = 'c4'; hero.specialUsed = false;
+  useSpecial(hero);
+  assert(C.fx.some(f => f.type === 'blast'), 'v0.40: C4-Sprengladung erzeugt 3D-Blast-FX & Flaechenschaden');
+  setGfxMode('pixel');
+}
+
 for(let i=0;i<5;i++){
   now+=16;
   const cb=rafCb; rafCb=null;

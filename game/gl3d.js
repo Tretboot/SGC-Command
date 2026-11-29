@@ -124,12 +124,21 @@ const GL3D = {
           varying vec4 vCol;
           varying vec3 vPos;
           uniform float uTime;
+          uniform vec3 uFogColor;
+          uniform float uFogDensity;
           void main() {
-            vec3 lightDir = normalize(vec3(0.45, 0.85, 0.55));
-            float diff = max(dot(normalize(vNorm), lightDir), 0.0);
-            float scan = 0.94 + 0.06 * sin(vPos.y * 8.0 + uTime * 3.0);
-            vec3 lit = vCol.rgb * (0.42 + 0.68 * diff) * scan;
-            gl_FragColor = vec4(lit, vCol.a);
+            vec3 n = normalize(vNorm);
+            vec3 sunDir = normalize(vec3(0.48, 0.84, 0.52));
+            vec3 rimDir = normalize(vec3(-0.65, 0.35, -0.55));
+            float diff = max(dot(n, sunDir), 0.0);
+            float rim = max(dot(n, rimDir), 0.0) * 0.24;
+            float hemi = 0.36 + 0.14 * max(n.y, 0.0);
+            float scan = 0.96 + 0.04 * sin(vPos.y * 7.0 + uTime * 2.6);
+            vec3 lit = vCol.rgb * (hemi + 0.66 * diff + rim) * scan;
+            float dist = length(vPos.xz);
+            float fogF = clamp(1.0 - exp(-dist * uFogDensity), 0.0, 0.58);
+            vec3 finalCol = mix(lit, uFogColor, fogF);
+            gl_FragColor = vec4(finalCol, vCol.a);
           }
         `;
         const compile = (type, src) => {
@@ -192,7 +201,120 @@ const GL3D = {
     this.pushQuad([x0,y0,z0], [x0,y0,z1], [x0,y1,z1], [x0,y1,z0], -1, 0, 0, sideHex, alpha);
   },
 
-  flushWebGL(targetCtx, mvp, now, W, H) {
+  pushPyramid(cx, y0, cz, halfW, height, colA, colB, alpha = 1.0) {
+    const apex = [cx, y0 + height, cz];
+    const p0 = [cx - halfW, y0, cz - halfW];
+    const p1 = [cx + halfW, y0, cz - halfW];
+    const p2 = [cx + halfW, y0, cz + halfW];
+    const p3 = [cx - halfW, y0, cz + halfW];
+    const [rA, gA, bA] = this.hexToRgb(colA);
+    const [rB, gB, bB] = this.hexToRgb(colB || colA);
+    const slope = Math.hypot(halfW, height) || 1;
+    const ny = halfW / slope, nh = height / slope;
+    this.pushTri(p0, p1, apex, 0, ny, -nh, rA, gA, bA, alpha);
+    this.pushTri(p1, p2, apex, nh, ny, 0, rB, gB, bB, alpha);
+    this.pushTri(p2, p3, apex, 0, ny, nh, rA, gA, bA, alpha);
+    this.pushTri(p3, p0, apex, -nh, ny, 0, rB, gB, bB, alpha);
+  },
+
+  pushCylinder(cx, y0, cz, rBot, rTop, height, segs, topHex, sideHex, alpha = 1.0) {
+    const n = Math.max(5, segs || 8);
+    const [rt, gt, bt] = this.hexToRgb(topHex);
+    const [rs, gs, bs] = this.hexToRgb(sideHex || topHex);
+    const y1 = y0 + height;
+    const topCenter = [cx, y1, cz];
+    for (let i = 0; i < n; i++) {
+      const a0 = (i / n) * Math.PI * 2;
+      const a1 = ((i + 1) / n) * Math.PI * 2;
+      const c0 = Math.cos(a0), s0 = Math.sin(a0);
+      const c1 = Math.cos(a1), s1 = Math.sin(a1);
+      const b0 = [cx + c0 * rBot, y0, cz + s0 * rBot];
+      const b1 = [cx + c1 * rBot, y0, cz + s1 * rBot];
+      const t0 = [cx + c0 * rTop, y1, cz + s0 * rTop];
+      const t1 = [cx + c1 * rTop, y1, cz + s1 * rTop];
+      const am = (a0 + a1) * 0.5;
+      const nx = Math.cos(am), nz = Math.sin(am);
+      this.pushTri(b0, b1, t1, nx, 0.15, nz, rs, gs, bs, alpha);
+      this.pushTri(b0, t1, t0, nx, 0.15, nz, rs, gs, bs, alpha);
+      if (rTop > 0.01) this.pushTri(topCenter, t0, t1, 0, 1, 0, rt, gt, bt, alpha);
+    }
+  },
+
+  // True 3D Extruded Stargate Torus + Rotating Glyph Ring + 9 Raised Chevrons + DHD
+  pushStargateMesh(gx, gy, gz, radius, rotY, now, introEase = 1.0) {
+    const segs = 24, rIn = radius * 0.76, rOut = radius, halfD = radius * 0.11;
+    const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+    const xf = (lx, ly, lz) => [gx + lx * cosY - lz * sinY, gy + ly, gz + lx * sinY + lz * cosY];
+
+    // Stepped Naquadah Dais + Access Ramp underneath Gate
+    this.pushBox(gx - radius * 0.95, gy - radius - 0.15, gz - radius * 0.55, gx + radius * 0.95, gy - radius + 0.08, gz + radius * 0.55, '#64748b', '#334155', 0.98);
+    this.pushBox(gx - radius * 0.72, gy - radius + 0.08, gz - radius * 0.35, gx + radius * 0.72, gy - radius + 0.22, gz + radius * 0.35, '#94a3b8', '#475569', 0.98);
+
+    // DHD Pedestal + Glowing Red Center Dome in front of Gate
+    const dhdPos = xf(radius * 0.92, -radius + 0.08, radius * 0.62);
+    this.pushCylinder(dhdPos[0], dhdPos[1], dhdPos[2], 0.14, 0.24, 0.42, 8, '#64748b', '#334155', 0.98);
+    this.pushCylinder(dhdPos[0], dhdPos[1] + 0.42, dhdPos[2], 0.11, 0.04, 0.11, 8, '#fb923c', '#ef4444', 0.98);
+
+    // 3D Extruded Outer Naquadah Ring (front, back, outer rim, inner bore)
+    for (let i = 0; i < segs; i++) {
+      const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+      const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+      const colF = i % 2 === 0 ? '#64748b' : '#475569';
+      const colRim = i % 2 === 0 ? '#334155' : '#1e293b';
+      const fo0 = xf(c0 * rOut, s0 * rOut, halfD), fo1 = xf(c1 * rOut, s1 * rOut, halfD);
+      const fi0 = xf(c0 * rIn, s0 * rIn, halfD), fi1 = xf(c1 * rIn, s1 * rIn, halfD);
+      const bo0 = xf(c0 * rOut, s0 * rOut, -halfD), bo1 = xf(c1 * rOut, s1 * rOut, -halfD);
+      const bi0 = xf(c0 * rIn, s0 * rIn, -halfD), bi1 = xf(c1 * rIn, s1 * rIn, -halfD);
+      this.pushQuad(fo0, fo1, fi1, fi0, -sinY, 0, cosY, colF, 0.99);
+      this.pushQuad(bo1, bo0, bi0, bi1, sinY, 0, -cosY, colRim, 0.99);
+      this.pushQuad(fo0, bo0, bo1, fo1, c0, s0, 0, colRim, 0.99);
+      this.pushQuad(fi1, bi1, bi0, fi0, -c0, -s0, 0, '#1e293b', 0.99);
+    }
+
+    // Rotating Inner Glyph Track (slow subtle spin)
+    const glyphSpin = (now || 0) * 0.00055;
+    for (let i = 0; i < 12; i++) {
+      const a0 = glyphSpin + (i / 12) * Math.PI * 2;
+      const a1 = a0 + 0.14;
+      const rG0 = rIn * 1.02, rG1 = rIn * 1.12;
+      const g0 = xf(Math.cos(a0) * rG1, Math.sin(a0) * rG1, halfD + 0.02);
+      const g1 = xf(Math.cos(a1) * rG1, Math.sin(a1) * rG1, halfD + 0.02);
+      const g2 = xf(Math.cos(a1) * rG0, Math.sin(a1) * rG0, halfD + 0.02);
+      const g3 = xf(Math.cos(a0) * rG0, Math.sin(a0) * rG0, halfD + 0.02);
+      this.pushQuad(g0, g1, g2, g3, 0, 0.2, 1, '#94a3b8', 0.92);
+    }
+
+    // 9 Raised 3D Chevron Housings (sequentially locking during intro!)
+    const lockedCount = introEase < 1 ? Math.max(1, Math.ceil(introEase * 9)) : 9;
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2 - Math.PI / 2;
+      const cA = Math.cos(a), sA = Math.sin(a);
+      const chCenter = xf(cA * (rOut * 0.96), sA * (rOut * 0.96), 0);
+      const lit = i < lockedCount;
+      const chSize = radius * 0.095;
+      const topC = lit ? '#fef08a' : '#475569';
+      const sideC = lit ? '#ea580c' : '#1e293b';
+      this.pushBox(
+        chCenter[0] - chSize, chCenter[1] - chSize, chCenter[2] - halfD - 0.05,
+        chCenter[0] + chSize, chCenter[1] + chSize, chCenter[2] + halfD + 0.05,
+        topC, sideC, 1.0
+      );
+    }
+
+    // Translucent 3D Event Horizon Ripples + Kawoosh Vortex Cone during Gate Emergence
+    const ehCenter = xf(0, 0, introEase < 0.85 ? (1 - introEase) * radius * 0.95 : Math.sin((now || 0) / 300) * 0.06);
+    const [er, eg, eb] = this.hexToRgb(introEase < 0.85 ? '#bae6fd' : '#38bdf8');
+    for (let i = 0; i < segs; i++) {
+      const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+      const z0 = Math.sin((now || 0) / 240 + i * 0.7) * 0.07;
+      const z1 = Math.sin((now || 0) / 240 + (i + 1) * 0.7) * 0.07;
+      const p0 = xf(Math.cos(a0) * rIn, Math.sin(a0) * rIn, z0);
+      const p1 = xf(Math.cos(a1) * rIn, Math.sin(a1) * rIn, z1);
+      this.pushTri(ehCenter, p0, p1, 0, 0.2, 1, er, eg, eb, introEase < 0.85 ? 0.76 : 0.56);
+    }
+  },
+
+  flushWebGL(targetCtx, mvp, now, W, H, fogHex = '#0d1522', fogDensity = 0.016) {
     if (!this.initWebGL(W, H) || !this.verts.length) return false;
     const gl = this.gl, p = this.prog;
     gl.viewport(0, 0, W, H);
@@ -219,6 +341,11 @@ const GL3D = {
 
     gl.uniformMatrix4fv(gl.getUniformLocation(p, 'uMVP'), false, mvp);
     gl.uniform1f(gl.getUniformLocation(p, 'uTime'), (now || 0) * 0.001);
+    const [fr, fg, fb] = this.hexToRgb(fogHex);
+    const uFogCol = gl.getUniformLocation(p, 'uFogColor');
+    const uFogDen = gl.getUniformLocation(p, 'uFogDensity');
+    if (uFogCol) gl.uniform3f(uFogCol, fr, fg, fb);
+    if (uFogDen) gl.uniform1f(uFogDen, fogDensity);
 
     gl.drawArrays(gl.TRIANGLES, 0, this.verts.length / 10);
     targetCtx.drawImage(this.glCanvas, 0, 0, W, H);
@@ -296,20 +423,58 @@ const GL3D = {
     const now = performance.now();
     if (typeof updateFx === 'function') updateFx();
 
-    // Atmospheric 3D Skybox & Horizon Gradient
+    // Atmospheric 3D Skybox & Biome Fog Profile (all 11 Stargate Canon Biomes)
+    const skyMap = {
+      hatak:    ['#050811', '#1a1528', '#060a12', '#13162a', 0.018],
+      asgard:   ['#071724', '#1a3a52', '#0b1924', '#163044', 0.014],
+      jungle:   ['#071710', '#163826', '#08140e', '#133021', 0.015],
+      volcanic: ['#1a0604', '#4d1408', '#140705', '#4a170b', 0.022],
+      nordic:   ['#0a1824', '#264152', '#0d1920', '#2b4454', 0.020],
+      mystic:   ['#051c1a', '#134740', '#071715', '#174842', 0.024],
+      tollan:   ['#0e243d', '#3b6d96', '#162838', '#426b8c', 0.012],
+      ancient:  ['#121521', '#3b3324', '#14110c', '#382f21', 0.016],
+      city:     ['#0b111c', '#232c3d', '#0f131b', '#1e2636', 0.015],
+      sgc:      ['#060a12', '#131d2c', '#080c14', '#101826', 0.018],
+      desert:   ['#0d1522', '#47331e', '#17110b', '#402e1a', 0.016],
+    };
+    const [sky0, sky1, sky2, fogHex, fogDens] = skyMap[C.theme] || skyMap.desert;
     const bg = c.createLinearGradient(0, 0, 0, H);
-    if (C.theme === 'hatak') { bg.addColorStop(0, '#050811'); bg.addColorStop(0.45, '#131c31'); bg.addColorStop(1, '#060a12'); }
-    else if (C.theme === 'asgard') { bg.addColorStop(0, '#081826'); bg.addColorStop(0.45, '#19374d'); bg.addColorStop(1, '#0b1924'); }
-    else if (C.theme === 'jungle') { bg.addColorStop(0, '#071710'); bg.addColorStop(0.45, '#163826'); bg.addColorStop(1, '#08140e'); }
-    else { bg.addColorStop(0, '#0d1522'); bg.addColorStop(0.45, '#2b231b'); bg.addColorStop(1, '#120f0c'); }
+    bg.addColorStop(0, sky0); bg.addColorStop(0.48, sky1); bg.addColorStop(1, sky2);
     c.fillStyle = bg;
     c.fillRect(0, 0, W, H);
 
-    // Subtle 3D Horizon Grid & Stars
-    c.fillStyle = 'rgba(125, 211, 252, 0.35)';
-    for (let i = 0; i < 36; i++) {
-      const sx = (i * 173 + Math.floor(now * 0.01)) % W, sy = (i * 71) % Math.floor(H * 0.38);
-      c.fillRect(sx, sy, i % 3 === 0 ? 2 : 1, i % 3 === 0 ? 2 : 1);
+    // Biome-specific Sky Particles (Stars / Rising Lava Embers / Sand Motes / Mystic Fireflies / Snow)
+    const pCount = C.theme === 'volcanic' || C.theme === 'mystic' ? 48 : 36;
+    for (let i = 0; i < pCount; i++) {
+      let sx, sy, col, sz;
+      if (C.theme === 'volcanic') {
+        sx = (i * 157 + Math.sin(now * 0.001 + i) * 18 + W) % W;
+        sy = (H - ((i * 89 + Math.floor(now * 0.05)) % Math.floor(H * 0.72)));
+        col = i % 2 === 0 ? 'rgba(251, 146, 60, 0.72)' : 'rgba(253, 224, 71, 0.55)';
+        sz = i % 3 === 0 ? 2.5 : 1.5;
+      } else if (C.theme === 'mystic') {
+        sx = (i * 149 + Math.sin(now * 0.0008 + i * 1.3) * 24 + W) % W;
+        sy = (i * 67 + Math.cos(now * 0.0009 + i) * 14 + H) % Math.floor(H * 0.65);
+        col = 'rgba(94, 234, 212, 0.55)';
+        sz = 2;
+      } else if (C.theme === 'nordic') {
+        sx = (i * 163 + Math.floor(now * 0.02)) % W;
+        sy = (i * 73 + Math.floor(now * 0.03)) % Math.floor(H * 0.6);
+        col = 'rgba(226, 232, 240, 0.45)';
+        sz = i % 3 === 0 ? 2 : 1.2;
+      } else if (C.theme === 'desert') {
+        sx = (i * 191 + Math.floor(now * 0.04)) % W;
+        sy = (i * 61) % Math.floor(H * 0.52);
+        col = 'rgba(253, 224, 171, 0.35)';
+        sz = 1.6;
+      } else {
+        sx = (i * 173 + Math.floor(now * 0.01)) % W;
+        sy = (i * 71) % Math.floor(H * 0.38);
+        col = 'rgba(125, 211, 252, 0.38)';
+        sz = i % 3 === 0 ? 2 : 1;
+      }
+      c.fillStyle = col;
+      c.fillRect(sx, sy, sz, sz);
     }
 
     const zoom = (typeof ISO !== 'undefined' && ISO.zoom) ? ISO.zoom : 1.0;
@@ -370,10 +535,18 @@ const GL3D = {
         if (t === 2) { yTop = 1.35; topCol = pal.wallTop; sideCol = pal.wallLeft; }
         else if (t === 3) { yTop = 1.65; topCol = pal.wallTop; sideCol = pal.wallRight || pal.wallLeft; }
         else if (t === 1 || t === 6) { yTop = 0.58; topCol = pal.coverTop; sideCol = pal.coverLeft; }
-        else if (t === 4 || t === 7) { yTop = -0.15 + Math.sin(now / 350 + x + y) * 0.06; topCol = '#0284c7'; sideCol = '#0369a1'; }
+        else if (t === 4 || t === 7) {
+          yTop = -0.15 + Math.sin(now / 350 + x + y) * 0.06;
+          if (pal.isLava) {
+            topCol = ((x + y + Math.floor(now / 450)) % 2 === 0) ? '#fb923c' : '#ef4444';
+            sideCol = '#991b1b';
+          } else {
+            topCol = pal.waterTop || '#0284c7'; sideCol = pal.waterSide || '#0369a1';
+          }
+        }
         else if (t === 5) { yTop = 0.28; topCol = '#38bdf8'; sideCol = '#0284c7'; }
         else if (t === 8) { yTop = 1.45; topCol = '#b45309'; sideCol = '#78350f'; }
-        else if (t === 9 || t === 10) { yTop = 0.06; topCol = '#64748b'; sideCol = '#475569'; }
+        else if (t === 9 || t === 10) { yTop = 0.06; topCol = pal.roadTop || '#64748b'; sideCol = pal.groundLeft || '#475569'; }
         else if (t === 11) { yTop = 1.15; topCol = '#38bdf8'; sideCol = '#1e3a8a'; }
         else if (t === 12) { yTop = 0.92; topCol = '#eab308'; sideCol = '#78350f'; }
         else if (t === 13) { yTop = 1.3; topCol = '#64748b'; sideCol = '#334155'; }
@@ -382,13 +555,59 @@ const GL3D = {
         else if (moveSet.has(x + ',' + y)) topCol = '#38bdf8';
 
         this.pushBox(wx0, -0.35, wz0, wx1, yTop, wz1, topCol, sideCol, 0.96);
-        // Secondary 3D architectural crowns (turrets, reactor cores, battlements)
+
+        // Biome-Specific 3D Architectural Crowns & Natural Landmarks (v0.40 Canon 3D Meshes)
+        const cx = (wx0 + wx1) * 0.5, cz = (wz0 + wz1) * 0.5;
         if (t === 11) {
-          this.pushBox(wx0 + 0.22, yTop, wz0 + 0.22, wx1 - 0.22, yTop + 0.55, wz1 - 0.22, '#7dd3fc', '#0284c7', 0.95);
+          // Naquadah Generator glowing cylinder core
+          this.pushCylinder(cx, yTop, cz, 0.24, 0.18, 0.62, 8, '#bae6fd', '#0284c7', 0.96);
         } else if (t === 12) {
-          this.pushBox(wx0 + 0.26, yTop, wz0 + 0.26, wx1 - 0.26, yTop + 0.42, wz1 - 0.26, '#fde047', '#a16207', 0.98);
-        } else if (t === 2 || t === 3) {
-          this.pushBox(wx0 + 0.14, yTop, wz0 + 0.14, wx1 - 0.14, yTop + 0.22, wz1 - 0.14, sideCol, topCol, 0.95);
+          // Auto-Turret / Tollan Ion Cannon barrel
+          const tCol = C.theme === 'tollan' ? '#67e8f9' : '#fde047';
+          const bCol = C.theme === 'tollan' ? '#0891b2' : '#a16207';
+          this.pushCylinder(cx, yTop, cz, 0.26, 0.16, 0.45, 8, tCol, bCol, 0.98);
+        } else if (t === 3) {
+          if (C.theme === 'desert' || C.theme === 'hatak') {
+            // Abydos Sandstone Pyramid / Ha'tak Golden Pyramid Peak
+            const capA = C.theme === 'hatak' ? '#eab308' : '#dfc48e';
+            const capB = C.theme === 'hatak' ? '#a16207' : '#a88952';
+            this.pushPyramid(cx, yTop, cz, 0.44, 0.85, capA, capB, 0.97);
+          } else if (C.theme === 'volcanic') {
+            // Obsidian Volcanic Basalt Spire with Glowing Ember Tip
+            this.pushPyramid(cx, yTop, cz, 0.42, 1.05, '#5c382c', '#2a1612', 0.98);
+          } else if (C.theme === 'tollan') {
+            // Sleek Crystalline Tollan Spire
+            this.pushCylinder(cx, yTop, cz, 0.32, 0.14, 1.05, 6, '#e0f2fe', '#cbd5e1', 0.96);
+          } else if (C.theme === 'ancient') {
+            // Stepped Ancient Dakara Ziggurat Crown
+            this.pushBox(wx0 + 0.14, yTop, wz0 + 0.14, wx1 - 0.14, yTop + 0.34, wz1 - 0.14, '#d4c398', '#8c7856', 0.97);
+            this.pushBox(wx0 + 0.28, yTop + 0.34, wz0 + 0.28, wx1 - 0.28, yTop + 0.62, wz1 - 0.28, '#fde68a', '#a48e66', 0.97);
+          } else if (C.theme === 'mystic') {
+            // Kheb Zen Monastery Pagoda Roof
+            this.pushPyramid(cx, yTop, cz, 0.48, 0.55, '#b4aa8e', '#5c6e58', 0.96);
+          } else {
+            this.pushBox(wx0 + 0.14, yTop, wz0 + 0.14, wx1 - 0.14, yTop + 0.24, wz1 - 0.14, sideCol, topCol, 0.95);
+          }
+        } else if (t === 2) {
+          if (C.theme === 'jungle' || C.theme === 'nordic' || C.theme === 'mystic') {
+            // Tall 3D Conical Pine / Jungle / Bamboo Tree!
+            const leafA = C.theme === 'nordic' ? '#1e4d3b' : C.theme === 'mystic' ? '#1f7a68' : '#2d6a36';
+            const leafB = C.theme === 'nordic' ? '#143328' : C.theme === 'mystic' ? '#145347' : '#1d4724';
+            this.pushCylinder(cx, yTop, cz, 0.12, 0.09, 0.36, 6, '#5c4033', '#4a3225', 0.98);
+            this.pushPyramid(cx, yTop + 0.32, cz, 0.44, 0.95, leafA, leafB, 0.97);
+          } else if (C.theme === 'desert' || C.theme === 'ancient') {
+            // Carved Sandstone / Ancient Obelisk
+            this.pushCylinder(cx, yTop, cz, 0.24, 0.16, 0.52, 4, '#dfc48e', '#9a7640', 0.97);
+            this.pushPyramid(cx, yTop + 0.52, cz, 0.16, 0.28, '#fde68a', '#b58b4c', 0.98);
+          } else if (C.theme === 'volcanic') {
+            // Jagged Obsidian Ridge
+            this.pushPyramid(cx, yTop, cz, 0.36, 0.65, '#452822', '#241b1a', 0.98);
+          } else {
+            this.pushBox(wx0 + 0.14, yTop, wz0 + 0.14, wx1 - 0.14, yTop + 0.22, wz1 - 0.14, sideCol, topCol, 0.95);
+          }
+        } else if (t === 1 && (C.theme === 'jungle' || C.theme === 'nordic' || C.theme === 'mystic')) {
+          // Smaller 3D Bush / Sapling Cover
+          this.pushPyramid(cx, yTop, cz, 0.30, 0.42, pal.coverTop, pal.coverLeft, 0.95);
         }
 
         // Project top face for 2D wireframe overlay, software fallback & exact mouse picking
@@ -405,12 +624,18 @@ const GL3D = {
       }
     }
 
+    // Include true 3D Extruded Stargate + DHD + Kawoosh in the GPU WebGL batch!
+    if (C.gatePos) {
+      const gx = C.gatePos.x - GW * 0.5 + 0.48, gz = C.gatePos.y - GH * 0.5 + 0.48;
+      this.pushStargateMesh(gx, 1.48, gz, 1.25, 0.3, now, inIntro ? introEase : 1.0);
+    }
+
     // Sort back-to-front for painter's pass & front-to-back for hit-testing
     tileDrawList.sort((a, b) => b.w - a.w);
     hitList.sort((a, b) => b.w - a.w); // ISO.lastHitMap expects back-to-front because screenToTileIso iterates backwards!
     if (typeof ISO !== 'undefined') ISO.lastHitMap = hitList;
 
-    const usedGL = this.flushWebGL(c, mvp, now, W, H);
+    const usedGL = this.flushWebGL(c, mvp, now, W, H, fogHex, fogDens);
 
     // Software 3D fallback (if headless or no WebGL) + crisp 3D tactical grid edges
     for (const td of tileDrawList) {
@@ -443,8 +668,8 @@ const GL3D = {
       c.closePath(); c.stroke();
     }
 
-    // 3D Standing Stargate at C.gatePos
-    if (C.gatePos) {
+    // 3D Standing Stargate overlay (software fallback if WebGL unavailable)
+    if (C.gatePos && !usedGL) {
       const gx = C.gatePos.x - GW * 0.5 + 0.48, gz = C.gatePos.y - GH * 0.5 + 0.48;
       this.drawStargate3D(c, mvp, gx, 1.35, gz, 1.25, 0.3, now, W, H);
     }
@@ -488,7 +713,7 @@ const GL3D = {
       }
     }
 
-    // 3D Weapon Beams & FX
+    // 3D Canon Weapon Beams, Zat Arcs, Disruptor Waves & C4 Shockwaves
     for (const f of (C.fx || [])) {
       const age = (now - f.t0) / 700;
       if (age < 0 || age > 1) continue;
@@ -496,9 +721,51 @@ const GL3D = {
         const p0 = this.project(f.x0 - GW * 0.5 + 0.48, 0.65, f.y0 - GH * 0.5 + 0.48, mvp, W, H);
         const p1 = this.project(f.x1 - GW * 0.5 + 0.48, 0.65, f.y1 - GH * 0.5 + 0.48, mvp, W, H);
         if (p0 && p1) {
-          c.strokeStyle = `rgba(250, 204, 21, ${1 - age})`;
-          c.lineWidth = 2.5;
-          c.beginPath(); c.moveTo(p0.x, p0.y); c.lineTo(p1.x, p1.y); c.stroke();
+          c.save();
+          if (f.weapon === 'zat') {
+            // Jagged cyan Zat'nik'tel electric lightning arc
+            c.strokeStyle = `rgba(56, 189, 248, ${1 - age})`;
+            c.lineWidth = 3.0;
+            c.beginPath(); c.moveTo(p0.x, p0.y);
+            for (let s = 1; s <= 5; s++) {
+              const t = s / 6;
+              const jx = Math.sin(now * 0.08 + s * 3.1) * 9;
+              const jy = Math.cos(now * 0.09 + s * 2.3) * 7;
+              c.lineTo(p0.x + (p1.x - p0.x) * t + jx, p0.y + (p1.y - p0.y) * t + jy);
+            }
+            c.lineTo(p1.x, p1.y); c.stroke();
+          } else if (f.weapon === 'staff' || f.weapon === 'staffLong') {
+            // Blazing orange Ma'Tok staff plasma bolt
+            c.strokeStyle = `rgba(249, 115, 22, ${1 - age})`;
+            c.lineWidth = 4.5;
+            c.beginPath(); c.moveTo(p0.x, p0.y); c.lineTo(p1.x, p1.y); c.stroke();
+            c.strokeStyle = `rgba(254, 240, 138, ${1 - age})`;
+            c.lineWidth = 1.6;
+            c.beginPath(); c.moveTo(p0.x, p0.y); c.lineTo(p1.x, p1.y); c.stroke();
+          } else if (f.weapon === 'kullDisruptor' || f.weapon === 'asgardPulse' || f.weapon === 'karaKesh') {
+            // Expanding violet/gold disruptor energy wave
+            const col = f.weapon === 'karaKesh' ? `rgba(250, 204, 21, ${1 - age})` : `rgba(192, 132, 252, ${1 - age})`;
+            c.strokeStyle = col;
+            c.lineWidth = 3.2;
+            c.beginPath(); c.moveTo(p0.x, p0.y); c.lineTo(p1.x, p1.y); c.stroke();
+            c.beginPath(); c.arc(p1.x, p1.y, 8 + age * 26, 0, Math.PI * 2); c.stroke();
+          } else {
+            c.strokeStyle = `rgba(250, 204, 21, ${1 - age})`;
+            c.lineWidth = 2.5;
+            c.beginPath(); c.moveTo(p0.x, p0.y); c.lineTo(p1.x, p1.y); c.stroke();
+          }
+          c.restore();
+        }
+      } else if (f.type === 'blast') {
+        const p = this.project(f.x - GW * 0.5 + 0.48, 0.5, f.y - GH * 0.5 + 0.48, mvp, W, H);
+        if (p) {
+          c.save();
+          c.strokeStyle = `rgba(249, 115, 22, ${1 - age})`;
+          c.lineWidth = 4 * (1 - age) + 1;
+          c.beginPath(); c.arc(p.x, p.y, 12 + age * 68, 0, Math.PI * 2); c.stroke();
+          c.fillStyle = `rgba(254, 240, 138, ${(1 - age) * 0.45})`;
+          c.beginPath(); c.arc(p.x, p.y, 8 + age * 36, 0, Math.PI * 2); c.fill();
+          c.restore();
         }
       } else if (f.type === 'dmg') {
         const p = this.project(f.x - GW * 0.5 + 0.48, 1.3 + age * 1.2, f.y - GH * 0.5 + 0.48, mvp, W, H);
@@ -529,16 +796,19 @@ const GL3D = {
       c.restore();
     }
 
-    // 3D Mode Status Badge
+    // 3D Mode Status Badge (shows active Planet & Canon Biome!)
+    const pObj = (C.mission && C.mission.planet && typeof PLANETS !== 'undefined') ? PLANETS[C.mission.planet] : null;
+    const pLabel = pObj ? pObj.name.toUpperCase() : 'OFFWORLD';
+    const bLabel = String(C.theme || 'desert').toUpperCase();
     c.fillStyle = 'rgba(6, 12, 22, 0.86)';
-    c.fillRect(10, H - 30, 445, 22);
+    c.fillRect(10, H - 30, 560, 22);
     c.strokeStyle = '#38bdf8';
     c.lineWidth = 1;
-    c.strokeRect(10, H - 30, 445, 22);
+    c.strokeRect(10, H - 30, 560, 22);
     c.fillStyle = '#7dd3fc';
     c.font = 'bold 10px monospace';
     c.textAlign = 'left';
-    c.fillText(`🌐 3D-WEBGL (${this.glReady ? 'GPU SHADER' : '3D MATRIX'}) · ZOOM ${Math.round(zoom * 100)}% · DRAG / Q,E = 360° ORBIT`, 18, H - 15);
+    c.fillText(`🌐 3D-WEBGL · ${pLabel} [${bLabel}] · ZOOM ${Math.round(zoom * 100)}% · DRAG / Q,E = 360°`, 18, H - 15);
   },
 
   // ---------- 5. 3D Holographic Star Map (Astria Porta Cartouche Projector) ----------

@@ -79,7 +79,8 @@ function expandBattleMap(rows,mapName){
   const wx=x+offsetX,wy=y+offsetY,index=wy*worldWidth+wx;
   if(cells[index].t===0)cells[index]={t:3,hp:0};
  });
- const seed=Array.from(mapName).reduce((sum,ch)=>sum+ch.charCodeAt(0),0);
+ const planetKey=(C.mission&&C.mission.planet)||mapName;
+ const seed=Array.from(planetKey+'_'+mapName).reduce((sum,ch)=>sum+ch.charCodeAt(0),0);
  const hash=(x,y)=>{let n=Math.imul(x+seed,374761393)^Math.imul(y+seed*3,668265263);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296;};
  const outer=(x,y)=>x<sourceLeft||x>sourceRight||y<sourceTop||y>sourceBottom;
  for(let y=1;y<worldHeight-1;y++)for(let x=1;x<worldWidth-1;x++){
@@ -101,6 +102,43 @@ function expandBattleMap(rows,mapName){
    const grove=(Math.sin(x*.71+seed)*Math.cos(y*.63-seed)+1)/2;
    if(grove>.74&&n>.24)t=n>.7?2:1;
    }
+  }else if(theme==='volcanic'){
+   // Proclarush Taonas / Vorash / Delmak: Magma-Fluesse mit Basaltbruecken & Obsidian-Felsen
+   const lavaA=Math.floor(worldWidth*.24+Math.sin(y*.22+seed)*2.2);
+   const lavaB=Math.floor(worldWidth*.76+Math.cos(y*.21-seed)*2.2);
+   const bridge=[6,14,22,30,38].includes(y);
+   if(Math.abs(x-lavaA)<=1||Math.abs(x-lavaB)<=1)t=bridge?9:4;
+   else if(n>.935)t=3;
+   else if(n>.86)t=2;
+   else if(n>.79)t=1;
+  }else if(theme==='nordic'){
+   // Cimmeria / Camelot: neblige Kiefernwaelder, Fjord-Bach & Asgard-Runensteine
+   const fjordX=Math.floor(worldWidth*.22+Math.sin(y*.15+seed)*1.8);
+   const bridge=[7,17,27,37].includes(y);
+   if(Math.abs(x-fjordX)<=0)t=bridge?9:7;
+   else{
+    const pine=(Math.sin(x*.58+seed)*Math.cos(y*.55-seed)+1)/2;
+    if(pine>.72&&n>.3)t=n>.86?3:n>.55?2:1;
+   }
+  }else if(theme==='mystic'){
+   // Kheb / Nox: stille Nebelteiche, Bambushaine & Zen-Schreine
+   const pond=(Math.hypot(x-12,y-12)<4.5||Math.hypot(x-52,y-36)<4.5);
+   if(pond)t=7;
+   else if((x%11===5&&y%9===4)&&n>.45)t=3;
+   else if(n>.82)t=n>.92?2:1;
+  }else if(theme==='tollan'){
+   // Tollana / Hebridan / Langara: kristalline Plazas, breite Alleen & Ionenkanonen-Tuerme
+   const isAve=(x%10<=2||y%10<=2);
+   if(isAve)t=10;
+   else if((x%10===5&&y%10===5)&&n>.35)t=3;
+   else if(n>.86)t=1;
+  }else if(theme==='ancient'){
+   // Dakara / Vis Uban / P3R-272: monumentale Antiker-Kolonnaden & Prozessionswege
+   const isProc=(Math.abs(x-32)<=2||Math.abs(y-24)<=2);
+   if(isProc)t=10;
+   else if((x%8===3&&y%8===3)&&n>.3)t=3;
+   else if((x%8===6&&y%8===3)&&n>.5)t=2;
+   else if(n>.88)t=1;
   }else if(theme==='desert'){
    const ridge=(Math.sin(x*.48+seed)*Math.cos(y*.52-seed)+1)/2;
    if(ridge>.88&&n>.44)t=n>.81?2:1;
@@ -222,7 +260,8 @@ function spawnDamage(x,y,val,color){
 }
 function spawnFlash(x,y,color){addFx({type:'flash',x,y,color:color||'#fff'});}
 function spawnMuzzle(x,y){addFx({type:'muzzle',x,y});}
-function spawnTrace(x0,y0,x1,y1){addFx({type:'trace',x0,y0,x1,y1});}
+function spawnTrace(x0,y0,x1,y1,weapon){addFx({type:'trace',x0,y0,x1,y1,weapon:weapon||'rifle'});}
+function spawnBlast(x,y){addFx({type:'blast',x,y});C.shake=Math.max(C.shake||0,10);triggerHapticFeedback(0.9,260);}
 function spawnDeath(x,y){addFx({type:'death',x,y});triggerHapticFeedback(0.7,240);}
 function updateFx(){if(C.fx.length){const now=performance.now();C.fx=C.fx.filter(f=>now-f.t0<700);}if(C.shake>0)C.shake=Math.max(0,C.shake*0.82-0.15);}
 
@@ -261,7 +300,7 @@ function startCombat(mission,teamIds){
   // Anzahl skalieren mit D * chapterScale; Spieler-Schaden mit D.
   // KEIN Gate-Timer mehr: Runden laufen, bis Sieg oder Rückkehr zum Gate.
   const D=diff(),chapterScale=1+S.chapter*0.05;
-  C.result=null;C.log=[];C.selected=null;C.moveRange=[];C.atkRange=[];C.coverRange=[];C.nextId=1;C.units={};C.hover=null;C.fx=[];C.shake=0;C.cameraX=0;C.cameraY=0;C.mapVersion++;C.contactComplete=false;C.buildType=null;C.autoBattle=false;
+  C.result=null;C.log=[];C.selected=null;C.moveRange=[];C.atkRange=[];C.coverRange=[];C.nextId=1;C.units={};C.hover=null;C.fx=[];C.shake=0;C.cameraX=0;C.cameraY=0;C.mapVersion++;C.contactComplete=false;C.buildType=null;C.autoBattle=false;C.gdoBoostTurns=0;
   C.gateIntroStart=performance.now();
   C.tutorial=mission.tutorial?{step:0}:null;
   C.dialogueActive=false;C.sceneFlags={};
@@ -311,7 +350,7 @@ function startCombat(mission,teamIds){
       x:pos.x,y:pos.y,
       hp:m.hp,maxHp:m.maxHp,move:effMove,ap:2,
       weapon:m.weapon,melee:m.melee,armor:m.armor||null,special:m.special||null,
-      shieldTurns:0,smokeTurns:0,sg1:m.sg1,
+      shieldTurns:0,smokeTurns:0,tretoninTurns:0,sg1:m.sg1,
       downed:false,dead:false,charId:m.id,specialUsed:false,facing:{x:0,y:1}};
   });
   if(mission.peaceful&&mission.contact){
@@ -442,7 +481,8 @@ function moveRange(unit){
   while(queue.length){
     const cur=queue.shift();
     if(cur.cost>0)range.push({x:cur.x,y:cur.y});
-    if(cur.cost>=unit.ap)continue;
+    const maxSteps=(unit.ap||0)+(unit.tretoninTurns>0?1:0);
+    if(cur.cost>=maxSteps)continue;
     for(const[dx,dy]of stepDirs(cur.x,cur.y)){ // v0.34: 6 (Hex) oder 8 (Quadrat) Nachbarn
       const nx=cur.x+dx,ny=cur.y+dy,ni=idx(nx,ny);
       if(visited.has(ni)||!canWalkStep(cur.x,cur.y,nx,ny)||unitAt(nx,ny))continue;
@@ -480,17 +520,29 @@ function doAttack(attacker,target){
   if(w.ignoreCover)hit+=25;
   const attackerCover=coverRating(attacker);
   if(attackerCover)hit+=attackerCover===2?12:7;
+  if(attacker.side==='player'&&C.gdoBoostTurns>0)hit+=20;
   hit=clamp(hit,10,95);
-  spawnTrace(attacker.x,attacker.y,target.x,target.y);
+  spawnTrace(attacker.x,attacker.y,target.x,target.y,attacker.weapon);
   spawnMuzzle(attacker.x,attacker.y);
   if(attacker.weapon==='shotgun')sfx('shotgun');
-  else if(attacker.weapon==='zat')sfx('zat');
-  else if(attacker.weapon==='staff'||attacker.weapon==='staffLong')sfx('staff');
+  else if(attacker.weapon==='zat'||attacker.weapon==='kullDisruptor'||attacker.weapon==='asgardPulse')sfx('zat');
+  else if(attacker.weapon==='staff'||attacker.weapon==='staffLong'||attacker.weapon==='karaKesh')sfx('staff');
   else sfx('shoot');
   if(Math.random()*100<hit){
     let dmg=rnd(w.min,w.max);
     if(attacker.name==="Teal'c"&&target.type&&target.type.startsWith('jaffa')&&C.distance(attacker.x,attacker.y,target.x,target.y)<=1&&attacker.melee==='chakram')dmg+=8;
-    if(attacker.weapon==='zat'&&target.type&&['goauld','repl','drone','queen'].includes(target.type))dmg=Math.round(dmg*1.25);
+    if(attacker.weapon==='zat'){
+      target.zatHits=(target.zatHits||0)+1;
+      if(target.type&&['goauld','repl','drone','queen'].includes(target.type))dmg=Math.round(dmg*1.25);
+      if(target.zatHits===1){
+        target.ap=Math.max(0,(target.ap||2)-1);
+      }else if(target.zatHits>=2){
+        dmg=Math.round(dmg*1.5);
+        clog(`⚡ Zweiter Zat'nik'tel-Treffer auf ${target.name} — kanonisch tödlich (+50%)!`);
+      }
+    }
+    if(attacker.weapon==='kullDisruptor'&&target.type&&['elite','goauld'].includes(target.type))dmg=Math.round(dmg*1.35);
+    if(attacker.weapon==='asgardPulse'&&target.type&&['repl','drone','queen'].includes(target.type))dmg=Math.round(dmg*1.45);
     if(attacker.side==='player'){
       if(has('W2')&&target.type&&['goauld','repl','drone','queen'].includes(target.type))dmg=Math.round(dmg*1.2);
       if(has('W3'))dmg=Math.round(dmg*1.1);
@@ -543,6 +595,37 @@ function useSpecial(unit){
     }else{
       clog(I18N.T('game.dyn.combat.emp_none',[unit.name]));
     }
+  }else if(unit.special==='c4'){
+    const enemies=Object.values(C.units).filter(e=>e.side==='enemy'&&!e.dead&&C.distance(unit.x,unit.y,e.x,e.y)<=5);
+    enemies.sort((a,b)=>C.distance(unit.x,unit.y,a.x,a.y)-C.distance(unit.x,unit.y,b.x,b.y));
+    const center=enemies[0]?{x:enemies[0].x,y:enemies[0].y}:{x:unit.x+1,y:unit.y};
+    spawnBlast(center.x,center.y);
+    let hits=0;
+    Object.values(C.units).forEach(e=>{
+      if(e.side==='enemy'&&!e.dead&&C.distance(center.x,center.y,e.x,e.y)<=2){
+        e.hp=Math.max(0,e.hp-18);
+        spawnDamage(e.x,e.y,18,'#fb923c');
+        hits++;
+        if(e.hp<=0)killUnit(e);
+      }
+    });
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      const tx=center.x+dx,ty=center.y+dy;
+      if(inB(tx,ty)&&C.map[idx(tx,ty)]&&(C.map[idx(tx,ty)].t===1||C.map[idx(tx,ty)].t===6)){
+        C.map[idx(tx,ty)]={t:0,hp:0};C.mapVersion++;
+      }
+    }
+    clog(`💣 ${unit.name} zündet C4-Sprengladung (${hits} Gegner getroffen, Deckung gesprengt)!`);
+  }else if(unit.special==='gdo'){
+    unit.ap=Math.min(3,(unit.ap||0)+1);
+    C.gdoBoostTurns=2;
+    spawnFlash(unit.x,unit.y,'#38bdf8');
+    clog(`📡 ${unit.name} sendet GDO-Iris-Code — +1 AP & +20% Team-Trefferchance (2 Runden)!`);
+  }else if(unit.special==='tretonin'){
+    unit.hp=Math.min(unit.maxHp,unit.hp+25);
+    unit.tretoninTurns=2;
+    spawnFlash(unit.x,unit.y,'#a78bfa');
+    clog(`💉 ${unit.name} injiziert Tretonin (+25 HP, +1 Bewegung für 2 Runden).`);
   }
   if(unit.ap>0){C.selected=unit;C.moveRange=moveRange(unit);C.atkRange=attackTargets(unit);C.coverRange=coverTargets(unit);}
   else{C.selected=null;C.moveRange=[];C.atkRange=[];C.coverRange=[];nextUnit();}
@@ -666,12 +749,14 @@ function spawnBattlefieldLoot(mission){
     }
   ];
 
+  const planetProf=(mission&&mission.planet&&typeof getPlanetProfile==='function')?getPlanetProfile(mission.planet):null;
   const picked=[];
   for(let i=0;i<count;i++){
     const cand=candidates.find(c=>!picked.some(p=>C.distance(p.x,p.y,c.x,c.y)<5));
     if(cand){
       picked.push(cand);
       const def=lootTypes[i%lootTypes.length];
+      const dropItem=(i===0&&planetProf&&planetProf.canonDrop)?planetProf.canonDrop:def.item;
       C.loot.push({
         id:'loot_'+(i+1),
         x:cand.x,
@@ -679,7 +764,7 @@ function spawnBattlefieldLoot(mission){
         type:def.type,
         name:def.name,
         res:{...def.res},
-        item:def.item,
+        item:dropItem,
         dialog:def.dialog,
         collected:false
       });
@@ -697,8 +782,12 @@ function collectCombatLoot(unit,loot){
       S.res[k]=(S.res[k]||0)+loot.res[k];
     }
   }
-  if(loot.item&&S.inventory&&S.inventory.special){
-    S.inventory.special[loot.item]=(S.inventory.special[loot.item]||0)+1;
+  if(loot.item&&S.inventory){
+    if(typeof WEAPONS!=='undefined'&&WEAPONS[loot.item]&&S.inventory.weapons){
+      S.inventory.weapons[loot.item]=(S.inventory.weapons[loot.item]||0)+1;
+    }else if(S.inventory.special){
+      S.inventory.special[loot.item]=(S.inventory.special[loot.item]||0)+1;
+    }
   }
   spawnDamage(loot.x,loot.y,`+${loot.name}`,'#f59e0b');
   clog(I18N.T('game.dyn.combat.loot_buried',[unit.name,loot.name,loot.res.ore||0,loot.res.tech||0,loot.item?', +'+loot.item:'']));
@@ -1005,8 +1094,10 @@ function endRound(){
       u.overwatch=false;
       if(u.shieldTurns>0)u.shieldTurns--;
       if(u.smokeTurns>0)u.smokeTurns--;
+      if(u.tretoninTurns>0)u.tretoninTurns--;
     }
   });
+  if(C.gdoBoostTurns>0)C.gdoBoostTurns--;
   checkEnd();
   if(!C.result){C.phase='player';nextUnit();}
 }

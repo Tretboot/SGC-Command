@@ -11,14 +11,17 @@ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const ri=n=>rnd(0,n-1);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
-// Waffen: [min, max, range, hitBase]
+// Waffen: [min, max, range, hitBase] (v0.40 Serien-Kanon-Arsenal)
 const WEAPONS={
-  rifle:{name:'Rifle',nameEn:'Rifle',min:9,max:13,range:4,hit:70,cost:{ore:15}},
-  shotgun:{name:'Shotgun',nameEn:'Shotgun',min:14,max:18,range:2,hit:90,cost:{ore:20}},
-  pistol:{name:'Pistol',nameEn:'Pistol',min:7,max:10,range:3,hit:70,cost:{ore:10}},
+  rifle:{name:'FN P90',nameEn:'FN P90',min:9,max:13,range:4,hit:72,cost:{ore:15}},
+  shotgun:{name:'SPAS-12 Shotgun',nameEn:'SPAS-12 Shotgun',min:14,max:18,range:2,hit:90,cost:{ore:20}},
+  pistol:{name:'Beretta M9',nameEn:'Beretta M9',min:7,max:10,range:3,hit:70,cost:{ore:10}},
   zat:{name:"Zat'nik'tel",nameEn:"Zat'nik'tel",min:12,max:16,range:4,hit:78,cost:{ore:30,tech:10},minChap:1},
-  staff:{name:'Staff',nameEn:'Staff',min:7,max:11,range:3,hit:70,cost:{ore:25,tech:5},minChap:2},
-  staffLong:{name:'Langer Staff',nameEn:'Long Staff',min:12,max:16,range:5,hit:70,cost:{ore:35,tech:10},minChap:2},
+  staff:{name:"Ma'Tok Stabwaffe",nameEn:"Ma'Tok Staff",min:7,max:11,range:3,hit:70,cost:{ore:25,tech:5},minChap:2},
+  staffLong:{name:"Schwere Ma'Tok",nameEn:"Heavy Ma'Tok Staff",min:12,max:16,range:5,hit:70,cost:{ore:35,tech:10},minChap:2},
+  kullDisruptor:{name:'Kull-Disruptor',nameEn:'Kull Disruptor',min:15,max:21,range:4,hit:84,cost:{ore:35,tech:25},minChap:2},
+  karaKesh:{name:"Kara Kesh (Handgerät)",nameEn:"Kara Kesh (Ribbon Device)",min:14,max:20,range:3,hit:80,ignoreCover:true,cost:{ore:30,tech:25},minChap:2},
+  asgardPulse:{name:'Asgard-Disruptor (ARG)',nameEn:'Asgard Disruptor (ARG)',min:17,max:23,range:5,hit:86,cost:{ore:40,tech:35},minChap:3},
   melee:{name:'Melee',nameEn:'Melee',min:5,max:9,range:1,hit:95},
   chakram:{name:'Chakram',nameEn:'Chakram',min:16,max:22,range:1,hit:95},
   hammer:{name:'Hammer',nameEn:'Hammer',min:14,max:19,range:1,hit:95},
@@ -32,12 +35,15 @@ const ARMORS={
   heavy:{name:'Schwere Naquadah-Platte',nameEn:'Heavy Naquadah Plate',reduction:0.30,movePenalty:1,cost:{ore:40,tech:10},desc:'−30% Schaden, −1 Bewegung',descEn:'−30% damage, −1 movement'},
 };
 
-// Spezial-Items (INVENTAR-SPEC.md §5)
+// Spezial-Items (INVENTAR-SPEC.md §5 + v0.40 SG-1 Serien-Kanon)
 const SPECIALS={
   medkit:{name:'Medkit',nameEn:'Medkit',icon:'✚',cost:{medicine:5},desc:'+15 HP im Einsatz (1×/Mission)',descEn:'+15 HP in combat (1×/mission)'},
   shield:{name:'Persönlicher Schild',nameEn:'Personal Shield',icon:'🛡',cost:{tech:15},desc:'Halbiert Schaden für 2 Runden',descEn:'Halves damage for 2 rounds'},
   smoke:{name:'Rauchgranate',nameEn:'Smoke Grenade',icon:'💨',cost:{ore:10},desc:'+25% Ausweichen für 2 Runden',descEn:'+25% evasion for 2 rounds'},
   emp:{name:'EMP-Impuls',nameEn:'EMP Pulse',icon:'⚡',cost:{tech:20},desc:'Nächster Gegner verliert 1 AP & 8 HP',descEn:'Next enemy loses 1 AP & 8 HP'},
+  c4:{name:'C4-Sprengladung',nameEn:'C4 Plastic Explosive',icon:'💣',cost:{ore:20},desc:'18 Flächenschaden (Radius 2) & sprengt Deckung',descEn:'18 AoE damage (radius 2) & destroys cover'},
+  gdo:{name:'GDO & Iris-Code',nameEn:'GDO & Iris Code',icon:'📡',cost:{tech:10,ore:10},desc:'+1 AP & +20% Trefferchance für das ganze Team (2 Runden)',descEn:'+1 AP & +20% hit chance for entire squad (2 rounds)'},
+  tretonin:{name:'Tretonin-Injektor',nameEn:'Tretonin Injector',icon:'💉',cost:{medicine:10,tech:10},desc:'+25 HP & +1 Bewegung für 2 Runden (Tok\'ra-Serum)',descEn:'+25 HP & +1 movement for 2 rounds (Tok\'ra serum)'},
 };
 
 // Kommandanten für Hammonds Büro / Klemmbrett (ROADMAP.md §1.5.2)
@@ -56,18 +62,24 @@ const SG_TEAMS={
   sg5:{id:'sg5',name:'SG-5',role:'Spezialeinheit',roleEn:'Special Ops',color:'#facc15',unlockChap:3,leadId:7},
 };
 
-// Crafting-Rezepte (INVENTAR-SPEC.md §3)
+// Crafting-Rezepte (INVENTAR-SPEC.md §3 + v0.40 Kanon-Arsenal)
 const RECIPES={
-  rifle:   {name:'🔫 Sturmgewehr (P90/M16)',nameEn:'🔫 Assault Rifle (P90/M16)',cat:'weapons',item:'rifle',cost:{ore:15}},
-  shotgun: {name:'🔫 Combat Shotgun',nameEn:'🔫 Combat Shotgun',cat:'weapons',item:'shotgun',cost:{ore:20}},
-  zat:     {name:"⚡ Zat'nik'tel",nameEn:"⚡ Zat'nik'tel",cat:'weapons',item:'zat',cost:{ore:30,tech:10},req:'W2'},
-  staff:   {name:'🔥 Jaffa-Stabwaffe',nameEn:'🔥 Jaffa Staff Weapon',cat:'weapons',item:'staff',cost:{ore:25,tech:5}},
-  medium:  {name:'🛡 Komposit-Rüstung (−20%)',nameEn:'🛡 Composite Armor (−20%)',cat:'armor',item:'medium',cost:{ore:25,tech:5}},
-  heavy:   {name:'🛡 Naquadah-Platte (−30%)',nameEn:'🛡 Naquadah Plate (−30%)',cat:'armor',item:'heavy',cost:{ore:40,tech:10},req:'S1'},
-  medkit:  {name:'✚ Medkit (+15 HP)',nameEn:'✚ Medkit (+15 HP)',cat:'special',item:'medkit',cost:{medicine:5}},
-  shield:  {name:'🛡 Persönlicher Schild',nameEn:'🛡 Personal Shield',cat:'special',item:'shield',cost:{tech:15},req:'S1'},
-  smoke:   {name:'💨 Rauchgranate',nameEn:'💨 Smoke Grenade',cat:'special',item:'smoke',cost:{ore:10}},
-  emp:     {name:'⚡ EMP-Impuls',nameEn:'⚡ EMP Pulse',cat:'special',item:'emp',cost:{tech:20}},
+  rifle:         {name:'🔫 FN P90 (5,7×28mm)',nameEn:'🔫 FN P90 (5.7×28mm)',cat:'weapons',item:'rifle',cost:{ore:15}},
+  shotgun:       {name:'🔫 SPAS-12 Combat Shotgun',nameEn:'🔫 SPAS-12 Combat Shotgun',cat:'weapons',item:'shotgun',cost:{ore:20}},
+  zat:           {name:"⚡ Zat'nik'tel",nameEn:"⚡ Zat'nik'tel",cat:'weapons',item:'zat',cost:{ore:30,tech:10},req:'W2'},
+  staff:         {name:"🔥 Ma'Tok Stabwaffe",nameEn:"🔥 Ma'Tok Staff Weapon",cat:'weapons',item:'staff',cost:{ore:25,tech:5}},
+  kullDisruptor: {name:'🟣 Kull-Disruptor (TER)',nameEn:'🟣 Kull Disruptor (TER)',cat:'weapons',item:'kullDisruptor',cost:{ore:35,tech:25},req:'W2'},
+  karaKesh:      {name:'✨ Kara Kesh (Handgerät)',nameEn:'✨ Kara Kesh (Ribbon Device)',cat:'weapons',item:'karaKesh',cost:{ore:30,tech:25},req:'W2'},
+  asgardPulse:   {name:'💠 Asgard-Disruptor (ARG)',nameEn:'💠 Asgard Disruptor (ARG)',cat:'weapons',item:'asgardPulse',cost:{ore:40,tech:35},req:'W3'},
+  medium:        {name:'🛡 Komposit-Rüstung (−20%)',nameEn:'🛡 Composite Armor (−20%)',cat:'armor',item:'medium',cost:{ore:25,tech:5}},
+  heavy:         {name:'🛡 Naquadah-Platte (−30%)',nameEn:'🛡 Naquadah Plate (−30%)',cat:'armor',item:'heavy',cost:{ore:40,tech:10},req:'S1'},
+  medkit:        {name:'✚ Medkit (+15 HP)',nameEn:'✚ Medkit (+15 HP)',cat:'special',item:'medkit',cost:{medicine:5}},
+  shield:        {name:'🛡 Persönlicher Schild',nameEn:'🛡 Personal Shield',cat:'special',item:'shield',cost:{tech:15},req:'S1'},
+  smoke:         {name:'💨 Rauchgranate',nameEn:'💨 Smoke Grenade',cat:'special',item:'smoke',cost:{ore:10}},
+  emp:           {name:'⚡ EMP-Impuls',nameEn:'⚡ EMP Pulse',cat:'special',item:'emp',cost:{tech:20}},
+  c4:            {name:'💣 C4-Sprengladung (AoE)',nameEn:'💣 C4 Plastic Explosive (AoE)',cat:'special',item:'c4',cost:{ore:20}},
+  gdo:           {name:'📡 GDO & Iris-Code (+AP/+Hit)',nameEn:'📡 GDO & Iris Code (+AP/+Hit)',cat:'special',item:'gdo',cost:{tech:10,ore:10}},
+  tretonin:      {name:'💉 Tretonin-Injektor (+25 HP)',nameEn:'💉 Tretonin Injector (+25 HP)',cat:'special',item:'tretonin',cost:{medicine:10,tech:10}},
 };
 
 // Feind-Typen
@@ -141,7 +153,7 @@ const PLANETS={
  p2u744:{name:'P2U-744',x:480,y:185,type:'neutral',ch:1,desc:'Ehemaliger Naquadah-Außenposten der Goa\'uld.',descEn:'Former Goa\'uld Naquadah outpost.'},
  alpha:{name:'Planet Alpha',x:535,y:340,type:'neutral',ch:1,address:'3-28-9-19-24-18',desc:'Geheimer Alpha-Außenposten der Tau\'ri.',descEn:'Secret Tau\'ri Alpha outpost.'},
  tollana:{name:'Tollana (P4X-377)',x:425,y:140,type:'neutral',ch:1,address:'4-29-8-19-22-10',desc:'Heimat der Tollaner mit Ionenkanonen & Phasenverschiebung.',descEn:'Home of the Tollan with ion cannons & phase shifting.'},
- vorash:{name:'Vorash',x:515,y:275,type:'hostile',ch:1,address:'17-25-8-3-12-19',desc:'Tok\'ra-Wüstenbasis mit Kristalltunneln.',descEn:'Tok\'ra desert base with crystal tunnels.'},
+ vorash:{name:'Vorash',x:515,y:275,type:'hostile',ch:1,address:'17-25-8-3-12-19',desc:'Vulkanische Ödnis und unterirdische Tok\'ra-Kristalltunnel.',descEn:'Volcanic wasteland and subterranean Tok\'ra crystal tunnels.'},
  langara:{name:'Langara (P3S-452)',x:585,y:220,type:'neutral',ch:1,address:'9-18-27-3-14-22',desc:'Heimat von Jonas Quinn, reich an instabilem Naquadria.',descEn:'Home of Jonas Quinn, rich in unstable naquadria.'},
  hadante:{name:'Hadante',x:340,y:430,type:'hostile',ch:1,address:'8-21-14-29-3-18',desc:'Unterirdische Gefängniswelt ohne DHD (Linea).',descEn:'Underground prison world without DHD (Linea).'},
  p3x888:{name:'P3X-888',x:470,y:390,type:'hostile',ch:1,address:'14-8-22-31-19-4',desc:'Urwelt der Goa\'uld-Symbionten und wilden Unas.',descEn:'Origin world of the Goa\'uld symbiotes and wild Unas.'},
@@ -150,16 +162,16 @@ const PLANETS={
  p7j989:{name:'P7J-989',x:450,y:440,type:'empty',ch:1,desc:'Garten-Kuppel mit der virtuellen Realität der Hüter.',descEn:'Garden dome with the Guardians\' virtual reality.'},
  delmak:{name:'Delmak',x:670,y:290,type:'hostile',ch:2,address:'1-18-9-24-31-15',desc:'Festungswelt des Sokar und spätere Bastion von Ba\'al.',descEn:'Fortress world of Sokar and later bastion of Ba\'al.'},
  tartarus:{name:'Tartarus',x:715,y:160,type:'hostile',ch:2,address:'19-14-22-7-35-12',desc:'Anubis\' Brutstätte der unaufhaltsamen Kull-Krieger.',descEn:'Anubis\' breeding ground of unstoppable Kull warriors.'},
- kheb:{name:'Kheb (P9C-882)',x:610,y:370,type:'empty',ch:2,address:'26-35-14-8-19-2',desc:'Heiliger Antiker-Tempel der Aufgestiegenen & Oma Desala.',descEn:'Holy Ancient temple of the Ascended & Grandma Desala.'},
+ kheb:{name:'Kheb (P9C-882)',x:610,y:370,type:'empty',ch:2,address:'26-35-14-8-19-2',desc:'Nebelverhangener Zen-Tempel der Aufgestiegenen & Oma Desala.',descEn:'Misty Zen sanctuary temple of the Ascended & Oma Desala.'},
  othala:{name:'Othala (Ida-Galaxie)',x:870,y:80,type:'space',ch:2,address:'3-14-22-8-19-29',desc:'Heimatgalaxie der Asgard und Flottenwerft von Thor.',descEn:'Home galaxy of the Asgard and Thor\'s fleetyard.'},
  p5u666:{name:'P5U-666',x:735,y:235,type:'hostile',ch:2,desc:'Uralte Tempelruinen mit astronomischen Karten.',descEn:'Ancient temple ruins with astronomical maps.'},
  ennui:{name:'Ennui',x:800,y:355,type:'neutral',ch:2,desc:'Herrschaftsbereich eines abtrünnigen Goa\'uld-Prinzen.',descEn:'Domain of a renegade Goa\'uld prince.'},
  dakara:{name:'Dakara',x:790,y:215,type:'hostile',ch:3,address:'28-3-14-26-11-7',desc:'Ursprung der Jaffa-Kultur mit der Antiker-Superwaffe.',descEn:'Origin of Jaffa culture with the Ancient super-weapon.'},
- camelot:{name:'Camelot (PX1-591)',x:840,y:290,type:'neutral',ch:3,address:'11-20-14-9-27-3',desc:'Merlins Bibliothek, der Sangreal und die Artus-Sage.',descEn:'Merlin\'s library, the Holy Grail and the Arthurian legend.'},
- proclarush:{name:'Proclarush Taonas',x:880,y:380,type:'hostile',ch:3,address:'18-29-3-14-22-7',desc:'Lava-überströmte Antiker-Kuppel mit ZPM-Kammer.',descEn:'Lava-flooded Ancient dome with ZPM chamber.'},
+ camelot:{name:'Camelot (PX1-767)',x:840,y:290,type:'neutral',ch:3,address:'11-20-14-9-27-3',desc:'Mittelalterliche Welt von Merlins Bibliothek, dem Sangreal und der Artus-Sage.',descEn:'Medieval world of Merlin\'s library, the Sangraal and the Arthurian legend.'},
+ proclarush:{name:'Proclarush Taonas',x:880,y:380,type:'hostile',ch:3,address:'18-29-3-14-22-7',desc:'Lava-überströmte Antiker-Kuppel („Im Feuer verloren“) mit ZPM-Kammer.',descEn:'Lava-flooded Ancient dome ("Lost in Fire") with ZPM chamber.'},
  kern:{name:'Kern-Systeme',x:850,y:120,type:'hostile',ch:3,desc:'Stark befestigtes Goa\'uld-Territorium.',descEn:'Heavily fortified Goa\'uld territory.'},
  nexus:{name:'Orbit-Nexus',x:765,y:480,type:'space',ch:3,desc:'Knotenpunkt des replizierten Netzwerks.',descEn:'Hub of the replicated network.'},
- ori:{name:'Ori-Welt (Celestis)',x:905,y:255,type:'hostile',ch:4,desc:'Zentrum der Priore und der Ori-Armada.',descEn:'Center of the Preta and the Ori armada.'},
+ ori:{name:'Ori-Welt (Celestis)',x:905,y:255,type:'hostile',ch:4,desc:'Zentrum der Priore und der Ori-Armada.',descEn:'Center of the Priors and the Ori armada.'},
  flag:{name:"Apophis' Flaggschiff",x:910,y:440,type:'space',ch:4,desc:'Schweres Ha\'tak-Flaggschiff im Angriffsmodus.',descEn:'Heavy Ha\'tak flagship in attack mode.'},
   urgo:{name:'P4X-884 (Urgo)',x:190,y:170,type:'neutral',ch:0,desc:'Heimatwelt des künstlichen KI-Wesens Urgo.',descEn:'Homeworld of the AI entity Urgo.'},
   kallana:{name:'Kallana',x:780,y:410,type:'space',ch:3,address:'31-19-4-14-8-22',desc:'Kollabierte Welt und Standort des ersten Ori-Supergates.',descEn:'Collapsed world and site of the first Ori Supergate.'},
@@ -271,7 +283,126 @@ const MAPS={
  '#..##..#...#...##...#',
  '#......#...#...##...#',
  '####################'],
+ // v0.40 Kanon-Templates: Vulkanwelt (Proclarush Taonas / Vorash / Delmak)
+ volcanic:[
+ '##..~~~..H..~~~..##.',
+ '#...~~~..l..~~~...#.',
+ '....==.......==.....',
+ '.H..~~~.l..l.~~~..H.',
+ '....~~~......~~~....',
+ '.l..==..####..==..l.',
+ '........#GG#........',
+ '...H....#..#....H...',
+ '....l...l..l...l....',
+ '.l..==........==..l.',
+ '....~~~.H..H.~~~....',
+ '.H..~~~......~~~..H.',
+ '....==.......==.....',
+ '#...~~~..l..~~~...#.',
+ '##..~~~..H..~~~..##.'],
+ // v0.40 Kanon-Templates: Antiker-/Zen-/Asgard-Tempel (Dakara / Kheb / Cimmeria / Camelot)
+ temple:[
+ '####...H....H...####',
+ '#..#...l....l...#..#',
+ '#......#....#......#',
+ '...l...#....#...l...',
+ '.H.....l....l.....H.',
+ '....###......###....',
+ '....#...l..l...#....',
+ '..l.....pGGp.....l..',
+ '....#...l..l...#....',
+ '....###......###....',
+ '.H.....l....l.....H.',
+ '...l...#....#...l...',
+ '#......#....#......#',
+ '#..#...l....l...#..#',
+ '####...H....H...####'],
+ // v0.40 Kanon-Templates: High-Tech-Plaza (Tollana / Hebridan / Langara)
+ tollan:[
+ '###..pp......pp..###',
+ '#....pp..H...pp....#',
+ '..l..pp......pp..l..',
+ '..H..##..pp..##..H..',
+ '.....l...pp...l.....',
+ 'pppppp...pp...pppppp',
+ '...l.....GG.....l...',
+ 'pppppp...pp...pppppp',
+ '.....l...pp...l.....',
+ '..H..##..pp..##..H..',
+ '..l..pp......pp..l..',
+ '#....pp..H...pp....#',
+ '###..pp......pp..###',
+ '.....l........l.....',
+ '..H......pp......H..'],
 };
+
+// v0.40 Kanon-Planetenprofile: exakte Zuordnung aller 55 Planeten -> Biom, Karte, Fraktion & Kanon-Beute
+const PLANET_PROFILES={
+  sgc:{biome:'sgc',map:'sgc',faction:'jaffa',canonDrop:'gdo'},
+  abydos:{biome:'desert',map:'desert',faction:'jaffa',canonDrop:'c4'},
+  chulak:{biome:'jungle',map:'chulak',faction:'jaffa',canonDrop:'zat'},
+  cimmeria:{biome:'nordic',map:'temple',faction:'jaffa',canonDrop:'shield'},
+  nox:{biome:'mystic',map:'jungle',faction:'jaffa',canonDrop:'tretonin'},
+  hanka:{biome:'desert',map:'desert',faction:'jaffa',canonDrop:'medkit'},
+  edora:{biome:'desert',map:'desert',faction:'jaffa',canonDrop:'c4'},
+  argos:{biome:'desert',map:'desert',faction:'jaffa',canonDrop:'medkit'},
+  p3x478:{biome:'ancient',map:'temple',faction:'jaffa',canonDrop:'emp'},
+  p4x639:{biome:'ancient',map:'temple',faction:'jaffa',canonDrop:'gdo'},
+  p2x416:{biome:'desert',map:'desert',faction:'jaffa',canonDrop:'smoke'},
+  p5c353:{biome:'hatak',map:'hatak',faction:'jaffa',canonDrop:'zat'},
+  orbit1:{biome:'asgard',map:'asgard',faction:'jaffa',canonDrop:'shield'},
+  urgo:{biome:'mystic',map:'jungle',faction:'jaffa',canonDrop:'gdo'},
+  p2u744:{biome:'jungle',map:'jungle',faction:'jaffa',canonDrop:'c4'},
+  alpha:{biome:'jungle',map:'jungle',faction:'jaffa',canonDrop:'gdo'},
+  p3x984:{biome:'jungle',map:'jungle',faction:'jaffa',canonDrop:'gdo'},
+  tollana:{biome:'tollan',map:'tollan',faction:'jaffa',canonDrop:'shield'},
+  vorash:{biome:'volcanic',map:'volcanic',faction:'jaffa',canonDrop:'tretonin'},
+  langara:{biome:'tollan',map:'tollan',faction:'jaffa',canonDrop:'c4'},
+  hadante:{biome:'city',map:'sgc',faction:'jaffa',canonDrop:'smoke'},
+  p3x888:{biome:'jungle',map:'jungle',faction:'jaffa',canonDrop:'medkit'},
+  onas:{biome:'desert',map:'desert',faction:'jaffa',canonDrop:'c4'},
+  mobius:{biome:'ancient',map:'temple',faction:'jaffa',canonDrop:'emp'},
+  newground:{biome:'city',map:'city',faction:'jaffa',canonDrop:'smoke'},
+  p7j989:{biome:'mystic',map:'temple',faction:'jaffa',canonDrop:'shield'},
+  pangar:{biome:'city',map:'city',faction:'jaffa',canonDrop:'tretonin'},
+  p3r272:{biome:'ancient',map:'temple',faction:'jaffa',canonDrop:'emp'},
+  tagrea:{biome:'city',map:'city',faction:'jaffa',canonDrop:'gdo'},
+  madrona:{biome:'nordic',map:'temple',faction:'jaffa',canonDrop:'shield'},
+  velona:{biome:'ancient',map:'temple',faction:'jaffa',canonDrop:'emp'},
+  p3w451:{biome:'asgard',map:'asgard',faction:'jaffa',canonDrop:'gdo'},
+  delmak:{biome:'volcanic',map:'volcanic',faction:'jaffa',canonDrop:'c4'},
+  tartarus:{biome:'volcanic',map:'volcanic',faction:'kull',canonDrop:'kullDisruptor'},
+  kheb:{biome:'mystic',map:'temple',faction:'jaffa',canonDrop:'tretonin'},
+  othala:{biome:'asgard',map:'asgard',faction:'replicator',canonDrop:'asgardPulse'},
+  p5u666:{biome:'ancient',map:'temple',faction:'jaffa',canonDrop:'karaKesh'},
+  ennui:{biome:'jungle',map:'jungle',faction:'jaffa',canonDrop:'zat'},
+  p3x666:{biome:'jungle',map:'jungle',faction:'jaffa',canonDrop:'medkit'},
+  p3x584:{biome:'tollan',map:'city',faction:'kull',canonDrop:'kullDisruptor'},
+  hebridan:{biome:'tollan',map:'tollan',faction:'replicator',canonDrop:'emp'},
+  vis_uban:{biome:'ancient',map:'temple',faction:'jaffa',canonDrop:'gdo'},
+  revanna:{biome:'volcanic',map:'volcanic',faction:'jaffa',canonDrop:'tretonin'},
+  erebus:{biome:'volcanic',map:'volcanic',faction:'jaffa',canonDrop:'c4'},
+  dakara:{biome:'ancient',map:'temple',faction:'replicator',canonDrop:'asgardPulse'},
+  camelot:{biome:'nordic',map:'temple',faction:'jaffa',canonDrop:'karaKesh'},
+  proclarush:{biome:'volcanic',map:'volcanic',faction:'kull',canonDrop:'kullDisruptor'},
+  kern:{biome:'hatak',map:'hatak',faction:'jaffa',canonDrop:'karaKesh'},
+  nexus:{biome:'asgard',map:'hatak',faction:'replicator',canonDrop:'asgardPulse'},
+  kallana:{biome:'asgard',map:'asgard',faction:'jaffa',canonDrop:'c4'},
+  pegasus_relay:{biome:'asgard',map:'asgard',faction:'replicator',canonDrop:'shield'},
+  sodan:{biome:'jungle',map:'jungle',faction:'jaffa',canonDrop:'smoke'},
+  ori:{biome:'hatak',map:'hatak',faction:'kull',canonDrop:'karaKesh'},
+  flag:{biome:'hatak',map:'hatak',faction:'jaffa',canonDrop:'karaKesh'},
+  orilla:{biome:'asgard',map:'asgard',faction:'replicator',canonDrop:'asgardPulse'},
+};
+
+function getPlanetProfile(planetId){
+  if(planetId&&PLANET_PROFILES[planetId])return PLANET_PROFILES[planetId];
+  const P=planetId?PLANETS[planetId]:null;
+  if(P&&P.type==='space')return {biome:'asgard',map:'asgard',faction:'jaffa',canonDrop:'shield'};
+  if(P&&P.type==='hostile')return {biome:'desert',map:'desert',faction:'jaffa',canonDrop:'c4'};
+  return {biome:'jungle',map:'jungle',faction:'jaffa',canonDrop:'gdo'};
+}
+if(typeof globalThis!=='undefined'){globalThis.PLANET_PROFILES=PLANET_PROFILES;globalThis.getPlanetProfile=getPlanetProfile;}
 
 // Kapitel & Missionen
 const CHAPTERS=[
@@ -282,8 +413,8 @@ const CHAPTERS=[
    {id:'1-4',name:'Steuern beim Schatzamt',nameEn:'Taxes at the Treasury',planet:'abydos',goal:'Steuereintreiber fassen',goalEn:'Catch the tax collector',map:'city',theme:'city',type:'assault',enemies:{jaffa:8,elite:1},timer:28,reward:{ore:70,tech:30},recruit:9,text:'Trelak befreit',textEn:'Trelak freed'},
    {id:'1-6',name:'Ebene 28: Infiltrationsalarm',nameEn:'Level 28: Foothold Infiltration',planet:'sgc',goal:'Verteidige Ebene 28 gegen Infiltratoren',goalEn:'Defend Level 28 against alien infiltrators',map:'sgc',theme:'sgc',type:'defense',enemies:{jaffa:4,veteran:3},timer:26,reward:{ore:85,tech:40},text:'Ebene 28 gesichert',textEn:'Level 28 secured'},
    {id:'1-5',name:'38 Minuten',nameEn:'38 Minutes',planet:'orbit1',goal:'Thor reparieren, Raid abwehren',goalEn:'Repair Thor, repel the raid',map:'asgard',theme:'asgard',type:'defense',enemies:{jaffa:12,veteran:2,elite:1},timer:17,reward:{tech:40,ore:60},recruit:5,text:'Dock Thor, Asgard-Deckung',textEn:'Dock Thor, Asgard cover'},
-   {id:'1-7',name:'Thors Hammer',nameEn:'Thor\'s Hammer',planet:'cimmeria',goal:'Labyrinth von Cimmeria sichern und Jaffa-Spähtrupp besiegen',goalEn:'Secure the labyrinth of Cimmeria and defeat the Jaffa scout force',map:'jungle',theme:'jungle',type:'assault',enemies:{jaffa:6,veteran:2},timer:28,reward:{ore:65,tech:35},text:'Asgard-Runenstein gesichert',textEn:'Asgard runestone secured'},
-   {id:'1-8',name:'Die Unsichtbaren',nameEn:'The Nox',planet:'nox',goal:'Apophis\' Jagdtrupp im Wald der Nox abwehren',goalEn:'Repel Apophis\' hunting party in the Nox forest',map:'jungle',theme:'jungle',type:'defense',enemies:{jaffa:6,elite:1},timer:26,reward:{medicine:30,tech:30,food:25},text:'Vertrauen der Nox gewonnen',textEn:'Won the trust of the Nox'},
+   {id:'1-7',name:'Thors Hammer',nameEn:'Thor\'s Hammer',planet:'cimmeria',goal:'Labyrinth von Cimmeria sichern und Jaffa-Spähtrupp besiegen',goalEn:'Secure the labyrinth of Cimmeria and defeat the Jaffa scout force',map:'temple',theme:'nordic',type:'assault',enemies:{jaffa:6,veteran:2},timer:28,reward:{ore:65,tech:35},text:'Asgard-Runenstein gesichert',textEn:'Asgard runestone secured'},
+   {id:'1-8',name:'Die Unsichtbaren',nameEn:'The Nox',planet:'nox',goal:'Apophis\' Jagdtrupp im Wald der Nox abwehren',goalEn:'Repel Apophis\' hunting party in the Nox forest',map:'jungle',theme:'mystic',type:'defense',enemies:{jaffa:6,elite:1},timer:26,reward:{medicine:30,tech:30,food:25},text:'Vertrauen der Nox gewonnen',textEn:'Won the trust of the Nox'},
    {id:'1-9',name:'Singularity (Cassandra)',nameEn:'Singularity (Cassandra)',planet:'hanka',goal:'Observatorium auf Hanka vor Nirrtis Wachen sichern',goalEn:'Secure the Hanka observatory from Nirrti\'s guards',map:'desert',theme:'desert',type:'assault',enemies:{jaffa:7,veteran:2},timer:28,reward:{medicine:35,ore:50},text:'Überlebende gerettet',textEn:'Survivor rescued'},
    {id:'1-10',name:'Hundert Tage (Feuerregen)',nameEn:'A Hundred Days (Fire Rain)',planet:'edora',goal:'Edora-Siedler vor dem Meteoritenschauer & Jaffa-Plünderern schützen',goalEn:'Protect Edora settlers from meteor shower & Jaffa raiders',map:'desert',theme:'desert',type:'defense',enemies:{jaffa:8,veteran:2},timer:26,reward:{ore:95,food:30},text:'Naquadah-Meteorit geborgen',textEn:'Naquadah meteorite recovered'},
  ]},
@@ -293,11 +424,11 @@ const CHAPTERS=[
   {id:'2-3',name:'Alpha',nameEn:'Alpha',planet:'p7j989',goal:'Chain-Dial-Verteidigung',goalEn:'Chain-dial defense',map:'sgc',type:'defense',enemies:{jaffa:4,veteran:4,elite:2},timer:28,reward:{ore:20,tech:10},text:'+1 Dial-Kapazität',textEn:'+1 dial capacity'},
   {id:'2-4',name:'Das Auge',nameEn:'The Eye',planet:'mobius',goal:'Lens-Grundstation zerstören',goalEn:'Destroy the Lens base station',map:'jungle',theme:'jungle',type:'assault',enemies:{veteran:10,elite:4},timer:28,reward:{tech:20},recruit:10,text:'Gate-Netzwerk I',textEn:'Gate Network I'},
   {id:'2-5',name:'Das besteuerte Reich',nameEn:'The Taxed Empire',planet:'newground',goal:'Zwei-Schicht-Army vernichten',goalEn:'Destroy the two-shift army',map:'city',theme:'city',type:'assault',enemies:{jaffa:14,veteran:6,elite:2},timer:32,reward:{food:20,ore:15},recruit:8,text:'Bündnis New Ground',textEn:'New Ground alliance'},
-  {id:'2-7',name:'Der Wissensspeicher',nameEn:'The Ancient Repository',planet:'p3r272',goal:'Antiker-Speicher untersuchen und Exfil',goalEn:'Investigate Ancient repository and exfiltrate',map:'desert',theme:'asgard',type:'assault',enemies:{veteran:6,elite:4},timer:28,reward:{tech:50},text:'Antiker-Datenfragment',textEn:'Ancient data fragment'},
+  {id:'2-7',name:'Der Wissensspeicher',nameEn:'The Ancient Repository',planet:'p3r272',goal:'Antiker-Speicher untersuchen und Exfil',goalEn:'Investigate Ancient repository and exfiltrate',map:'temple',theme:'ancient',type:'assault',enemies:{veteran:6,elite:4},timer:28,reward:{tech:50},text:'Antiker-Datenfragment',textEn:'Ancient data fragment'},
   {id:'2-6',name:'Der erste Gott',nameEn:'The First God',planet:'p5c353',goal:'Khepra besiegen',goalEn:'Defeat Khepra',map:'hatak',theme:'hatak',type:'assault',enemies:{veteran:8,elite:10,goauld:1},timer:22,reward:{tech:25,ore:20},text:'Khepra tot',textEn:'Khepra dead'},
-  {id:'2-8',name:'Schattenspiel auf Tollana',nameEn:'Pretense on Tollana',planet:'tollana',goal:'Ionenkanonen von Tollana gegen Goa\'uld-Saboteure verteidigen',goalEn:'Defend Tollan ion cannons against Goa\'uld saboteurs',map:'city',theme:'asgard',type:'defense',enemies:{veteran:7,elite:3},timer:28,reward:{tech:45,ore:40},text:'Tollan-Phasenwissen geteilt',textEn:'Tollan phase knowledge shared'},
-  {id:'2-9',name:'Die Kristalltunnel von Vorash',nameEn:'Crystal Tunnels of Vorash',planet:'vorash',goal:'Tok\'ra-Evakuierung auf Vorash decken',goalEn:'Cover the Tok\'ra evacuation on Vorash',map:'desert',theme:'desert',type:'defense',enemies:{jaffa:8,veteran:5,elite:2},timer:28,reward:{tech:40,ore:55,medicine:20},text:'Tok\'ra-Allianz gestärkt',textEn:'Tok\'ra alliance strengthened'},
-  {id:'2-10',name:'Meridian (Naquadria-Krise)',nameEn:'Meridian (Naquadria Crisis)',planet:'langara',goal:'Kelownas Naquadria-Reaktor sichern',goalEn:'Secure Kelowna\'s naquadria reactor',map:'city',theme:'city',type:'assault',enemies:{veteran:6,elite:3},timer:28,reward:{tech:55,ore:60},text:'Naquadria-Probe geborgen',textEn:'Naquadria sample recovered'},
+  {id:'2-8',name:'Schattenspiel auf Tollana',nameEn:'Pretense on Tollana',planet:'tollana',goal:'Ionenkanonen von Tollana gegen Goa\'uld-Saboteure verteidigen',goalEn:'Defend Tollan ion cannons against Goa\'uld saboteurs',map:'tollan',theme:'tollan',type:'defense',enemies:{veteran:7,elite:3},timer:28,reward:{tech:45,ore:40},text:'Tollan-Phasenwissen geteilt',textEn:'Tollan phase knowledge shared'},
+  {id:'2-9',name:'Die Kristalltunnel von Vorash',nameEn:'Crystal Tunnels of Vorash',planet:'vorash',goal:'Tok\'ra-Evakuierung auf Vorash decken',goalEn:'Cover the Tok\'ra evacuation on Vorash',map:'volcanic',theme:'volcanic',type:'defense',enemies:{jaffa:8,veteran:5,elite:2},timer:28,reward:{tech:40,ore:55,medicine:20},text:'Tok\'ra-Allianz gestärkt',textEn:'Tok\'ra alliance strengthened'},
+  {id:'2-10',name:'Meridian (Naquadria-Krise)',nameEn:'Meridian (Naquadria Crisis)',planet:'langara',goal:'Kelownas Naquadria-Reaktor sichern',goalEn:'Secure Kelowna\'s naquadria reactor',map:'tollan',theme:'tollan',type:'assault',enemies:{veteran:6,elite:3},timer:28,reward:{tech:55,ore:60},text:'Naquadria-Probe geborgen',textEn:'Naquadria sample recovered'},
   {id:'2-11',name:'Gefangene auf Hadante',nameEn:'Prisoners of Hadante',planet:'hadante',goal:'Ausbruch durch das unterirdische Tor von Hadante',goalEn:'Break out through the underground gate of Hadante',map:'sgc',theme:'city',type:'assault',enemies:{jaffa:6,veteran:4},timer:26,reward:{ore:50,medicine:25},text:'Kaltfusion-Katalysator analysiert',textEn:'Cold-fusion catalyst analyzed'},
   {id:'2-12',name:'Feindliche Mine (P3X-403)',nameEn:'Enemy Mine (P3X-403)',planet:'onas',goal:'Naquadah-Tagebau sichern und Unas-Krieger abwehren',goalEn:'Secure the naquadah open-pit mine',map:'desert',theme:'desert',type:'defense',enemies:{jaffa:6,veteran:5},timer:28,reward:{ore:110,tech:20},text:'Große Naquadah-Ader erschlossen',textEn:'Major naquadah vein tapped'},
  ]},
@@ -308,10 +439,10 @@ const CHAPTERS=[
   {id:'3-4',name:'Überfall',nameEn:'Ambush',planet:'sgc',goal:'Doppelt-Gate-Verteidigung',goalEn:'Double gate defense',map:'sgc',type:'defense',enemies:{veteran:8,elite:8},timer:28,reward:{ore:30,tech:15},text:'Gate-Verteidigung',textEn:'Gate defense'},
   {id:'3-6',name:'Die Helden von P3X-666',nameEn:'The Heroes of P3X-666',planet:'p3x666',goal:'Bedrängtes SG-13 Team evakuieren',goalEn:'Evacuate pinned-down SG-13 team',map:'jungle',theme:'jungle',type:'defense',enemies:{jaffa:8,veteran:6,elite:4},timer:30,reward:{medicine:45,tech:35},text:'SG-13 gerettet',textEn:'SG-13 saved'},
   {id:'3-5',name:'Apophis',nameEn:'Apophis',planet:'flag',goal:'Apophis besiegen',goalEn:'Defeat Apophis',map:'hatak',theme:'hatak',type:'assault',enemies:{elite:8,veteran:12,goauld:1},timer:32,reward:{tech:30,ore:25},text:'Apophis tot',textEn:'Apophis dead'},
-  {id:'3-7',name:'Festung von Delmak',nameEn:'Fortress of Delmak',planet:'delmak',goal:'Sokars Kommandozentrale auf Delmak infiltrieren',goalEn:'Infiltrate Sokar\'s command center on Delmak',map:'city',theme:'hatak',type:'assault',enemies:{veteran:8,elite:6},timer:30,reward:{ore:70,tech:45},text:'Delmak-Flottenpläne erbeutet',textEn:'Delmak fleet plans captured'},
-  {id:'3-8',name:'Brutstätte auf Tartarus',nameEn:'Breeding Ground on Tartarus',planet:'tartarus',goal:'Anubis\' Schildgenerator auf Tartarus sprengen',goalEn:'Blow up Anubis\' shield generator on Tartarus',map:'city',theme:'hatak',type:'assault',enemies:{elite:10,veteran:4},timer:30,reward:{tech:55,ore:45},text:'Kull-Rüstungsdaten gesichert',textEn:'Kull armor data secured'},
-  {id:'3-9',name:'Der Tempel von Kheb',nameEn:'The Temple of Kheb',planet:'kheb',goal:'Heiligen Zen-Tempel auf Kheb vor Jaffa-Sturmtruppen schützen',goalEn:'Protect the sacred temple on Kheb from Jaffa assault troops',map:'jungle',theme:'jungle',type:'defense',enemies:{veteran:8,elite:5},timer:28,reward:{medicine:40,tech:40},text:'Oma Desalas Segen',textEn:'Oma Desala\'s blessing'},
-  {id:'3-10',name:'Befreiung von Erebus',nameEn:'Liberation of Erebus',planet:'erebus',goal:'Gefangene Jaffa-Rebellen aus Ba\'als Minenwerft befreien',goalEn:'Free captured Jaffa rebels from Ba\'al\'s shipyard mines',map:'desert',theme:'desert',type:'assault',enemies:{jaffa:8,veteran:6,elite:4},timer:30,reward:{ore:90,tech:35},text:'Freie Jaffa-Brigade schließt sich an',textEn:'Free Jaffa brigade joins'},
+  {id:'3-7',name:'Festung von Delmak',nameEn:'Fortress of Delmak',planet:'delmak',goal:'Sokars Kommandozentrale auf Delmak infiltrieren',goalEn:'Infiltrate Sokar\'s command center on Delmak',map:'volcanic',theme:'volcanic',type:'assault',enemies:{veteran:8,elite:6},timer:30,reward:{ore:70,tech:45},text:'Delmak-Flottenpläne erbeutet',textEn:'Delmak fleet plans captured'},
+  {id:'3-8',name:'Brutstätte auf Tartarus',nameEn:'Breeding Ground on Tartarus',planet:'tartarus',goal:'Anubis\' Schildgenerator auf Tartarus sprengen',goalEn:'Blow up Anubis\' shield generator on Tartarus',map:'volcanic',theme:'volcanic',type:'assault',enemies:{elite:10,veteran:4},timer:30,reward:{tech:55,ore:45},text:'Kull-Rüstungsdaten gesichert',textEn:'Kull armor data secured'},
+  {id:'3-9',name:'Der Tempel von Kheb',nameEn:'The Temple of Kheb',planet:'kheb',goal:'Heiligen Zen-Tempel auf Kheb vor Jaffa-Sturmtruppen schützen',goalEn:'Protect the sacred temple on Kheb from Jaffa assault troops',map:'temple',theme:'mystic',type:'defense',enemies:{veteran:8,elite:5},timer:28,reward:{medicine:40,tech:40},text:'Oma Desalas Segen',textEn:'Oma Desala\'s blessing'},
+  {id:'3-10',name:'Befreiung von Erebus',nameEn:'Liberation of Erebus',planet:'erebus',goal:'Gefangene Jaffa-Rebellen aus Ba\'als Minenwerft befreien',goalEn:'Free captured Jaffa rebels from Ba\'al\'s shipyard mines',map:'volcanic',theme:'volcanic',type:'assault',enemies:{jaffa:8,veteran:6,elite:4},timer:30,reward:{ore:90,tech:35},text:'Freie Jaffa-Brigade schließt sich an',textEn:'Free Jaffa brigade joins'},
  ]},
  {title:'Kapitel 4 – Replikatoren',titleEn:'Chapter 4 – Replicators',sub:'Strand, Sand, Drohnen, das Geräusch.',subEn:'Beach, sand, drones, the sound.',missions:[
   {id:'4-1',name:'B-612',nameEn:'B-612',planet:'p5u666',goal:'Scan + Exfil',goalEn:'Scan + exfil',map:'desert',type:'assault',enemies:{drone:6,repl:4},timer:30,reward:{tech:15},text:'Replikat-Studie',textEn:'Replicate study'},
@@ -321,8 +452,8 @@ const CHAPTERS=[
   {id:'4-6',name:'Der Klon des Anubis',nameEn:'Prototype of Anubis',planet:'p3x584',goal:'Genetisches Labor neutralisieren',goalEn:'Neutralize genetic laboratory',map:'city',type:'assault',enemies:{elite:8,drone:6,repl:4},timer:28,reward:{tech:45,ore:35},text:'Genetische Proben gesichert',textEn:'Genetic samples secured'},
   {id:'4-5',name:'Die Königin',nameEn:'The Queen',planet:'nexus',goal:'Königin besiegen',goalEn:'Defeat the queen',map:'hatak',theme:'hatak',type:'assault',enemies:{repl:6,drone:8,queen:1},timer:32,reward:{tech:30,ore:25},text:'Königin tot',textEn:'Queen dead'},
   {id:'4-7',name:'Hilferuf aus Othala',nameEn:'Distress Call from Othala',planet:'othala',goal:'Asgard-Forschungsstation gegen Replikatoren-Schwarm halten',goalEn:'Hold Asgard research station against Replicator swarm',map:'city',theme:'asgard',type:'defense',enemies:{drone:10,repl:6},timer:28,reward:{tech:65,ore:45},text:'Asgard-Disruptor-Blaupause',textEn:'Asgard disruptor blueprint'},
-  {id:'4-8',name:'Stadt der Verlorenen (Vis Uban)',nameEn:'Fallen City (Vis Uban)',planet:'vis_uban',goal:'Antiker-Ruinen von Vis Uban sichern',goalEn:'Secure the Ancient ruins of Vis Uban',map:'desert',theme:'desert',type:'assault',enemies:{elite:8,veteran:6},timer:28,reward:{tech:50,ore:50},text:'Koordinaten der Verlorenen Stadt',textEn:'Coordinates of the Lost City'},
-  {id:'4-9',name:'Allianz von Hebridan',nameEn:'Alliance of Hebridan',planet:'hebridan',goal:'Serrakin-Raumhafen gegen Invasoren verteidigen',goalEn:'Defend Serrakin spaceport against invaders',map:'city',theme:'city',type:'defense',enemies:{drone:8,repl:5},timer:28,reward:{tech:55,ore:40,food:30},text:'Serrakin-Ionentriebwerk geliefert',textEn:'Serrakin ion drive delivered'},
+  {id:'4-8',name:'Stadt der Verlorenen (Vis Uban)',nameEn:'Fallen City (Vis Uban)',planet:'vis_uban',goal:'Antiker-Ruinen von Vis Uban sichern',goalEn:'Secure the Ancient ruins of Vis Uban',map:'temple',theme:'ancient',type:'assault',enemies:{elite:8,veteran:6},timer:28,reward:{tech:50,ore:50},text:'Koordinaten der Verlorenen Stadt',textEn:'Coordinates of the Lost City'},
+  {id:'4-9',name:'Allianz von Hebridan',nameEn:'Alliance of Hebridan',planet:'hebridan',goal:'Serrakin-Raumhafen gegen Invasoren verteidigen',goalEn:'Defend Serrakin spaceport against invaders',map:'tollan',theme:'tollan',type:'defense',enemies:{drone:8,repl:5},timer:28,reward:{tech:55,ore:40,food:30},text:'Serrakin-Ionentriebwerk geliefert',textEn:'Serrakin ion drive delivered'},
  ]},
  {title:'Kapitel 5 – Das Ende',titleEn:'Chapter 5 – The End',sub:'Neue Götter mit Marketingplan.',subEn:'New gods with a marketing plan.',missions:[
   {id:'5-1',name:'Die Sitzung',nameEn:'The Board Meeting',planet:'ori',goal:'3 Lords besiegen',goalEn:'Defeat 3 Lords',map:'hatak',theme:'hatak',type:'assault',enemies:{elite:8,goauld:3},timer:32,reward:{tech:30},text:'Lords besiegt',textEn:'Lords defeated'},
@@ -332,9 +463,9 @@ const CHAPTERS=[
   {id:'5-5',name:'Der Plan',nameEn:'The Plan',planet:'nexus',goal:'Super-Gate überlasten',goalEn:'Overload the super-gate',map:'hatak',theme:'hatak',type:'assault',enemies:{elite:12,goauld:2},timer:32,reward:{tech:35},text:'Super-Gate',textEn:'Super-Gate'},
   {id:'5-7',name:'Das Supergate von Kallana',nameEn:'The Supergate of Kallana',planet:'kallana',goal:'Ori-Brückenkopf kollabieren lassen',goalEn:'Collapse the Ori bridgehead',map:'desert',type:'assault',enemies:{elite:10,goauld:2},timer:32,reward:{tech:60,ore:50},text:'Supergate zerstört',textEn:'Supergate destroyed'},
   {id:'5-6',name:'Home',nameEn:'Home',planet:'sgc',goal:'Zuhause',goalEn:'Home',map:'desert',type:'defense',enemies:{veteran:12},timer:30,reward:{},text:'Zuhause',textEn:'Home'},
-  {id:'5-8',name:'Die Schlacht um Dakara',nameEn:'The Battle of Dakara',planet:'dakara',goal:'Antiker-Tempel auf Dakara stürmen und Replikatoren-Welle auslösen',goalEn:'Storm the Ancient temple on Dakara and trigger the disruption wave',map:'city',theme:'desert',type:'assault',enemies:{elite:10,repl:6,goauld:1},timer:32,reward:{tech:75,ore:80},text:'Freie Jaffa-Nation gegründet',textEn:'Free Jaffa Nation founded'},
-  {id:'5-9',name:'Merlins Bibliothek (Camelot)',nameEn:'Merlin\'s Library (Camelot)',planet:'camelot',goal:'Schwarzen Ritter von Camelot besiegen & Sangreal-Hinweise bergen',goalEn:'Defeat the Black Knight of Camelot & recover Sangreal clues',map:'city',theme:'city',type:'assault',enemies:{elite:10,veteran:6},timer:30,reward:{tech:70,ore:60},text:'Sangreal-Archiv entschlüsselt',textEn:'Sangreal archive deciphered'},
-  {id:'5-10',name:'Verlorene Stadt (Taonas)',nameEn:'Lost City (Proclarush Taonas)',planet:'proclarush',goal:'ZPM aus der Lavakuppel von Proclarush Taonas bergen',goalEn:'Recover the ZPM from the lava dome of Proclarush Taonas',map:'desert',theme:'asgard',type:'assault',enemies:{elite:10,veteran:8},timer:30,reward:{tech:90,ore:70},text:'ZPM-Energiemodul gesichert',textEn:'ZPM power module secured'},
+  {id:'5-8',name:'Die Schlacht um Dakara',nameEn:'The Battle of Dakara',planet:'dakara',goal:'Antiker-Tempel auf Dakara stürmen und Replikatoren-Welle auslösen',goalEn:'Storm the Ancient temple on Dakara and trigger the disruption wave',map:'temple',theme:'ancient',type:'assault',enemies:{elite:10,repl:6,goauld:1},timer:32,reward:{tech:75,ore:80},text:'Freie Jaffa-Nation gegründet',textEn:'Free Jaffa Nation founded'},
+  {id:'5-9',name:'Merlins Bibliothek (Camelot)',nameEn:'Merlin\'s Library (Camelot)',planet:'camelot',goal:'Schwarzen Ritter von Camelot besiegen & Sangreal-Hinweise bergen',goalEn:'Defeat the Black Knight of Camelot & recover Sangreal clues',map:'temple',theme:'nordic',type:'assault',enemies:{elite:10,veteran:6},timer:30,reward:{tech:70,ore:60},text:'Sangreal-Archiv entschlüsselt',textEn:'Sangreal archive deciphered'},
+  {id:'5-10',name:'Verlorene Stadt (Taonas)',nameEn:'Lost City (Proclarush Taonas)',planet:'proclarush',goal:'ZPM aus der Lavakuppel von Proclarush Taonas bergen',goalEn:'Recover the ZPM from the lava dome of Proclarush Taonas',map:'volcanic',theme:'volcanic',type:'assault',enemies:{elite:10,veteran:8},timer:30,reward:{tech:90,ore:70},text:'ZPM-Energiemodul gesichert',textEn:'ZPM power module secured'},
  ]},
 ];
 
@@ -410,9 +541,9 @@ const ROOMS={
 let S=null;
 
 function defaultInventory(){
-  const spec={medkit:3,shield:1,smoke:1,emp:0};
+  const spec={medkit:3,shield:1,smoke:1,emp:0,c4:1,gdo:1,tretonin:0};
   return {
-    weapons:{rifle:2,shotgun:1,pistol:2,zat:0,staff:0,staffLong:0},
+    weapons:{rifle:2,shotgun:1,pistol:2,zat:0,staff:0,staffLong:0,kullDisruptor:0,karaKesh:0,asgardPulse:0},
     armor:{light:2,medium:1,heavy:0},
     special:spec,
     specials:spec,
@@ -1463,13 +1594,16 @@ function getPlanetPatrolMission(planetId){
   const P=PLANETS[planetId];
   if(!P||P.sgc)return null;
   const chap=Math.max(0,S?S.chapter:0);
+  const prof=getPlanetProfile(planetId);
   const isHostile=P.type==='hostile'||P.type==='space';
-  const mapPool=P.type==='space'?['asgard','hatak']:P.type==='hostile'?['desert','chulak','city']:['jungle','desert','city'];
   const seed=planetId.split('').reduce((a,ch)=>a+ch.charCodeAt(0),0)+(S?S.day:1);
-  const mapChoice=mapPool[seed%mapPool.length];
-  const themeChoice=P.type==='space'?'asgard':mapChoice==='city'?'city':mapChoice==='desert'?'desert':'jungle';
+  const mapChoice=prof.map;
+  const themeChoice=prof.biome;
   const enemies={};
-  if(chap>=3){
+  if(prof.faction==='replicator'){
+    enemies.drone=4+(seed%4);
+    enemies.repl=2+(seed%3);
+  }else if(prof.faction==='kull'||chap>=3){
     enemies.elite=2+(seed%3);
     enemies.veteran=3+(seed%3);
   }else if(chap>=1||isHostile){

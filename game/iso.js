@@ -193,15 +193,39 @@ function isoScreenToTile(mx,my,W,H){
   return {x:Math.floor(cx+rx0),y:Math.floor(cy+ry0)};
 }
 
-// Farb-Palette pro Theme für Voxel-Blöcke
+// Farb-Palette pro Theme für Voxel-Blöcke (inkl. v0.40 Serien-Kanon-Biome)
 const _ISO_PAL={
-  desert:{ground:'#c8a060',groundAlt:'#be9554',cliffL:'#9a7640',cliffR:'#785a2e',cover1:'#b58b4c',cover2:'#8e7955',wall:'#c4a46c',wallRoof:'#dfc48e',water:'#2670b8',waterHi:'#5cb0ee',road:'#a88f62'},
-  jungle:{ground:'#2f5731',groundAlt:'#294d2b',cliffL:'#4e3c28',cliffR:'#382a1b',cover1:'#3b6e38',cover2:'#234726',wall:'#5c6b4c',wallRoof:'#788864',water:'#22647e',waterHi:'#52a2b8',road:'#7c6d4d'},
-  city:  {ground:'#43464e',groundAlt:'#3c3f47',cliffL:'#32353c',cliffR:'#23262c',cover1:'#7c828d',cover2:'#8e5042',wall:'#525a6b',wallRoof:'#6c768a',water:'#204260',waterHi:'#4a80a8',road:'#2b2d33'},
-  sgc:   {ground:'#2f3847',groundAlt:'#29313f',cliffL:'#202733',cliffR:'#161b24',cover1:'#586878',cover2:'#485668',wall:'#3e4a59',wallRoof:'#5a6a7c',water:'#247ca8',waterHi:'#70d0ff',road:'#232a36'},
-  hatak: {ground:'#242e3a',groundAlt:'#1e2732',cliffL:'#161e28',cliffR:'#0f151d',cover1:'#3d4d5c',cover2:'#4a5866',wall:'#46525e',wallRoof:'#687684',water:'#1c3448',waterHi:'#58c7dc',road:'#2c3846'},
-  asgard:{ground:'#5c6a75',groundAlt:'#53606b',cliffL:'#3f4b54',cliffR:'#2e3840',cover1:'#788892',cover2:'#9caab2',wall:'#8c9aa2',wallRoof:'#b8c6cc',water:'#325866',waterHi:'#7ce8f0',road:'#4b5862'},
+  desert:  {ground:'#c8a060',groundAlt:'#be9554',cliffL:'#9a7640',cliffR:'#785a2e',cover1:'#b58b4c',cover2:'#8e7955',wall:'#c4a46c',wallRoof:'#dfc48e',water:'#2670b8',waterHi:'#5cb0ee',road:'#a88f62'},
+  jungle:  {ground:'#2f5731',groundAlt:'#294d2b',cliffL:'#4e3c28',cliffR:'#382a1b',cover1:'#3b6e38',cover2:'#234726',wall:'#5c6b4c',wallRoof:'#788864',water:'#22647e',waterHi:'#52a2b8',road:'#7c6d4d'},
+  city:    {ground:'#43464e',groundAlt:'#3c3f47',cliffL:'#32353c',cliffR:'#23262c',cover1:'#7c828d',cover2:'#8e5042',wall:'#525a6b',wallRoof:'#6c768a',water:'#204260',waterHi:'#4a80a8',road:'#2b2d33'},
+  sgc:     {ground:'#2f3847',groundAlt:'#29313f',cliffL:'#202733',cliffR:'#161b24',cover1:'#586878',cover2:'#485668',wall:'#3e4a59',wallRoof:'#5a6a7c',water:'#247ca8',waterHi:'#70d0ff',road:'#232a36'},
+  hatak:   {ground:'#242e3a',groundAlt:'#1e2732',cliffL:'#161e28',cliffR:'#0f151d',cover1:'#5a4b2c',cover2:'#8c6d2c',wall:'#46525e',wallRoof:'#c29b38',water:'#1c3448',waterHi:'#58c7dc',road:'#333d4b'},
+  asgard:  {ground:'#5c6a75',groundAlt:'#53606b',cliffL:'#3f4b54',cliffR:'#2e3840',cover1:'#788892',cover2:'#9caab2',wall:'#8c9aa2',wallRoof:'#b8c6cc',water:'#325866',waterHi:'#7ce8f0',road:'#4b5862'},
+  volcanic:{ground:'#2e2422',groundAlt:'#241b1a',cliffL:'#452822',cliffR:'#2a1612',cover1:'#5c382c',cover2:'#3d231d',wall:'#4a332d',wallRoof:'#7c4a34',water:'#dc2626',waterHi:'#fb923c',road:'#3c2d29',isLava:true},
+  nordic:  {ground:'#355243',groundAlt:'#2d4639',cliffL:'#475569',cliffR:'#334155',cover1:'#2d5a42',cover2:'#4b5e54',wall:'#64748b',wallRoof:'#94a3b8',water:'#1d4ed8',waterHi:'#60a5fa',road:'#57616a'},
+  mystic:  {ground:'#234c43',groundAlt:'#1c3e37',cliffL:'#33534a',cliffR:'#213832',cover1:'#326e5c',cover2:'#5c6e58',wall:'#7c745e',wallRoof:'#b4aa8e',water:'#0f766e',waterHi:'#5eead4',road:'#5a685b'},
+  tollan:  {ground:'#aebbc9',groundAlt:'#9eb0c2',cliffL:'#76889c',cliffR:'#58697c',cover1:'#cbd5e1',cover2:'#94a3b8',wall:'#dbe4ee',wallRoof:'#f8fafc',water:'#0891b2',waterHi:'#67e8f9',road:'#8898aa'},
+  ancient: {ground:'#8c7856',groundAlt:'#7d6a4a',cliffL:'#635238',cliffR:'#493c28',cover1:'#a48e66',cover2:'#78674a',wall:'#9e8e6e',wallRoof:'#d4c398',water:'#0284c7',waterHi:'#7dd3fc',road:'#736348'},
 };
+
+function _isoBiomePalette(theme){
+  const p=_ISO_PAL[theme]||_ISO_PAL.desert;
+  return {
+    groundTop:[p.ground,p.groundAlt],
+    groundLeft:p.cliffL,
+    groundRight:p.cliffR,
+    wallTop:p.wallRoof,
+    wallLeft:p.wall,
+    wallRight:p.cliffR,
+    coverTop:p.cover1,
+    coverLeft:p.cover2,
+    waterTop:p.waterHi,
+    waterSide:p.water,
+    roadTop:p.road,
+    isLava:!!p.isLava,
+  };
+}
+if(typeof globalThis!=='undefined')globalThis._isoBiomePalette=_isoBiomePalette;
 
 // Zeichnet eine isometrische 3D-Voxel-Säule (Top-Diamond + Left-Face + Right-Face + Bevel-Kanten)
 function drawIsoPrism(c,sx,syBase,tw,th,hPx,topCol,leftCol,rightCol,strokeCol){
