@@ -3,7 +3,7 @@
 **Projekt:** SGC Command (`g:\AgentHome\SGC-Command`)  
 **Forschungsrahmen:** Universität Osnabrück (Kognitionswissenschaft / Informatik) – KI-Pair-Programming-Studie  
 **Aktueller Modell-Status:** Übergabe an die **Qwen-Schicht (Uni-gehostet)**. Der 0.37-Evolutions-Pass („Chevron 8: Die dritte Dimension" – 3D-WebGL, 9 Sprachen, 55 Planeten) wurde von **Gemini 4 Argon** mit **Claude Opus 5.5** abgeschlossen; die Finalisierungs- und Release-Prüfung (26.10.2026, siehe `blog/captains-log-038.md`) lief im Modell-Wechsel zur Qwen-Schicht.  
-**Release:** SGC Command 0.44 „Timekeepers-Lehren: Click-Safe UI, 3D-Blickrichtung & Animationen, Cineastischer Auto-Kampf, 4-Betten-Krankenstation & Crafting“ – lauffähig (Doppelklick auf `index.html` oder `game/index.html`), 100% offline (Zero-Dependency), **477/477 Tests grün** (`node test-browser.js`), Release-Paket `SGC-Command-044.zip` mit SHA-256 in `release/` (unter dem 1,44-MB-Floppy-Budget), Tag `v0.44` (Details: `blog/captains-log-044.md`).
+**Release:** SGC Command **0.45 „Low-End Local AI Renaissance: Phase 6.2 28-Level Ambience, Phase 6.3 Generative NASA Backdrops & SG-1 Canon Dialogue Polish"** – lauffähig (Doppelklick auf `index.html` oder `game/index.html`), 100 % offline (Zero-Dependency), alle `node test-browser.js`-Prüfungen grün (inkl. 16 neuer v0.45-Checks), entstanden aus drei realen lokalen Multi-Model-Evaluierungen & einer 2-Judge-Triage-Jury auf der lokalen GTX-1080-Workstation (Details: `blog/captains-log-045.md`). *(Vorgänger-Release: 0.44 „Timekeepers-Lehren", `blog/captains-log-044.md`.)*
 
 **Beteiligte Modell-Schichten:**  
 1. **Gemini 4 Argon:**

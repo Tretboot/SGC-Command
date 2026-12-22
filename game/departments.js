@@ -223,6 +223,8 @@ function showMissionBriefingRoom(mission, teamIds, startWithAuto) {
     return;
   }
   const br = buildMissionBriefingLines(mission);
+  const _isEn = (typeof isEn === 'function' && isEn());
+  const brObj = (_isEn && br.objectiveEn) ? br.objectiveEn : br.objective;
   const renderOrderCards = () => Object.values(TACTICAL_ORDERS).map(ord => {
     const sel = _selectedTacticalOrder === ord.id;
     return `<button class="winamp-btn" style="text-align:left;padding:8px 10px;border:1px solid ${sel ? '#38bdf8' : '#334155'};background:${sel ? '#0c4a6e' : '#0b1320'};color:#f8fafc;border-radius:6px;cursor:pointer;flex:1;min-width:180px" onclick="selectBriefingOrder('${ord.id}')">
@@ -234,11 +236,12 @@ function showMissionBriefingRoom(mission, teamIds, startWithAuto) {
   const linesHtml = br.lines.map(ln => {
     const mem = (typeof S !== 'undefined' && S && S.roster) ? S.roster[ln.portraitId] : null;
     const img = (mem && typeof portrait === 'function') ? `<img src="${portrait(mem)}" alt="" style="width:44px;height:44px;border-radius:4px;border:1px solid #334155;image-rendering:pixelated">` : '';
+    const lineText = (_isEn && ln.textEn) ? ln.textEn : ln.text;
     return `<div style="display:flex;gap:10px;align-items:flex-start;background:#0a111c;border:1px solid #1e293b;border-radius:6px;padding:8px 10px">
       ${img}
       <div>
         <div style="font-size:12px"><b style="color:#38bdf8">${ln.speaker}</b> <small style="color:#64748b">· ${ln.role}</small></div>
-        <div style="font-size:12.5px;color:#e2e8f0;margin-top:3px;line-height:1.45">„${ln.text}“</div>
+        <div style="font-size:12.5px;color:#e2e8f0;margin-top:3px;line-height:1.45">„${lineText}“</div>
       </div>
     </div>`;
   }).join('');
@@ -250,7 +253,7 @@ function showMissionBriefingRoom(mission, teamIds, startWithAuto) {
         <div style="font-size:11px;letter-spacing:1.5px;color:#38bdf8;font-weight:bold">CHEYENNE MOUNTAIN · EBENE 27 · BRIEFING ROOM</div>
         <h3 style="margin:2px 0 0;color:#f8fafc">📋 Einsatzbesprechung: ${mission.name}</h3>
       </div>
-      <span class="tag" style="background:#0c4a6e;color:#7dd3fc">${br.objective}</span>
+      <span class="tag" style="background:#0c4a6e;color:#7dd3fc">${brObj}</span>
     </div>
     <div class="mbody" style="display:flex;flex-direction:column;gap:8px;max-height:66vh;overflow:auto;padding-top:10px">
       ${linesHtml}

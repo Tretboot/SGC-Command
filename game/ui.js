@@ -4,6 +4,7 @@ function toggleCombatAudio(){
     if(typeof SFX.toggle==='function') SFX.toggle();
     else if(typeof SFX.toggleMute==='function') SFX.toggleMute();
     else SFX.muted = !SFX.muted;
+    if(typeof B!=='undefined'&&B.ambienceCtrl&&typeof B.ambienceCtrl.mute==='function') B.ambienceCtrl.mute(!!SFX.muted);
     if(typeof renderCombatUI==='function')renderCombatUI(true);
     const cbBtn = document.getElementById('combat-mute-btn');
     if(cbBtn) cbBtn.textContent = SFX.muted ? '🔇' : '🔊';
@@ -1725,10 +1726,20 @@ function renderBaseSide(){
   <div class="base-news-title">${headline}</div>
   <div class="base-news-footer"><span>${I18N.T('game.dyn.mountain.staff')} <b>${activeStaff}</b></span><span>${I18N.T('game.dyn.mountain.gfx')} <b>${(S.gfxMode||'pixel').toUpperCase()}</b></span></div>
  </section>`;
- // Wenn ein Raum ausgewählt ist: Begehbare Innenansicht anzeigen (ROADMAP §1.5.3)
+ // Wenn ein Raum ausgewählt ist: Begehbare Innenansicht + Phase-6.2 Raum-Ambiente anzeigen (ROADMAP §1.5.3 / §6.2)
  if(B.selRoom&&S.base.rooms[B.selRoom]){
+  const selR=S.base.rooms[B.selRoom];
+  const ambLv=Math.max(1,Math.min(28,ROWS-selR.y));
+  let ambBadge='';
+  if(typeof ROOM_AMBIENCE!=='undefined'&&typeof ROOM_AMBIENCE.getAmbienceProfile==='function'){
+   const lang=(typeof I18N!=='undefined'&&I18N.lang)?I18N.lang:'de';
+   const prof=ROOM_AMBIENCE.getAmbienceProfile(ambLv,{asciiMode:(S.gfxMode==='ascii')});
+   const lvInfo=ROOM_AMBIENCE.LEVELS[prof.level];
+   ambBadge=`<div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#94a3b8;margin-top:4px;font-family:monospace"><span>🎧 ${ROOM_AMBIENCE.t(lang,'title')}: <b style="color:${lvInfo?lvInfo.color:'#7dd3fc'}">L${prof.level} · ${prof.zone}</b></span><span>${prof.baseFreqHz}Hz · ${prof.bpm} BPM</span></div>`;
+  }
   h+=`<div class="item" style="border-color:#4fc3f7;padding:6px">
    <canvas id="room-interior-cv" width="290" height="128" style="width:100%;height:auto;border:1px solid #33465f"></canvas>
+   ${ambBadge}
   </div>`;
  }
  h+=`<div style="display:flex;gap:6px;margin-bottom:6px">
@@ -1974,6 +1985,19 @@ function renderMapSide(){
   $('map-side').innerHTML=h;return;
  }
  h+=`<p>${(en?TYPE_EN:TYPE_DE)[P.type]||P.type}${P.address?` · <code style="color:#38bdf8">⛩ ${P.address}</code>`:''}</p>`;
+ if(typeof PLANET_BACKDROPS!=='undefined'){
+  const pbLang=(typeof I18N!=='undefined'&&I18N.lang)||'de';
+  const pbProf=(typeof PLANET_PROFILES!=='undefined'&&PLANET_PROFILES[MAP.sel])||{};
+  const pbId=PLANET_BACKDROPS.getPresetForPlanet({id:MAP.sel,theme:pbProf.theme||P.type,type:P.type,name:P.name});
+  const pbMeta=PLANET_BACKDROPS.PRESETS[pbId]||PLANET_BACKDROPS.PRESETS.carina_cliffs;
+  h+=`<div style="margin:6px 0 8px;border:1px solid #1e3a5f;border-radius:6px;overflow:hidden;background:#060c18">
+   <canvas id="planet-backdrop-cv" width="290" height="106" style="display:block;width:100%;height:auto"></canvas>
+   <div style="display:flex;justify-content:space-between;align-items:center;padding:3px 7px;font-size:10px;color:#93c5fd;background:#0a1526;font-family:monospace">
+    <span>🛰 ${PLANET_BACKDROPS.t(pbLang,'surfaceVista')}: ${pbMeta.title}</span>
+    <span style="color:#64748b">${pbMeta.nasaCatalog}</span>
+   </div>
+  </div>`;
+ }
  if(P.desc||P.descEn)h+=`<p class="dim" style="font-size:11.5px;margin-top:-4px">${L_(P,'desc')}</p>`;
  let ms=openList.filter(m=>m.planet===MAP.sel);
  if(!ms.length&&!P.sgc&&typeof getPlanetPatrolMission==='function'){
@@ -2012,6 +2036,17 @@ function renderMapSide(){
   }
  } else {h+=`<p class="dim">${I18N.T('game.dyn.map.no_missions')}</p>`;}
  $('map-side').innerHTML=h;
+ if(typeof PLANET_BACKDROPS!=='undefined'){
+  const pbCv=$('planet-backdrop-cv');
+  if(pbCv&&pbCv.getContext){
+   const pbProf=(typeof PLANET_PROFILES!=='undefined'&&PLANET_PROFILES[MAP.sel])||{};
+   const pbId=PLANET_BACKDROPS.getPresetForPlanet({id:MAP.sel,theme:pbProf.theme||P.type,type:P.type,name:P.name});
+   const isAsc=(typeof getGfxMode==='function'&&getGfxMode()==='ascii');
+   PLANET_BACKDROPS.renderBackdrop(pbCv.getContext('2d'),pbId,pbCv.width||290,pbCv.height||106,{
+    timeMs:performance.now(),seed:MAP.sel,asciiMode:isAsc,showHud:!isAsc,scanlines:true,lang:(typeof I18N!=='undefined'&&I18N.lang)||'de'
+   });
+  }
+ }
  const btn=$('launch');
  if(btn)btn.onclick=()=>{
   const ids=[...document.querySelectorAll('.tpick:checked')].map(c=>parseInt(c.value)).slice(0,6);
@@ -2101,6 +2136,8 @@ function showStorySequence(lines,title,buttonText,onComplete,kind,objective){
  const render=()=>{
   const line=lines[index],member=S.roster[line.portraitId],image=member?portrait(member):'';
   const last=index===lines.length-1;
+  const enNow=(typeof isEn==='function'&&isEn());
+  const lineTxt=(enNow&&line.textEn)?line.textEn:line.text;
   host.innerHTML=`<div class="story-box ${kind||''}">
    <div class="story-kicker">${isCombat?I18N.T('game.dyn.story.kicker_field'):I18N.T('game.dyn.story.kicker_briefing')}</div>
    <h2>${title}</h2>
@@ -2109,7 +2146,7 @@ function showStorySequence(lines,title,buttonText,onComplete,kind,objective){
     ${image?`<img src="${image}" alt="">`:''}
     <div><b>${line.speaker}</b><small>${line.role}</small></div>
    </div>
-   <p class="story-line">${line.text}</p>
+   <p class="story-line">${lineTxt}</p>
    <div class="story-controls"><span>${String(index+1).padStart(2,'0')} / ${String(lines.length).padStart(2,'0')} · ${I18N.T('game.dyn.story.enter_click')}</span>
     <button id="story-next" style="cursor:pointer">${last?buttonText:I18N.T('game.combat.continue')} <span>›</span></button>
    </div>
@@ -3227,6 +3264,7 @@ function resetGame(force){
 function toggleSound(){
  if(typeof SFX!=='undefined'){
   const muted=SFX.toggle();
+  if(typeof B!=='undefined'&&B.ambienceCtrl&&typeof B.ambienceCtrl.mute==='function')B.ambienceCtrl.mute(!!muted);
   const b=$('sound');if(b)b.textContent=muted?'🔇':'🔊';
   const mb=$('menu-sound');if(mb)mb.textContent=muted?'🔇 Sound (Stumm)':'🔊 Sound an/aus';
  }

@@ -2,7 +2,28 @@
 // ===================== SGC Command – 28-level mountain cutaway =====================
 // Level numbers follow the rdanderson.com fan reconstruction: Level 1 is nearest
 // the outside world; Level 28 contains the Gateroom and control room.
-const B={buildMode:false,buildType:null,selRoom:null,elevatorEpoch:null};
+const B={buildMode:false,buildType:null,selRoom:null,selLevel:28,elevatorEpoch:null,ambienceCtrl:null};
+function getRoomAmbienceController(){
+ if(B.ambienceCtrl)return B.ambienceCtrl;
+ if(typeof ROOM_AMBIENCE==='undefined'||typeof ROOM_AMBIENCE.createController!=='function')return null;
+ B.ambienceCtrl=ROOM_AMBIENCE.createController(()=>(typeof SFX!=='undefined'&&SFX&&SFX.ctx)?SFX.ctx:null);
+ if(typeof SFX!=='undefined'&&SFX&&SFX.muted)B.ambienceCtrl.mute(true);
+ return B.ambienceCtrl;
+}
+function syncRoomAmbience(level,opts){
+ const ctrl=getRoomAmbienceController();if(!ctrl)return null;
+ const lv=Math.max(1,Math.min(28,Math.round(Number(level)||B.selLevel||28)));
+ B.selLevel=lv;
+ const gfx=(typeof getGfxMode==='function')?getGfxMode():(typeof S!=='undefined'&&S.gfxMode?S.gfxMode:'pixel');
+ const merged=Object.assign({
+  asciiMode:gfx==='ascii',
+  wormholeActive:lv>=27&&typeof GATE_STATE!=='undefined'&&!!GATE_STATE,
+  alertLevel:(typeof S!=='undefined'&&S.threat>=75)?'red':(typeof S!=='undefined'&&S.threat>=40?'yellow':'normal'),
+  tension:(typeof S!=='undefined'&&typeof S.threat==='number')?Math.min(1,Math.max(0,S.threat/100)):0
+ },opts||{});
+ const st=ctrl.getState();
+ return st.active?ctrl.crossfadeTo(lv,220,merged):ctrl.enterRoom(lv,merged);
+}
 const BW=720,ROWS=BASE_LEVELS,COLS=BASE_COLS,CH=36;
 const GRID_X=92,GRID_Y=96,GRID_W=520,GRID_H=ROWS*CH,BH=GRID_Y+GRID_H+30;
 const CW=GRID_W/COLS,ELEV_X=620,ELEV_W=42,SURF=84;
@@ -831,6 +852,8 @@ function baseClick(clientX,clientY){
  }
  const clickedRoomId=S.base.grid[y*COLS+x]||null;
  B.selRoom=clickedRoomId;
+ B.selLevel=gy+1;
+ if(typeof syncRoomAmbience==='function')syncRoomAmbience(B.selLevel);
  renderAll();
  if(clickedRoomId&&S.base.rooms[clickedRoomId]){
   const rt=S.base.rooms[clickedRoomId].type;

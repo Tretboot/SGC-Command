@@ -220,14 +220,14 @@
 - [x] Sammlungs-Banner ("🎵 JUKEBOX-SAMMLUNG: X / Y FREIGESCHALTET") und Entdeckungs-Toast ("🎵 Neuer Soundtrack entdeckt!").
 - [x] Codevault (20 Switch-Angel-Tracks `sa_*`) startet gesperrt (0/20) und wird dynamisch über Planeten-Erkundung und Missionssiege freigeschaltet.
 
-### 6.2 Detaillierte Raum-Screens & Raum-spezifisches Klang-Ambiente (Hybrid Pixel ⇄ 3D-ASCII) 🔴
-- Jeder der 28 Räume im Cheyenne Mountain Complex (Torraum, Daniel Jacksons Archiv, Hammond-Büro, Labor, Krankenstation etc.) erhält einen vollwertigen Großbildschirm-Screen.
-- **Grafik-Stil:** Hybrid-Ansicht – vollwertige 2:1 isometrische Pixel-Art mit animierten Terminals, nahtlos umschaltbar auf den retro 3D-ASCII-Modus per Hotkey **`V`**.
-- **Klang-Ambiente:** Passend zum beliebten *Melancholic Phaser Remix* bekommt jeder Raum ein eigenes, getragenes Klang-Ambiente mit subtilen modularen Synthesizer-Flächen.
+### 6.2 Detaillierte Raum-Screens & Raum-spezifisches Klang-Ambiente (Hybrid Pixel ⇄ 3D-ASCII) (v0.45 – ERLEDIGT ✅)
+- [x] Alle 28 Ebenen des Cheyenne Mountain Complex mit eigenem Tiefengradienten (`176 Hz` auf Ebene 1 → `52 Hz` + `42 Hz` Wurmloch-Subharmonik auf Ebene 28) und modularem WebAudio-Phaser-Ambiente in `game/room-ambience.js` (23,6 KB, Zero-Dependency, 9-Sprachen-i18n).
+- [x] Nahtlose Hybrid-Ansicht (`PIXEL ⇄ 3D-ASCII` via `V`) mit exaktem `40×10` ASCII-Terminal-Rahmen und Live-Telemetrie-Badge in der Basis-Seitenleiste (`game/base.js`, `game/ui.js`).
 
-### 6.3 Generative NASA-Grafik unter 1,44 MB Floppy-Budget 🟡
-- Projektziel: Gesamtrelease offline-lauffähig strikt unter **1,44 MB (klassische 3,5"-Diskette)** halten (aktuell: ~680 KB).
-- **Technische Umsetzung:** Prozedurale Canvas-Shader und Vektoren abgeleitet von den echten NASA-Aufnahmen in `references/NASA-ASSETS.md` (< 50 KB Gesamtaufwand, kein einziges schweres Bitmap-Bild).
+### 6.3 Generative NASA-Grafik unter 1,44 MB Floppy-Budget (v0.45 – ERLEDIGT ✅)
+- [x] Prozedurale NASA-Canvas-Shader & Planeten-Kulissenbibliothek (`game/planet-backdrops.js`, 21,0 KB, Zero-Dependency, 9-Sprachen-i18n, 20/20 Verifier-Checks) basierend auf den 8 gemeinfreien NASA-Archetypen aus `references/NASA-ASSETS.md` (`PIA20332`, `ISS042-E-134149`, `PIA18000`, `PIA21423`, `JWST-NIRCam`, `SMACS-0723`, `Galileo-SSI`, `PIA11688`).
+- [x] Live-Vorschau-Canvas (`#planet-backdrop-cv`) mit Katalog-Badge und Pixel/ASCII-Parität (`40×12`) direkt in der Sternenkarten-Seitenleiste (`game/ui.js`).
+- [x] **v0.45 SG-1-Kanon-Politur & Multi-Model-Dialog-Triage:** 12 bisher unbedeckte ikonische Episoden (`1-6` Foothold, `1-7` Thors Hammer, `1-8` Die Nox, `1-9` Singularity/Cassandra, `1-10` Hundert Tage, `2-8` Tollana, `2-9` Vorash, `3-9` Kheb, `5-7` Kallana-Supergate, `5-8` Dakara, `5-9` Camelot, `5-10` Proclarush Taonas) zweisprachig (DE+EN) in `content/scenes.js` ergänzt, Kanon-Korrekturen in `content/quests.js` (Nick Ballard, General Jacob Carter/Selmak, Ma'Tok-Stabwaffe, Amaunet/Sha're) und `game/quotes.js` auf 20 Funksprüche ausgebaut.
 
 ### 6.4 Modulare Standalone Audio-Engine (`SGC-Audio`) 🟡
 - Kapselung der Audio-Engine (`game/sound.js`) in ein universell wiederverwendbares Modul für spätere Spiele und Demos.
@@ -256,6 +256,7 @@
 | 0.36 | 4×2 Torraum, Walter, Guard Stance, Autobattler & Auto-Resolve | 26. Okt 2026 ✅ |
 | 0.37 | „Chevron 8": 3D-WebGL-Engine, 9 Sprachen, 55 Planeten/51 Missionen, Jukebox & Torraum 2×2 | 26. Okt 2026 ✅ (final) |
 | 0.40 | „Chevron 9": 80s/90s Hit Jukebox (7 Vault-Tracks), Stand Orders-Song gestrichen, switch-angel/ entfernt, 377 Tests | 26. Okt 2026 ✅ |
+| 0.45 | Phase 6.2 (28-Ebenen Raum-Ambiente), Phase 6.3 (8 NASA-Canvas-Shader), 12 zweisprachige SG-1-Kanon-Episoden, Quest-Kanon-Fixes & 20 Funksprüche (Lokale Multi-Model-Eval & Triage auf GTX 1080) | 22. Dez 2026 ✅ |
 | 0.38 | Vollständige Planetenkarte & alle SG-1 Welten | Geplant (Backlog) 🟡 |
 
 **Regel:** Nach jedem Durchgang → `Captain's Log` + `HANDOFF.md` + `node test-browser.js` grün.

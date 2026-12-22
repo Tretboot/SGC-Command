@@ -1,7 +1,7 @@
 /* =====================================================================
-   SGC Command · quotes.js (v0.33) – Situations-Funksprüche
-   Kurze, bekannte Serienzeilen (Fan-Favoriten aus r/Stargate-Threads)
-   als Funk-Einblendung. Nur Kurzzitate mit Sprecher, keine Skripte.
+   SGC Command · quotes.js (v0.45) – Situations-Funksprüche (20 Zitate)
+   Kurze, bekannte Serienzeilen (verifizierte SG-1 Fan-Favoriten & lokale
+   Multi-Model-Triage v0.45) als Funk-Einblendung.
    Situationen: combat.start | combat.win | combat.wound | gate | base.day | any
    Neue Zeile = ein Objekt. Fehlt 'de', wird 'en' gezeigt.
    ===================================================================== */
@@ -15,7 +15,19 @@
     { s: 'combat.start', who: 'Jaffa', en: 'Jaffa, kree!', de: 'Jaffa, kree!' },
     { s: 'gate', who: 'Walter Harriman', en: 'Chevron seven locked.', de: 'Chevron sieben aktiviert.' },
     { s: 'gate', who: 'Walter Harriman', en: 'Unscheduled offworld activation!', de: 'Unplanmäßige Aktivierung von außen!' },
-    { s: 'base.day', who: "Jack O'Neill", en: 'For crying out loud.', de: 'Herrgott noch mal.' }
+    { s: 'base.day', who: "Jack O'Neill", en: 'For crying out loud.', de: 'Herrgott noch mal.' },
+    { s: 'combat.start', who: "Jack O'Neill", en: 'General Hammond, Apophis. Apophis, General Hammond.', de: 'General Hammond, Apophis. Apophis, General Hammond.' },
+    { s: 'combat.start', who: "Teal'c", en: "Things will not calm down, Daniel Jackson. They will, in fact, calm up.", de: 'Die Lage wird sich nicht beruhigen, Daniel Jackson. Sie wird vielmehr eskalieren.' },
+    { s: 'combat.start', who: "Samantha Carter", en: 'Weapons hot, MALP telemetry locked — ready on your mark, Colonel.', de: 'Waffen entsichert, MALP-Telemetrie steht — bereit auf Ihr Zeichen, Colonel.' },
+    { s: 'combat.win', who: "Samantha Carter", en: 'You blow up one sun and suddenly everyone expects you to walk on water.', de: 'Man sprengt einmal eine Sonne, und plötzlich erwarten alle, dass man übers Wasser geht.' },
+    { s: 'combat.win', who: 'General Hammond', en: 'Outstanding work, SG-1. Bring your people home.', de: 'Hervorragende Arbeit, SG-1. Bringen Sie Ihre Leute sicher nach Hause.' },
+    { s: 'combat.wound', who: "Teal'c", en: "If I were still loyal to the Goa'uld, you would know it.", de: 'Wäre ich den Goa’uld noch treu, würdest du es merken.' },
+    { s: 'combat.wound', who: "Jack O'Neill", en: "Just a flesh wound — I've survived worse briefings than this.", de: 'Nur ein Kratzer — ich habe schon schlimmere Einsatzbesprechungen überlebt.' },
+    { s: 'gate', who: 'General Hammond', en: 'Close the iris! Godspeed, SG-1.', de: 'Iris schließen! Viel Glück, SG-1.' },
+    { s: 'gate', who: "Teal'c", en: 'Undomesticated equines could not remove me.', de: 'Nicht einmal ungezähmte Pferde könnten mich von hier wegbringen.' },
+    { s: 'base.day', who: "Jack O'Neill", en: "That's O'Neill — with two L's!", de: 'O’Neill — mit zwei L!' },
+    { s: 'base.day', who: "Teal'c", en: 'Daniel Jackson! We have caught nothing. We are fishing.', de: 'Daniel Jackson! Wir haben nichts gefangen. Wir angeln.' },
+    { s: 'any', who: "Teal'c", en: 'My depth is immaterial to this conversation.', de: 'Meine Tiefe ist für dieses Gespräch unerheblich.' }
   ];
   var QU = {
     list: Q,

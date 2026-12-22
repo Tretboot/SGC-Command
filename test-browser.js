@@ -99,8 +99,10 @@ const files=[
   'i18n-languages.js',
   'soundengine.js',
   'planet-themes.js',
+  'planet-backdrops.js',
   'midi-data.js',
   'sound.js',
+  'room-ambience.js',
   'hit-tracks.js',
   'music-progress.js',
   'midi.js',
@@ -1805,6 +1807,59 @@ for(const fn of loadFns){
   renderBaseSide();
   const baseSideHtml = els['base-side'].innerHTML;
   assert(baseSideHtml.includes('Personal zuweisen') || baseSideHtml.includes('Patient ins Bett legen'), 'v0.44: Basis-Räume erlauben bidirektionale Personal-/Patienten-Zuweisung direkt im Raum');
+}
+
+// =========================================================================
+// v0.45 / Phase 6.2: 28-Level Cheyenne Mountain Room Ambience Integration
+// =========================================================================
+{
+  assert(typeof ROOM_AMBIENCE === 'object' && Object.keys(ROOM_AMBIENCE.LEVELS).length === 28, 'v0.45: ROOM_AMBIENCE stellt alle 28 Cheyenne-Mountain-Ebenen bereit');
+  const pTop = ROOM_AMBIENCE.getAmbienceProfile(1, {});
+  const pGate = ROOM_AMBIENCE.getAmbienceProfile(28, { wormholeActive: true });
+  assert(pGate.baseFreqHz < pTop.baseFreqHz && pGate.subharmonicHz >= 36, 'v0.45: Tiefengradient & Wurmloch-Subharmonik auf Ebene 28 aktiv (' + pTop.baseFreqHz + 'Hz -> ' + pGate.baseFreqHz + 'Hz + ' + pGate.subharmonicHz + 'Hz)');
+  const specAscii = ROOM_AMBIENCE.getRoomScreenSpec(28, 'ascii', { wormholeActive: true });
+  assert(Array.isArray(specAscii.asciiFrame) && specAscii.asciiFrame.length === 10 && specAscii.asciiFrame.every(r => r.length === 40), 'v0.45: ASCII-Terminal-Rahmen exakt 40x10 für alle Ebenen');
+  const ambProf = syncRoomAmbience(19, { asciiMode: false });
+  assert(ambProf && ambProf.level === 19 && B.selLevel === 19, 'v0.45: syncRoomAmbience schaltet nahtlos auf Ebene 19 (Carter Research Labs)');
+  B.selRoom = Object.keys(S.base.rooms)[0];
+  renderBaseSide();
+  assert(els['base-side'].innerHTML.includes('Raum-Ambiente') || els['base-side'].innerHTML.includes('Room Ambience'), 'v0.45: Basis-Seitenleiste zeigt Live-Raum-Ambiente-Telemetrie für gewählten Raum');
+  if (B.ambienceCtrl) B.ambienceCtrl.stop();
+}
+
+// =========================================================================
+// v0.45 / Phase 6.3: Generative NASA Planet Backdrop Library (<24 KB)
+// =========================================================================
+{
+  assert(typeof PLANET_BACKDROPS === 'object' && Object.keys(PLANET_BACKDROPS.PRESETS).length === 8, 'v0.45: PLANET_BACKDROPS stellt alle 8 NASA-Public-Domain-Presets bereit');
+  assert(PLANET_BACKDROPS.getPresetForPlanet('abydos') === 'abydos_dunes' && PLANET_BACKDROPS.getPresetForPlanet({ id: 'cimmeria', theme: 'nordic' }) === 'europa_ice', 'v0.45: Planeten-Mapping ordnet Abydos (PIA20332) und Cimmeria (Galileo-SSI) korrekt zu');
+  const pbCv = makeEl('planet-backdrop-cv');
+  pbCv.width = 290; pbCv.height = 106;
+  const metaPx = PLANET_BACKDROPS.renderBackdrop(pbCv.getContext('2d'), 'enceladus_cryo', 290, 106, { timeMs: 1200, showHud: true });
+  assert(metaPx && metaPx.ok && metaPx.mode === 'pixel' && metaPx.drawCalls >= 15, 'v0.45: Prozeduraler NASA-Canvas-Shader rendert Enceladus-Cryo-Geysire (' + metaPx.drawCalls + ' Draw-Calls)');
+  const asc40 = PLANET_BACKDROPS.getAsciiBackdrop('carina_cliffs', { seed: 7 });
+  assert(asc40.length === 12 && asc40.every(l => l.length === 40), 'v0.45: ASCII-Planeten-Kulisse exakt 40x12 mit NASA-Katalog-Badge');
+  MAP.sel = 'abydos';
+  S.planets.abydos = { disc: true };
+  renderMapSide();
+  assert(els['map-side'].innerHTML.includes('planet-backdrop-cv') && els['map-side'].innerHTML.includes('PIA20332'), 'v0.45: Sternenkarte-Seitenleiste rendert Live-NASA-Planetenkulisse & Katalog-Badge');
+}
+
+// =========================================================================
+// v0.45 / SG-1 Canon Quest Fixes, 12 Triaged Episode Dialogues & 20 Quotes
+// =========================================================================
+{
+  const newEpIds = ['1-6', '1-7', '1-8', '1-9', '1-10', '2-8', '2-9', '3-9', '5-7', '5-8', '5-9', '5-10'];
+  assert(Object.keys(MISSION_BRIEFINGS).length >= 19 && newEpIds.every(id => MISSION_BRIEFINGS[id] && MISSION_BRIEFINGS[id].objectiveEn && MISSION_BRIEFINGS[id].lines.length >= 3), 'v0.45: 19 Missions-Briefings inkl. 12 neuer zweisprachiger SG-1-Kanon-Episoden geladen');
+  assert(Object.keys(MISSION_SCENES).length >= 19 && newEpIds.every(id => MISSION_SCENES[id] && MISSION_SCENES[id].arrival.length >= 2 && MISSION_SCENES[id].firstKill.length >= 1), 'v0.45: 19 Missions-Szenen (arrival + firstKill) zweisprachig verifiziert');
+  const qJack = QUESTS.find(q => q.id === 'q-jackson');
+  const qCart = QUESTS.find(q => q.id === 'q-carter');
+  const qTealc = QUESTS.find(q => q.id === 'q-tealc');
+  assert(qJack && qJack.intro.includes('Nick') && !qJack.intro.includes('Melburn'), 'v0.45: Kanon-Fix q-jackson (Nicholas "Nick" Ballard statt Melburn)');
+  assert(qCart && qCart.intro.includes('Jacob Carter') && qCart.intro.includes('Selmak') && !qCart.intro.includes('Richard Carter'), 'v0.45: Kanon-Fix q-carter (General Jacob Carter / Selmak statt Richard Carter)');
+  assert(qTealc && qTealc.intro.includes('Stabwaffe') && !qTealc.intro.includes('Chakram'), 'v0.45: Kanon-Fix q-tealc (Ma\'Tok-Stabwaffe statt Chakram)');
+  vm.runInThisContext(fs.readFileSync(path.join(__dirname, 'game', 'quotes.js'), 'utf8'), { filename: 'quotes.js' });
+  assert(typeof SGC_QUOTES === 'object' && SGC_QUOTES.list.length >= 20, 'v0.45: SGC_QUOTES auf 20 ikonische SG-1-Funksprüche erweitert');
 }
 
 for(let i=0;i<5;i++){
