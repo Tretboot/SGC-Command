@@ -3,7 +3,7 @@
 **Projekt:** SGC Command (`g:\AgentHome\SGC-Command`)  
 **Forschungsrahmen:** Universität Osnabrück (Kognitionswissenschaft / Informatik) – KI-Pair-Programming-Studie  
 **Aktueller Modell-Status:** Übergabe an die **Qwen-Schicht (Uni-gehostet)**. Der 0.37-Evolutions-Pass („Chevron 8: Die dritte Dimension" – 3D-WebGL, 9 Sprachen, 55 Planeten) wurde von **Gemini 4 Argon** mit **Claude Opus 5.5** abgeschlossen; die Finalisierungs- und Release-Prüfung (26.10.2026, siehe `blog/captains-log-038.md`) lief im Modell-Wechsel zur Qwen-Schicht.  
-**Release:** SGC Command **0.45 „Low-End Local AI Renaissance: Phase 6.2 28-Level Ambience, Phase 6.3 Generative NASA Backdrops & SG-1 Canon Dialogue Polish"** – lauffähig (Doppelklick auf `index.html` oder `game/index.html`), 100 % offline (Zero-Dependency). Der anschließende Charakterakten-Pass korrigiert bekannte Kanonfehler und ergänzt zweisprachige Biografien; der nächste priorisierte Content-Pass ist ein neuer Story-/Quest-Arc (siehe `ROADMAP.md` Phase 6.5). *(Vorgänger-Release: 0.44 „Timekeepers-Lehren", `blog/captains-log-044.md`.)*
+**Release:** SGC Command **0.46 „Questketten & Charakterakten: Dossier-Biografien DE/EN, Quest-Arc-Mechanik, Kanon-Politur & lokales Benchmark-Logbuch"** – lauffähig (Doppelklick auf `index.html` oder `game/index.html`), 100 % offline (Zero-Dependency), alle `node test-browser.js`-Prüfungen grün (inkl. 7 neuer v0.46-Checks). Der Pass übernahm das Questketten-Muster (`requires`/`nextQuestId`) aus der lokalen Suite-v2-Evaluierung (Qwen4-35B-A3B MTP3 als Content-Subagent; Logbuch & Modell-Profile: `references/BENCHMARK-LOG.md`, Captain's Log: `blog/captains-log-047.md`); der nächste priorisierte Content-Pass ist der Ausbau von Phase 6.5 (Entscheidungen/Konsequenzen, zweisprachige Quest-Texte). *(Vorgänger-Release: 0.45 „Low-End Local AI Renaissance", `blog/captains-log-045.md`.)*
 
 **Beteiligte Modell-Schichten:**  
 1. **Gemini 4 Argon:**
@@ -55,14 +55,14 @@
 
 ### 0.4 Backlog / nächste Schicht (Priorisiert, Details in `ROADMAP.md` Phase 6)
 
-1. **Story- und Quest-Arcs** (Phase 6.5): planetengebundene Nebenquests mit Entscheidungen, Konsequenzen und Belohnungen.
-2. **Taktische Level, Missionen & Items** (Phase 6.6): neue Einsatzkarten und nachvollziehbare Missionsbelohnungen mit Balance- und Browser-Tests.
+1. **Story- und Quest-Arcs** (Phase 6.5): planetengebundene Nebenquests mit Entscheidungen, Konsequenzen und Belohnungen. *(v0.46 bereits erledigt: Ketten-Mechanik `requires`/`nextQuestId`, `q-ronan`, Konsistenz-Guards – Offenes: Entscheidungen/Konsequenzen + zweisprachige Quest-Texte, siehe `ROADMAP.md` 6.5.)*
+2. **Taktische Level, Missionen & Items** (Phase 6.6): neue Einsatzkarten und nachvollziehbare Missionsbelohnungen mit Balance- und Browser-Tests. *(Benchmark-Datenbasis: `references/BENCHMARK-LOG.md`.)*
 3. **REXPaint (`.xp`) / CP437 Sprite-Importer & mehrteilige Boss-Kämpfe** (Phase 6.7).
 4. **Modulare Standalone Audio-Engine `SGC-Audio`** (Phase 6.8; bewusst nach Story-/Gameplay-Content priorisiert).
 
 ### 0.5 Regeln für jeden Durchgang (Pflicht)
 
-1. `node test-browser.js` muss am Ende **grün** sein (aktuell 391 Prüfungen – bei neuen Features erweitern).
+1. `node test-browser.js` muss am Ende **grün** sein (aktuell 508 Prüfungen – bei neuen Features erweitern).
 2. **Captain's Log** (nächste Nummer in `blog/`) **und** dieses `HANDOFF.md` aktualisieren.
 3. Neue UI-Strings in **allen 9 Sprachen** anlegen (DE+EN Pflicht; die i18n-Coverage-Prüfungen greifen automatisch).
 4. **Zero-Dependency & Offline-Betrieb** bleiben harte Kriterien: kein npm, kein CDN, keine Assets > 1,44 MB.
@@ -108,7 +108,7 @@ Die vollständige Beschreibung steht in `blog/captains-log-037.md`; hier die Ker
 | `game/base.js` | 28-Level Cheyenne Mountain Cutaway, Tunneleingang, Raum-Innenansichten (Pixel/ASCII/3D-GL), Koloniebau |
 | `game/ui.js` | SGC-AMP v2.80 Winamp-Controller, Quartiermeister-Fenster (`showArmoryModal`), Oszilloskop, ReBirth-338, Tastenbelegungs-Modal |
 | `index.html` / `hub.html` | Einheitliches Web-Portal mit Spiel-Player, Lore-Wiki, Studien-Doku und Downloads |
-| `test-browser.js` | Headless Test-Suite mit **391 Prüfungen** (100% bestanden, ohne NPM-Abhängigkeiten) |
+| `test-browser.js` | Headless Test-Suite mit **508 Prüfungen** (100% bestanden, ohne NPM-Abhängigkeiten; v0.46-Stand) |
 | `references/NASA-ASSETS.md` | Kuratierter Katalog gemeinfreier NASA-Weltraum- und Planetenbilder |
 
 ---
@@ -119,7 +119,7 @@ Die vollständige Beschreibung steht in `blog/captains-log-037.md`; hier die Ker
 node test-browser.js
 ```
 
-Ergebnis: **391 Prüfungen bestanden (0 Fehler).**  
+Ergebnis: **508 Prüfungen bestanden (0 Fehler)** (v0.46-Stand; die älteren „391“-Angaben in Abschnitt 0.1 sind der historische Verifikations-Stand von v0.37).  
 Verifiziert u. a.: Voxel-Projektion, 3D-Hex-Zoom & Picking, GL3D-Basis-/Kolonie-Rendering, Orbit-Kamera & Gate-Intro, MIDI-Parsing, Strudel-Instrumente, Jukebox-Lock/Unlock (Codevault `sa_*` + `hit_*` inkl. 80s/90s-Hit-Compilation), SONGGEN-Exklusion für „Stand Orders", SGC-Core-Playlists, 9-Sprachen-Key-Coverage, lokalisierte Krankenstation, 55-Planeten-Katalog, Patrol-Mission-Fallback, Single-Click-`doDay`, Combat-UI, ReBirth-338 DSP, Intro-Audio und Kolonie-Berechnungen.
 
 ---

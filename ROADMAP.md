@@ -235,10 +235,13 @@
 - [x] Akten-UI verwendet Übersetzungsschlüssel und zeigt für die übrigen sieben Spielsprachen den vorhandenen englischen Fallback (`game/ui.js`).
 
 ### 6.5 Episodische Story- & Quest-Arcs 🟡
+- [x] **v0.46 Questketten-Mechanik:** `requires`/`nextQuestId` in `game/engine.js` (Beispiel `q-tealc` → `q-ryac`); Konsistenz-Guards (POOL-CharId-Drift, toter Content, Ketten-Laufzeit) in `test-browser.js`; neuer Dossier-Hook `q-ronan` („Stimmen von Sateda") schließt die letzte Lücke unter den 15 benannten Figuren.
+- [x] **v0.46 benchmark-gefüttert:** Questketten-Muster aus dem Suite-v2-M1-Kandidaten (Qwen4-35B-A3B MTP3, 19/20) übernommen – der Kandidat selbst wurde wegen CharId-Drift & Kanon-Kollisionen verworfen (Details: `references/BENCHMARK-LOG.md`).
 - [ ] Neue planetengebundene Nebenquests mit klaren Auslösern, Entscheidungen, Folgen und Belohnungen; Figuren- und Serienkontinuität gegen bestehende Quests prüfen.
 - [ ] Neue Texte in Deutsch und Englisch verfassen; UI-Schlüssel weiterhin in allen neun Spielsprachen abdecken.
 
 ### 6.6 Taktische Level, Missionen & Items 🟡
+- [x] **v0.46 Datenbasis:** Benchmark-Kandidat `planet-levels.js` (Suite v2) + No-Truncation-Rerun von Qwen4 MTP3 evaluiert – Integration nach Fit-Prüfung (taktisches Raster vs. visuelle Planeten-Dateien); Laufergebnisse in `references/BENCHMARK-LOG.md`.
 - [ ] Eigenständige Einsatzkarten mit Missionszielen, Gegnerkompositionen und nachvollziehbaren Story-Bezügen ergänzen.
 - [ ] Missionsspezifische Ausrüstung/Belohnungen an Crafting, Inventar und Progression anbinden; Balance- und Browser-Regressionstests ergänzen.
 
@@ -270,6 +273,7 @@
 | 0.37 | „Chevron 8": 3D-WebGL-Engine, 9 Sprachen, 55 Planeten/51 Missionen, Jukebox & Torraum 2×2 | 26. Okt 2026 ✅ (final) |
 | 0.40 | „Chevron 9": 80s/90s Hit Jukebox (7 Vault-Tracks), Stand Orders-Song gestrichen, switch-angel/ entfernt, 377 Tests | 26. Okt 2026 ✅ |
 | 0.45 | Phase 6.2 (28-Ebenen Raum-Ambiente), Phase 6.3 (8 NASA-Canvas-Shader), 12 zweisprachige SG-1-Kanon-Episoden, Quest-Kanon-Fixes & 20 Funksprüche (Lokale Multi-Model-Eval & Triage auf GTX 1080) | 22. Dez 2026 ✅ |
+| 0.46 | Charakterakten & Backstories (Phase 6.4), Questketten `requires`/`nextQuestId` + Konsistenz-Guards + `q-ronan` (Phase 6.5), Kanon-Politur (Apophis-Look-Alias) & lokales Benchmark-Logbuch `references/BENCHMARK-LOG.md` (Qwen4-35B-A3B MTP3 als Content-Subagent) | 23. Dez 2026 ✅ |
 | 0.38 | Vollständige Planetenkarte & alle SG-1 Welten | Geplant (Backlog) 🟡 |
 
 **Regel:** Nach jedem Durchgang → `Captain's Log` + `HANDOFF.md` + `node test-browser.js` grün.
