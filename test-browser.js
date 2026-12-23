@@ -1881,6 +1881,36 @@ for(const fn of loadFns){
   assert(typeof SGC_QUOTES === 'object' && SGC_QUOTES.list.length >= 20, 'v0.45: SGC_QUOTES auf 20 ikonische SG-1-Funksprüche erweitert');
 }
 
+// v0.46 / Questketten (requires+nextQuestId), Ronon-Dossier-Hook & POOL/CHAPTERS-Konsistenz-Guards
+{
+  const qRon = QUESTS.find(q => q.id === 'q-ronan');
+  assert(!!qRon && qRon.charId === 7 && POOL[7].name === 'Ronon Dex' && qRon.char === POOL[7].name, 'v0.46: q-ronan schließt die Dossier-Hook-Lücke (charId 7 = Ronon Dex, kein CharId-Drift)');
+  const qTealc = QUESTS.find(q => q.id === 'q-tealc'), qRyac = QUESTS.find(q => q.id === 'q-ryac');
+  assert(qTealc && qTealc.nextQuestId === 'q-ryac' && qRyac && qRyac.requires === 'q-tealc', 'v0.46: Questkette q-tealc → q-ryac verdrahtet (nextQuestId / requires)');
+  const drift = QUESTS.filter(q => !POOL[q.charId] || POOL[q.charId].name !== q.char);
+  assert(drift.length === 0, 'v0.46: Jede Quest verweist konsistent auf POOL (charId-Drift: ' + (drift.map(q => q.id).join(', ') || 'keine') + ')');
+  const missionIds = new Set();
+  CHAPTERS.forEach(c => (c.missions || []).forEach(m => missionIds.add(m.id)));
+  const deadQuests = QUESTS.filter(q => q.missionId && !missionIds.has(q.missionId));
+  assert(deadQuests.length === 0, 'v0.46: Jede Quest-missionId existiert in CHAPTERS (toter Content: ' + (deadQuests.map(q => q.id).join(', ') || 'keiner') + ')');
+  const qApa = QUESTS.find(q => q.id === 'q-apophis');
+  assert(qApa && qApa.reward.includes('Systemlord-Charisma') && !qApa.reward.includes('Götter-Charisma'), 'v0.46: q-apophis-Belohnung folgt dem Kanon-Namen Systemlord-Charisma');
+  // Laufzeit-Verhalten der Kette: requires-Gate blockiert, Missions-Schluss aktiviert die Folge-Quest
+  const bakQuests = S.quests, bakChapter = S.chapter, bakRlog = S.rlog;
+  const bak3 = S.roster[3] ? Object.assign({}, S.roster[3]) : null, bak7 = S.roster[7] ? Object.assign({}, S.roster[7]) : null;
+  S.rlog = S.rlog || [];
+  S.quests = []; S.chapter = 4;
+  [3, 7].forEach(i => { if (S.roster[i]) { S.roster[i].recruited = true; S.roster[i].dead = false; } });
+  checkQuests();
+  assert(S.quests.some(q => q.id === 'q-tealc') && !S.quests.some(q => q.id === 'q-ryac'), 'v0.46: requires-Gate blockiert q-ryac, solange q-tealc nicht abgeschlossen ist');
+  advanceQuests('4-2');
+  const qt = S.quests.find(q => q.id === 'q-tealc'), qr = S.quests.find(q => q.id === 'q-ryac');
+  assert(qt && qt.status === 'done' && qr && qr.status === 'active' && qr.stepIndex === 0, 'v0.46: Sieg bei 4-2 schließt q-tealc ab und aktiviert q-ryac über die Kette (nextQuestId)');
+  S.quests = bakQuests; S.chapter = bakChapter; S.rlog = bakRlog;
+  if (bak3) Object.assign(S.roster[3], bak3);
+  if (bak7) Object.assign(S.roster[7], bak7);
+}
+
 for(let i=0;i<5;i++){
   now+=16;
   const cb=rafCb; rafCb=null;

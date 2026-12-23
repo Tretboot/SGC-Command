@@ -20,6 +20,9 @@ const LOOKS={
  'Apophis (Ra)':{skin:'#c8a060',hair:null,style:'bald',crown:true,glow:true},
 };
 const UNI={leader:['#5d6b3c','#8a9a5a'],fighter:['#3d4a2b','#6a7a4a'],scientist:['#4a6a90','#86a6c8'],medic:['#cfd6da','#c0392b'],engineer:['#8a6a38','#c8a050']};
+// v0.46-Kanon-Alias: POOL/DOSSIERS führen jetzt 'Apophis' (Ra war eine Verwechslung); der alte
+// Key bleibt erhalten, damit gespeicherte Spielstände & Referenzen ihre Lookups nicht verlieren.
+LOOKS['Apophis']=LOOKS['Apophis (Ra)'];
 const lookOf=m=>LOOKS[m.name]||{skin:'#e0b090',hair:'#444',style:'short'};
 const _pc={};
 function px(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h);}

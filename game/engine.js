@@ -1096,21 +1096,34 @@ function roomOutput(r){
 }
 
 // ===================== Tag-Ende =====================
-// ===================== Quest-Engine (15 Dossier-Hooks) =====================
+// ===================== Quest-Engine (24 Hooks & Arcs) =====================
 // QUESTS (content/quests.js) werden bei Kapitel-Erreichen + rekrutiertem Char aktiv.
 // advanceQuests(missionId) schaltet bei Sieg der Hook-Mission die Quest ab (Reward+Epilog).
 // failQuests() scheitert eine Quest, wenn ihr Char stirbt (nur Rekruten – SG-1 stirbt nie).
+// Questketten: `requires` (optional) blockiert die Aktivierung, bis die Vorgänger-Quest `done` ist;
+// `nextQuestId` (optional) startet die Folge-Quest direkt beim Abschluss — wenn ihre Gates
+// (Kapitel, rekrutiert, lebt) noch nicht erfüllt sind, holt sie checkQuests() später ab.
+// Beispiel: q-tealc (Chulak) → q-ryac (Rya'c). Konsistenz-Guards: test-browser.js (v0.46).
 function activeQuests(){return (S.quests||[]).filter(q=>q.status==='active');}
+function questById(id){
+  if(typeof QUESTS==='undefined'||typeof id!=='string')return null;
+  for(let i=0;i<QUESTS.length;i++){if(QUESTS[i].id===id)return QUESTS[i];}
+  return null;
+}
+function activateQuestTemplate(q){
+  S.quests.push(Object.assign({},q,{stepIndex:0,status:'active'}));
+  note(`📋 Neue Quest: ${q.title} (${q.char})`);S.rlog.push(`📋 Neue Quest: ${q.title} (${q.char})`);
+}
 function checkQuests(){
   if(typeof QUESTS==='undefined')return;
   S.quests=S.quests||[];
   QUESTS.forEach(q=>{
     if(S.quests.some(s=>s.id===q.id))return;      // schon bekannt
+    if(q.requires&&!S.quests.some(s=>s.id===q.requires&&s.status==='done'))return; // Kette: Vorgänger-Quest noch nicht abgeschlossen
     if(S.chapter<q.chapter)return;                 // noch zu früh
     const m=S.roster[q.charId];
     if(!m||!m.recruited||m.dead)return;            // Char nicht da / tot
-    S.quests.push(Object.assign({},q,{stepIndex:0,status:'active'}));
-    note(`📋 Neue Quest: ${q.title} (${q.char})`);S.rlog.push(`📋 Neue Quest: ${q.title} (${q.char})`);
+    activateQuestTemplate(q);
   });
 }
 const DEFAULT_UNLOCKED_TRACKS=['theme_fanfare','theme_remix_0','theme_remix_2','theme_outro','base','map','armory','cheyenne'];
@@ -1152,6 +1165,13 @@ function advanceQuests(missionId){
     note(`   🎁 ${q.reward}`);S.rlog.push(`   🎁 ${q.reward}`);
     if(q.id==='q-asgard'||q.unlockTrack==='theme_asgard') unlockTrack('theme_asgard');
     if(q.id==='q-atlantis'||q.unlockTrack==='theme_atlantis') unlockTrack('theme_atlantis');
+    if(q.nextQuestId){ // Questkette: Folge-Quest sofort aktivieren, falls ihre Gates erfüllt sind
+      const nq=questById(q.nextQuestId);
+      if(nq&&!(S.quests||[]).some(s=>s.id===nq.id)&&S.chapter>=nq.chapter){
+        const nm=S.roster[nq.charId];
+        if(nm&&nm.recruited&&!nm.dead)activateQuestTemplate(nq);
+      }
+    }
   });
 }
 function failQuests(){

@@ -1,8 +1,13 @@
 'use strict';
-// ===================== SGC COMMAND v2 – Quests (15 Dossier-Hooks) =====================
+// ===================== SGC COMMAND v2 – Quests (24 Hooks & Arcs) =====================
 // Schema: {id, charId, char, chapter, title, intro, goal, steps[], reward, fail, epilogue, missionId}
+// Optional: requires, nextQuestId, unlockTrack
 // missionId = die Mission, deren Sieg die Quest abschließt (advanceQuests(m.id)).
-// Questketten: nextQuestId (optional) – bei done startet die nächste automatisch.
+// Questketten: requires (optional) – Aktivierung erst wenn die genannte Quest `done` ist;
+//              nextQuestId (optional) – bei done startet die nächste automatisch (sofort oder
+//              spätestens beim nächsten checkQuests()). Beispiel: q-tealc → q-ryac.
+// Konsistenz-Guards (test-browser.js, v0.46): charId verweist immer auf POOL[charId].name === q.char
+// und jede missionId existiert in CHAPTERS (fängt CharId-Drift & toten Content automatisch).
 const QUESTS=[
  {id:`q-jackson`,charId:2,char:`Daniel Jackson`,chapter:0,
   title:`Der Großvater (Nick Ballard)`,
@@ -75,7 +80,7 @@ const QUESTS=[
   reward:`+10 Tech · Teal'c: +8 Schaden vs. Jaffa (dauerhaft)`,
   fail:`Teal'c stirbt. Drey'auc bleibt auf Chulak. Die Jaffa bleiben unfrei.`,
   epilogue:`Drey'auc ist in Sicherheit. Sie sagt: „Du bist gekommen.“ Teal'c sagt: „In der Tat.“ Sie umarmen sich. Niemand schaut hin. Niemand muss.`,
-  missionId:`4-2`},
+  missionId:`4-2`,nextQuestId:`q-ryac`},
  {id:`q-ryac`,charId:3,char:`Teal'c`,chapter:3,
   title:`Rya'c`,
   intro:`Rya'c will an der Seite der Freien Jaffa kämpfen und seinem Vater folgen. Teal'c sagt: „Nein.“ Rya'c fragt: „Warum?“ Teal'c antwortet: „Weil ein Krieger zuerst lernen muss, zu leben.“ Rya'c hebt den Kopf: „Dann zeig mir, wie.“ Teal'c schweigt. Dann: „Morgen. 0500 Uhr. Bring deine Stabwaffe mit.“`,
@@ -84,7 +89,7 @@ const QUESTS=[
   reward:`+5 Morale (alle) · Rya'c: Rekrut (POOL-Index 16)`,
   fail:`Rya'c stirbt. Teal'c sagt nichts. Er legt die Stabwaffe auf den Tisch. Er berührt sie nicht.`,
   epilogue:`Rya'c hat bestanden. Er trägt seine Stabwaffe mit ruhiger Hand. Teal'c neigt den Kopf: „Gut gemacht, mein Sohn.“ Zum ersten Mal seit Jahren lächelt er.`,
-  missionId:`4-3`},
+  missionId:`4-3`,requires:`q-tealc`},
  {id:`q-teyla`,charId:4,char:`Teyla Emmagan`,chapter:2,
   title:`Athos`,
   intro:`Charin ruft an. Athos. Epidemie. "Teyla, die Kinder werden krank. Ich kann nicht mehr. Komm." Teyla packt die Kräuter. Sie sagt: "Ich komme." Sie sagt: "Mama, halte durch." Sie sagt: "Ich bin bald da."`,
@@ -135,7 +140,7 @@ const QUESTS=[
   intro:`Eine Schattenflotte im Zeichen Amaunets taucht am Rand des Sektors auf — Apophis' einstiger Königin, die Sha'res Körper als Wirtin trug. „Mein Gemahl. Mein Systemlord.“ Apophis blickt auf das Stargate: „Dieses Imperium gehört der Vergangenheit an.“`,
   goal:`Beschütze das SGC vor der Schattenflotte und schließe das Kapitel Amaunet.`,
   steps:[`Flotte erkennen`,`Entscheidung: kämpfen oder verhandeln`,`Überleben`],
-  reward:`+20 Tech · Apophis: Götter-Charisma +10% (dauerhaft)`,
+  reward:`+20 Tech · Apophis: Systemlord-Charisma +10% (dauerhaft)`,
   fail:`Apophis fällt. Amaunets Flotte riegelt den Sektor ab.`,
   epilogue:`Die Flotte zerstreut sich im Hyperraum. Daniel blickt still auf das erlöschende Wurmloch — endlich findet Sha'res Andenken Frieden.`,
   missionId:`5-4`},
@@ -210,5 +215,14 @@ const QUESTS=[
    reward:`+40 Erz · +35 Tech · +20 RP`,
    fail:`Die Hyperantriebs-Spulen fallen in feindliche Hände.`,
    epilogue:`Die Asgard-Spulen sind zurück auf Ebene 16. Col. Pendergast salutiert: "Die Erdflotte wird stärker denn je zurückkehren."`,
-   missionId:`5-2`}
+   missionId:`5-2`},
+  {id:`q-ronan`,charId:7,char:`Ronon Dex`,chapter:4,
+   title:`Stimmen von Sateda`,
+   intro:`Ein Subraumkanal, den das SGC seit dem Wraith-Überfall auf Sateda nie wieder aktiviert hat, knackt mit Lebenszeichen: ein Trümmerfeld, ein Bergwerkstollen, überlebende Satedaner – verwundet, verbarrikadiert, bewaffnet mit Waffen, die kein Nachladen kennen. Ronon hört den Transpondercode. Er sagt nichts. Er legt nur seine Schrotflinte bereit. Zum ersten Mal seit Sateda sagt er: „Ich kenne diesen Stollen."`,
+   goal:`Evakuiere die überlebenden Satedaner, bevor feindliche Patrouillen den Sektor erreichen.`,
+   steps:[`Transpondercode entschlüsseln`,`Stollen evakuieren`,`Letzten Survivor durchs Gate bringen`],
+   reward:`+20 Erz · Ronon: +5 Morale (dauerhaft) · Dossier: Sateda-Überlebende`,
+   fail:`Ronon stirbt. Der Kanal verstummt. Sateda verliert seine letzten Stimmen – und Ronon seine zweite Chance.`,
+   epilogue:`Der letzte Survivor steht im Gate. Der Älteste umarmt Ronon: „Du hast uns gehört." Ronon sieht zur Decke: „Ich habe immer zugehört." Beim nächsten Mal, sagt er still zu sich selbst, rede ich auch.`,
+   missionId:`4-7`}
 ];

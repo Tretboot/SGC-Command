@@ -1,8 +1,66 @@
 # 📋 QUEST-ENGINE-SPEC – SGC COMMAND v2
 
-**Status:** Spezifikation (nicht implementiert)
-**Zweck:** Die 39 Dossier-Quest-Hooks auslösbar machen.
-**Priorität:** 🔴 Hoch (nächster großer Schritt)
+**Status:** ✅ **Implementiert** – Quest-Kern seit v0.43 vollständig in `game/engine.js`; Questketten (`requires`/`nextQuestId`), Konsistenz-Guards & der Ronon-Dossier-Hook seit v0.46.
+**Zweck:** Die Dossier-Quest-Hooks auslösbar machen – heute **24 Quests** (benannte Figuren + Serien-Arcs) in `content/quests.js`.
+**Priorität:** 🟢 Erledigt (Ausbau: Phase 6.5 – Entscheidungen/Konsequenzen & zweisprachige Quest-Texte)
+
+---
+
+## 0. IST-Stand (v0.46) – So ist die Engine wirklich implementiert
+
+> Die Abschnitte 1–7 unten sind die ursprüngliche **Design-Spezifikation** (historisch, u. a. mit
+> `mission.questId`-Schema und separatem Quest-Container). Die produktive Umsetzung weicht an
+> folgenden Stellen ab – dieser Abschnitt ist die maßgebliche Quelle.
+
+### 0.1 Datenmodell
+
+- **Content:** `content/quests.js` → `const QUESTS=[…]` (24 Einträge), Backtick-Strings, geladen **vor** `engine.js` (Script-Reihenfolge in `game/index.html`, Cache-Bust `?v=`).
+- **Schema:** `{id, charId, char, chapter, title, intro, goal, steps[], reward, fail, epilogue, missionId}` + optional **`requires`** (Vorgänger-Quest-ID), **`nextQuestId`** (Folge-Quest-ID), **`unlockTrack`** (Soundtrack-Freischaltung).
+- **Laufzeit-State:** globale Spielstand-Properties `S.quests` (Array an Kopien der Templates + `stepIndex`/`status`) – **kein** separater Quest-State-Container.
+- **Persistenz:** `save()` serialisiert das gesamte `S` (inkl. `S.quests`) in localStorage – ein eigenes `serializeQuests`/`restoreQuests` (wie im Benchmark-Kandidaten) ist daher **bewusst nicht übernommen**.
+
+### 0.2 Engine-Funktionen (`game/engine.js`, Abschnitt „Quest-Engine")
+
+| Funktion | Verhalten |
+|---|---|
+| `activeQuests()` | aktive Quests aus `S.quests` |
+| `questById(id)` | Template-Lookup in `QUESTS` (neu, v0.46) |
+| `activateQuestTemplate(q)` | Kopie nach `S.quests` + Notiz/Rlog (neu, v0.46 – DRY) |
+| `checkQuests()` | Aktiviert Quests bei `S.chapter >= q.chapter`, Char rekrutiert & lebt, **und** (neu, v0.46) `requires`-Vorgänger `done`; Aufruf: `endDay()` + Kapitel-Wechsel |
+| `advanceQuests(missionId)` | Sieg über `q.missionId === missionId` → `done` + Epilog/Reward-Notiz + `unlockTrack`-Sonderfälle (q-asgard/q-atlantis bzw. generisches `q.unlockTrack`); **neu, v0.46:** `nextQuestId` startet die Folge-Quest sofort, sofern ihre Gates erfüllt sind |
+| `failQuests()` | Char tot → `failed` + Fail-Text (nach jedem Kampfschluss, `combat.js`) |
+
+### 0.3 Trigger-Punkte (real)
+
+1. `combat.js` `applyCombatResult()`: `failQuests()` + `advanceQuests(m.id)` nach jeder Mission.
+2. `engine.js` `endDay()` sowie Kapitel-Fortschritt: `checkQuests()`.
+
+### 0.4 Questketten (v0.46 – Muster aus dem Suite-v2-M1-Kandidaten „Qwen4-35B-A3B MTP3", 19/20)
+
+- **Beispiel:** `q-tealc` (Chulak) → `nextQuestId: q-ryac`; `q-ryac` → `requires: q-tealc`.
+- **Semantik:** `requires` blockiert die normale Aktivierung (auch in `checkQuests`), bis der Vorgänger `done` ist. Beim Abschluss eines Vorgängers mit `nextQuestId` wird die Folge-Quest sofort aktiviert, wenn Kapitel/Char-Gates erfüllt sind; andernfalls springt sie beim nächsten `checkQuests()`-Aufruf – **kein Soft-Lock**, weil `requires` dann erfüllt ist.
+- **Herkunft & Prüfung:** Das Muster stammt aus dem Benchmark-Kandidaten `quest-engine.js` (M1, 19/20 Checks, Run `20261223-152537`). Der Kandidat selbst wurde **nicht** übernommen: seine `charId`-Indizes weichen vom Projekt-POOL ab (Carter=3/Teal'c=4 statt 1/3) und zwei Quests kollidierten inhaltlich mit bestehenden (`q-apophis`, `q-cimmeria-hammer`). Die Konsistenz-Guards in `test-browser.js` (v0.46) verhindern solche Drift künftig automatisch. Details: `references/BENCHMARK-LOG.md`.
+
+### 0.5 UI
+
+- **Quest-Panel** im Roster-Tab (`game/ui.js`): Titel, Charakter, Kapitel, Status-Farbe, Intro/Epilog/Fail.
+- **Dossier-Modal** (`showDossier`, `game/ui.js`): Personalakte mit Biografie/Feldmerkmal/Verwandten-Hooks (v0.46: i18n-Schlüssel + EN-Fallback für die übrigen 7 Sprachen).
+
+### 0.6 Abnahme (aktuell, v0.46)
+
+- [x] Quest startet beim richtigen Kapitel + nur bei rekrutiertem, lebendem Char (`checkQuests`)
+- [x] Abschluss über `missionId` (Reward+Epilog-Notizen), Fehlschlag bei Char-Tod (`failQuests`)
+- [x] Questketten `requires`/`nextQuestId` (v0.46) + Soundtrack-Freischaltung (`unlockTrack`)
+- [x] Quest-Panel im Roster-Tab, Dossier-Modal mit Quest-Hooks
+- [x] Spielstand-Persistenz über `save()`/`load()` (gesamtes `S`, inkl. `S.quests`)
+- [x] `node test-browser.js` grün – inkl. v0.46-Guards: POOL-Konsistenz (charId↔name), missionId-Existenz (toter Content), Ketten-Laufzeitverhalten, `q-ronan`
+- [x] Alle 24 Quest-`charId` zeigen auf den passenden POOL-Eintrag; jede `missionId` existiert in `CHAPTERS`
+
+### 0.7 Offene Ausbaupunkte (Phase 6.5)
+
+- [ ] Zweisprachige Quest-Texte (`*En`-Felder + UI-Helfer) – heute DE-only wie die Bestandsquests
+- [ ] Entscheidungen & Konsequenzen (Verzweigung innerhalb einer Quest, nicht nur Ketten)
+- [ ] UI-Hinweis auf offene Ketten („→ nächste Quest: …") – bräuchte i18n-Keys in 9 Sprachen
 
 ---
 

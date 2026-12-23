@@ -48,3 +48,6 @@ edge-user-data/
 midi/*.mid
 tools/sources/*.mid
 
+# Private Nutzerdaten – personas/00-uebersicht.md: KONFIDENTIELL, nur lokal/UNI, niemals pushen
+personas/
+
