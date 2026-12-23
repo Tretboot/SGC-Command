@@ -1147,6 +1147,54 @@ const GL3D = {
     c.fillText(`🌐 ${gLabel} · ${pLabel} [${bLabel}] · ZOOM ${Math.round(zoom * 100)}% · [H] HEX/GRID · [S] MALP-SCAN · Q/E 360°`, 18, H - 15);
   },
 
+  // ---------- 4b. v0.49 Schattierte Planeten-Kugeln (Astria-Porta-Hologramm) ----------
+  // Ersetzt den flachen Gradient-Klumpen: Atmosphen-Glow, versater Licht-Highlight,
+  // Terminator-Schattierung, Biombänder & Polkappe für entdeckte Welten.
+  drawPlanetSphere(c, x, y, r, col, disc, now) {
+    // Atmosphen-Halo (äußerer Glow)
+    const halo = c.createRadialGradient(x - r * 0.3, y - r * 0.3, 1, x, y, r * 1.9);
+    halo.addColorStop(0, '#ffffff');
+    halo.addColorStop(0.35, col);
+    halo.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = halo;
+    c.beginPath(); c.arc(x, y, r * 1.4, 0, Math.PI * 2); c.fill();
+    if (!disc) {
+      // Unentdeckt: matter Graukörper mit Limbdunkelung
+      const grey = c.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.15, x, y, r);
+      grey.addColorStop(0, '#94a3b8');
+      grey.addColorStop(0.7, '#475569');
+      grey.addColorStop(1, '#1e293b');
+      c.fillStyle = grey;
+      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+      return;
+    }
+    // Entdeckt: beleuchtete Kugel — Highlight oben-links, Terminator unten-rechts
+    const lit = c.createRadialGradient(x - r * 0.4, y - r * 0.42, r * 0.12, x - r * 0.1, y - r * 0.1, r * 1.15);
+    lit.addColorStop(0, '#ffffff');
+    lit.addColorStop(0.28, col);
+    lit.addColorStop(0.75, col);
+    lit.addColorStop(1, 'rgba(2,6,12,0.9)');
+    c.fillStyle = lit;
+    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+    // Biombänder + Polkappe, auf die Kugel geclippt (langsam driftend)
+    c.save();
+    c.beginPath(); c.arc(x, y, r * 0.98, 0, Math.PI * 2); c.clip();
+    const bandOff = Math.sin((now || 0) * 0.0004 + x * 0.05) * r * 0.06;
+    c.fillStyle = 'rgba(255,255,255,0.10)';
+    c.fillRect(x - r, y - r * 0.55 + bandOff, r * 2, r * 0.22);
+    c.fillStyle = 'rgba(2,6,12,0.16)';
+    c.fillRect(x - r, y - r * 0.10 + bandOff, r * 2, r * 0.26);
+    c.fillStyle = 'rgba(255,255,255,0.07)';
+    c.fillRect(x - r, y + r * 0.42 + bandOff, r * 2, r * 0.18);
+    c.fillStyle = 'rgba(224,242,254,0.55)';
+    c.beginPath(); c.ellipse(x, y - r * 0.92, r * 0.5, r * 0.22, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
+    // Limb-Rimlicht
+    c.strokeStyle = 'rgba(224,242,254,0.35)';
+    c.lineWidth = 1;
+    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke();
+  },
+
   // ---------- 5. 3D Holographic Star Map (Astria Porta Cartouche Projector) ----------
   renderStarMap(cv, now) {
     if (!cv || typeof PLANETS === 'undefined') return;
@@ -1242,12 +1290,8 @@ const GL3D = {
       }
 
       const col = P.sgc ? '#38bdf8' : disc ? (P.type === 'hostile' ? '#ef4444' : P.type === 'empty' ? '#4ade80' : P.type === 'space' ? '#a78bfa' : '#facc15') : '#64748b';
-      const gl = c.createRadialGradient(pr.x - r * 0.3, pr.y - r * 0.3, 1, pr.x, pr.y, r * 1.9);
-      gl.addColorStop(0, '#ffffff');
-      gl.addColorStop(0.35, col);
-      gl.addColorStop(1, 'rgba(0,0,0,0)');
-      c.fillStyle = gl;
-      c.beginPath(); c.arc(pr.x, pr.y, r * 1.4, 0, Math.PI * 2); c.fill();
+      // v0.49: schattierte Planeten-Kugel (Highlight/Terminator/Bänder/Polkappe)
+      this.drawPlanetSphere(c, pr.x, pr.y, r, col, disc, now);
 
       // 3D Orbital Ring around discovered planets
       if (disc) {

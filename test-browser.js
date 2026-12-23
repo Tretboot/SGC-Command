@@ -2002,6 +2002,46 @@ for(const fn of loadFns){
   assert(getWinampTracksForTab('q4', '', true).length >= 1, 'v0.48: Qwen4-Tab zeigt freigeschaltete Tracks');
 }
 
+// v0.49 / Blender-MCP-Feinschliff: verfeinertes Todesgleiter-Wrack, Langhaus-Schildwand & schattierte Planeten-Kugeln
+{
+  // A. Verfeinertes Todesgleiter-Wrack: Rumpf/Nase/Canopy/Flügel/Nacelles als Voll-Voxel-Geometrie
+  GL3D.beginBatch();
+  VOXEL_ASSETS.pushCrashedWreck3D(GL3D, 0, 0, 0, 1500);
+  assert(GL3D.verts.length >= 5000, 'v0.49: Verfeinertes Todesgleiter-Wrack (Blender-MCP-Silhouette) erzeugt volle Voxel-Geometrie (' + (GL3D.verts.length / 10) + ' Vertices)');
+
+  // B. Langhaus: Türe + Rundschild-Reihe nur im unbeschädigten Zustand
+  GL3D.beginBatch();
+  VOXEL_ASSETS.pushVikingLonghouse(GL3D, 0, 0, 0, false);
+  const lhFull = GL3D.verts.length;
+  GL3D.beginBatch();
+  VOXEL_ASSETS.pushVikingLonghouse(GL3D, 0, 0, 0, true);
+  const lhDmg = GL3D.verts.length;
+  assert(lhFull - lhDmg >= 2000, 'v0.49: Wikinger-Langhaus bekommt Türe + Schildwand nur unbeschädigt (+' + ((lhFull - lhDmg) / 10) + ' Vertices)');
+
+  // C. Schattierte Planeten-Kugel: Halo/Körper/Bänder/Polkappe/Rim werden gezeichnet
+  let sphereCalls = 0;
+  const countCtx = new Proxy({ canvas: { width: 100, height: 100 } }, {
+    get(t, p) {
+      if (p === 'canvas') return t.canvas;
+      if (p === 'measureText') return () => ({ width: 10 });
+      if (p === 'createLinearGradient' || p === 'createRadialGradient') return () => ({ addColorStop() {} });
+      if (typeof p === 'string') return () => { sphereCalls++; };
+      return undefined;
+    },
+    set() { return true; }
+  });
+  GL3D.drawPlanetSphere(countCtx, 50, 50, 12, '#facc15', true, 1500);
+  const discCalls = sphereCalls;
+  assert(discCalls >= 10, 'v0.49: Schattierte Planeten-Kugel zeichnet Halo/Koerper/Baender/Polkappe/Rim (' + discCalls + ' Draw-Calls)');
+  GL3D.drawPlanetSphere(countCtx, 50, 50, 12, '#64748b', false, 1500);
+  assert(sphereCalls - discCalls > 0 && sphereCalls - discCalls < 8, 'v0.49: Unentdeckte Planeten bleiben schlichte Graukugeln (' + (sphereCalls - discCalls) + ' Draw-Calls)');
+
+  // D. Sternenkarten-Smoke-Test mit neuen Kugeln
+  let smErr = null;
+  try { GL3D.renderStarMap(makeEl('starmap-cv-v49'), 1500); } catch (e) { smErr = e; }
+  assert(!smErr, 'v0.49: 3D-Hologramm-Sternenkarte rendert mit schattierten Planeten-Kugeln fehlerfrei' + (smErr ? ' → ' + smErr.message : ''));
+}
+
 for(let i=0;i<5;i++){
   now+=16;
   const cb=rafCb; rafCb=null;

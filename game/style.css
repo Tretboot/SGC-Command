@@ -646,3 +646,15 @@ a{color:#4fc3f7}
 .tech-card.done{border-color:#4ade80;background:#062319;opacity:.9}
 .tech-card.locked{opacity:.45}
 
+/* ===== v0.49 UI-Polish (Blender-MCP-Feinschliff-Pass) ===== */
+/* Sichtbarer Tastatur-Fokus-Ring (Barrierefreiheit + Orientierung) */
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid #4fc3f7;outline-offset:1px}
+/* Sanfte Hover-Transitions für Aktions-Buttons (kein harter Farbsprung mehr) */
+button,.tech-card,.quest-item{transition:background .12s linear,border-color .12s linear,box-shadow .12s linear}
+/* Konsistente schmale Scrollbars in allen Modal-Listen (wie Winamp-Playlist) */
+.modal-body,.modal-scroll,#quest-list,#roster-body,#base-side,.story-box{scrollbar-width:thin;scrollbar-color:#334155 #0b1118}
+.modal-body::-webkit-scrollbar,.modal-scroll::-webkit-scrollbar,#quest-list::-webkit-scrollbar,#roster-body::-webkit-scrollbar{width:8px}
+.modal-body::-webkit-scrollbar-track,.modal-scroll::-webkit-scrollbar-track,#quest-list::-webkit-scrollbar-track,#roster-body::-webkit-scrollbar-track{background:#0b1118;border-radius:4px}
+.modal-body::-webkit-scrollbar-thumb,.modal-scroll::-webkit-scrollbar-thumb,#quest-list::-webkit-scrollbar-thumb,#roster-body::-webkit-scrollbar-thumb{background:#334155;border-radius:4px;border:2px solid #0b1118}
+.modal-body::-webkit-scrollbar-thumb:hover,.modal-scroll::-webkit-scrollbar-thumb:hover{background:#475569}
+

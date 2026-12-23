@@ -289,6 +289,7 @@
 | 0.46 | Charakterakten & Backstories (Phase 6.4), Questketten `requires`/`nextQuestId` + Konsistenz-Guards + `q-ronan` (Phase 6.5), Kanon-Politur (Apophis-Look-Alias) & lokales Benchmark-Logbuch `references/BENCHMARK-LOG.md` (Qwen4-35B-A3B MTP3 als Content-Subagent) | 23. Dez 2026 ✅ |
 | 0.47 | „Chevron 10: Der Tag, der einfach endet" — Gameloop-Qualitätspass (Phase 6.9): nie-blockierendes Tag-Ende, Combat-Self-Heal, Incident-Fixes (.action/.effect), dauerhafte Log-Persistenz & MedBay-Quittungen (11 neue Tests) | 23. Dez 2026 ✅ |
 | 0.48 | „Chevron 11: Local Dreams" — Qwen4-Album (5 originale Strudel-Tracks mit planetgebundener Freischaltung), neuer Winamp-Album-Tab & Playlist-Skalierung mit sichtbarem Scrollbar (11 neue Tests) | 23. Dez 2026 ✅ |
+| 0.49 | „Chevron 12: Gehämmerte Silhouetten" — Blender-MCP-Feinschliff: verfeinertes Todesgleiter-Wrack & Langhaus-Detail (`voxel-assets.js`), schattierte Planeten-Kugeln im Sternenkarten-Hologramm (`gl3d.js`), UI-Polish Focus-Ring/Scrollbars (`style.css`) (5 neue Tests) | 23. Dez 2026 ✅ |
 | 0.38 | Vollständige Planetenkarte & alle SG-1 Welten | Geplant (Backlog) 🟡 |
 
 **Regel:** Nach jedem Durchgang → `Captain's Log` + `HANDOFF.md` + `node test-browser.js` grün.

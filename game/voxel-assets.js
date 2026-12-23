@@ -23,6 +23,15 @@ const VOXEL_ASSETS = {
     gl.pushBox(cx - 0.12, y0 + 0.34, cz + 0.34, cx + 0.12, y0 + 0.56, cz + 0.39, '#fde047', '#f59e0b', 0.98);
     gl.pushBox(cx + 0.38, y0 + 0.36, cz - 0.10, cx + 0.42, y0 + 0.54, cz + 0.10, '#fde047', '#f59e0b', 0.98);
     if (!damaged) {
+      // v0.49 (Blender-MCP-Pass): geschnitzte Eichentür mit goldenem Türklopfer
+      gl.pushBox(cx + 0.16, y0 + 0.16, cz + 0.35, cx + 0.34, y0 + 0.52, cz + 0.40, '#451a03', '#291002', 0.98);
+      gl.pushBox(cx + 0.30, y0 + 0.32, cz + 0.40, cx + 0.33, y0 + 0.36, cz + 0.42, '#facc15', '#ca8a04', 0.98);
+      // v0.49: Rundschild-Reihe unter der Traufe (Krimson/Gold, Stahl-Boss)
+      const shieldCols = ['#b91c1c', '#facc15', '#b91c1c', '#facc15'];
+      [-0.27, -0.09, 0.09, 0.27].forEach((sx, si) => {
+        gl.pushBox(cx + sx - 0.06, y0 + 0.82, cz + 0.37, cx + sx + 0.06, y0 + 0.98, cz + 0.43, shieldCols[si], si % 2 ? '#a16207' : '#7f1d1d', 0.98);
+        gl.pushBox(cx + sx - 0.02, y0 + 0.88, cz + 0.43, cx + sx + 0.02, y0 + 0.92, cz + 0.45, '#e2e8f0', '#94a3b8', 0.98);
+      });
       // Steep pitched thatched/shingle Viking roof (3 stepped voxel eaves + ridge beam)
       gl.pushBox(cx - 0.48, y0 + 1.00, cz - 0.44, cx + 0.48, y0 + 1.18, cz + 0.44, '#92400e', '#78350f', 0.98);
       gl.pushBox(cx - 0.34, y0 + 1.18, cz - 0.42, cx + 0.34, y0 + 1.38, cz + 0.42, '#b45309', '#92400e', 0.98);
@@ -141,19 +150,39 @@ const VOXEL_ASSETS = {
   },
 
   // 6. Abgestürztes Goa'uld-Wrack (Crash Site 3D Centerpiece!)
+  // v0.49: Silhouette via Blender-MCP verfeinert — echte Todesgleiter-Form
+  // (gestufte goldene Nase, Cockpit-Canopy, Dorsalkamm, Sweep-Deltaflügel mit
+  // Beegle-Nacelles) statt grober Kasten-Wracks; der Naquadah-Kern liegt als
+  // geretteter Kern auf dem Kraterboden.
   pushCrashedWreck3D(gl, cx, y0, cz, now) {
     const fl = 0.5 + 0.5 * Math.sin((now || 0) * 0.014);
     // Scorched impact crater rim
     gl.pushBox(cx - 0.75, y0, cz - 0.75, cx + 0.75, y0 + 0.12, cz + 0.75, '#292524', '#1c1917', 0.98);
-    // Broken Golden/Dark-Bronze Goa'uld Glider/Al'kesh fuselage
-    gl.pushBox(cx - 0.55, y0 + 0.12, cz - 0.26, cx + 0.55, y0 + 0.62, cz + 0.28, '#78350f', '#451a03', 0.98);
-    gl.pushPyramid(cx + 0.35, y0 + 0.42, cz, 0.36, 0.52, '#eab308', '#a16207', 0.98);
-    // Broken swept wing stubs
-    gl.pushBox(cx - 0.88, y0 + 0.18, cz - 0.48, cx - 0.32, y0 + 0.36, cz - 0.08, '#92400e', '#57280a', 0.98);
-    gl.pushBox(cx + 0.18, y0 + 0.16, cz + 0.22, cx + 0.72, y0 + 0.34, cz + 0.56, '#92400e', '#57280a', 0.98);
-    // Flickering fire voxels + glowing cyan salvageable Naquadah Core!
-    gl.pushBox(cx - 0.36, y0 + 0.62, cz - 0.12, cx - 0.16, y0 + 0.86 + fl * 0.26, cz + 0.10, '#fb923c', '#ef4444', 0.95);
-    gl.pushCylinder(cx + 0.02, y0 + 0.62, cz, 0.16, 0.16, 0.34 + fl * 0.06, 6, '#bae6fd', '#38bdf8', 0.96);
+    // Landing skids (nose-down crash pose)
+    gl.pushBox(cx - 0.20, y0 + 0.10, cz - 0.20, cx + 0.30, y0 + 0.16, cz - 0.14, '#1c1917', '#0c0a09', 0.98);
+    gl.pushBox(cx - 0.20, y0 + 0.10, cz + 0.14, cx + 0.30, y0 + 0.16, cz + 0.20, '#1c1917', '#0c0a09', 0.98);
+    // Dark-bronze fuselage + stepped golden nose cone
+    gl.pushBox(cx - 0.10, y0 + 0.16, cz - 0.16, cx + 0.62, y0 + 0.52, cz + 0.16, '#78350f', '#451a03', 0.98);
+    gl.pushBox(cx + 0.62, y0 + 0.22, cz - 0.10, cx + 0.78, y0 + 0.46, cz + 0.10, '#eab308', '#a16207', 0.98);
+    gl.pushBox(cx + 0.78, y0 + 0.28, cz - 0.05, cx + 0.86, y0 + 0.40, cz + 0.05, '#facc15', '#ca8a04', 0.98);
+    // Glowing cockpit canopy + dorsal spine ridge
+    gl.pushBox(cx + 0.18, y0 + 0.52, cz - 0.10, cx + 0.44, y0 + 0.64, cz + 0.10, '#fde047', '#f59e0b', 0.95);
+    gl.pushBox(cx - 0.42, y0 + 0.52, cz - 0.05, cx + 0.18, y0 + 0.60, cz + 0.05, '#451a03', '#291002', 0.98);
+    // Tail boom + fin
+    gl.pushBox(cx - 0.66, y0 + 0.20, cz - 0.09, cx - 0.42, y0 + 0.40, cz + 0.09, '#57280a', '#3b1c06', 0.98);
+    gl.pushBox(cx - 0.62, y0 + 0.40, cz - 0.03, cx - 0.46, y0 + 0.58, cz + 0.03, '#92400e', '#57280a', 0.98);
+    // Swept delta wings (stepped segments) + wingtip Beegle-Nacelles mit Glow
+    gl.pushBox(cx - 0.30, y0 + 0.20, cz - 0.52, cx + 0.06, y0 + 0.34, cz - 0.16, '#92400e', '#57280a', 0.98);
+    gl.pushBox(cx - 0.46, y0 + 0.20, cz - 0.74, cx - 0.16, y0 + 0.32, cz - 0.52, '#78350f', '#451a03', 0.98);
+    gl.pushBox(cx - 0.30, y0 + 0.20, cz + 0.16, cx + 0.06, y0 + 0.34, cz + 0.52, '#92400e', '#57280a', 0.98);
+    gl.pushBox(cx - 0.46, y0 + 0.20, cz + 0.52, cx - 0.16, y0 + 0.32, cz + 0.74, '#78350f', '#451a03', 0.98);
+    gl.pushBox(cx - 0.42, y0 + 0.18, cz - 0.70, cx - 0.20, y0 + 0.36, cz - 0.56, '#334155', '#1e293b', 0.98);
+    gl.pushBox(cx - 0.47, y0 + 0.22, cz - 0.68, cx - 0.41, y0 + 0.32, cz - 0.58, '#38bdf8', '#0284c7', 0.96);
+    gl.pushBox(cx - 0.42, y0 + 0.18, cz + 0.56, cx - 0.20, y0 + 0.36, cz + 0.70, '#334155', '#1e293b', 0.98);
+    gl.pushBox(cx - 0.47, y0 + 0.22, cz + 0.58, cx - 0.41, y0 + 0.32, cz + 0.68, '#38bdf8', '#0284c7', 0.96);
+    // Flickering fire at the broken hull + salvaged cyan Naquadah Core on the crater floor
+    gl.pushBox(cx - 0.34, y0 + 0.40, cz - 0.12, cx - 0.14, y0 + 0.74 + fl * 0.22, cz + 0.08, '#fb923c', '#ef4444', 0.95);
+    gl.pushCylinder(cx - 0.55, y0 + 0.12, cz + 0.32, 0.12, 0.12, 0.26 + fl * 0.04, 6, '#bae6fd', '#38bdf8', 0.96);
   },
 
   // 7. 3D Voxel MALP Aufklärungs-Rover (Mobile Analytic Laboratory Probe)
