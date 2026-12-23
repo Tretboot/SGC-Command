@@ -314,6 +314,8 @@ for(const fn of loadFns){
 // 7. Test Persistent Planetary Colonies (Civ / SimCity Layer)
 {
   S.planets.alpha = { disc: true };
+  // v0.53: Visit-Logik — Kolonien erst nach echtem Einsatz; Test markiert den Besuch entsprechend
+  S.visited = S.visited || {}; S.visited.alpha = true;
   S.res.ore = 300; S.res.tech = 300;
   const fRes = foundColony('alpha');
   assert(fRes.ok && S.colonies.alpha && S.colonies.alpha.founded, 'Founded Alpha-Basis Outpost on Planet Alpha');
@@ -2178,6 +2180,75 @@ for(const fn of loadFns){
   startCombat(m13, [0, 1, 2]);
   assert(C.active && JSON.stringify(MAPS.p1_cimmeria) === JSON.stringify(PLANET_LEVELS.mapRowsForPlanet('cimmeria')), 'v0.51: p1_cimmeria-Karte identisch mit Konverter-Ausgabe');
   C.active = false;
+}
+
+// v0.53 / UX- & Logik-Pass: Missionsbericht endet Tag nicht mehr, Visit-Logik, HUD-Safe-Inset, Klick-Diebstahl-Fix
+{
+  // A. Missionsbericht: zwei klare Aktionen statt Automatik-Tag-Ende
+  newGame();
+  const dayB = S.day;
+  showReport();
+  const repHtml = els['modal'].innerHTML;
+  assert(repHtml.includes('closeReportToBase') && repHtml.includes('doDay()') && !repHtml.includes('startNextDay()'), 'v0.53: Missionsbericht bietet „Zurück zur Basis" + „Tag beenden" (kein Auto-Tag-Ende mehr)');
+  closeReportToBase();
+  assert(els['modal'].style.display === 'none' && _reportModalOpen === false && S.day === dayB, 'v0.53: „Zurück zur Basis" schließt nur — Tag bleibt derselbe');
+
+  // B. „Tag beenden" aus dem Bericht läuft über doDay → endDay (Forschung + Tag hoch)
+  showReport();
+  S.research.queue = 'G1'; S.research.rp = 999;
+  doDay();
+  assert(S.day === dayB + 1 && S.research.done.includes('G1'), 'v0.53: „Tag beenden" aus dem Bericht schließt den Tag ab & schließt die Forschung ab');
+  _activeIncident = null;
+
+  // C. Backdrop-Klick schließt den Bericht ohne Tag-Sprung
+  showReport();
+  const dayB2 = S.day;
+  _modalBackdropDown = true;
+  els['modal'].onclick({ target: els['modal'] });
+  assert(_reportModalOpen === false && S.day === dayB2, 'v0.53: Backdrop-Klick schließt nur (kein stiller Tag-Ende-Versuch)');
+
+  // D. combatEnd räumt offene Story-Overlays auf (Klick-Diebstahl-Fix)
+  newGame();
+  const sd = els['story-dialogue'];
+  sd.style.display = 'flex';
+  C.active = true; C.result = 'victory';
+  combatEnd();
+  assert(sd.style.display === 'none' && sd.onclick === null, 'v0.53: combatEnd versteckt Rest-Story-Dialog (keine Klick-Blocker)');
+
+  // E. Kolonie-Logik: Gründen erst nach echtem Besuch
+  newGame();
+  S.planets.abydos.disc = true;
+  S.visited = {};
+  const fNo = foundColony('abydos');
+  assert(fNo.ok === false, 'v0.53: Koloniegründung ohne Besuch wird abgelehnt');
+  S.visited.abydos = true;
+  const fYes = foundColony('abydos');
+  assert(fYes.ok && S.colonies.abydos, 'v0.53: Mit Besuch (echter Einsatz) ist die Gründung möglich');
+  newGame();
+  const mChulak = CHAPTERS[0].missions[0];
+  startCombat(mChulak, [0, 1, 2]);
+  assert(S.visited && S.visited.chulak === true, 'v0.53: startCombat markiert den Planeten als besucht');
+  C.active = false;
+
+  // F. Kolonie-Dropdown listet nur besuchte, erforschte Welten
+  newGame();
+  S.planets.abydos.disc = true; S.visited = {};
+  renderColoniesView();
+  assert(!els['colony-side'].innerHTML.includes('value="abydos"'), 'v0.53: Kolonie-Auswahl blendet unbesuchte Welten aus');
+  S.visited.abydos = true;
+  renderColoniesView();
+  assert(els['colony-side'].innerHTML.includes('value="abydos"'), 'v0.53: Besuchte Welten stehen zur Koloniegründung bereit');
+
+  // G. HUD-Safe-Inset (Vollbild) im Quell-Code verankert
+  const combatSrc = fs.readFileSync(path.join(__dirname, 'game', 'combat.js'), 'utf8');
+  const gl3dSrc = fs.readFileSync(path.join(__dirname, 'game', 'gl3d.js'), 'utf8');
+  assert(combatSrc.includes('HUD_INSET') && gl3dSrc.includes('by = 52'), 'v0.53: Canvas-HUD & Banner haben Safe-Inset gegen Vollbild-Abschnitt');
+
+  // H. i18n: neue UX-Keys in allen 9 Sprachen
+  const nk = ['game.dyn.report.to_base', 'game.dyn.report.end_day', 'game.dyn.colony.needs_visit'];
+  const lg9 = ['de', 'en', 'es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar'];
+  const miss9 = lg9.flatMap(l => nk.filter(k => !I18N.tables[l] || !I18N.tables[l][k]));
+  assert(miss9.length === 0, 'v0.53: Neue UX-Keys in allen 9 Sprachen (' + (miss9.join(',') || '0 fehlend') + ')');
 }
 
 for(let i=0;i<5;i++){

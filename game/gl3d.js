@@ -1115,7 +1115,7 @@ const GL3D = {
     if (C.cinematicBanner && (now - (C.cinematicBanner.t0 || 0)) < 2400) {
       const bAge = (now - C.cinematicBanner.t0) / 2400;
       const bAlpha = bAge < 0.12 ? (bAge / 0.12) : bAge > 0.82 ? Math.max(0, (1 - bAge) / 0.18) : 1;
-      const bw = Math.min(540, W - 40), bx = (W - bw) * 0.5, by = 14;
+      const bw = Math.min(540, W - 40), bx = (W - bw) * 0.5, by = 52; // v0.53: unter der HUD-Leiste (Safe-Inset Vollbild)
       c.save();
       c.globalAlpha = bAlpha;
       c.fillStyle = 'rgba(5, 11, 20, 0.90)';

@@ -894,3 +894,18 @@
     'game.dyn.dialogue.skip': '⏭ Skip dialogue'
   });
 })();
+
+// v0.53 (UX-Pass): Missionsbericht-Aktionen & Kolonie-Besuchs-Hinweis
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('de', {
+    'game.dyn.report.to_base': '📋 Zurück zur Basis',
+    'game.dyn.report.end_day': '🌙 Tag beenden',
+    'game.dyn.colony.needs_visit': 'Planet noch nicht besucht — fliege erst eine Mission dorthin.'
+  });
+  I18N.add('en', {
+    'game.dyn.report.to_base': '📋 Back to base',
+    'game.dyn.report.end_day': '🌙 End day',
+    'game.dyn.colony.needs_visit': 'Planet not yet visited — fly a mission there first.'
+  });
+})();

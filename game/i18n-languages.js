@@ -519,6 +519,15 @@ if (typeof I18N !== 'undefined' && typeof I18N.add === 'function') {
   I18N.add('pt', { 'game.dyn.quest.chain_next': '→ Próxima missão: {0}', 'game.dyn.quest.decision': 'Decisão', 'game.dyn.dialogue.title': 'Diálogo ramificado', 'game.dyn.dialogue.locked': 'Requisito ausente', 'game.dyn.dialogue.skip': '⏭ Pular diálogo' });
   I18N.add('ar', { 'game.dyn.quest.chain_next': '→ المهمة التالية: {0}', 'game.dyn.quest.decision': 'قرار', 'game.dyn.dialogue.title': 'حوار متفرع', 'game.dyn.dialogue.locked': 'الشرط مفقود', 'game.dyn.dialogue.skip': '⏭ تخطي الحوار' });
 
+  // v0.53 (UX-Pass): Missionsbericht-Aktionen & Kolonie-Besuchs-Hinweis
+  I18N.add('es', { 'game.dyn.report.to_base': '📋 Volver a la base', 'game.dyn.report.end_day': '🌙 Terminar el día', 'game.dyn.colony.needs_visit': 'Planeta aún no visitado: vuela primero una misión allí.' });
+  I18N.add('fr', { 'game.dyn.report.to_base': '📋 Retour à la base', 'game.dyn.report.end_day': '🌙 Terminer la journée', 'game.dyn.colony.needs_visit': 'Planète pas encore visitée — volez d\'abord une mission.' });
+  I18N.add('zh', { 'game.dyn.report.to_base': '📋 返回基地', 'game.dyn.report.end_day': '🌙 结束今天', 'game.dyn.colony.needs_visit': '该行星尚未访问——先执行一次任务。' });
+  I18N.add('ja', { 'game.dyn.report.to_base': '📋 基地に戻る', 'game.dyn.report.end_day': '🌙 日終わり', 'game.dyn.colony.needs_visit': '未訪問の惑星——まずミッションを遂行してください。' });
+  I18N.add('ru', { 'game.dyn.report.to_base': '📋 Вернуться на базу', 'game.dyn.report.end_day': '🌙 Завершить день', 'game.dyn.colony.needs_visit': 'Планета ещё не посещена — сначала выполните миссию.' });
+  I18N.add('pt', { 'game.dyn.report.to_base': '📋 Voltar à base', 'game.dyn.report.end_day': '🌙 Encerrar o dia', 'game.dyn.colony.needs_visit': 'Planeta ainda não visitado — voe uma missão primeiro.' });
+  I18N.add('ar', { 'game.dyn.report.to_base': '📋 العودة إلى القاعدة', 'game.dyn.report.end_day': '🌙 إنهاء اليوم', 'game.dyn.colony.needs_visit': 'المخطط غير مُزار بعد — قم بمهمة إلى هناك أولاً.' });
+
   // Synchronisiere alle übrigen Schlüssel aus EN/DE, damit jede der 9 Sprachen 100% Key-Abdeckung besitzt
   I18N.syncLanguageFallbacks = function () {
     const baseEn = I18N.tables.en || {};

@@ -2375,6 +2375,10 @@ function combatEnd(){
  $('combat-overlay').style.display='none';
  document.body.style.overflow='';
  $('combat-end').style.display='none';
+ // v0.53: Rest-Overlays räumen — eine offene Feld-Dialog-Box beim Einsatzende sonst
+ // blockiert Klicks bzw. verwischt den Bericht („nicht jeder Klick kommt an").
+ const sdEnd=$('story-dialogue');
+ if(sdEnd&&sdEnd.style.display==='flex'){sdEnd.style.display='none';sdEnd.innerHTML='';sdEnd.onclick=null;sdEnd.className='';}
  if(C.result==='victory'){
   if(typeof SFX!=='undefined'&&SFX.playTrack)SFX.playTrack('theme_outro');
  }else{
@@ -2857,7 +2861,8 @@ function renderColoniesView(){
 
   const col=(typeof S!=='undefined'&&S.colonies&&S.colonies[COLONY_UI.planet]);
   const p=(typeof PLANETS!=='undefined'&&PLANETS[COLONY_UI.planet])||{name:COLONY_UI.planet,type:'neutral'};
-  const discPlanets=Object.keys(PLANETS).filter(k=>!PLANETS[k].sgc&&S&&S.planets[k]&&S.planets[k].disc);
+  // v0.53: nur erforschte UND besuchte Welten für Kolonien (Visit-Logik, s. foundColony)
+  const discPlanets=Object.keys(PLANETS).filter(k=>!PLANETS[k].sgc&&S&&S.planets[k]&&S.planets[k].disc&&S.visited&&S.visited[k]);
 
   let h=`<div style="padding:10px;background:#0d1520;border:1px solid #1e2e42;border-radius:6px;margin-bottom:10px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -3013,13 +3018,24 @@ function showReport(isDayEnd=false){
   </div>
 
   <div style="display:flex;justify-content:flex-end;gap:10px">
-   <button onclick="startNextDay()" style="background:#1f6f3a;border-color:#34c76a;color:#fff;padding:10px 24px;font-weight:bold;cursor:pointer">${en?'Complete Day & Next Day ›':'Tag abschließen & Nächster Tag ›'}</button>
+   <button onclick="closeReportToBase()" style="background:#1e3a5f;border-color:#38bdf8;color:#e0f2fe;padding:10px 20px;font-weight:bold;cursor:pointer">${I18N.T('game.dyn.report.to_base')}</button>
+   <button onclick="doDay()" style="background:#1f6f3a;border-color:#34c76a;color:#fff;padding:10px 24px;font-weight:bold;cursor:pointer">${I18N.T('game.dyn.report.end_day')}</button>
   </div>
  </div>`;
  renderAll();
 }
 
 // Startet den nächsten Tag (Tag-Loop für unendlichen Spielbetrieb)
+// v0.53: Der Missionsbericht endet den Tag NICHT mehr automatisch. „Zurück zur Basis"
+// schließt nur (weiter am selben Tag bauen/forschen/zuweisen); „Tag beenden" läuft über
+// doDay() (Vorfälle + endDay + Forschung). Vorher rief der Weiter-Button startNextDay()
+// ohne endDay() — der Tag sprang nicht hoch und die Forschung blieb hängen (Savegame-Bug).
+function closeReportToBase(){
+ _reportModalOpen=false;
+ const m=$('modal');
+ if(m)m.style.display='none';
+ renderAll();
+}
 function startNextDay(){
  _reportModalOpen=false;
  $('modal').style.display='none';
@@ -3407,7 +3423,7 @@ function init(){
  $('go').onclick=()=>(typeof handleEndDayButton==='function'?handleEndDayButton():doDay());$('reset').onclick=()=>resetGame(false);
  if($('modal')){
   $('modal').onpointerdown=e=>{_modalBackdropDown=(e.target===$('modal'));};
-  $('modal').onclick=e=>{if(e.target===$('modal')&&_modalBackdropDown&&!_activeIncident){if(_reportModalOpen)startNextDay();else closeArmoryModal();}_modalBackdropDown=false;};
+  $('modal').onclick=e=>{if(e.target===$('modal')&&_modalBackdropDown&&!_activeIncident){if(_reportModalOpen)closeReportToBase();else closeArmoryModal();}_modalBackdropDown=false;};
  }
  if($('combat-ui')){
   $('combat-ui').onpointerdown=()=>{_uiPointerDownInCombatBar=true;};

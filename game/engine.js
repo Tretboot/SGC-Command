@@ -636,6 +636,9 @@ function getColonyStats(col){
 
 function foundColony(planetId){
   if(!S.planets[planetId]||!S.planets[planetId].disc)return R(false,'Planet noch nicht erforscht.');
+  // v0.53: kaputte Logik gefixt — Chaptersprung markiert zwar Future-Planeten auf der Karte
+  // (disc), aber gründen darf man erst nach einem echten Einsatz (S.visited) auf dem Planeten.
+  if(!S.visited||!S.visited[planetId])return R(false,I18N.T('game.dyn.colony.needs_visit'));
   if(S.colonies[planetId])return R(false,'Kolonie existiert bereits.');
   const cost={ore:40,tech:20};
   for(const k in cost)if(S.res[k]<cost[k])return R(false,`Nicht genug ${k} (${cost[k]} benötigt).`);
@@ -724,6 +727,7 @@ function newGame(){
     customTracks:{},
     unlockedTracks:['theme_fanfare','theme_remix_0','theme_remix_2','theme_outro','base','map','armory','cheyenne'],
     colonies:{},
+    visited:{},
     roster,base,
     planets:{},
     research:{rp:0,queue:null,done:[]},
@@ -793,6 +797,7 @@ function load(){
       migrateBaseLevels();
       ensureGateLayout(S.base);
       if(!S.planets)S.planets={};
+      if(!S.visited)S.visited={};
       if(!S.research||typeof S.research!=='object')S.research={rp:0,queue:null,done:[]};
       if(!Array.isArray(S.research.done))S.research.done=[];
       if(typeof S.research.rp!=='number'||isNaN(S.research.rp))S.research.rp=0;

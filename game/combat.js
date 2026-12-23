@@ -557,6 +557,8 @@ function startCombat(mission,teamIds){
   const D=diff(),chapterScale=1+S.chapter*0.05;
   C.result=null;C.log=[];C.selected=null;C.moveRange=[];C.atkRange=[];C.coverRange=[];C.nextId=1;C.units={};C.hover=null;C.fx=[];C.debris=[];C.fog=null;C.shake=0;C.cameraX=0;C.cameraY=0;C.mapVersion++;C.contactComplete=false;C.buildType=null;C.autoBattle=false;C.gdoBoostTurns=0;
   C.gateIntroStart=performance.now();
+  // v0.53: Planeten-Besuch markieren — Kolonien dürfen erst nach einem echten Einsatz dort gegründet werden
+  if(mission.planet&&S){S.visited=S.visited||{};S.visited[mission.planet]=true;}
   C.tutorial=mission.tutorial?{step:0}:null;
   C.dialogueActive=false;C.sceneFlags={};
   C.firstHint=!mission.tutorial&&!mission.peaceful;
@@ -1917,17 +1919,18 @@ function renderCombat(cv){
   }
   if(typeof drawIsoHudOverlay==='function')drawIsoHudOverlay(c,W,H,'2D TOP-DOWN');
   } // end 2D topdown fallback
-  // HUD (oben)
-  c.fillStyle='rgba(6,10,16,0.9)';c.fillRect(0,0,W,32);
-  c.strokeStyle='#243248';c.lineWidth=1;c.strokeRect(0,0,W,32);
+  // HUD (oben) — v0.53: Safe-Inset, damit Vollbild (F11) die Zeile nicht am Rand abschneidet
+  const HUD_INSET=10;
+  c.fillStyle='rgba(6,10,16,0.9)';c.fillRect(HUD_INSET,HUD_INSET,W-HUD_INSET*2,32);
+  c.strokeStyle='#243248';c.lineWidth=1;c.strokeRect(HUD_INSET,HUD_INSET,W-HUD_INSET*2,32);
   c.fillStyle='#e8b040';c.font='bold 13px monospace';c.textAlign='left';
   const phase=C.phase==='player'?'▶ SPIELER':'⚔ GEGNER';
   const goal=C.objective.type==='survive'?`Halte ${C.objective.rounds} Runden`:
    C.objective.type==='contact'?(C.contactComplete?I18N.T('game.dyn.combat.obj_contact_done'):I18N.T('game.dyn.combat.obj_contact_todo')):I18N.T('game.dyn.combat.obj_kill');
-  c.fillText(`Runde ${C.round}  ·  ${phase}  ·  🎯 ${goal}`,10,21);
+  c.fillText(`Runde ${C.round}  ·  ${phase}  ·  🎯 ${goal}`,HUD_INSET+10,HUD_INSET+19);
   const g=gateReady();
   c.fillStyle=(g.at===g.total&&g.total>0)?'#4ade80':'#8a9ab0';c.font='bold 12px monospace';c.textAlign='right';
-  c.fillText(C.mission.peaceful?I18N.T('game.dyn.combat.obj_peaceful',[C.contactComplete?I18N.T('game.dyn.cui.contact_done'):I18N.T('game.dyn.combat.obj_open')]):I18N.T('game.dyn.combat.obj_gate',[g.at,g.total]),W-12,21);
+  c.fillText(C.mission.peaceful?I18N.T('game.dyn.combat.obj_peaceful',[C.contactComplete?I18N.T('game.dyn.cui.contact_done'):I18N.T('game.dyn.combat.obj_open')]):I18N.T('game.dyn.combat.obj_gate',[g.at,g.total]),W-HUD_INSET-12,HUD_INSET+19);
   c.textAlign='left';
   // Ersthinweis
   if(C.firstHint&&!C.result){

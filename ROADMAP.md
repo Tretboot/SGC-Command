@@ -269,6 +269,14 @@
 - [x] **Playlist-Skalierung:** 220px-Festlimit → `min(48vh,430px)` + sichtbarer blauer Scrollbar + größeres/breiteres Chassis — „es gibt mehr Titel" ist jetzt auf den ersten Blick erkennbar.
 - [x] 11 neue Regressionstests (Compilation aller Tracks, Unlock-Flow, Planeten-Mapping, Tab); `node test-browser.js` grün (531 Prüfungen, 0 Fehler).
 
+### 6.11 User-Feedback-Backlog (Stand 23. Dez 2026, nach v0.53) 🟡
+- [ ] **Mod-Sample-Mischer & Mutieren-Integration:** Solo-Wing-1990-Mods (`G:\AgentHome\solo_wing_1990\audio\mod\`, Rechte-Check: `G:\AgentHome\docs\SOLO-WING-WC-MOD-FEASIBILITY.md`) als Sample-Quelle; Mischer-Funktionen in den Mutieren-Button integrieren (Mashups „auf lustige Weise").
+- [ ] **Onboarding/Tutorial-Erweiterung:** geführte Anfängertour durch alle Systeme (Basis, Forschung, Kolonien, Quests, Dialogue).
+- [ ] **Tagesende-Teaser:** Folge-Vorspann-Animation beim Tageswechsel + zufällige Serien-Events.
+- [ ] **MedBay Drag&Drop + Ausrüstungsbildschirm:** Xcom/Xenonauts-Inspiration, bewusst micromanagement-arm (Buttons bleiben).
+- [ ] **Forschungsoverhaul + kanonisches Basispersonal:** Räume mit Skills besetzen (Wissenschaftler/Verteidiger aus SG-1-Kanon), Forschungs-Zweige schärfen.
+- [ ] **Referenz-Recherche für Blender:** gute Referenzbilder zu Folgen/Objekten/Planeten sammeln und danach Mesh-Nachbauten.
+
 ---
 
 ## Version Release Plan
@@ -292,6 +300,7 @@
 | 0.49 | „Chevron 12: Gehämmerte Silhouetten" — Blender-MCP-Feinschliff: verfeinertes Todesgleiter-Wrack & Langhaus-Detail (`voxel-assets.js`), schattierte Planeten-Kugeln im Sternenkarten-Hologramm (`gl3d.js`), UI-Polish Focus-Ring/Scrollbars (`style.css`) (5 neue Tests) | 23. Dez 2026 ✅ |
 | 0.50 | „Chevron 13: Ehre ist eine Wahl" — Phase 6.5: Branching-Dialog-UI (D1-Kandidat gereinigt, 4 Szenen, Briefing-Flow-Hook), zweisprachige Quests (24× `*En` + `qT`), Entscheidungen/Konsequenzen (3 Quests), Ketten-UI-Hinweis, 5 neue i18n-Keys in 9 Sprachen (28 neue Tests) | 23. Dez 2026 ✅ |
 | 0.51 | „Chevron 14: Drei Welten, drei Karten" — Phase 6.6: taktische Level aus dem P1-Kandidaten (`content/planet-levels.js` mit Objective-/Hazard-Fixes + Konverter), `MAPS.p1_*`-Wiring, Missionen 1-11/2-13/3-11 (11 neue Tests) | 23. Dez 2026 ✅ |
+| 0.53 | UX- & Logik-Pass: Missionsbericht endet Tag nicht mehr (Zwei-Aktionen-Layout), Klick-Diebstahl-Fix (Story-Overlay), Vollbild-Safe-Inset (HUD/Banner/Audio-Bar), Kolonie-Visit-Logik (`S.visited`) (12 neue Tests) | 23. Dez 2026 ✅ |
 | 0.38 | Vollständige Planetenkarte & alle SG-1 Welten | Geplant (Backlog) 🟡 |
 
 **Regel:** Nach jedem Durchgang → `Captain's Log` + `HANDOFF.md` + `node test-browser.js` grün.
