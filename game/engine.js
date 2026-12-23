@@ -65,22 +65,58 @@ const SG_TEAMS={
 // Crafting-Rezepte (INVENTAR-SPEC.md §3 + v0.40 Kanon-Arsenal)
 const RECIPES={
   rifle:         {name:'🔫 FN P90 (5,7×28mm)',nameEn:'🔫 FN P90 (5.7×28mm)',cat:'weapons',item:'rifle',cost:{ore:15}},
-  shotgun:       {name:'🔫 SPAS-12 Combat Shotgun',nameEn:'🔫 SPAS-12 Combat Shotgun',cat:'weapons',item:'shotgun',cost:{ore:20}},
+  shotgun:       {name:'🔫 SPAS-12 Combat Shotgun',nameEn:'🔫 SPAS-12 Combat Shotgun',cat:'weapons',item:'shotgun',cost:{ore:20},unlockMission:'1-3'},
   zat:           {name:"⚡ Zat'nik'tel",nameEn:"⚡ Zat'nik'tel",cat:'weapons',item:'zat',cost:{ore:30,tech:10},req:'W2'},
-  staff:         {name:"🔥 Ma'Tok Stabwaffe",nameEn:"🔥 Ma'Tok Staff Weapon",cat:'weapons',item:'staff',cost:{ore:25,tech:5}},
+  staff:         {name:"🔥 Ma'Tok Stabwaffe",nameEn:"🔥 Ma'Tok Staff Weapon",cat:'weapons',item:'staff',cost:{ore:25,tech:5},unlockMission:'1-7'},
   kullDisruptor: {name:'🟣 Kull-Disruptor (TER)',nameEn:'🟣 Kull Disruptor (TER)',cat:'weapons',item:'kullDisruptor',cost:{ore:35,tech:25},req:'W2'},
   karaKesh:      {name:'✨ Kara Kesh (Handgerät)',nameEn:'✨ Kara Kesh (Ribbon Device)',cat:'weapons',item:'karaKesh',cost:{ore:30,tech:25},req:'W2'},
   asgardPulse:   {name:'💠 Asgard-Disruptor (ARG)',nameEn:'💠 Asgard Disruptor (ARG)',cat:'weapons',item:'asgardPulse',cost:{ore:40,tech:35},req:'W3'},
-  medium:        {name:'🛡 Komposit-Rüstung (−20%)',nameEn:'🛡 Composite Armor (−20%)',cat:'armor',item:'medium',cost:{ore:25,tech:5}},
+  medium:        {name:'🛡 Komposit-Rüstung (−20%)',nameEn:'🛡 Composite Armor (−20%)',cat:'armor',item:'medium',cost:{ore:25,tech:5},unlockMission:'2-1'},
   heavy:         {name:'🛡 Naquadah-Platte (−30%)',nameEn:'🛡 Naquadah Plate (−30%)',cat:'armor',item:'heavy',cost:{ore:40,tech:10},req:'S1'},
   medkit:        {name:'✚ Medkit (+15 HP)',nameEn:'✚ Medkit (+15 HP)',cat:'special',item:'medkit',cost:{medicine:5}},
   shield:        {name:'🛡 Persönlicher Schild',nameEn:'🛡 Personal Shield',cat:'special',item:'shield',cost:{tech:15},req:'S1'},
   smoke:         {name:'💨 Rauchgranate',nameEn:'💨 Smoke Grenade',cat:'special',item:'smoke',cost:{ore:10}},
-  emp:           {name:'⚡ EMP-Impuls',nameEn:'⚡ EMP Pulse',cat:'special',item:'emp',cost:{tech:20}},
-  c4:            {name:'💣 C4-Sprengladung (AoE)',nameEn:'💣 C4 Plastic Explosive (AoE)',cat:'special',item:'c4',cost:{ore:20}},
-  gdo:           {name:'📡 GDO & Iris-Code (+AP/+Hit)',nameEn:'📡 GDO & Iris Code (+AP/+Hit)',cat:'special',item:'gdo',cost:{tech:10,ore:10}},
-  tretonin:      {name:'💉 Tretonin-Injektor (+25 HP)',nameEn:'💉 Tretonin Injector (+25 HP)',cat:'special',item:'tretonin',cost:{medicine:10,tech:10}},
+  c4:            {name:'💣 C4-Sprengladung (AoE)',nameEn:'💣 C4 Plastic Explosive (AoE)',cat:'special',item:'c4',cost:{ore:20},unlockMission:'1-6'},
+  gdo:           {name:'📡 GDO & Iris-Code (+AP/+Hit)',nameEn:'📡 GDO & Iris Code (+AP/+Hit)',cat:'special',item:'gdo',cost:{tech:10,ore:10},unlockMission:'2-6'},
+  tretonin:      {name:'💉 Tretonin-Injektor (+25 HP)',nameEn:'💉 Tretonin Injector (+25 HP)',cat:'special',item:'tretonin',cost:{medicine:10,tech:10},unlockMission:'3-10'},
+  emp:           {name:'⚡ EMP-Impuls',nameEn:'⚡ EMP Pulse',cat:'special',item:'emp',cost:{tech:20},unlockMission:'2-9'},
 };
+
+// v0.55 (Progressions-Pass): Baupläne erscheinen in Craft-/Equip-Dropdowns erst nach
+// Freischaltung — via Forschung (req) oder Missionssieg (unlockMission). rifle/pistol/
+// light/medkit/smoke sind Start-Ausstattung; alles andere findet oder forscht man erst.
+function isRecipeOpen(rc){
+  if(!rc)return false;
+  if(rc.req&&!(S.research&&S.research.done&&S.research.done.includes(rc.req)))return false;
+  if(rc.unlockMission&&!(S.done||[]).includes(rc.unlockMission))return false;
+  return true;
+}
+function isWeaponOpen(k){
+  if((S.inventory&&S.inventory.weapons&&S.inventory.weapons[k])>0)return true;
+  const rc=Object.values(RECIPES).find(r=>r.cat==='weapons'&&r.item===k);
+  return !rc||isRecipeOpen(rc);
+}
+function isSpecialOpen(k){
+  if((S.inventory&&S.inventory.specials&&S.inventory.specials[k])>0)return true;
+  const rc=Object.values(RECIPES).find(r=>r.cat!=='weapons'&&r.cat!=='armor'&&r.item===k);
+  return !rc||isRecipeOpen(rc);
+}
+function isArmorOpen(k){
+  if(k==='light')return true;
+  if((S.inventory&&S.inventory.armor&&S.inventory.armor[k])>0)return true;
+  return isRecipeOpen(RECIPES[k]);
+}
+// MALP-Sondierung: Adress-Entschlüsselung kostet Ressourcen (war vorher gratis & überall).
+function probeDiscover(id){
+  if(!S.planets[id])return R(false,'Unbekanntes Objekt.');
+  if(S.planets[id].disc)return R(true,'Adresse bereits entschlüsselt.');
+  const cost={ore:40,tech:20};
+  for(const k in cost)if((S.res[k]||0)<cost[k])return R(false,I18N.T('game.dyn.map.probe_need',[cost.ore,cost.tech]));
+  for(const k in cost)S.res[k]-=cost[k];
+  discover(id);
+  save();
+  return R(true,I18N.T('game.dyn.map.probe_ok',[PLANETS[id].name]));
+}
 
 // Feind-Typen
 const ENEMIES={
@@ -557,7 +593,7 @@ let S=null;
 function defaultInventory(){
   const spec={medkit:3,shield:1,smoke:1,emp:0,c4:1,gdo:1,tretonin:0};
   return {
-    weapons:{rifle:2,shotgun:1,pistol:2,zat:0,staff:0,staffLong:0,kullDisruptor:0,karaKesh:0,asgardPulse:0},
+    weapons:{rifle:1,shotgun:0,pistol:2,zat:0,staff:0,staffLong:0,kullDisruptor:0,karaKesh:0,asgardPulse:0},
     armor:{light:2,medium:1,heavy:0},
     special:spec,
     specials:spec,
@@ -736,7 +772,9 @@ function newGame(){
     difficulty:'easy',jaffaSeen:false,jaffaKills:0,
     introSeen:false,pilotBriefingSeen:false,
   };
-  for(const id in PLANETS)S.planets[id]={disc:PLANETS[id].ch<=0};
+  // v0.55: Karte startet fast leer — nur SGC + kanonische Erstadresse Chulak sind bekannt.
+  // Alle weiteren Welten müssen entschlüsselt (MALP-Sondierung) oder durch Einsatzbesieg entdeckt werden.
+  for(const id in PLANETS)S.planets[id]={disc:(id==='sgc'||id==='chulak')};
   if(typeof ensureFleetState==='function')ensureFleetState();
   note('Willkommen, Kommandant. SG-1 verliert nie – dieses Dokument regelt nur, wie.');
 }
@@ -1370,13 +1408,10 @@ function checkChapterAdvance(){
     S.chapter++;
     S.sandUsed=false;
     S.res.tech=(S.res.tech||0)+15;
-    // Discover planets of the newly unlocked chapter's missions so the player is never stuck without visible mission targets
-    const nextCh=CHAPTERS[S.chapter];
-    if(nextCh&&S.planets){
-      nextCh.missions.forEach(m=>{
-        if(m.planet&&S.planets[m.planet])S.planets[m.planet].disc=true;
-      });
-    }
+    // v0.55: KEINE Auto-Discovery mehr beim Chaptersprung — Welten werden erst durch
+    // Einsatzbesieg (applyCombatResult) oder MALP-Sondierung (probeDiscover) entdeckt.
+    // Missionen auf unbekannten Welten bleiben über die Missionsliste anwählbar
+    // (Sonden-Panel erklärt den Weg), damit der Spieler nie feststeckt.
     const chTitle=(typeof I18N!=='undefined'&&I18N.lang!=='de')?(CHAPTERS[S.chapter].titleEn||CHAPTERS[S.chapter].title):CHAPTERS[S.chapter].title;
     note(I18N.T('game.log.chapter_start',[chTitle]));
     S.rlog.push(I18N.T('game.log.new_chapter',[chTitle]));
@@ -1790,6 +1825,9 @@ function craftItem(catOrKey,maybeKey){
   const table=cat==='weapons'?WEAPONS:cat==='armor'?ARMORS:cat==='special'?SPECIALS:null;
   const spec=table&&table[key];
   if(!spec||!spec.cost)return R(false,'Item nicht herstellbar.');
+  // v0.55: Bauplan-Freischaltung (Forschung/Mission) vor dem Craften
+  const rcGate=RECIPES[catOrKey]||RECIPES[key];
+  if(rcGate&&!isRecipeOpen(rcGate))return R(false,I18N.T('game.dyn.craft.locked'));
   if(spec.minChap&&S.chapter<spec.minChap)return R(false,`Erst ab Kapitel ${spec.minChap+1} verfügbar.`);
   for(const k in spec.cost)if((S.res[k]||0)<spec.cost[k])return R(false,`Nicht genug ${k}.`);
   for(const k in spec.cost)S.res[k]-=spec.cost[k];

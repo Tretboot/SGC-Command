@@ -2288,6 +2288,71 @@ for(const fn of loadFns){
   assert(miss9.length === 0, 'v0.54: Mischer-Keys in allen 9 Sprachen (' + (miss9.join(',') || '0 fehlend') + ')');
 }
 
+// v0.55 / Progressions-Pass: leere Karte zum Start, Entdecken via Sieg/Sondierung, Bauplan-Freischaltung
+{
+  // A. Karte startet fast leer
+  newGame();
+  const discCount = Object.keys(S.planets).filter(id => S.planets[id].disc).length;
+  assert(discCount === 2 && S.planets.sgc.disc && S.planets.chulak.disc, 'v0.55: Sternenkarte startet mit nur SGC + Chulak (' + discCount + ' entdeckt)');
+
+  // B. Chaptersprung entdeckt keine Planeten mehr automatisch
+  CHAPTERS[0].missions.forEach(m => { if (!S.done.includes(m.id)) S.done.push(m.id); });
+  checkChapterAdvance();
+  assert(S.chapter === 1 && S.planets.p2u744.disc === false, 'v0.55: Chaptersprung entschlüsselt keine Planeten der neuen Kapitel automatisch');
+
+  // C. MALP-Sondierung: Kosten + Entschlüsselung
+  newGame();
+  S.res.ore = 0; S.res.tech = 0;
+  const pNo = probeDiscover('abydos');
+  assert(pNo.ok === false, 'v0.55: Sondierung ohne Ressourcen abgelehnt');
+  S.res.ore = 100; S.res.tech = 50;
+  const pOk = probeDiscover('abydos');
+  assert(pOk.ok && S.planets.abydos.disc && S.res.ore === 60 && S.res.tech === 30, 'v0.55: Sondierung entschlüsselt die Adresse und bucht Kosten ab (⛏40/⚙20)');
+
+  // D. Entdeckung über Missionssieg
+  newGame();
+  const m12 = CHAPTERS[0].missions[1];
+  startCombat(m12, [0, 1, 2]);
+  C.result = 'victory';
+  combatEnd();
+  assert(S.planets.abydos.disc === true, 'v0.55: Missionssieg auf Abydos entdeckt den Planeten');
+
+  // E. Bauplan-Gates: Craft gesperrt bis Freischaltung
+  newGame();
+  S.res.ore = 100; S.res.tech = 100;
+  const cNo = craftItem('shotgun');
+  assert(cNo.ok === false, 'v0.55: Shotgun-Bauplan vor Mission 1-3 gesperrt');
+  S.done.push('1-3');
+  const cOk = craftItem('shotgun');
+  assert(cOk.ok && (S.inventory.weapons.shotgun || 0) >= 1, 'v0.55: Nach Mission 1-3 ist die Shotgun herstellbar');
+  const zatNo = craftItem('zat');
+  assert(zatNo.ok === false, 'v0.55: Zat verlangt weiterhin Forschung W2');
+  S.research.done.push('W2');
+  S.chapter = 1; // minChap-Gate der Zat (erst ab Kapitel 2) bewusst offen gehalten
+  assert(craftItem('zat').ok, 'v0.55: Nach Forschung W2 + Kapitel 2 ist die Zat herstellbar');
+
+  // F. Dropdowns filtern gesperrte Ausrüstung
+  newGame();
+  renderRoster();
+  const rosHtml = els['roster-body'].innerHTML;
+  assert(!rosHtml.includes('value="kullDisruptor"') && !rosHtml.includes('value="shotgun"'), 'v0.55: Roster-Waffen-Dropdown verbirgt gesperrte Ausrüstung');
+  S.done.push('1-3');
+  S.research.done.push('W2');
+  renderRoster();
+  assert(els['roster-body'].innerHTML.includes('value="shotgun"') && els['roster-body'].innerHTML.includes('value="kullDisruptor"'), 'v0.55: Freigeschaltete Ausrüstung erscheint im Dropdown');
+
+  // G. Armory zeigt Freischalt-Hinweis
+  newGame();
+  showArmoryModal('weapons');
+  assert(els['modal'].innerHTML.includes('Mission 1-3 abschließen') || els['modal'].innerHTML.includes('Complete mission 1-3'), 'v0.55: Armory zeigt Mission-Hinweis für gesperrte Baupläne');
+
+  // H. i18n: Progressions-Keys in allen 9 Sprachen
+  const nk = ['game.dyn.craft.locked', 'game.dyn.craft.mission_lock', 'game.dyn.map.probe_need', 'game.dyn.map.probe_ok'];
+  const lg9 = ['de', 'en', 'es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar'];
+  const miss9 = lg9.flatMap(l => nk.filter(k => !I18N.tables[l] || !I18N.tables[l][k]));
+  assert(miss9.length === 0, 'v0.55: Progressions-Keys in allen 9 Sprachen (' + (miss9.join(',') || '0 fehlend') + ')');
+}
+
 for(let i=0;i<5;i++){
   now+=16;
   const cb=rafCb; rafCb=null;

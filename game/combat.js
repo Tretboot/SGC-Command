@@ -1627,6 +1627,15 @@ function applyCombatResult(){
       if(typeof MUSIC_PROGRESS!=='undefined'&&typeof MUSIC_PROGRESS.unlockForPlanet==='function'&&m&&m.planet){
         MUSIC_PROGRESS.unlockForPlanet(m.planet);
       }
+      // v0.55: Wer dort war & gewonnen hat, kennt die Adresse — Discovery via Einsatzbesieg.
+      if(m&&m.planet&&typeof discover==='function')discover(m.planet);
+      // Baupläne, deren unlockMission diese Mission war: einmalig notieren.
+      Object.entries(RECIPES).forEach(([rk,rc])=>{
+        if(rc.unlockMission===m.id&&!(S.unlockedNoted||[]).includes(rk)){
+          (S.unlockedNoted=S.unlockedNoted||[]).push(rk);
+          logNote(`📐 Bauplan entschlüsselt: ${rc.name} — jetzt im Werkstatt-Menü verfügbar.`);
+        }
+      });
       for(const k in m.reward)S.res[k]=(S.res[k]||0)+Math.round(m.reward[k]*lootPct);
       const rpReward = Math.round((12 + S.chapter * 6) * lootPct);
       if(!S.research) S.research = { rp: 0, queue: null, done: [] };

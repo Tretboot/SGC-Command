@@ -926,3 +926,20 @@
     'game.dyn.mix.user': '📂 Load own .mod as samples'
   });
 })();
+
+// v0.55 (Progressions-Pass): Bauplan-Freischaltung & MALP-Sondierung
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('de', {
+    'game.dyn.craft.locked': '🔒 Bauplan gesperrt — erst erforschen oder die zugehörige Mission abschließen.',
+    'game.dyn.craft.mission_lock': 'Mission {0} abschließen',
+    'game.dyn.map.probe_need': 'MALP-Sondierung braucht ⛏ {0} Erz & ⚙ {1} Tech.',
+    'game.dyn.map.probe_ok': '📡 Adresse entschlüsselt: {0} auf der Sternenkarte!' 
+  });
+  I18N.add('en', {
+    'game.dyn.craft.locked': '🔒 Blueprint locked — research it or complete its mission first.',
+    'game.dyn.craft.mission_lock': 'Complete mission {0}',
+    'game.dyn.map.probe_need': 'MALP probe needs ⛏ {0} ore & ⚙ {1} tech.',
+    'game.dyn.map.probe_ok': '📡 Address decoded: {0} on the star map!' 
+  });
+})();

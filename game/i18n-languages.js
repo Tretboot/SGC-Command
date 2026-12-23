@@ -537,6 +537,15 @@ if (typeof I18N !== 'undefined' && typeof I18N.add === 'function') {
   I18N.add('pt', { 'game.dyn.mix.title': '🎛 Mixer de samples MOD', 'game.dyn.mix.hint': 'Homenagens = composições próprias com visual Amiga; samples clássicos comerciais têm direitos. Carregue seu .mod localmente.', 'game.dyn.mix.test': '▶ Teste de grid', 'game.dyn.mix.user': '📂 Carregar .mod própria' });
   I18N.add('ar', { 'game.dyn.mix.title': '🎛 مازج عينات MOD', 'game.dyn.mix.hint': 'التحايا = تأليفات أصلية بمظهر أميجا؛ العينات الكلاسيكية التجارية محمية بحقوق. حمّل ملف .mod الخاص بك محليًا.', 'game.dyn.mix.test': '▶ اختبار الشبكة', 'game.dyn.mix.user': '📂 تحميل .mod خاصة' });
 
+  // v0.55 (Progressions-Pass): Bauplan-Freischaltung & MALP-Sondierung
+  I18N.add('es', { 'game.dyn.craft.locked': '🔒 Plano bloqueado: investiga o completa su misión primero.', 'game.dyn.craft.mission_lock': 'Completa la misión {0}', 'game.dyn.map.probe_need': 'La sonda MALP necesita ⛏ {0} mineral y ⚙ {1} tech.', 'game.dyn.map.probe_ok': '📡 ¡Dirección descifrada: {0} en el mapa estelar!' });
+  I18N.add('fr', { 'game.dyn.craft.locked': '🔒 Plan verrouillé : recherchez ou terminez sa mission d\'abord.', 'game.dyn.craft.mission_lock': 'Terminer la mission {0}', 'game.dyn.map.probe_need': 'La sonde MALP exige ⛏ {0} minerai et ⚙ {1} tech.', 'game.dyn.map.probe_ok': '📡 Adresse décryptée : {0} sur la carte stellaire !' });
+  I18N.add('zh', { 'game.dyn.craft.locked': '🔒 蓝图已锁定——先研究或完成对应任务。', 'game.dyn.craft.mission_lock': '完成任务 {0}', 'game.dyn.map.probe_need': 'MALP 探针需要 ⛏ {0} 矿石与 ⚙ {1} 科技。', 'game.dyn.map.probe_ok': '📡 地址已解密：星图上的 {0}！' });
+  I18N.add('ja', { 'game.dyn.craft.locked': '🔒 設計図ロック中——研究か該当ミッションの完了が必要。', 'game.dyn.craft.mission_lock': 'ミッション {0} を完了', 'game.dyn.map.probe_need': 'MALP プローブには ⛏ {0} 鉱石と ⚙ {1} テックが必要。', 'game.dyn.map.probe_ok': '📡 アドレス解読：星図上の {0}！' });
+  I18N.add('ru', { 'game.dyn.craft.locked': '🔒 Чертёж заблокирован: исследуйте или выполните его миссию.', 'game.dyn.craft.mission_lock': 'Завершить миссию {0}', 'game.dyn.map.probe_need': 'Зонду MALP требуют ⛏ {0} руды и ⚙ {1} техно.', 'game.dyn.map.probe_ok': '📡 Адрес расшифрован: {0} на звёздной карте!' });
+  I18N.add('pt', { 'game.dyn.craft.locked': '🔒 Planta bloqueada: pesquise ou conclua sua missão primeiro.', 'game.dyn.craft.mission_lock': 'Concluir a missão {0}', 'game.dyn.map.probe_need': 'A sonda MALP exige ⛏ {0} minério e ⚙ {1} tech.', 'game.dyn.map.probe_ok': '📡 Endereço decifrado: {0} no mapa estelar!' });
+  I18N.add('ar', { 'game.dyn.craft.locked': '🔒 المخطط مقفل: ابحث أو أكمل مهمته أولاً.', 'game.dyn.craft.mission_lock': 'أكمل المهمة {0}', 'game.dyn.map.probe_need': 'تحتاج مجسّسة MALP إلى ⛏ {0} خام و ⚙ {1} تقني.', 'game.dyn.map.probe_ok': '📡 تم فك التشفير: {0} على خريطة النجوم!' });
+
   // Synchronisiere alle übrigen Schlüssel aus EN/DE, damit jede der 9 Sprachen 100% Key-Abdeckung besitzt
   I18N.syncLanguageFallbacks = function () {
     const baseEn = I18N.tables.en || {};

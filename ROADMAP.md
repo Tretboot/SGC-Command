@@ -276,6 +276,7 @@
 - [ ] **MedBay Drag&Drop + Ausrüstungsbildschirm:** Xcom/Xenonauts-Inspiration, bewusst micromanagement-arm (Buttons bleiben).
 - [ ] **Forschungsoverhaul + kanonisches Basispersonal:** Räume mit Skills besetzen (Wissenschaftler/Verteidiger aus SG-1-Kanon), Forschungs-Zweige schärfen.
 - [ ] **Referenz-Recherche für Blender:** gute Referenzbilder zu Folgen/Objekten/Planeten sammeln und danach Mesh-Nachbauten.
+- [x] **Progressions-Pass (v0.55):** Karte startet fast leer (SGC+Chulak), keine Auto-Discovery beim Chaptersprung, Entdeckung via Missionssieg oder kostenpflichtiger MALP-Sondierung (⛏40/⚙20); Baupläne erst nach Forschung/Missionssieg in Craft- & Equip-Dropdowns (`isRecipeOpen`-Gates); Start-Inventar nur P90/Sidearm.
 
 ---
 
@@ -302,6 +303,7 @@
 | 0.51 | „Chevron 14: Drei Welten, drei Karten" — Phase 6.6: taktische Level aus dem P1-Kandidaten (`content/planet-levels.js` mit Objective-/Hazard-Fixes + Konverter), `MAPS.p1_*`-Wiring, Missionen 1-11/2-13/3-11 (11 neue Tests) | 23. Dez 2026 ✅ |
 | 0.53 | UX- & Logik-Pass: Missionsbericht endet Tag nicht mehr (Zwei-Aktionen-Layout), Klick-Diebstahl-Fix (Story-Overlay), Vollbild-Safe-Inset (HUD/Banner/Audio-Bar), Kolonie-Visit-Logik (`S.visited`) (12 neue Tests) | 23. Dez 2026 ✅ |
 | 0.54 | MOD-Sample-Mischer & Mashup: `game/mod-mixer.js` (eigene Paula-Synth-Samples + Hommages + Nutzer-.mod-Import), Strudel-Modal-Mischer-Sektion, „MUTIEREN + MASHUP"; Rechtebefund: keine fremden Samples (11 neue Tests) | 23. Dez 2026 ✅ |
+| 0.55 | Progressions-Pass: leere Karte zum Start (SGC+Chulak), Discovery via Sieg/Sondierung (⛏40/⚙20), Bauplan-Freischaltung über Forschung/Missionen in Craft- & Dropdown-Gates (12 neue Tests) | 23. Dez 2026 ✅ |
 | 0.38 | Vollständige Planetenkarte & alle SG-1 Welten | Geplant (Backlog) 🟡 |
 
 **Regel:** Nach jedem Durchgang → `Captain's Log` + `HANDOFF.md` + `node test-browser.js` grün.

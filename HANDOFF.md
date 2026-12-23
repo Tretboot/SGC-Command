@@ -3,7 +3,7 @@
 **Projekt:** SGC Command (`g:\AgentHome\SGC-Command`)  
 **Forschungsrahmen:** Universität Osnabrück (Kognitionswissenschaft / Informatik) – KI-Pair-Programming-Studie  
 **Aktueller Modell-Status:** Übergabe an die **Qwen-Schicht (Uni-gehostet)**. Der 0.37-Evolutions-Pass („Chevron 8: Die dritte Dimension" – 3D-WebGL, 9 Sprachen, 55 Planeten) wurde von **Gemini 4 Argon** mit **Claude Opus 5.5** abgeschlossen; die Finalisierungs- und Release-Prüfung (26.10.2026, siehe `blog/captains-log-038.md`) lief im Modell-Wechsel zur Qwen-Schicht.  
-**Release:** SGC Command **0.54 (MOD-Sample-Mischer & Mashup)** – lauffähig (Doppelklick auf `index.html` oder `game/index.html`), 100 % offline (Zero-Dependency), alle `node test-browser.js`-Prüfungen grün (601, inkl. 11 neuer v0.54-Checks). Neu: `game/mod-mixer.js` — 5-Lane-Sample-Mischer (eigene Paula-Synth-One-Shots, Lost-Patrol-/Lotus-Hommages als eigene Kompositionen, Nutzer-.mod-Import per File-Dialog), Strudel-Modal-Mischer-Sektion + „MUTIEREN + MASHUP"-Button; Rechtebefund: fremde Samples (WC1-Transkripte, kommerzielle Klassiker) sind nicht redistribution-fähig und werden NICHT gebundelt (`blog/captains-log-055.md`). Vorgänger v0.53 lieferte den UX-/Logik-Pass (`blog/captains-log-054.md`). *(Vorgänger-Release: 0.53, `blog/captains-log-054.md`.)*
+**Release:** SGC Command **0.55 (Progressions-Pass: Erst entschlüsseln, dann bauen)** – lauffähig (Doppelklick auf `index.html` oder `game/index.html`), 100 % offline (Zero-Dependency), alle `node test-browser.js`-Prüfungen grün (614, inkl. 12 neuer v0.55-Checks). Neu aus Spieler-Feedback: Sternenkarte startet fast leer (nur SGC + Chulak), keine Auto-Discovery beim Chaptersprung, Entdeckung via Missionssieg oder kostenpflichtiger MALP-Sondierung (⛏40/⚙20); Baupläne erscheinen in Craft-/Equip-Dropdowns erst nach Forschung oder Missionssieg (`isRecipeOpen`-Gates in engine/armory/roster); Start-Inventar nur P90 + Sidearm (`blog/captains-log-056.md`). Vorgänger v0.54 lieferte den MOD-Sample-Mischer (`blog/captains-log-055.md`). *(Vorgänger-Release: 0.54, `blog/captains-log-055.md`.)*
 
 **Beteiligte Modell-Schichten:**  
 1. **Gemini 4 Argon:**
@@ -63,7 +63,7 @@
 
 ### 0.5 Regeln für jeden Durchgang (Pflicht)
 
-1. `node test-browser.js` muss am Ende **grün** sein (aktuell 601 Prüfungen – bei neuen Features erweitern).
+1. `node test-browser.js` muss am Ende **grün** sein (aktuell 614 Prüfungen – bei neuen Features erweitern).
 2. **Captain's Log** (nächste Nummer in `blog/`) **und** dieses `HANDOFF.md` aktualisieren.
 3. Neue UI-Strings in **allen 9 Sprachen** anlegen (DE+EN Pflicht; die i18n-Coverage-Prüfungen greifen automatisch).
 4. **Zero-Dependency & Offline-Betrieb** bleiben harte Kriterien: kein npm, kein CDN, keine Assets > 1,44 MB.
@@ -112,7 +112,7 @@ Die vollständige Beschreibung steht in `blog/captains-log-037.md`; hier die Ker
 | `content/dialogue-trees.js` | Branching-Dialoge (Phase 6.5): 4 Szenen aus dem D1-Kandidaten (gereinigt), DIALOGUE_MAP, Condition-Helfer, Validator |
 | `content/planet-levels.js` | Taktische 24×16-Level (Phase 6.6): gefixter P1-Kandidat + Karten-Konverter + deterministischer Generator |
 | `game/mod-mixer.js` | MOD-Sample-Mischer (v0.54): 5 Lanes, eigene Paula-Synth-Samples + Hommages, Nutzer-.mod-Import, Mashup-Grid |
-| `test-browser.js` | Headless Test-Suite mit **601 Prüfungen** (100% bestanden, ohne NPM-Abhängigkeiten; v0.54-Stand) |
+| `test-browser.js` | Headless Test-Suite mit **614 Prüfungen** (100% bestanden, ohne NPM-Abhängigkeiten; v0.55-Stand) |
 | `references/NASA-ASSETS.md` | Kuratierter Katalog gemeinfreier NASA-Weltraum- und Planetenbilder |
 
 ---
@@ -123,7 +123,7 @@ Die vollständige Beschreibung steht in `blog/captains-log-037.md`; hier die Ker
 node test-browser.js
 ```
 
-Ergebnis: **601 Prüfungen bestanden (0 Fehler)** (v0.54-Stand; ältere Angaben sind historische Verifikations-Stände).  
+Ergebnis: **614 Prüfungen bestanden (0 Fehler)** (v0.55-Stand; ältere Angaben sind historische Verifikations-Stände).  
 Verifiziert u. a.: Voxel-Projektion, 3D-Hex-Zoom & Picking, GL3D-Basis-/Kolonie-Rendering, Orbit-Kamera & Gate-Intro, MIDI-Parsing, Strudel-Instrumente, Jukebox-Lock/Unlock (Codevault `sa_*` + `hit_*` inkl. 80s/90s-Hit-Compilation), SONGGEN-Exklusion für „Stand Orders", SGC-Core-Playlists, 9-Sprachen-Key-Coverage, lokalisierte Krankenstation, 55-Planeten-Katalog, Patrol-Mission-Fallback, Single-Click-`doDay`, Combat-UI, ReBirth-338 DSP, Intro-Audio und Kolonie-Berechnungen.
 
 ---

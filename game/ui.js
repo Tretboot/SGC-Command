@@ -304,7 +304,7 @@ function showArmoryModal(tab){
  }).join('');
 
  const filteredRecipes = Object.entries(RECIPES).filter(([k,rc])=>{
-  const locked=rc.req&&!(S.research&&S.research.done&&S.research.done.includes(rc.req));
+  const locked=!isRecipeOpen(rc);
   const canAfford=!locked&&Object.entries(rc.cost).every(([rk,rv])=>(S.res[rk]||0)>=rv);
   if(_armoryFilter==='weapons') return rc.cat==='weapons';
   if(_armoryFilter==='armor') return rc.cat==='armor';
@@ -317,7 +317,7 @@ function showArmoryModal(tab){
   const invCat = rc.cat==='special'?'specials':rc.cat;
   const equipSlot = rc.cat==='weapons'?'weapon':rc.cat==='armor'?'armor':'special';
   const count=(S.inventory[invCat]&&S.inventory[invCat][rc.item])||0;
-  const locked=rc.req&&!(S.research&&S.research.done&&S.research.done.includes(rc.req));
+  const locked=!isRecipeOpen(rc);
   const canAfford=!locked&&Object.entries(rc.cost).every(([rk,rv])=>(S.res[rk]||0)>=rv);
   const tbl=rc.cat==='weapons'?WEAPONS:rc.cat==='armor'?ARMORS:SPECIALS;
   const spec=tbl&&tbl[rc.item];
@@ -339,7 +339,7 @@ function showArmoryModal(tab){
    </div>
    <div style="display:flex;gap:6px;align-items:center;border-top:1px solid #1e293b;padding-top:7px;flex-wrap:wrap">
     ${locked?`
-     <button class="winamp-btn" style="flex:1;padding:5px 8px;background:#0c4a6e;border-color:#38bdf8;color:#e0f2fe;font-size:11px" onclick="closeArmoryModal();showResearchModal()">🔬 ${en?'Unlock via Research':'Forschung öffnen'}: ${reqTech?reqTech.name:rc.req}</button>
+     <button class="winamp-btn" style="flex:1;padding:5px 8px;background:#0c4a6e;border-color:#38bdf8;color:#e0f2fe;font-size:11px" onclick="closeArmoryModal();showResearchModal()">🔬 ${en?'Unlock via Research':'Forschung öffnen'}: ${rc.req?(reqTech?reqTech.name:rc.req):I18N.T('game.dyn.craft.mission_lock',[rc.unlockMission])}</button>
     `:`
      <button class="winamp-btn" style="flex:1;padding:5px 10px;background:${canAfford?'#166534':'#1e293b'};border-color:${canAfford?'#4ade80':'#475569'};color:${canAfford?'#fff':'#64748b'};font-size:11.5px" ${!canAfford?'disabled':''} onclick="act(craftItem('${k}'));showArmoryModal('${_armoryModalTab}')">🔨 ${canAfford?(en?'Craft Now':'Jetzt herstellen'):(en?'Need Resources':'Ressourcen fehlen')}</button>
     `}
@@ -426,16 +426,16 @@ function showArmoryModal(tab){
       return `<tr>
        <td><b>${p.name}</b> <small style="color:#94a3b8">(${clsName(p.cls)} Lv.${p.lvl})</small></td>
        <td><select onchange="act(assignTeam(${p.id},this.value));showArmoryModal('${_armoryModalTab}')">${Object.entries(SG_TEAMS).map(([tid,ti])=>`<option value="${tid}" ${curTeam===tid?'selected':''}>${ti.name}</option>`).join('')}</select></td>
-       <td><select onchange="act(equipItem(${p.id},'weapon',this.value));showArmoryModal('${_armoryModalTab}')">${rangedKeys.map(k=>{
+       <td><select onchange="act(equipItem(${p.id},'weapon',this.value));showArmoryModal('${_armoryModalTab}')">${rangedKeys.filter(k=>isWeaponOpen(k)).map(k=>{
         const cnt=(S.inventory.weapons&&S.inventory.weapons[k])||0;
         const unlim=['pistol','rifle'].includes(k);
         return `<option value="${k}" ${p.weapon===k?'selected':''}>${L_(WEAPONS[k],'name')}${unlim?'':` (${cnt})`}</option>`;
        }).join('')}</select></td>
-       <td><select onchange="act(equipItem(${p.id},'armor',this.value));showArmoryModal('${_armoryModalTab}')">${Object.entries(ARMORS).map(([ak,av])=>{
+       <td><select onchange="act(equipItem(${p.id},'armor',this.value));showArmoryModal('${_armoryModalTab}')">${Object.entries(ARMORS).filter(([ak])=>isArmorOpen(ak)).map(([ak,av])=>{
         const cnt=(S.inventory.armor&&S.inventory.armor[ak])||0;
         return `<option value="${ak}" ${(p.armor||'light')===ak?'selected':''}>${L_(av,'name')}${ak==='light'?'':` (${cnt})`}</option>`;
        }).join('')}</select></td>
-       <td><select onchange="act(equipItem(${p.id},'special',this.value));showArmoryModal('${_armoryModalTab}')"><option value="" ${!p.special?'selected':''}>${I18N.T('game.dyn.roster.st.no_item')}</option>${Object.entries(SPECIALS).map(([sk,sv])=>{
+       <td><select onchange="act(equipItem(${p.id},'special',this.value));showArmoryModal('${_armoryModalTab}')"><option value="" ${!p.special?'selected':''}>${I18N.T('game.dyn.roster.st.no_item')}</option>${Object.entries(SPECIALS).filter(([sk])=>isSpecialOpen(sk)).map(([sk,sv])=>{
         const cnt=(S.inventory.specials&&S.inventory.specials[sk])||0;
         return `<option value="${sk}" ${p.special===sk?'selected':''}>${sv.icon} ${L_(sv,'name')} (${cnt})</option>`;
        }).join('')}</select></td>
@@ -2021,7 +2021,7 @@ function renderMapSide(){
  if(!MAP.sel){
   $('map-side').innerHTML=holoBar+`<h3>${I18N.T('game.dyn.map.title')}</h3><p class="dim">${I18N.T('game.dyn.map.hint')}</p>
   <h3>${I18N.T('game.dyn.map.open')} (${openList.length})</h3>`+openList.map(m=>
-   `<div class="item" onclick="MAP.sel='${m.planet}';if(S.planets['${m.planet}'])S.planets['${m.planet}'].disc=true;renderAll()" style="cursor:pointer"><b>${L_(m,'name')}</b> <small style="color:#38bdf8">${PLANETS[m.planet]?PLANETS[m.planet].name:m.planet}</small><br><small style="color:#94a3b8">${L_(m,'goal')}</small></div>`).join('');
+   `<div class="item" onclick="MAP.sel='${m.planet}';renderAll()" style="cursor:pointer"><b>${L_(m,'name')}</b> <small style="color:#38bdf8">${(S.planets[m.planet]&&S.planets[m.planet].disc&&PLANETS[m.planet])?PLANETS[m.planet].name:I18N.T('game.dyn.map.unknown')}</small><br><small style="color:#94a3b8">${L_(m,'goal')}</small></div>`).join('');
   return;
  }
  const P=PLANETS[MAP.sel],disc=S.planets[MAP.sel]&&S.planets[MAP.sel].disc;
@@ -2030,7 +2030,7 @@ function renderMapSide(){
   const hasStoryM=openList.some(m=>m.planet===MAP.sel);
   h+=`<p class="dim">${I18N.T('game.dyn.map.unk_text')}</p>`;
   if(hasStoryM)h+=`<div class="item" style="border-color:#facc15;color:#fef08a;margin-bottom:8px">📡 ${en?'Active mission signal detected on this world! Send a MALP probe to unlock launch coordinates.':'Aktives Missionssignal geortet! Sende eine MALP-Sonde für die Anwahl-Koordinaten.'}</div>`;
-  h+=`<button style="width:100%;background:#0284c7;border-color:#38bdf8;font-weight:bold" onclick="discover('${MAP.sel}');act({ok:true})">${I18N.T('game.dyn.map.probe')}</button>`;
+  h+=`<button style="width:100%;background:#0284c7;border-color:#38bdf8;font-weight:bold" onclick="act(probeDiscover('${MAP.sel}'))" title="⛏ 40 · ⚙ 20">${I18N.T('game.dyn.map.probe')}</button>`;
   $('map-side').innerHTML=h;return;
  }
  h+=`<p>${(en?TYPE_EN:TYPE_DE)[P.type]||P.type}${P.address?` · <code style="color:#38bdf8">⛩ ${P.address}</code>`:''}</p>`;
@@ -2601,21 +2601,21 @@ function renderRoster(){
      ${Object.entries(SG_TEAMS).map(([tid,ti])=>`<option value="${tid}" ${curTeam===tid?'selected':''}>🎖 ${ti.name}</option>`).join('')}
     </select>
     <select title="${I18N.T('game.dyn.roster.st.weapon')}" onchange="act(equipItem(${m.id},'weapon',this.value))">
-     ${rangedKeys.filter(k=>WEAPONS[k]).map(k=>{
+     ${rangedKeys.filter(k=>WEAPONS[k]&&isWeaponOpen(k)).map(k=>{
       const cnt=(S.inventory&&S.inventory.weapons&&S.inventory.weapons[k])||0;
       const unlim=['pistol','mp5','m16','sniper','shotgun'].includes(k);
       return `<option value="${k}" ${m.weapon===k?'selected':''}>🔫 ${L_(WEAPONS[k],'name')}${unlim?'':` (${cnt})`}</option>`;
      }).join('')}
     </select>
     <select title="${I18N.T('game.dyn.roster.st.armor')}" onchange="act(equipItem(${m.id},'armor',this.value))">
-     ${Object.entries(ARMORS).map(([ak,av])=>{
+     ${Object.entries(ARMORS).filter(([ak])=>isArmorOpen(ak)).map(([ak,av])=>{
       const cnt=(S.inventory&&S.inventory.armor&&S.inventory.armor[ak])||0;
       return `<option value="${ak}" ${(m.armor||'light')===ak?'selected':''}>🛡 ${L_(av,'name')}${ak==='light'?'':` (${cnt})`}</option>`;
      }).join('')}
     </select>
     <select title="${I18N.T('game.dyn.roster.st.special')}" onchange="act(equipItem(${m.id},'special',this.value))">
      <option value="" ${!m.special?'selected':''}>${I18N.T('game.dyn.roster.st.no_item')}</option>
-     ${Object.entries(SPECIALS).map(([sk,sv])=>{
+     ${Object.entries(SPECIALS).filter(([sk])=>isSpecialOpen(sk)).map(([sk,sv])=>{
       const cnt=(S.inventory&&S.inventory.specials&&S.inventory.specials[sk])||0;
       return `<option value="${sk}" ${m.special===sk?'selected':''}>${sv.icon} ${L_(sv,'name')} (${cnt})</option>`;
      }).join('')}
