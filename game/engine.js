@@ -1126,7 +1126,7 @@ function checkQuests(){
     activateQuestTemplate(q);
   });
 }
-const DEFAULT_UNLOCKED_TRACKS=['theme_fanfare','theme_remix_0','theme_remix_2','theme_outro','base','map','armory','cheyenne'];
+const DEFAULT_UNLOCKED_TRACKS=['theme_fanfare','theme_remix_0','theme_remix_2','theme_outro','base','map','armory','cheyenne','q4_theme'];
 function isTrackUnlocked(trackKey){
   if(!trackKey)return false;
   if(trackKey==='generated_seed'||trackKey==='custom'||String(trackKey).startsWith('custom_')||String(trackKey).startsWith('planet_')||String(trackKey).startsWith('xcom_')||String(trackKey).startsWith('tftd_'))return true;

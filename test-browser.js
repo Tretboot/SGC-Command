@@ -104,6 +104,7 @@ const files=[
   'sound.js',
   'room-ambience.js',
   'hit-tracks.js',
+  'q4-album.js',
   'music-progress.js',
   'midi.js',
   'midi-controller.js',
@@ -1427,7 +1428,7 @@ for(const fn of loadFns){
     assert(v && v.length > 0, 'Hit track ' + k + ' kompiliert sauber (' + (v ? v.length : 0) + ' Stimmen)');
   }
   const pm = MUSIC_PROGRESS.planetMap();
-  assert(Object.keys(pm).every(t => t.startsWith('sa_') || t.startsWith('hit_')), 'Codevault-Planetenmappe enthält nur sa_/hit_-Tracks');
+  assert(Object.keys(pm).every(t => t.startsWith('sa_') || t.startsWith('hit_') || t.startsWith('q4_')), 'Codevault-Planetenmappe enthält nur sa_/hit_-Tracks (+ v0.48: Qwen4-Album q4_*)');
   assert(Object.keys(pm).filter(t => t.startsWith('hit_')).length === 7, 'Alle 7 Hit-Tracks sind per Planetenfreischaltung unlockbar');
   assert(!isTrackUnlocked('hit_blue_monday'), 'Hit-Tracks sind im frischen Spielstand gesperrt (Codevault)');
   const soGen = SONGGEN.fromCombat({ mission: { name: 'Stand Orders', planet: 'p2x416', enemies: { jaffa: 12 } }, units: {} }, S);
@@ -1980,6 +1981,25 @@ for(const fn of loadFns){
   if (assignedTo && assignedTo.id !== bakRoom0 && assignedTo.staff) assignedTo.staff = assignedTo.staff.filter(x => x !== pIdx);
   delete S.base.rooms[mid];
   S.roster[pIdx].room = bakRoom0;
+}
+
+// v0.48 / Qwen4-Album „Local Dreams" & Winamp-Playlist-Skalierung
+{
+  const q4Keys = Object.keys(STRUDEL_TRACKS).filter(k => k.startsWith('q4_'));
+  assert(q4Keys.length === 5, 'v0.48: Qwen4-Album registriert 5 Tracks (' + q4Keys.join(', ') + ')');
+  for (const k of q4Keys) {
+    const v = STRUDEL.compile(STRUDEL_TRACKS[k].code);
+    assert(v.length > 0, 'v0.48: ' + k + ' kompiliert sauber (' + v.length + ' Voices)');
+  }
+  assert(isTrackUnlocked('q4_theme'), 'v0.48: Album-Opener q4_theme ist standard-freigeschaltet');
+  const pmap = MUSIC_PROGRESS.planetMap();
+  assert(pmap.q4_abydos === 'abydos' && pmap.q4_chulak === 'chulak' && pmap.q4_cimmeria === 'cimmeria' && pmap.q4_kheb === 'kheb', 'v0.48: Album-Songs mappen explizit auf ihre Planeten');
+  S.unlockedTracks = S.unlockedTracks || [];
+  const hadAbydos = S.unlockedTracks.includes('q4_abydos');
+  MUSIC_PROGRESS.unlockForPlanet('abydos', true);
+  assert(hadAbydos || S.unlockedTracks.includes('q4_abydos'), 'v0.48: unlockForPlanet(abydos) schaltet q4_abydos frei');
+  assert(getWinampTracksForTab('q4', '', false).length === 5, 'v0.48: Qwen4-Tab listet alle 5 Album-Tracks');
+  assert(getWinampTracksForTab('q4', '', true).length >= 1, 'v0.48: Qwen4-Tab zeigt freigeschaltete Tracks');
 }
 
 for(let i=0;i<5;i++){

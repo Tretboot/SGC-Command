@@ -913,6 +913,10 @@ function getWinampTracksForTab(tab, search='', onlyUnlocked=false){
   }else if(tab==='hit'){
     // 80s/90s Hits: gesamtliste (Freischaltung über Planeten, vgl. Codevault)
     list=Object.keys(STRUDEL_TRACKS).filter(k=>k.startsWith('hit_'));
+  }else if(tab==='q4'){
+    // v0.48: Qwen4-Album „Local Dreams" — Planeten-Songs schalten sich über
+    // MUSIC_PROGRESS.planetMap (explizites Mapping) frei, der Opener sofort.
+    list=Object.keys(STRUDEL_TRACKS).filter(k=>k.startsWith('q4_'));
   }else if(tab==='theme'){
     list=[
       'theme_fanfare',
@@ -1484,6 +1488,7 @@ function showStrudelModal(){
       <button class="winamp-tab ${WINAMP.tab==='core'?'on':''}" onclick="WINAMP.tab='core';showStrudelModal()">🛰 SGC Core (${getWinampTracksForTab('core','',true).length}/${getWinampTracksForTab('core','',false).length})</button>
       <button class="winamp-tab ${WINAMP.tab==='sa'?'on':''}" onclick="WINAMP.tab='sa';showStrudelModal()" title="${I18N.T('game.dyn.str.tab_sa_title')}">📦 Codevault (${getWinampTracksForTab('sa','',true).length}/${getWinampTracksForTab('sa','',false).length})</button>
       <button class="winamp-tab ${WINAMP.tab==='hit'?'on':''}" onclick="WINAMP.tab='hit';showStrudelModal()" title="80s/90s Hits – per Planetenfreischaltung (Codevault)">🎧 80s/90s Hits (${getWinampTracksForTab('hit','',true).length}/${getWinampTracksForTab('hit','',false).length})</button>
+      <button class="winamp-tab ${WINAMP.tab==='q4'?'on':''}" onclick="WINAMP.tab='q4';showStrudelModal()" title="Qwen4 Local Subagent – Album „Local Dreams": Planeten-Songs werden durch Entdecken freigeschaltet">🎼 Qwen4 Album (${getWinampTracksForTab('q4','',true).length}/${getWinampTracksForTab('q4','',false).length})</button>
       <button class="winamp-tab ${WINAMP.tab==='seed'?'on':''}" onclick="WINAMP.tab='seed';showStrudelModal()">${I18N.T('game.dyn.str.tab_seed')}</button>
       <button class="winamp-tab ${WINAMP.tab==='midi'?'on':''}" onclick="WINAMP.tab='midi';showStrudelModal()">🎛 MIDI Controller</button>
       <button class="winamp-tab ${WINAMP.tab==='settings'?'on':''}" onclick="WINAMP.tab='settings';showStrudelModal()">${I18N.T('game.dyn.str.tab_settings')}</button>

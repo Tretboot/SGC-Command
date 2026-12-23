@@ -39,6 +39,12 @@
         .filter(function (k) { return k.indexOf('sa_') === 0 || k.indexOf('hit_') === 0; });
       var planets = Object.keys(typeof PLANETS !== 'undefined' ? PLANETS : {}).filter(function (id) { return !PLANETS[id].sgc; });
       tracks.forEach(function (t, i) { if (planets.length) map[t] = planets[i % planets.length]; });
+      // v0.48: Qwen4-Album „Local Dreams" — explizites Mapping: jeder Album-Song
+      // landet auf seinem Themen-Planeten (q4_theme bleibt der sofort-freie Opener).
+      var Q4_PLANET_MAP = { q4_abydos: 'abydos', q4_chulak: 'chulak', q4_cimmeria: 'cimmeria', q4_kheb: 'kheb' };
+      Object.keys(Q4_PLANET_MAP).forEach(function (t) {
+        if (typeof STRUDEL_TRACKS !== 'undefined' && STRUDEL_TRACKS[t]) map[t] = Q4_PLANET_MAP[t];
+      });
       return map;
     },
     isUnlocked: function (key) {

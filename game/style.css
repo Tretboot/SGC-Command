@@ -150,10 +150,10 @@ a{color:#4fc3f7}
   box-shadow:0 12px 40px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.15);
   font-family:'Courier New', monospace;
   color:#a3e635;
-  width:min(660px, 92vw);
-  max-width:92vw;
+  width:min(720px, 94vw);
+  max-width:94vw;
   min-width:420px;
-  min-height:360px;
+  min-height:min(620px, 88vh);
   max-height:94vh;
   resize:both;
   overflow:auto;
@@ -331,9 +331,16 @@ a{color:#4fc3f7}
   margin:8px;
   border:1px solid #1e293b;
   border-radius:4px;
-  max-height:220px;
+  max-height:min(48vh,430px);
+  min-height:150px;
   overflow-y:auto;
+  scrollbar-width:thin;
+  scrollbar-color:#38bdf8 #0b111a;
 }
+/* v0.48: sichtbarer Playlist-Scrollbar — "es gibt mehr Titel" muss auf den ersten Blick erkennbar sein */
+.winamp-playlist::-webkit-scrollbar{width:10px}
+.winamp-playlist::-webkit-scrollbar-track{background:#0b111a}
+.winamp-playlist::-webkit-scrollbar-thumb{background:#38bdf8;border-radius:5px;border:2px solid #0b111a}
 .winamp-item{
   display:flex;
   justify-content:space-between;

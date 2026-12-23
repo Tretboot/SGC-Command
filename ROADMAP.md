@@ -263,6 +263,12 @@
 - [x] **Dauerhafte Rückmeldung:** Tages-Zusammenfassung landet im Log-Tab (vorher flüchtig); Bett-Zuweisung/Aufnahme/Entlassung quittieren per Toast.
 - [x] 11 neue Regressionstests; `node test-browser.js` grün (519 Prüfungen, 0 Fehler).
 
+### 6.10 Qwen4-Album „Local Dreams" & Winamp-Playlist-Skalierung (v0.48 – ERLEDIGT ✅)
+- [x] **5 originale Strudel-Tracks** (`game/q4-album.js`): Album-Opener „Chevron 10 – Qwen4 im Berg" (sofort freigeschaltet) + Planeten-Songs Abydos/Chulak/Cimmeria/Kheb (Freischaltung per Planeten-Entdeckung über explizites `MUSIC_PROGRESS`-Mapping).
+- [x] **Neuer Winamp-Tab** „🎼 Qwen4 Album" mit Unlock-Zähler (n/5).
+- [x] **Playlist-Skalierung:** 220px-Festlimit → `min(48vh,430px)` + sichtbarer blauer Scrollbar + größeres/breiteres Chassis — „es gibt mehr Titel" ist jetzt auf den ersten Blick erkennbar.
+- [x] 11 neue Regressionstests (Compilation aller Tracks, Unlock-Flow, Planeten-Mapping, Tab); `node test-browser.js` grün (531 Prüfungen, 0 Fehler).
+
 ---
 
 ## Version Release Plan
@@ -282,6 +288,7 @@
 | 0.45 | Phase 6.2 (28-Ebenen Raum-Ambiente), Phase 6.3 (8 NASA-Canvas-Shader), 12 zweisprachige SG-1-Kanon-Episoden, Quest-Kanon-Fixes & 20 Funksprüche (Lokale Multi-Model-Eval & Triage auf GTX 1080) | 22. Dez 2026 ✅ |
 | 0.46 | Charakterakten & Backstories (Phase 6.4), Questketten `requires`/`nextQuestId` + Konsistenz-Guards + `q-ronan` (Phase 6.5), Kanon-Politur (Apophis-Look-Alias) & lokales Benchmark-Logbuch `references/BENCHMARK-LOG.md` (Qwen4-35B-A3B MTP3 als Content-Subagent) | 23. Dez 2026 ✅ |
 | 0.47 | „Chevron 10: Der Tag, der einfach endet" — Gameloop-Qualitätspass (Phase 6.9): nie-blockierendes Tag-Ende, Combat-Self-Heal, Incident-Fixes (.action/.effect), dauerhafte Log-Persistenz & MedBay-Quittungen (11 neue Tests) | 23. Dez 2026 ✅ |
+| 0.48 | „Chevron 11: Local Dreams" — Qwen4-Album (5 originale Strudel-Tracks mit planetgebundener Freischaltung), neuer Winamp-Album-Tab & Playlist-Skalierung mit sichtbarem Scrollbar (11 neue Tests) | 23. Dez 2026 ✅ |
 | 0.38 | Vollständige Planetenkarte & alle SG-1 Welten | Geplant (Backlog) 🟡 |
 
 **Regel:** Nach jedem Durchgang → `Captain's Log` + `HANDOFF.md` + `node test-browser.js` grün.
