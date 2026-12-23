@@ -510,6 +510,15 @@ if (typeof I18N !== 'undefined' && typeof I18N.add === 'function') {
     'game.dyn.combat.res_extract': '🌀 تم الإخلاء'
   });
 
+  // v0.50 (Phase 6.5): Branching-Dialog-UI & Quest-Entscheidungen/Ketten-Hinweis
+  I18N.add('es', { 'game.dyn.quest.chain_next': '→ Siguiente misión: {0}', 'game.dyn.quest.decision': 'Decisión', 'game.dyn.dialogue.title': 'Diálogo ramificado', 'game.dyn.dialogue.locked': 'Falta el requisito', 'game.dyn.dialogue.skip': '⏭ Saltar diálogo' });
+  I18N.add('fr', { 'game.dyn.quest.chain_next': '→ Quête suivante : {0}', 'game.dyn.quest.decision': 'Décision', 'game.dyn.dialogue.title': 'Dialogue à embranchements', 'game.dyn.dialogue.locked': 'Prérequis manquant', 'game.dyn.dialogue.skip': '⏭ Passer le dialogue' });
+  I18N.add('zh', { 'game.dyn.quest.chain_next': '→ 后续任务：{0}', 'game.dyn.quest.decision': '决策', 'game.dyn.dialogue.title': '分支对话', 'game.dyn.dialogue.locked': '条件未满足', 'game.dyn.dialogue.skip': '⏭ 跳过对话' });
+  I18N.add('ja', { 'game.dyn.quest.chain_next': '→ 次のクエスト：{0}', 'game.dyn.quest.decision': '判断', 'game.dyn.dialogue.title': '分岐対話', 'game.dyn.dialogue.locked': '条件未達', 'game.dyn.dialogue.skip': '⏭ 対話をスキップ' });
+  I18N.add('ru', { 'game.dyn.quest.chain_next': '→ Следующее задание: {0}', 'game.dyn.quest.decision': 'Решение', 'game.dyn.dialogue.title': 'Ветвящийся диалог', 'game.dyn.dialogue.locked': 'Условие не выполнено', 'game.dyn.dialogue.skip': '⏭ Пропустить диалог' });
+  I18N.add('pt', { 'game.dyn.quest.chain_next': '→ Próxima missão: {0}', 'game.dyn.quest.decision': 'Decisão', 'game.dyn.dialogue.title': 'Diálogo ramificado', 'game.dyn.dialogue.locked': 'Requisito ausente', 'game.dyn.dialogue.skip': '⏭ Pular diálogo' });
+  I18N.add('ar', { 'game.dyn.quest.chain_next': '→ المهمة التالية: {0}', 'game.dyn.quest.decision': 'قرار', 'game.dyn.dialogue.title': 'حوار متفرع', 'game.dyn.dialogue.locked': 'الشرط مفقود', 'game.dyn.dialogue.skip': '⏭ تخطي الحوار' });
+
   // Synchronisiere alle übrigen Schlüssel aus EN/DE, damit jede der 9 Sprachen 100% Key-Abdeckung besitzt
   I18N.syncLanguageFallbacks = function () {
     const baseEn = I18N.tables.en || {};

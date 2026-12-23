@@ -237,8 +237,8 @@
 ### 6.5 Episodische Story- & Quest-Arcs 🟡
 - [x] **v0.46 Questketten-Mechanik:** `requires`/`nextQuestId` in `game/engine.js` (Beispiel `q-tealc` → `q-ryac`); Konsistenz-Guards (POOL-CharId-Drift, toter Content, Ketten-Laufzeit) in `test-browser.js`; neuer Dossier-Hook `q-ronan` („Stimmen von Sateda") schließt die letzte Lücke unter den 15 benannten Figuren.
 - [x] **v0.46 benchmark-gefüttert:** Questketten-Muster aus dem Suite-v2-M1-Kandidaten (Qwen4-35B-A3B MTP3, 19/20) übernommen – der Kandidat selbst wurde wegen CharId-Drift & Kanon-Kollisionen verworfen (Details: `references/BENCHMARK-LOG.md`).
-- [ ] Neue planetengebundene Nebenquests mit klaren Auslösern, Entscheidungen, Folgen und Belohnungen; Figuren- und Serienkontinuität gegen bestehende Quests prüfen.
-- [ ] Neue Texte in Deutsch und Englisch verfassen; UI-Schlüssel weiterhin in allen neun Spielsprachen abdecken.
+- [x] **v0.50 Entscheidungen & Konsequenzen:** Quest-`decision`-Feld mit zwei Alternativen und sofortiger Wirkung (Ressourcen/Moral/Flags) für `q-onell`, `q-vala`, `q-tealc` (`resolveQuestDecision` + Quest-Panel-Buttons + ✔-Quittung + Log); Branching-Dialoge als Briefing-Flow (`content/dialogue-trees.js` + `showDialogueModal`), D1-Kandidat gemäß Cleanup-Liste gereinigt (Bridge-Regel, Conditions, CJK-/Kanon-Fixes).
+- [x] **v0.50 Zweisprachigkeit:** alle 24 Quests mit `titleEn/introEn/goalEn/epilogueEn/failEn` + `qT`-UI-Helfer; Ketten-UI-Hinweis („→ nächste Quest: …"); 5 neue UI-Keys in allen neun Spielsprachen.
 
 ### 6.6 Taktische Level, Missionen & Items 🟡
 - [x] **v0.46 Datenbasis:** Benchmark-Kandidat `planet-levels.js` (Suite v2) + No-Truncation-Rerun von Qwen4 MTP3 evaluiert – Integration nach Fit-Prüfung (taktisches Raster vs. visuelle Planeten-Dateien); Laufergebnisse in `references/BENCHMARK-LOG.md`.
@@ -290,6 +290,7 @@
 | 0.47 | „Chevron 10: Der Tag, der einfach endet" — Gameloop-Qualitätspass (Phase 6.9): nie-blockierendes Tag-Ende, Combat-Self-Heal, Incident-Fixes (.action/.effect), dauerhafte Log-Persistenz & MedBay-Quittungen (11 neue Tests) | 23. Dez 2026 ✅ |
 | 0.48 | „Chevron 11: Local Dreams" — Qwen4-Album (5 originale Strudel-Tracks mit planetgebundener Freischaltung), neuer Winamp-Album-Tab & Playlist-Skalierung mit sichtbarem Scrollbar (11 neue Tests) | 23. Dez 2026 ✅ |
 | 0.49 | „Chevron 12: Gehämmerte Silhouetten" — Blender-MCP-Feinschliff: verfeinertes Todesgleiter-Wrack & Langhaus-Detail (`voxel-assets.js`), schattierte Planeten-Kugeln im Sternenkarten-Hologramm (`gl3d.js`), UI-Polish Focus-Ring/Scrollbars (`style.css`) (5 neue Tests) | 23. Dez 2026 ✅ |
+| 0.50 | „Chevron 13: Ehre ist eine Wahl" — Phase 6.5: Branching-Dialog-UI (D1-Kandidat gereinigt, 4 Szenen, Briefing-Flow-Hook), zweisprachige Quests (24× `*En` + `qT`), Entscheidungen/Konsequenzen (3 Quests), Ketten-UI-Hinweis, 5 neue i18n-Keys in 9 Sprachen (28 neue Tests) | 23. Dez 2026 ✅ |
 | 0.38 | Vollständige Planetenkarte & alle SG-1 Welten | Geplant (Backlog) 🟡 |
 
 **Regel:** Nach jedem Durchgang → `Captain's Log` + `HANDOFF.md` + `node test-browser.js` grün.

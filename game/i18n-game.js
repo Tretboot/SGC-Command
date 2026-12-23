@@ -875,3 +875,22 @@
     'game.dyn.help.understood': 'Understood',
   });
 })();
+
+// v0.50 (Phase 6.5): Branching-Dialog-UI & Quest-Entscheidungen/Ketten-Hinweis
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('de', {
+    'game.dyn.quest.chain_next': '→ Nächste Quest: {0}',
+    'game.dyn.quest.decision': 'Entscheidung',
+    'game.dyn.dialogue.title': 'Branching-Dialog',
+    'game.dyn.dialogue.locked': 'Voraussetzung fehlt',
+    'game.dyn.dialogue.skip': '⏭ Dialog überspringen'
+  });
+  I18N.add('en', {
+    'game.dyn.quest.chain_next': '→ Next quest: {0}',
+    'game.dyn.quest.decision': 'Decision',
+    'game.dyn.dialogue.title': 'Branching Dialogue',
+    'game.dyn.dialogue.locked': 'Requirement missing',
+    'game.dyn.dialogue.skip': '⏭ Skip dialogue'
+  });
+})();

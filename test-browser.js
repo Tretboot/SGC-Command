@@ -113,6 +113,7 @@ const files=[
   '../content/quests.js',
   '../content/intros.js',
   '../content/scenes.js',
+  '../content/dialogue-trees.js',
   'engine.js',
   'iso.js',
   'voxel-assets.js',
@@ -2040,6 +2041,92 @@ for(const fn of loadFns){
   let smErr = null;
   try { GL3D.renderStarMap(makeEl('starmap-cv-v49'), 1500); } catch (e) { smErr = e; }
   assert(!smErr, 'v0.49: 3D-Hologramm-Sternenkarte rendert mit schattierten Planeten-Kugeln fehlerfrei' + (smErr ? ' → ' + smErr.message : ''));
+}
+
+// v0.50 / Phase 6.5: Branching-Dialogue (D1-Kandidat), zweisprachige Quests, Entscheidungen & Ketten-Hinweis
+{
+  // A. D1-Kandidat gereinigt: Validator grün (Bridge-Regel, Conditions, CJK-frei, BFS-Erreichbarkeit)
+  const dtv = SGC_DIALOGUE_TREES.validate();
+  assert(dtv.ok, 'v0.50: D1-Dialogbäume bestehen den erweiterten Validator (2+ Choices/Node, Conditions, CJK-frei, erreichbar)' + (dtv.ok ? '' : ' → ' + dtv.errors.join(' | ')));
+  const allNodes = Object.values(SCENES).flatMap(s => s.nodes);
+  assert(allNodes.every(n => n.choices.length >= 2), 'v0.50: Jeder Dialog-Knoten trägt 2+ Choices (Bridge-Nodes gehoben: ' + allNodes.length + ' Knoten)');
+  const condScenes = Object.keys(SCENES).filter(id => SCENES[id].nodes.some(n => n.choices.some(c => c.condition)));
+  assert(condScenes.length === 4, 'v0.50: Alle 4 Szenen führen konditionierte Choices (chevron-9 & cimmeria-hammer ergänzt)');
+  const cjkLeak = allNodes.some(n => /[\u3040-\u30ff\u4e00-\u9fff]/.test(n.text + n.textEn + n.choices.map(c => c.text + c.textEn).join('')));
+  assert(!cjkLeak, 'v0.50: Kein CJK-/Sprach-Leck mehr in den Dialogbäumen („Das ist首要“ behoben)');
+
+  // B. Condition-Helfer & Mission-Mapping
+  assert(evalDialogueCondition(undefined, {}) === true, 'v0.50: evalDialogueCondition ohne Condition = wahr');
+  assert(evalDialogueCondition('flag:x', {}) === false && evalDialogueCondition('flag:x', { x: 1 }) === true, 'v0.50: flag:x-Gate prüft S.dlgFlags');
+  assert(evalDialogueCondition('flag:!x', {}) === true && evalDialogueCondition('flag:!x', { x: 1 }) === false, 'v0.50: flag:!x-Gate invertiert');
+  assert(sceneForMission('1-7') && sceneForMission('1-7').id === 'cimmeria-hammer' && sceneForMission('3-3').id === 'goauld-interrogation' && sceneForMission('1-1') === null, 'v0.50: DIALOGUE_MAP mapt 1-7/2-1/3-2/3-3 auf Szenen, Unmapped = null');
+
+  // C. UI-Konsument: Branching im Briefing-Flow (Modal, Choices, Flags, Lock, Skip)
+  newGame();
+  S.dlgFlags = {};
+  let doneCalled = 0;
+  showDialogueModal('goauld-interrogation', () => { doneCalled++; });
+  const mHtml = () => els['modal'].innerHTML;
+  assert(els['modal'].style.display === 'flex' && DLG_UI.sceneId === 'goauld-interrogation' && DLG_UI.nodeId === 'n1', 'v0.50: showDialogueModal öffnet die Szene am startNode');
+  assert(mHtml().includes('Colonel Jack O\'Neill') && (mHtml().match(/dlgChoose\(/g) || []).length === 2, 'v0.50: Dialog-Knoten rendert Sprecher + 2 Choice-Buttons');
+  dlgChoose(0);
+  assert(DLG_UI.nodeId === 'n2' && S.dlgFlags.push_carter === true && DLG_UI.path.length === 1, 'v0.50: Choice schreibt Flag (push_carter) & wandert zu n2');
+  showDialogueModal('sara-rescue', null);
+  assert(mHtml().includes('🔒'), 'v0.50: Gesperrte Choice zeigt 🔒 + i18n-Hinweis');
+  const beforeLocked = DLG_UI.nodeId;
+  dlgChoose(0); // n1-a ist locked (flag:jac_disclosed_subraum_trace fehlt)
+  assert(DLG_UI.nodeId === beforeLocked, 'v0.50: Gesperrte Choice lässt den Dialog nicht weiterspringen');
+  S.dlgFlags.jac_disclosed_subraum_trace = true;
+  showDialogueModal('sara-rescue', null);
+  dlgChoose(0);
+  assert(DLG_UI.nodeId === 'n2', 'v0.50: Mit gesetztem Flag wird die konditionierte Choice freigeschaltet');
+  dlgSkip();
+  assert(DLG_UI.sceneId === null && els['modal'].style.display === 'none', 'v0.50: dlgSkip schließt sauber');
+  showDialogueModal('goauld-interrogation', () => { doneCalled++; });
+  dlgSkip();
+  assert(doneCalled === 1, 'v0.50: Dialog-Ende ruft den Briefing-Callback (onDone) genau einmal');
+
+  // D. launchMission-Hook: gemappte Mission öffnet zuerst den Branching-Dialog
+  const m17 = CHAPTERS.flatMap(c => c.missions).find(m => m.id === '1-7');
+  launchMission(m17, [0, 1, 2], false);
+  assert(DLG_UI.sceneId === 'cimmeria-hammer' && els['modal'].style.display === 'flex', 'v0.50: launchMission(1-7) öffnet den Branching-Dialog vor dem Briefing');
+  dlgSkip();
+  // E. Zweisprachige Quest-Texte: qT-Helfer + Panel-Rendering
+  const qTealc = QUESTS.find(q => q.id === 'q-tealc');
+  assert(qTealc && qTealc.titleEn === 'Chulak' && qTealc.introEn.includes('Drey\'auc'), 'v0.50: Quests tragen *En-Felder (q-tealc Beispiel)');
+  const langBak = I18N.lang;
+  I18N.setLang('de');
+  assert(qT(qTealc, 'intro') === qTealc.intro && qT(qTealc, 'title') === 'Chulak', 'v0.50: qT liefert bei DE den deutschen Text');
+  I18N.setLang('en');
+  assert(qT(qTealc, 'intro') === qTealc.introEn && qT(qTealc, 'epilogue') === qTealc.epilogueEn, 'v0.50: qT liefert bei EN das *En-Feld');
+  I18N.setLang(langBak);
+  const noEn = QUESTS.filter(q => !q.titleEn || !q.introEn || !q.goalEn || !q.epilogueEn || !q.failEn);
+  assert(noEn.length === 0, 'v0.50: Alle ' + QUESTS.length + ' Quests sind zweisprachig (titleEn/introEn/goalEn/epilogueEn/failEn)');
+
+  // F. Quest-Panel: Ketten-Hinweis + Entscheidungs-Buttons + Konsequenzen
+  newGame();
+  S.chapter = 3;
+  if (S.roster[3]) { S.roster[3].recruited = true; S.roster[3].dead = false; }
+  S.quests = [];
+  checkQuests();
+  renderRoster();
+  const rosHtml = els['roster-body'].innerHTML;
+  assert(rosHtml.includes('Nächste Quest: Rya\'c') || rosHtml.includes('Next quest: Rya\'c'), 'v0.50: Quest-Panel zeigt den Ketten-Hinweis (→ nächste Quest: Rya\'c)');
+  assert(rosHtml.includes('⚖') && rosHtml.includes('resolveQuestDecision'), 'v0.50: Quest-Panel zeigt Entscheidungs-Buttons (q-tealc decision)');
+  const oreBefore = S.res.ore;
+  const dRes = resolveQuestDecision('q-tealc', 0);
+  assert(dRes.ok && S.res.ore === oreBefore + 20 && S.dlgFlags.tealc_quick_evac === true, 'v0.50: Entscheidungs-Konsequenz wirkt (Erz +20, Flag tealc_quick_evac)');
+  assert(S.log[0] && String(S.log[0]).includes('⚖'), 'v0.50: Entscheidung steht im Log (Konsequenz sichtbar)');
+  const dRes2 = resolveQuestDecision('q-tealc', 1);
+  assert(dRes2.ok === false, 'v0.50: Zweite Entscheidung wird abgelehnt (decisionDone-Gate)');
+  renderRoster();
+  assert(els['roster-body'].innerHTML.includes('✔ Entscheidung'), 'v0.50: Quest-Panel quittiert die getroffene Entscheidung (✔-Tag)');
+
+  // G. i18n: neue UI-Strings in allen 9 Sprachen
+  const newKeys = ['game.dyn.quest.chain_next', 'game.dyn.quest.decision', 'game.dyn.dialogue.title', 'game.dyn.dialogue.locked', 'game.dyn.dialogue.skip'];
+  const langs9 = ['de', 'en', 'es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar'];
+  const missing9 = langs9.flatMap(l => newKeys.filter(k => !I18N.tables[l] || !I18N.tables[l][k]));
+  assert(missing9.length === 0, 'v0.50: Neue Dialog-/Quest-UI-Strings in allen 9 Sprachen (' + (missing9.join(',') || '0 fehlend') + ')');
 }
 
 for(let i=0;i<5;i++){

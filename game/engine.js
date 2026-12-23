@@ -1181,6 +1181,39 @@ function failQuests(){
     if(m&&m.dead){q.status='failed';note(`💀 Quest gescheitert: ${q.title}`);S.rlog.push(`💀 Quest gescheitert: ${q.title}`);note(`   ${q.fail}`);S.rlog.push(`   ${q.fail}`);}
   });
 }
+// v0.50 (Phase 6.5): zweisprachiger Quest-Text-Helfer — liefert das *En-Feld,
+// solange die Spieler-Sprache nicht DE ist und das Feld existiert (Fallback: DE).
+function qT(obj,field){
+  if(!obj)return'';
+  const v=obj[field];
+  if(typeof I18N!=='undefined'&&I18N.lang!=='de'){
+    const en=obj[field+'En'];
+    if(en)return en;
+  }
+  return v||'';
+}
+// v0.50 (Phase 6.5): Entscheidungen & Konsequenzen innerhalb einer Quest.
+// q.decision = {prompt,promptEn,choices:[{label,labelEn,outcome,outcomeEn,effect:{ore,tech,rp,morale,flag}}]}
+// wird im Quest-Panel angeboten (ui.js); die Wahl wirkt sofort auf Ressourcen/Moral/Flags.
+function resolveQuestDecision(qid,idx){
+  const q=(S.quests||[]).find(x=>x.id===qid);
+  if(!q||q.status!=='active'||!q.decision||q.decisionDone)return R(false,'Entscheidung nicht verfügbar.');
+  const ch=q.decision.choices[idx];
+  if(!ch)return R(false,'Unbekannte Entscheidung.');
+  const eff=ch.effect||{};
+  if(eff.ore)S.res.ore=Math.max(0,(S.res.ore||0)+eff.ore);
+  if(eff.tech)S.res.tech=Math.max(0,(S.res.tech||0)+eff.tech);
+  if(eff.rp){S.research=S.research||{rp:0,queue:null,done:[]};S.research.rp=Math.max(0,(S.research.rp||0)+eff.rp);}
+  if(eff.morale)S.roster.forEach(m=>{if(m.recruited&&!m.dead)m.morale=Math.min(100,(m.morale||50)+eff.morale);});
+  if(eff.flag){S.dlgFlags=S.dlgFlags||{};S.dlgFlags[eff.flag]=true;}
+  q.decisionDone=true;
+  q.decisionChoice=idx;
+  const outcome=(typeof I18N!=='undefined'&&I18N.lang!=='de'&&ch.outcomeEn)?ch.outcomeEn:ch.outcome;
+  note(`⚖ ${qT(q,'title')}: ${outcome}`);
+  S.rlog.push(`⚖ Entscheidung: ${outcome}`);
+  save();
+  return R(true,outcome);
+}
 function endDay(){
   if(S.over)return;
   S.rlog=[];

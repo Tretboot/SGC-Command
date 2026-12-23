@@ -2081,17 +2081,88 @@ function renderMapSide(){
 }
 
 // ===================== Mission-Flow =====================
+// v0.50 (Phase 6.5): Branching-Dialoge im Briefing-Flow. Mapping Mission→Szene in
+// content/dialogue-trees.js (DIALOGUE_MAP); choices schreiben Flags nach S.dlgFlags,
+// die konditionierte Choices (condition:'flag:x') freischalten. Nach Dialog-Ende (oder
+// Skip) läuft der klassische Briefing-/Gate-Flow unverändert weiter.
+const DLG_UI={sceneId:null,nodeId:null,path:[],onDone:null};
 function launchMission(mission,teamIds,startWithAuto){
- if(typeof showMissionBriefingRoom==='function'){
-  showMissionBriefingRoom(mission,teamIds,startWithAuto);
+ const proceed=()=>{
+  if(typeof showMissionBriefingRoom==='function'){
+   showMissionBriefingRoom(mission,teamIds,startWithAuto);
+   return;
+  }
+  const briefing=MISSION_BRIEFINGS&&MISSION_BRIEFINGS[mission.id];
+  if(briefing){
+   showStorySequence(briefing.lines,I18N.T('game.dyn.story.briefing_kicker',[mission.name]),I18N.T('game.dyn.story.btn_dial'),()=>activateMission(mission,teamIds,startWithAuto),'briefing',briefing.objective);
+   return;
+  }
+  activateMission(mission,teamIds,startWithAuto);
+ };
+ const scene=(typeof sceneForMission==='function')?sceneForMission(mission.id):null;
+ if(scene){
+  showDialogueModal(scene.id,proceed);
   return;
  }
- const briefing=MISSION_BRIEFINGS&&MISSION_BRIEFINGS[mission.id];
- if(briefing){
-  showStorySequence(briefing.lines,I18N.T('game.dyn.story.briefing_kicker',[mission.name]),I18N.T('game.dyn.story.btn_dial'),()=>activateMission(mission,teamIds,startWithAuto),'briefing',briefing.objective);
-  return;
- }
- activateMission(mission,teamIds,startWithAuto);
+ proceed();
+}
+function showDialogueModal(sceneId,onDone){
+ const scene=(typeof getScene==='function')?getScene(sceneId):null;
+ if(!scene){if(onDone)onDone();return;}
+ DLG_UI.sceneId=sceneId;DLG_UI.nodeId=scene.startNode;DLG_UI.path=[];DLG_UI.onDone=onDone||null;
+ renderDialogueModal();
+}
+function renderDialogueModal(){
+ const m=$('modal');
+ if(!m||!DLG_UI.sceneId)return;
+ const scene=getScene(DLG_UI.sceneId);
+ const node=(scene.nodes||[]).find(n=>n.id===DLG_UI.nodeId);
+ if(!node){dlgFinish();return;}
+ const en=I18N.lang!=='de';
+ const title=en?(scene.titleEn||scene.title):scene.title;
+ const text=en?(node.textEn||node.text):node.text;
+ const flags=(typeof S!=='undefined'&&S&&S.dlgFlags)||{};
+ m.style.display='flex';
+ m.innerHTML=`<div class="mbox" style="max-width:680px;width:95vw;border:2px solid #38bdf8">
+  <div style="color:#38bdf8;font-weight:bold;font-size:11px;letter-spacing:2px;margin-bottom:4px">🗣 ${I18N.T('game.dyn.dialogue.title')} · ${title}</div>
+  <div style="font-weight:bold;color:#f8fafc;margin:6px 0 2px">${node.speaker} <small style="color:#94a3b8;font-weight:normal">(${node.role})</small></div>
+  <div class="mbody" style="color:#e2e8f0;font-size:13px;line-height:1.55;font-style:italic;margin-bottom:12px">${text}</div>
+  <div style="display:flex;flex-direction:column;gap:6px">
+   ${node.choices.map((c,ci)=>{
+    const locked=!evalDialogueCondition(c.condition,flags);
+    const cTxt=en?(c.textEn||c.text):c.text;
+    return locked
+      ?`<button class="winamp-btn" disabled style="text-align:left;padding:10px 14px;background:#0b111c;border-color:#334155;color:#64748b;font-size:12.5px;cursor:not-allowed">🔒 ${cTxt}<br><small>${I18N.T('game.dyn.dialogue.locked')}</small></button>`
+      :`<button class="winamp-btn" style="text-align:left;padding:10px 14px;background:#131c2a;border-color:#38bdf8;color:#f8fafc;font-size:12.5px;cursor:pointer" onclick="dlgChoose(${ci})">▶ ${cTxt}</button>`;
+   }).join('')}
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+   <small style="color:#64748b">${DLG_UI.path.length?('Pfad: '+DLG_UI.path.join(' → ')):''}</small>
+   <button class="small" onclick="dlgSkip()">${I18N.T('game.dyn.dialogue.skip')}</button>
+  </div>
+ </div>`;
+}
+function dlgChoose(ci){
+ const scene=getScene(DLG_UI.sceneId);
+ const node=(scene.nodes||[]).find(n=>n.id===DLG_UI.nodeId);
+ if(!node)return;
+ const c=node.choices[ci];
+ if(!c)return;
+ const flags=(S.dlgFlags=S.dlgFlags||{});
+ if(!evalDialogueCondition(c.condition,flags))return;
+ if(c.set)flags[c.set]=true;
+ DLG_UI.path.push(c.id);
+ if(c.next==='END'){dlgFinish();return;}
+ DLG_UI.nodeId=c.next;
+ renderDialogueModal();
+}
+function dlgSkip(){dlgFinish();}
+function dlgFinish(){
+ const done=DLG_UI.onDone;
+ DLG_UI.sceneId=null;DLG_UI.nodeId=null;DLG_UI.path=[];DLG_UI.onDone=null;
+ const m=$('modal');
+ if(m)m.style.display='none';
+ if(done)done();
 }
 function activateMission(mission,teamIds,startWithAuto){
  GATE_STATE={teams:[{members:teamIds,mission:0}],roster:S.roster};
@@ -2433,7 +2504,13 @@ function renderRoster(){
    qs.map(q=>{
     const col=q.status==='done'?'#4ade80':q.status==='failed'?'#f87171':'#4fc3f7';
     const ico=q.status==='done'?'✔':q.status==='failed'?'💀':'📌';
-    return `<div class="item" style="border-color:${col}"><b style="color:${col}">${ico} ${q.title}</b> <small>${q.char} · ${I18N.T('game.dyn.roster.chapter')} ${q.chapter}</small><br><small>${q.status==='active'?q.intro:q.status==='done'?q.epilogue:q.fail}</small></div>`;
+    // v0.50: zweisprachige Quest-Texte (qT-Helfer) + Ketten-Hinweis + Entscheidungen
+    const statusTxt=q.status==='active'?qT(q,'intro'):q.status==='done'?qT(q,'epilogue'):qT(q,'fail');
+    const nxt=q.nextQuestId?questById(q.nextQuestId):null;
+    const chain=(q.nextQuestId&&q.status!=='failed')?`<div><small style="color:#94a3b8">${I18N.T('game.dyn.quest.chain_next',[nxt?qT(nxt,'title'):q.nextQuestId])}</small></div>`:'';
+    const decision=(q.decision&&q.status==='active'&&!q.decisionDone)?`<div style="margin-top:5px;border-top:1px dashed #33465f;padding-top:5px"><b style="color:#e8b040">⚖ ${I18N.T('game.dyn.quest.decision')}</b> <small>${qT(q.decision,'prompt')}</small><div style="margin-top:3px">${q.decision.choices.map((c,ci)=>`<button class="small" style="margin:2px 6px 0 0;border-color:#e8b040;color:#fde68a" onclick="act(resolveQuestDecision('${q.id}',${ci}))">${qT(c,'label')}</button>`).join('')}</div></div>`
+      :(q.decision&&q.decisionDone)?`<div><small style="color:#4ade80">✔ ${I18N.T('game.dyn.quest.decision')}: ${qT(q.decision.choices[q.decisionChoice]||{},'label')}</small></div>`:'';
+    return `<div class="item" style="border-color:${col}"><b style="color:${col}">${ico} ${qT(q,'title')}</b> <small>${q.char} · ${I18N.T('game.dyn.roster.chapter')} ${q.chapter}</small><br><small>${statusTxt}</small>${chain}${decision}</div>`;
    }).join('')+`</div>`;
  }
  // Inventar-Übersicht & Schnell-Werkbank

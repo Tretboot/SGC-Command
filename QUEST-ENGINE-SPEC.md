@@ -56,11 +56,12 @@
 - [x] `node test-browser.js` grün – inkl. v0.46-Guards: POOL-Konsistenz (charId↔name), missionId-Existenz (toter Content), Ketten-Laufzeitverhalten, `q-ronan`
 - [x] Alle 24 Quest-`charId` zeigen auf den passenden POOL-Eintrag; jede `missionId` existiert in `CHAPTERS`
 
-### 0.7 Offene Ausbaupunkte (Phase 6.5)
+### 0.7 Offene Ausbaupunkte (Phase 6.5) — ✅ erledigt in v0.50
 
-- [ ] Zweisprachige Quest-Texte (`*En`-Felder + UI-Helfer) – heute DE-only wie die Bestandsquests
-- [ ] Entscheidungen & Konsequenzen (Verzweigung innerhalb einer Quest, nicht nur Ketten)
-- [ ] UI-Hinweis auf offene Ketten („→ nächste Quest: …") – bräuchte i18n-Keys in 9 Sprachen
+- [x] Zweisprachige Quest-Texte: alle 24 Quests tragen `titleEn/introEn/goalEn/epilogueEn/failEn`; UI-Helfer `qT(obj, field)` (`game/engine.js`) wählt je nach `I18N.lang` das passende Feld (Fallback DE); Quest-Panel rendert über `qT`.
+- [x] Entscheidungen & Konsequenzen: `q.decision = {prompt, promptEn, choices:[{label, labelEn, outcome, outcomeEn, effect:{ore,tech,rp,morale,flag}}]}` + `resolveQuestDecision(qid, idx)` (`game/engine.js`); Buttons im Quest-Panel, ✔-Quittung, Log-Eintrag; Flags landen in `S.dlgFlags` und steuern auch die Branching-Dialog-Conditions (`content/dialogue-trees.js`).
+- [x] UI-Hinweis auf offene Ketten: Quest-Panel zeigt „→ Nächste Quest: …" via `game.dyn.quest.chain_next` (9 Sprachen).
+- [x] Branching-Dialoge im Briefing-Flow (D1-Kandidat, v0.50): `content/dialogue-trees.js` (4 Szenen, 25 Knoten, Bridge-Regel 2+ Choices, Conditions in allen 4 Szenen, CJK-frei) + `showDialogueModal/dlgChoose/dlgSkip` (`game/ui.js`) + `launchMission`-Hook über `DIALOGUE_MAP`.
 
 ---
 

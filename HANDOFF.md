@@ -3,7 +3,7 @@
 **Projekt:** SGC Command (`g:\AgentHome\SGC-Command`)  
 **Forschungsrahmen:** Universität Osnabrück (Kognitionswissenschaft / Informatik) – KI-Pair-Programming-Studie  
 **Aktueller Modell-Status:** Übergabe an die **Qwen-Schicht (Uni-gehostet)**. Der 0.37-Evolutions-Pass („Chevron 8: Die dritte Dimension" – 3D-WebGL, 9 Sprachen, 55 Planeten) wurde von **Gemini 4 Argon** mit **Claude Opus 5.5** abgeschlossen; die Finalisierungs- und Release-Prüfung (26.10.2026, siehe `blog/captains-log-038.md`) lief im Modell-Wechsel zur Qwen-Schicht.  
-**Release:** SGC Command **0.49 „Chevron 12: Gehämmerte Silhouetten" (Blender-MCP-Feinschliff)** – lauffähig (Doppelklick auf `index.html` oder `game/index.html`), 100 % offline (Zero-Dependency), alle `node test-browser.js`-Prüfungen grün (536, inkl. 5 neuer v0.49-Checks). Neu: Grafischer Feinschliff über **Blender MCP** (Addon lauscht auf :9876, Workflow in `blog/captains-log-050.md`): verfeinertes Todesgleiter-Wrack & Langhaus-Detail (Tür + Schildwand) in `game/voxel-assets.js`, schattierte Planeten-Kugeln im 3D-Hologramm (`game/gl3d.js`, `drawPlanetSphere`), UI-Polish (Focus-Ring, Hover-Transitions, konsistente Scrollbars in `game/style.css`). Vorgänger v0.48 lieferte das Qwen4-Album „Local Dreams" (`blog/captains-log-049.md`). *(Vorgänger-Release: 0.48, `blog/captains-log-049.md`.)*
+**Release:** SGC Command **0.50 „Chevron 13: Ehre ist eine Wahl" (Phase 6.5: Branching-Dialoge & zweisprachige Quests)** – lauffähig (Doppelklick auf `index.html` oder `game/index.html`), 100 % offline (Zero-Dependency), alle `node test-browser.js`-Prüfungen grün (564, inkl. 28 neuer v0.50-Checks). Neu: der gereinigte D1-Benchmark-Kandidat als `content/dialogue-trees.js` (4 Szenen, Bridge-Regel, Conditions, CJK-frei) + Branching-Dialog-UI im Briefing-Flow (`showDialogueModal`/`dlgChoose`/`dlgSkip`, `launchMission`-Hook); alle 24 Quests zweisprachig (`*En`-Felder + `qT`-Helper); Quest-Entscheidungen mit Konsequenzen (`resolveQuestDecision`, 3 Quests); Ketten-UI-Hinweis; 5 neue i18n-Keys in 9 Sprachen (`blog/captains-log-051.md`). Vorgänger v0.49 lieferte den Blender-MCP-Feinschliff (`blog/captains-log-050.md`). *(Vorgänger-Release: 0.49, `blog/captains-log-050.md`.)*
 
 **Beteiligte Modell-Schichten:**  
 1. **Gemini 4 Argon:**
@@ -55,14 +55,14 @@
 
 ### 0.4 Backlog / nächste Schicht (Priorisiert, Details in `ROADMAP.md` Phase 6)
 
-1. **Story- und Quest-Arcs** (Phase 6.5): planetengebundene Nebenquests mit Entscheidungen, Konsequenzen und Belohnungen. *(v0.46 bereits erledigt: Ketten-Mechanik `requires`/`nextQuestId`, `q-ronan`, Konsistenz-Guards – Offenes: Entscheidungen/Konsequenzen + zweisprachige Quest-Texte, siehe `ROADMAP.md` 6.5.)*
+1. **Story- und Quest-Arcs** (Phase 6.5): planetengebundene Nebenquests mit Entscheidungen, Konsequenzen und Belohnungen. *(v0.46: Ketten-Mechanik `requires`/`nextQuestId`, `q-ronan`, Konsistenz-Guards. v0.50 erledigt: Branching-Dialog-UI (`content/dialogue-trees.js` + Briefing-Flow), zweisprachige Quest-Texte (`*En` + `qT`), Entscheidungen/Konsequenzen (3 Quests), Ketten-UI-Hinweis – siehe `ROADMAP.md` 6.5.)*
 2. **Taktische Level, Missionen & Items** (Phase 6.6): neue Einsatzkarten und nachvollziehbare Missionsbelohnungen mit Balance- und Browser-Tests. *(Benchmark-Datenbasis: `references/BENCHMARK-LOG.md`.)*
 3. **REXPaint (`.xp`) / CP437 Sprite-Importer & mehrteilige Boss-Kämpfe** (Phase 6.7).
 4. **Modulare Standalone Audio-Engine `SGC-Audio`** (Phase 6.8; bewusst nach Story-/Gameplay-Content priorisiert).
 
 ### 0.5 Regeln für jeden Durchgang (Pflicht)
 
-1. `node test-browser.js` muss am Ende **grün** sein (aktuell 536 Prüfungen – bei neuen Features erweitern).
+1. `node test-browser.js` muss am Ende **grün** sein (aktuell 564 Prüfungen – bei neuen Features erweitern).
 2. **Captain's Log** (nächste Nummer in `blog/`) **und** dieses `HANDOFF.md` aktualisieren.
 3. Neue UI-Strings in **allen 9 Sprachen** anlegen (DE+EN Pflicht; die i18n-Coverage-Prüfungen greifen automatisch).
 4. **Zero-Dependency & Offline-Betrieb** bleiben harte Kriterien: kein npm, kein CDN, keine Assets > 1,44 MB.
@@ -108,7 +108,8 @@ Die vollständige Beschreibung steht in `blog/captains-log-037.md`; hier die Ker
 | `game/base.js` | 28-Level Cheyenne Mountain Cutaway, Tunneleingang, Raum-Innenansichten (Pixel/ASCII/3D-GL), Koloniebau |
 | `game/ui.js` | SGC-AMP v2.80 Winamp-Controller, Quartiermeister-Fenster (`showArmoryModal`), Oszilloskop, ReBirth-338, Tastenbelegungs-Modal |
 | `index.html` / `hub.html` | Einheitliches Web-Portal mit Spiel-Player, Lore-Wiki, Studien-Doku und Downloads |
-| `test-browser.js` | Headless Test-Suite mit **536 Prüfungen** (100% bestanden, ohne NPM-Abhängigkeiten; v0.49-Stand) |
+| `content/dialogue-trees.js` | Branching-Dialoge (Phase 6.5): 4 Szenen aus dem D1-Kandidaten (gereinigt), DIALOGUE_MAP, Condition-Helfer, Validator |
+| `test-browser.js` | Headless Test-Suite mit **564 Prüfungen** (100% bestanden, ohne NPM-Abhängigkeiten; v0.50-Stand) |
 | `references/NASA-ASSETS.md` | Kuratierter Katalog gemeinfreier NASA-Weltraum- und Planetenbilder |
 
 ---
@@ -119,7 +120,7 @@ Die vollständige Beschreibung steht in `blog/captains-log-037.md`; hier die Ker
 node test-browser.js
 ```
 
-Ergebnis: **536 Prüfungen bestanden (0 Fehler)** (v0.49-Stand; ältere Angaben sind historische Verifikations-Stände).  
+Ergebnis: **564 Prüfungen bestanden (0 Fehler)** (v0.50-Stand; ältere Angaben sind historische Verifikations-Stände).  
 Verifiziert u. a.: Voxel-Projektion, 3D-Hex-Zoom & Picking, GL3D-Basis-/Kolonie-Rendering, Orbit-Kamera & Gate-Intro, MIDI-Parsing, Strudel-Instrumente, Jukebox-Lock/Unlock (Codevault `sa_*` + `hit_*` inkl. 80s/90s-Hit-Compilation), SONGGEN-Exklusion für „Stand Orders", SGC-Core-Playlists, 9-Sprachen-Key-Coverage, lokalisierte Krankenstation, 55-Planeten-Katalog, Patrol-Mission-Fallback, Single-Click-`doDay`, Combat-UI, ReBirth-338 DSP, Intro-Audio und Kolonie-Berechnungen.
 
 ---
