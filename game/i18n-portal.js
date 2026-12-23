@@ -459,7 +459,7 @@
   I18N.add('de', {
     'portal.dl.h2': '📦 Offline-Paket & Download',
     'portal.dl.p': 'Lade das schlanke, bereinigte Release-Paket herunter. Vollständig offline lauffähig ohne Installation oder Node-Server.',
-    'portal.dl.meta': 'Schlankes Release 0.42 · 80s/90s Hit Jukebox (7 Vault-Tracks) · 3D-WebGL & 9 Sprachen · Doku',
+    'portal.dl.meta': 'Schlankes Release 0.56 · Blender-MCP-Feinschliff · Branching-Dialoge & zweisprachige Quests · MOD-Sample-Mischer · Progressions-Pass · 9 Sprachen · Doku',
     'portal.dl.btn': '⬇ Release ZIP Herunterladen',
     'portal.dl.h3': 'Installation & Schnellstart',
     'portal.dl.li1': 'ZIP-Archiv in ein beliebiges Verzeichnis entpacken.',
@@ -469,7 +469,7 @@
   I18N.add('en', {
     'portal.dl.h2': '📦 Offline Package & Download',
     'portal.dl.p': 'Download the lean, cleaned-up release package. Fully runnable offline without installation or a Node server.',
-    'portal.dl.meta': 'Lean release 0.42 · 80s/90s hit jukebox (7 vault tracks) · 3D-WebGL & 9 languages · docs',
+    'portal.dl.meta': 'Lean release 0.56 · Blender-MCP polish · branching dialogues & bilingual quests · MOD sample mixer · progression pass · 9 languages · docs',
     'portal.dl.btn': '⬇ Download Release ZIP',
     'portal.dl.h3': 'Installation & Quick Start',
     'portal.dl.li1': 'Extract the ZIP archive into any directory.',

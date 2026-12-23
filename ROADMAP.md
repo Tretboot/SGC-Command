@@ -304,6 +304,7 @@
 | 0.53 | UX- & Logik-Pass: Missionsbericht endet Tag nicht mehr (Zwei-Aktionen-Layout), Klick-Diebstahl-Fix (Story-Overlay), Vollbild-Safe-Inset (HUD/Banner/Audio-Bar), Kolonie-Visit-Logik (`S.visited`) (12 neue Tests) | 23. Dez 2026 ✅ |
 | 0.54 | MOD-Sample-Mischer & Mashup: `game/mod-mixer.js` (eigene Paula-Synth-Samples + Hommages + Nutzer-.mod-Import), Strudel-Modal-Mischer-Sektion, „MUTIEREN + MASHUP"; Rechtebefund: keine fremden Samples (11 neue Tests) | 23. Dez 2026 ✅ |
 | 0.55 | Progressions-Pass: leere Karte zum Start (SGC+Chulak), Discovery via Sieg/Sondierung (⛏40/⚙20), Bauplan-Freischaltung über Forschung/Missionen in Craft- & Dropdown-Gates (12 neue Tests) | 23. Dez 2026 ✅ |
+| 0.56 | Release-Pass: Offline-ZIP `release/SGC-Command-0.56.zip` (134 Einträge, 1,1 MB) + SHA-256-Datei, Download-Panel repariert (Link + Meta in 9 Sprachen), Release-Ritual wiederbelebt | 23. Dez 2026 ✅ |
 | 0.38 | Vollständige Planetenkarte & alle SG-1 Welten | Geplant (Backlog) 🟡 |
 
 **Regel:** Nach jedem Durchgang → `Captain's Log` + `HANDOFF.md` + `node test-browser.js` grün.

@@ -546,6 +546,15 @@ if (typeof I18N !== 'undefined' && typeof I18N.add === 'function') {
   I18N.add('pt', { 'game.dyn.craft.locked': '🔒 Planta bloqueada: pesquise ou conclua sua missão primeiro.', 'game.dyn.craft.mission_lock': 'Concluir a missão {0}', 'game.dyn.map.probe_need': 'A sonda MALP exige ⛏ {0} minério e ⚙ {1} tech.', 'game.dyn.map.probe_ok': '📡 Endereço decifrado: {0} no mapa estelar!' });
   I18N.add('ar', { 'game.dyn.craft.locked': '🔒 المخطط مقفل: ابحث أو أكمل مهمته أولاً.', 'game.dyn.craft.mission_lock': 'أكمل المهمة {0}', 'game.dyn.map.probe_need': 'تحتاج مجسّسة MALP إلى ⛏ {0} خام و ⚙ {1} تقني.', 'game.dyn.map.probe_ok': '📡 تم فك التشفير: {0} على خريطة النجوم!' });
 
+  // v0.56 (Release): Download-Panel-Meta in allen Sprachen
+  I18N.add('es', { 'portal.dl.meta': 'Ligero release 0.56 · pulido Blender-MCP · diálogos ramificados y misiones bilingües · mezclador MOD · progresión · 9 idiomas · docs' });
+  I18N.add('fr', { 'portal.dl.meta': 'Release légère 0.56 · polish Blender-MCP · dialogues à embranchements & quêtes bilingues · mixeur MOD · progression · 9 langues · docs' });
+  I18N.add('zh', { 'portal.dl.meta': '精简版 0.56 · Blender-MCP 打磨 · 分支对话与双语任务 · MOD 混音器 · 进度系统 · 9 种语言 · 文档' });
+  I18N.add('ja', { 'portal.dl.meta': 'ライト版 0.56 · Blender-MCP 磨き · 分岐対話と二言語クエスト · MODミキサー · 進行 · 9言語 · ドキュメント' });
+  I18N.add('ru', { 'portal.dl.meta': 'Лёгкий релиз 0.56 · полировка Blender-MCP · ветвящиеся диалоги и двуязычные квесты · MOD-микшер · прогрессия · 9 языков · доки' });
+  I18N.add('pt', { 'portal.dl.meta': 'Release leve 0.56 · polimento Blender-MCP · diálogos ramificados e missões bilíngues · mixer MOD · progressão · 9 idiomas · docs' });
+  I18N.add('ar', { 'portal.dl.meta': 'إصدار خفيف 0.56 · تلميع Blender-MCP · حوارات متفرعة ومهام ثنائية اللغة · مازج MOD · تقدم · 9 لغات · وثائق' });
+
   // Synchronisiere alle übrigen Schlüssel aus EN/DE, damit jede der 9 Sprachen 100% Key-Abdeckung besitzt
   I18N.syncLanguageFallbacks = function () {
     const baseEn = I18N.tables.en || {};
