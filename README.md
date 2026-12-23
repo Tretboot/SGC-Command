@@ -40,6 +40,8 @@ Then navigate to <http://localhost:8080> in your browser.
 
 The opening cinematic starts upon first launch and can be replayed anytime via the menu (`ESC`). All campaign progress, customized keybindings, language settings, and window positions are saved locally in the browser's `localStorage`.
 
+**Download & Releases:** The current offline package is `release/SGC-Command-0.57.zip` (checksum: `release/SGC-Command-0.57.zip.sha256`), linked from the portal's download panel. Every release is additionally published as a GitHub Release with ZIP + checksum attached: <https://github.com/Tretboot/SGC-Command/releases>.
+
 ---
 
 ## Features & Subsystems
@@ -126,7 +128,8 @@ The codebase was iteratively developed, architected, and debugged across multipl
 8. **Phase 8 (Qwen 3.8 / 3.5):** 0.37 finalization pass — release audit, repository hygiene (`.gitattributes`, folder naming), documentation sync and release packaging (captain's log 038 postmortem).
 10. **Phase 10:** Release 0.40 „Chevron 9: 3D-Kanon & Planeten-Biome" — WebGL 3D procedural meshes (extruded Stargate + DHD + Kawoosh, pyramids, pines, magma rivers, fog), 11 SG-1 canon planet biomes across all 55 worlds, canon weapons & gear (FN P90, Kull Disruptor, Kara Kesh, Asgard ARG, C4, GDO, Tretonin, Zat 2-shot rule), 391/391 tests green.
 11. **Phase 11:** Release 0.41 „Voxel-3D, Raumkämpfe, SGC-Abteilungen & Unified SoundEngine" — **3D-Voxel WebGL default everywhere**, **Xenonauts-2 style Real-Time-With-Pause Space Combat** (`game/space-combat.js`), **5 Canon SGC Departments + Desk Stack + Level-27 Briefing Room + 5-Step Tutorial** (`game/departments.js`), **8 Original 4-Stage Dynamic Planet-Biome Themes** (`game/planet-themes.js`), and the **Unified SoundEngine** (`game/soundengine.js`: warm mastering bus, 8-rack Live Instrument Shuffle, 3 embedded Stargate MIDIs, ported Solo Wing 1990 Amiga 4-Ch `.MOD` engine).
-12. **Phase 12 (current):** Release 0.42 „Tactical Overhaul: 3D-Hex, Destructible Voxels, MALP Recon & XCOM Feel" — **Unified WebGL 3D for BOTH Hex (`H`, true 3D Hex Prisms) and Square grids**, multi-part **3D Voxel Architectural Asset Kit** (`game/voxel-assets.js`: Viking longhouses, medieval castles with banners, stepped pyramids, Ha'tak/Asgard/SGC ship interiors, smoking crashed Goa'uld wrecks, 3D MALP rover, glowing discovery PoIs), **progressive destructible voxel terrain & buildings** (`t=3 → 2 → 6 → 0` + flying 3D voxel debris), **3-tier Fog of War**, **controllable MALP-1 Recon Rover** with `[S]` Radar Scan Pulse (`+15%` hit bonus), **XCOM 2 / Into-the-Breach hover tactical forecasts** (movement path, cover shields, exact Hit-% / Damage / Flanking cards), smooth unit interpolation, and a decluttered XCOM-style combat command bar.
+12. **Phase 12:** Release 0.42 „Tactical Overhaul: 3D-Hex, Destructible Voxels, MALP Recon & XCOM Feel" — **Unified WebGL 3D for BOTH Hex (`H`, true 3D Hex Prisms) and Square grids**, multi-part **3D Voxel Architectural Asset Kit** (`game/voxel-assets.js`: Viking longhouses, medieval castles with banners, stepped pyramids, Ha'tak/Asgard/SGC ship interiors, smoking crashed Goa'uld wrecks, 3D MALP rover, glowing discovery PoIs), **progressive destructible voxel terrain & buildings** (`t=3 → 2 → 6 → 0` + flying 3D voxel debris), **3-tier Fog of War**, **controllable MALP-1 Recon Rover** with `[S]` Radar Scan Pulse (`+15%` hit bonus), **XCOM 2 / Into-the-Breach hover tactical forecasts** (movement path, cover shields, exact Hit-% / Damage / Flanking cards), smooth unit interpolation, and a decluttered XCOM-style combat command bar.
+13. **Phase 13 (current):** Releases 0.49–0.57 — Blender-MCP asset polish (Death-Glider crash site, Viking longhouse detailing, shaded 3D planet spheres), branching dialogue system (`content/dialogue-trees.js`) with bilingual quest texts and quest decisions, tactical planet levels from the P1 candidate (`content/planet-levels.js`), UX/logic fixes (day-end flow, fullscreen safe insets, colony visits), MOD sample mixer with original Amiga-style patterns and user `.mod` import (`game/mod-mixer.js`, no third-party samples), progression pass (near-empty star map, discovery via mission victory or MALP probing, blueprint gating), release ritual revived (ZIP + SHA-256 + GitHub Releases), and a language pass completing all visible UI in 9 languages (790/790 tests green).
 
 ## ♥ Special Thanks & Credits
 
@@ -145,10 +148,12 @@ For full research notes and documentation, see [`blog/uni-osnabrueck-ai-study.md
 | Directory / File | Description |
 |---|---|
 | [`index.html`](index.html) / [`hub.html`](hub.html) | Unified Web Hub & Portal (Game launcher, Lore Wiki, Captain's Log archive) |
-| [`game/`](game/) | Playable game engine (`index.html`, `engine.js`, `combat.js`, `base.js`, `iso.js`, `sound.js`, `midi.js`, `ui.js`, `window-manager.js`) |
-| [`game/i18n.js`](game/i18n.js) & [`game/i18n-game.js`](game/i18n-game.js) | Dual-language internationalization system and string tables (DE / EN) |
+| [`game/`](game/) | Playable game engine (`index.html`, `engine.js`, `combat.js`, `base.js`, `iso.js`, `sound.js`, `midi.js`, `ui.js`, `window-manager.js`, `gl3d.js`, `voxel-assets.js`, `mod-mixer.js`, `onboarding.js`) |
+| [`game/i18n.js`](game/i18n.js) & [`game/i18n-game.js`](game/i18n-game.js) | 9-language internationalization system and string tables (DE / EN / ES / FR / ZH / JA / RU / PT / AR) |
 | [`game/vendor/strudel-web.js`](game/vendor/strudel-web.js) | Local, standalone `@strudel/web@1.3.0` live-coding audio bundle |
-| [`blog/`](blog/) | Complete Captain's Log development archives (001–040) and university study documentation |
+| [`blog/`](blog/) | Complete Captain's Log development archives (001–059) and university study documentation |
+| [`content/`](content/) | Game content modules: quests, branching dialogue trees, planet levels, dynamic i18n strings |
+| [`release/`](release/) | Release packages per ritual (ZIP + SHA-256 checksum file) |
 | [`tools/leveleditor.html`](tools/leveleditor.html) | Standalone tactical isometric mission and level editor |
 | [`wiki/`](wiki/) | SGC lore database, planet telemetry, weapons, and colony specs |
 | [`test-browser.js`](test-browser.js) | Comprehensive automated headless browser test suite |
@@ -163,7 +168,7 @@ Run the full automated test suite using Node.js:
 node test-browser.js
 ```
 
-All 377 automated tests run in a headless mock DOM environment without any third-party dependencies, verifying math projections, 3D-WebGL rendering (base, colonies, orbit camera, gate intro), 3D hex zoom & picking, audio synthesis, MIDI analysis, combat state transitions, hospital recovery, research tree mechanics, autobattler AI with camera tracking, auto-resolve simulations, Level 28 tactical map, jukebox/codevault progression and 9-language string parity.
+All 790 automated tests run in a headless mock DOM environment without any third-party dependencies, verifying math projections, 3D-WebGL rendering (base, colonies, orbit camera, gate intro), 3D hex zoom & picking, audio synthesis, MIDI analysis, combat state transitions, hospital recovery, research tree mechanics, autobattler AI with camera tracking, auto-resolve simulations, Level 28 tactical map, dialogue branching & quest decisions, tactical planet levels, MOD-mixer lanes, progression gating (discovery / blueprint gates) and 9-language string parity across explicit per-language keys.
 
 ---
 
