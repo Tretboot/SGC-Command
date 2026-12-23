@@ -271,7 +271,7 @@
 
 ### 6.11 User-Feedback-Backlog (Stand 23. Dez 2026, nach v0.53) 🟡
 - [x] **Mod-Sample-Mischer & Mutieren-Integration (v0.54):** `game/mod-mixer.js` (5 Lanes, Gain/Mute, eigene Groove-Stile + Lost-Patrol-/Lotus-Hommages, Nutzer-.mod-Import), Strudel-Modal-Sektion + „MUTIEREN + MASHUP"-Button; Rechtebefund & Quellen in Captain's Log 055. **Rechtebefund (23.12.):** Die `wing_commander_*.mod` aus `G:\AgentHome\solo_wing_1990\audio\mod\` sind laut `SOLO-WING-BYOA-AND-LEGAL-FRAMEWORK.md` **Transkriptionen der Original-Musik aus Wing Commander 1 (Amiga)** — fremdes Werk, NICHT redistribution-fähig (Solo-Wing-MIT deckt nur Code & eigene Assets). Sample-Quellen für den Mischer daher nur: (a) eingebettete Original-Chiptune-MODs (`buildStargateChiptuneMod`), (b) neu komponierte Amiga-Style-Module als Code-Assets, (c) prozedurale Paula-Samples, (d) optional vom Nutzer geladene .mod via File-Dialog (keine Redistribution). Engine-Credit an Solo Wing 1990 bleibt bestehen.
-- [ ] **Onboarding/Tutorial-Erweiterung:** geführte Anfängertour durch alle Systeme (Basis, Forschung, Kolonien, Quests, Dialogue).
+- [x] **Onboarding/Tutorial-Erweiterung (v0.58):** geführte Anfängertour durch alle Systeme (Basis, Forschung, Kolonien, Quests, Dialogue).
 - [ ] **Tagesende-Teaser:** Folge-Vorspann-Animation beim Tageswechsel + zufällige Serien-Events.
 - [ ] **MedBay Drag&Drop + Ausrüstungsbildschirm:** Xcom/Xenonauts-Inspiration, bewusst micromanagement-arm (Buttons bleiben).
 - [ ] **Forschungsoverhaul + kanonisches Basispersonal:** Räume mit Skills besetzen (Wissenschaftler/Verteidiger aus SG-1-Kanon), Forschungs-Zweige schärfen.
@@ -307,7 +307,7 @@
 | 0.55 | Progressions-Pass: leere Karte zum Start (SGC+Chulak), Discovery via Sieg/Sondierung (⛏40/⚙20), Bauplan-Freischaltung über Forschung/Missionen in Craft- & Dropdown-Gates (12 neue Tests) | 23. Dez 2026 ✅ |
 | 0.56 | Release-Pass: Offline-ZIP `release/SGC-Command-0.56.zip` (134 Einträge, 1,1 MB) + SHA-256-Datei, Download-Panel repariert (Link + Meta in 9 Sprachen), Release-Ritual wiederbelebt | 23. Dez 2026 ✅ |
 | 0.57 | Sprach-Pass: 18 i18n-Keys × 9 Sprachen (Kampf-HUD, Roster, Basis, MedBay, Speicher-Modal), 9-Sprachen-Selektor in hub.html, ?v=0.57 (+176 Tests → 790) | 23. Dez 2026 ✅ |
-| 0.38 | Vollständige Planetenkarte & alle SG-1 Welten | Geplant (Backlog) 🟡 |
+| 0.58 | Onboarding-Tour: 6-stufiges Spotlight-Overlay (`game/onboarding.js`), First-Run-Auto-Start, 🎓-Button, 18 Keys × 9 Sprachen (+171 Tests → 961) | 24. Dez 2026 ✅ || 0.38 | Vollständige Planetenkarte & alle SG-1 Welten | Geplant (Backlog) 🟡 |
 
 **Regel:** Nach jedem Durchgang → `Captain's Log` + `HANDOFF.md` + `node test-browser.js` grün.
 ---

@@ -988,3 +988,26 @@
     'game.dyn.save.json_ul': 'Upload .json file'
   });
 })();
+
+// v0.58 (Onboarding-Tour): Spotlight-Tour durch alle Systeme
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('de', {
+    'onb.s1.t': 'Basis & Ressourcen', 'onb.s1.b': 'Credits, Food, Supplies, Tech — oben im Header. Klicke Räume im Basis-Grid, um sie zu betreten.',
+    'onb.s2.t': 'Räume & Personal', 'onb.s2.b': 'Weise Personal zu: Raum anklicken, Besatzung wählen. Jeder Raum arbeitet nur mit zugewiesenem Personal.',
+    'onb.s3.t': 'Forschung', 'onb.s3.b': 'Investiere RP, um Baupläne freizuschalten — erst Forschung, dann Bauen & Ausrüsten.',
+    'onb.s4.t': 'Sternenkarte & Missionen', 'onb.s4.b': 'Starte Missionen zu entdeckten Planeten. Siege entdecken neue Systeme; MALP-Sonden kosten Rohstoffe.',
+    'onb.s5.t': 'Quests & Trupp', 'onb.s5.b': 'Quests, Trupp und Krankenstation lebten hier. Quest-Entscheidungen formen die Story.',
+    'onb.s6.t': 'Tag beenden', 'onb.s6.b': 'Nach der Mission: Bericht lesen, dann "Tag beenden" für Erholung, Forschung und neue Events.',
+    'onb.next': 'Weiter →', 'onb.back': '← Zurück', 'onb.skip': 'Tour überspringen', 'onb.done': '✓ Tour abschließen', 'onb.step': 'Schritt {0}/{1}', 'onb.btn': '🎓 Tour'
+  });
+  I18N.add('en', {
+    'onb.s1.t': 'Base & Resources', 'onb.s1.b': 'Credits, food, supplies, tech — in the header. Click rooms in the base grid to enter them.',
+    'onb.s2.t': 'Rooms & Personnel', 'onb.s2.b': 'Assign personnel: click a room, pick a crew member. Rooms only work with staff assigned.',
+    'onb.s3.t': 'Research', 'onb.s3.b': 'Spend RP to unlock blueprints — research first, then craft and equip.',
+    'onb.s4.t': 'Star Map & Missions', 'onb.s4.b': 'Launch missions to discovered planets. Victories reveal new systems; MALP probes cost raw materials.',
+    'onb.s5.t': 'Quests & Squad', 'onb.s5.b': 'Quests, squad and medbay live here. Quest decisions shape the story.',
+    'onb.s6.t': 'End Day', 'onb.s6.b': 'After a mission: read the report, then end the day for recovery, research and new events.',
+    'onb.next': 'Next →', 'onb.back': '← Back', 'onb.skip': 'Skip tour', 'onb.done': '✓ Finish tour', 'onb.step': 'Step {0}/{1}', 'onb.btn': '🎓 Tour'
+  });
+})();

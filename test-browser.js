@@ -125,7 +125,8 @@ const files=[
   'cinematic.js',
   'ui.js',
   'space-combat.js',
-  'departments.js'
+  'departments.js',
+  'onboarding.js'
 ];
 for(const f of files){
   const full=path.join(__dirname,'game',f);
@@ -2383,6 +2384,28 @@ assert(true,'frame-loop OK');
   assert(gameSrc.includes("I18N.T('game.dyn.medbay.blanket')") && gameSrc.includes("I18N.T('game.dyn.roster.to_bed')"), 'ui.js uses medbay/roster keys');
   const combatSrc = fs.readFileSync(path.join(__dirname, 'game', 'combat.js'), 'utf8');
   assert(combatSrc.includes("I18N.T('game.dyn.combat.phase_player')") && combatSrc.includes("I18N.T('game.dyn.combat.hold_rounds'"), 'combat.js HUD uses keys');
+}
+
+// ── v0.58 (Onboarding-Tour): Keys × 9 Sprachen + Tour-Logik + Einbindung ──
+{
+  const OK = ['onb.s1.t', 'onb.s1.b', 'onb.s2.t', 'onb.s2.b', 'onb.s3.t', 'onb.s3.b', 'onb.s4.t', 'onb.s4.b',
+    'onb.s5.t', 'onb.s5.b', 'onb.s6.t', 'onb.s6.b', 'onb.next', 'onb.back', 'onb.skip', 'onb.done', 'onb.step', 'onb.btn'];
+  for (const l of ['de', 'en', 'es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar']) {
+    for (const k of OK) assert(typeof I18N.tables[l][k] === 'string' && I18N.tables[l][k].length > 0, 'onb key ' + k + ' in ' + l);
+  }
+  assert(typeof SGC_ONBOARD === 'object', 'SGC_ONBOARD global');
+  assert(SGC_ONBOARD.steps.length === 6, 'tour has 6 steps');
+  SGC_ONBOARD.start();
+  assert(SGC_ONBOARD.active === true && SGC_ONBOARD.idx === 0, 'tour starts at step 0');
+  SGC_ONBOARD.next();
+  assert(SGC_ONBOARD.idx === 1, 'next advances');
+  SGC_ONBOARD.back();
+  assert(SGC_ONBOARD.idx === 0, 'back rewinds');
+  SGC_ONBOARD.skip();
+  assert(SGC_ONBOARD.active === false, 'skip closes tour');
+  assert(localStorage.getItem('sgc_onboarded_v1') === '1', 'skip persists flag');
+  const gi = fs.readFileSync(path.join(__dirname, 'game', 'index.html'), 'utf8');
+  assert(gi.includes('onboard-btn') && gi.includes('onboarding.js'), 'game/index.html wires tour button + script');
 }
 
 if(failures>0){
