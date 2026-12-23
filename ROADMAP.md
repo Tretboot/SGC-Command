@@ -256,6 +256,13 @@
   - Streaming- & komprimierte Samples: `.ogg`, `.mp3`
   - ReBirth-338 Synthesizer-Rack & Live-Coding DSL
 
+### 6.9 Gameloop-Qualitätspass (v0.47 „Chevron 10: Der Tag, der einfach endet" – ERLEDIGT ✅)
+- [x] **„Tag beenden" blockiert nie mehr:** Die Abteilungs-Checkliste ist kein Tag-Ende-Gate mehr (offene/prioritäre Posten → Toast + 🗂-Badge; das Tagesmappen-Ritual bleibt über den 🗂-Knopf erreichbar).
+- [x] **Combat-Self-Heal in `renderHeader`:** Hängendes `C.active` bei verstecktem Overlay hält den Tag-Ende-Knopf nicht mehr für immer disabled.
+- [x] **Incident-Behandlung:** `resolveIncident` versteht `.action()` (SGC-Vorfälle) und `.effect()` (Medizin-Vorfälle); Medizinvorfälle toasten ihren Effekt-Text.
+- [x] **Dauerhafte Rückmeldung:** Tages-Zusammenfassung landet im Log-Tab (vorher flüchtig); Bett-Zuweisung/Aufnahme/Entlassung quittieren per Toast.
+- [x] 11 neue Regressionstests; `node test-browser.js` grün (519 Prüfungen, 0 Fehler).
+
 ---
 
 ## Version Release Plan
@@ -274,6 +281,7 @@
 | 0.40 | „Chevron 9": 80s/90s Hit Jukebox (7 Vault-Tracks), Stand Orders-Song gestrichen, switch-angel/ entfernt, 377 Tests | 26. Okt 2026 ✅ |
 | 0.45 | Phase 6.2 (28-Ebenen Raum-Ambiente), Phase 6.3 (8 NASA-Canvas-Shader), 12 zweisprachige SG-1-Kanon-Episoden, Quest-Kanon-Fixes & 20 Funksprüche (Lokale Multi-Model-Eval & Triage auf GTX 1080) | 22. Dez 2026 ✅ |
 | 0.46 | Charakterakten & Backstories (Phase 6.4), Questketten `requires`/`nextQuestId` + Konsistenz-Guards + `q-ronan` (Phase 6.5), Kanon-Politur (Apophis-Look-Alias) & lokales Benchmark-Logbuch `references/BENCHMARK-LOG.md` (Qwen4-35B-A3B MTP3 als Content-Subagent) | 23. Dez 2026 ✅ |
+| 0.47 | „Chevron 10: Der Tag, der einfach endet" — Gameloop-Qualitätspass (Phase 6.9): nie-blockierendes Tag-Ende, Combat-Self-Heal, Incident-Fixes (.action/.effect), dauerhafte Log-Persistenz & MedBay-Quittungen (11 neue Tests) | 23. Dez 2026 ✅ |
 | 0.38 | Vollständige Planetenkarte & alle SG-1 Welten | Geplant (Backlog) 🟡 |
 
 **Regel:** Nach jedem Durchgang → `Captain's Log` + `HANDOFF.md` + `node test-browser.js` grün.

@@ -1289,6 +1289,13 @@ function endDay(){
   if(S.integrity<=0&&!S.over)S.over='loss';
   checkQuests();
   if(typeof tickOrbitThreats==='function')tickOrbitThreats();
+  // v0.47: Tages-Zusammenfassung dauerhaft ins Log-Tab (bisher verschwand S.rlog beim
+  // Schließen des Berichts — Produktion/Heilung/Kolonien waren keine "große
+  // Rückmeldung" mehr). Der Tagesbericht selbst zeigt weiterhin alle Details.
+  if(S.rlog.length){
+    S.log.unshift(`[T${S.day}] 📋 Tag ${S.day}: ${S.rlog.slice(0,5).join(' · ')}${S.rlog.length>5?` (+${S.rlog.length-5} weitere)`:''}`);
+    if(S.log.length>200)S.log.pop();
+  }
   S.day++;
   save();
 }
@@ -1332,12 +1339,16 @@ const R=(ok,msg)=>({ok,msg});
 function assignRoom(id,roomId){
   const m=S.roster[id];
   if(m.room>=0){const old=S.base.rooms[m.room];if(old)old.staff=old.staff.filter(x=>x!==id);}
-  if(roomId<0){m.room=-1;return R(true);}
+  if(roomId<0){m.room=-1;return R(true,`${m.name} auf Bereitschaft gestellt.`);}
   const r=S.base.rooms[roomId];
   if(!r)return R(false,'Raum nicht gefunden.');
   if(r.staff.length>=ROOMS[r.type].staff)return R(false,'Raum voll.');
   r.staff.push(id);m.room=roomId;
-  return R(true);
+  // v0.47: Quittungs-Message für die UI (Bett-Zuweisung, Training, Bereitschaft) —
+  // act() toastet sie; alle Aufrufer sind manuelle UI-Aktionen (kein Loop-Risiko).
+  const rt=ROOMS[r.type];
+  const rn=(rt&&typeof L_==='function')?L_(rt,'name'):((rt&&rt.name)||r.type);
+  return R(true,`${m.name} → ${rn}.`);
 }
 function buildRoom(type,x,y){
   const RT=ROOMS[type];
@@ -1469,7 +1480,11 @@ function healPatient(charId, method){
     const freeRoom = medbays.find(r => r.staff.length < (ROOMS.medbay.staff || 4));
     if(!freeRoom) return R(false, `Alle ${medbays.length * (ROOMS.medbay.staff || 4)} Krankenbetten belegt! Baue eine weitere Krankenstation.`);
     const res = assignRoom(charId, freeRoom.id);
-    if(res.ok) note(`🛏 ${m.name} wurde auf Krankenstation (Bett ${freeRoom.staff.length}/${ROOMS.medbay.staff || 4}) aufgenommen.`);
+    if(res.ok){
+      note(`🛏 ${m.name} wurde auf Krankenstation (Bett ${freeRoom.staff.length}/${ROOMS.medbay.staff || 4}) aufgenommen.`);
+      // v0.47: Quittungs-Message, damit act() den Klick quittiert (vorher stiller Klick).
+      return R(true, `${m.name} im Krankenbett aufgenommen — heilt ab jetzt jeden Tag automatisch.`);
+    }
     return res;
   }
 

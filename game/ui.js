@@ -1702,6 +1702,14 @@ function renderHeader(){
  if(GR.phase!=='idle'&&(!$('gate-overlay')||$('gate-overlay').style.display==='none'||$('gate-overlay').style.display==='')){
   GR.phase='idle';
  }
+  // v0.47-Self-Heal: Hängt C.active fest, während das Combat-Overlay schon versteckt
+ // ist, bliebe der "Tag beenden"-Knopf für immer disabled — doDay() kann den Zustand
+ // dann nicht mehr heilen, weil der Knopf nie geklickt werden kann. Dieselbe Regel
+ // wie in doDay() hier anwenden, damit JEGLICHER Render den Knopf zurückerhält.
+ if(C.active){
+  const ov=$('combat-overlay');
+  if(!ov||ov.style.display==='none'||ov.style.display===''){ C.active=false; }
+ }
  $('go').disabled=!!S.over||C.active;
  $('go').title=S.over?I18N.T('game.dyn.go.over'):C.active?I18N.T('game.dyn.go.combat'):I18N.T('game.dyn.go.day');
  if(typeof updateDeskBadge==='function')updateDeskBadge();
@@ -2709,14 +2717,21 @@ function showMedbayIncidentModal(forcedIdx=null){
 function resolveMedbayIncident(choiceIdx){
   if(!_activeIncident || !_activeIncident.choices[choiceIdx]) return;
   const choice = _activeIncident.choices[choiceIdx];
+  const logBefore = (S.log && S.log[0]) || null;
   try {
-    choice.effect();
+    if (typeof choice.effect === 'function') choice.effect();
+    else if (typeof choice.action === 'function') choice.action();
   } catch(e) {
     console.error('[Medbay Incident Error]', e);
   }
   _activeIncident = null;
   save();
-  $('modal').style.display = 'none';
+  const modalEl = $('modal');
+  if (modalEl) modalEl.style.display = 'none';
+  // v0.47: Sofort-Feedback — der Effekt-Text erscheint als Toast (bisher landete er
+  // nur unsichtbar im Log: "keine große Rückmeldung").
+  const newNote = (S.log && S.log[0] && S.log[0] !== logBefore) ? String(S.log[0]).replace(/^\[T\d+\]\s*/, '') : null;
+  toast(newNote ? ('🏥 ' + newNote) : (isEn() ? 'Incident resolved.' : 'Vorfall abgeschlossen.'));
   renderAll();
 }
 
@@ -3172,12 +3187,16 @@ function showIncidentModal(inc){
 function resolveIncident(choiceIdx){
   if(!_activeIncident || !_activeIncident.choices[choiceIdx]) return;
   const choice = _activeIncident.choices[choiceIdx];
+  // v0.47: SGC-Vorfälle kennen .action(), Medizinszenarien .effect() — jetzt beide,
+  // damit ein offener Vorfall beim Tag-Ende-Klick nie mehr stumm übersprungen wird.
+  const fn = typeof choice.action === 'function' ? choice.action
+           : (typeof choice.effect === 'function' ? choice.effect : null);
   try {
-    choice.action();
+    if (fn) fn();
   } catch(e) {
     console.error('[Incident Action]', e);
   }
-  toast(choice.effectText);
+  toast(choice.effectText || choice.desc || (isEn() ? 'Order executed.' : 'Befehl ausgeführt.'));
   _activeIncident = null;
   save();
   showReport(true);

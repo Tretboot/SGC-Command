@@ -3,7 +3,7 @@
 **Projekt:** SGC Command (`g:\AgentHome\SGC-Command`)  
 **Forschungsrahmen:** Universität Osnabrück (Kognitionswissenschaft / Informatik) – KI-Pair-Programming-Studie  
 **Aktueller Modell-Status:** Übergabe an die **Qwen-Schicht (Uni-gehostet)**. Der 0.37-Evolutions-Pass („Chevron 8: Die dritte Dimension" – 3D-WebGL, 9 Sprachen, 55 Planeten) wurde von **Gemini 4 Argon** mit **Claude Opus 5.5** abgeschlossen; die Finalisierungs- und Release-Prüfung (26.10.2026, siehe `blog/captains-log-038.md`) lief im Modell-Wechsel zur Qwen-Schicht.  
-**Release:** SGC Command **0.46 „Questketten & Charakterakten: Dossier-Biografien DE/EN, Quest-Arc-Mechanik, Kanon-Politur & lokales Benchmark-Logbuch"** – lauffähig (Doppelklick auf `index.html` oder `game/index.html`), 100 % offline (Zero-Dependency), alle `node test-browser.js`-Prüfungen grün (inkl. 7 neuer v0.46-Checks). Der Pass übernahm das Questketten-Muster (`requires`/`nextQuestId`) aus der lokalen Suite-v2-Evaluierung (Qwen4-35B-A3B MTP3 als Content-Subagent; Logbuch & Modell-Profile: `references/BENCHMARK-LOG.md`, Captain's Log: `blog/captains-log-047.md`); der nächste priorisierte Content-Pass ist der Ausbau von Phase 6.5 (Entscheidungen/Konsequenzen, zweisprachige Quest-Texte). *(Vorgänger-Release: 0.45 „Low-End Local AI Renaissance", `blog/captains-log-045.md`.)*
+**Release:** SGC Command **0.47 „Chevron 10: Der Tag, der einfach endet" (Gameloop-Qualitätspass)** – lauffähig (Doppelklick auf `index.html` oder `game/index.html`), 100 % offline (Zero-Dependency), alle `node test-browser.js`-Prüfungen grün (519, inkl. 11 neuer v0.47-Gameloop-Checks). Der Pass beseitigt die Hakeligkeit im Tages-Loop: „Tag beenden" blockiert nie mehr (Abteilungs-Checkliste ist kein Gate mehr), hängende Combat-States heilen sich selbst, Medizin-Vorfälle werden nicht mehr stumm übersprungen, Tages-Berichte persistieren im Log-Tab und Krankenstation-Aktionen quittieren per Toast. Vorgänger v0.46 lieferte Questketten, Charakterakten & das Benchmark-Logbuch (`references/BENCHMARK-LOG.md`). **Nächste Prioritäten:** grafischer Feinschliff via Blender MCP, dann Phase 6.5 (Branching-Dialogue-UI) & 6.6 (taktische Level) aus den gegleiteten Benchmark-Kandidaten. *(Vorgänger-Release: 0.46, `blog/captains-log-047.md`.)*
 
 **Beteiligte Modell-Schichten:**  
 1. **Gemini 4 Argon:**
@@ -62,7 +62,7 @@
 
 ### 0.5 Regeln für jeden Durchgang (Pflicht)
 
-1. `node test-browser.js` muss am Ende **grün** sein (aktuell 508 Prüfungen – bei neuen Features erweitern).
+1. `node test-browser.js` muss am Ende **grün** sein (aktuell 519 Prüfungen – bei neuen Features erweitern).
 2. **Captain's Log** (nächste Nummer in `blog/`) **und** dieses `HANDOFF.md` aktualisieren.
 3. Neue UI-Strings in **allen 9 Sprachen** anlegen (DE+EN Pflicht; die i18n-Coverage-Prüfungen greifen automatisch).
 4. **Zero-Dependency & Offline-Betrieb** bleiben harte Kriterien: kein npm, kein CDN, keine Assets > 1,44 MB.
@@ -108,7 +108,7 @@ Die vollständige Beschreibung steht in `blog/captains-log-037.md`; hier die Ker
 | `game/base.js` | 28-Level Cheyenne Mountain Cutaway, Tunneleingang, Raum-Innenansichten (Pixel/ASCII/3D-GL), Koloniebau |
 | `game/ui.js` | SGC-AMP v2.80 Winamp-Controller, Quartiermeister-Fenster (`showArmoryModal`), Oszilloskop, ReBirth-338, Tastenbelegungs-Modal |
 | `index.html` / `hub.html` | Einheitliches Web-Portal mit Spiel-Player, Lore-Wiki, Studien-Doku und Downloads |
-| `test-browser.js` | Headless Test-Suite mit **508 Prüfungen** (100% bestanden, ohne NPM-Abhängigkeiten; v0.46-Stand) |
+| `test-browser.js` | Headless Test-Suite mit **519 Prüfungen** (100% bestanden, ohne NPM-Abhängigkeiten; v0.47-Stand) |
 | `references/NASA-ASSETS.md` | Kuratierter Katalog gemeinfreier NASA-Weltraum- und Planetenbilder |
 
 ---
@@ -119,7 +119,7 @@ Die vollständige Beschreibung steht in `blog/captains-log-037.md`; hier die Ker
 node test-browser.js
 ```
 
-Ergebnis: **508 Prüfungen bestanden (0 Fehler)** (v0.46-Stand; die älteren „391“-Angaben in Abschnitt 0.1 sind der historische Verifikations-Stand von v0.37).  
+Ergebnis: **519 Prüfungen bestanden (0 Fehler)** (v0.47-Stand; die älteren „391“-/„508“-Angaben sind historische Verifikations-Stände).  
 Verifiziert u. a.: Voxel-Projektion, 3D-Hex-Zoom & Picking, GL3D-Basis-/Kolonie-Rendering, Orbit-Kamera & Gate-Intro, MIDI-Parsing, Strudel-Instrumente, Jukebox-Lock/Unlock (Codevault `sa_*` + `hit_*` inkl. 80s/90s-Hit-Compilation), SONGGEN-Exklusion für „Stand Orders", SGC-Core-Playlists, 9-Sprachen-Key-Coverage, lokalisierte Krankenstation, 55-Planeten-Katalog, Patrol-Mission-Fallback, Single-Click-`doDay`, Combat-UI, ReBirth-338 DSP, Intro-Audio und Kolonie-Berechnungen.
 
 ---

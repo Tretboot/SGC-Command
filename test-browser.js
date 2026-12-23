@@ -1911,6 +1911,77 @@ for(const fn of loadFns){
   if (bak7) Object.assign(S.roster[7], bak7);
 }
 
+// v0.47 / Gameloop: Tag-Ende nie blockiert, Combat-Self-Heal, Incident-Fallbacks, Log-Persistenz, MedBay-Quittungen
+{
+  // A) "Tag beenden" blockiert nie mehr — auch nicht bei offenen/prioritären Abteilungsposten
+  const bakGDS = getDepartmentStatus, bakSDCM = showDeskChecklistModal, bakDoDay = doDay, bakToast = toast, bakCactive = C.active, bakOver = S.over;
+  let dayEnded = 0, checklistShown = 0;
+  const toastsSeen = [];
+  toast = (t) => { toastsSeen.push(t); };
+  doDay = () => { dayEnded++; };
+  showDeskChecklistModal = () => { checklistShown++; };
+  S.over = null;
+  C.active = false;
+  getDepartmentStatus = () => [{ open: true, urgent: false, icon: '📡', title: 'Abteilung 1 · Torraum & Ops' }];
+  handleEndDayButton();
+  assert(dayEnded === 1 && checklistShown === 0, 'v0.47: Offene Abteilungsvorgänge blockieren den Tag-Ende-Klick nicht mehr');
+  getDepartmentStatus = () => [{ open: true, urgent: true, icon: '🚨', title: 'Abteilung 5 · Weltraum-Kommando' }];
+  handleEndDayButton();
+  assert(dayEnded === 2 && checklistShown === 0 && toastsSeen.some(t => String(t).includes('Priorität')), 'v0.47: Prioritäten werden als Toast gemeldet statt als Modal-Blocker');
+  getDepartmentStatus = bakGDS; showDeskChecklistModal = bakSDCM; doDay = bakDoDay; toast = bakToast; C.active = bakCactive; S.over = bakOver;
+
+  // B) renderHeader-Self-Heal: hängendes C.active + verstecktes Overlay → Knopf wird reaktiviert
+  const ovEl = document.getElementById('combat-overlay');
+  C.active = true;
+  ovEl.style.display = 'none';
+  renderHeader();
+  assert(C.active === false, 'v0.47: Verstecktes Combat-Overlay heilt hängendes C.active (Tag-Ende bleibt möglich)');
+  C.active = true;
+  ovEl.style.display = 'flex';
+  renderHeader();
+  assert(C.active === true, 'v0.47: Sichtbares Combat-Overlay lässt C.active bestehen (Knopf bleibt disabled)');
+  ovEl.style.display = 'none';
+
+  // C) resolveIncident versteht .effect()-Vorfälle (Medizinszenarien) nicht mehr stumm
+  const bakSR = showReport;
+  let effectRan = false;
+  showReport = () => {};
+  _activeIncident = { choices: [{ label: 't', desc: 'd', effect: () => { effectRan = true; } }] };
+  resolveIncident(0);
+  assert(effectRan && _activeIncident === null, 'v0.47: resolveIncident führt .effect()-Vorfälle aus (kein stummes Überspringen)');
+  showReport = bakSR;
+
+  // D) resolveMedbayIncident: Effekt läuft + sofortiges Log-Feedback
+  const bakRA = renderAll, bakLog0 = S.log[0];
+  let medEffectRan = false;
+  renderAll = () => {};
+  _activeIncident = { choices: [{ label: 't', effect: () => { medEffectRan = true; gameNote('💊 Test-Antiserum verabreicht.'); } }] };
+  resolveMedbayIncident(0);
+  assert(medEffectRan && _activeIncident === null, 'v0.47: resolveMedbayIncident führt den Effekt aus');
+  assert(String(S.log[0]).includes('Test-Antiserum') && String(S.log[0]) !== String(bakLog0), 'v0.47: MedBay-Effekt landet sichtbar im Log');
+  renderAll = bakRA;
+
+  // E) endDay persistiert die Tages-Zusammenfassung dauerhaft im Log-Tab
+  const dayBefore = S.day;
+  endDay();
+  assert(String(S.log[0]).includes('Tag ' + dayBefore) && String(S.log[0]).includes('Passive Versorgung'), 'v0.47: Tages-Zusammenfassung wird im Log-Tab gespeichert (nicht mehr fluessig)');
+  assert(S.day === dayBefore + 1, 'v0.47: endDay zählt den Tag hoch');
+
+  // F) healPatient('rest') & assignRoom quittieren jetzt mit Message (act-Toast statt stiller Klick)
+  const mid = 9001;
+  S.base.rooms[mid] = { id: mid, type: 'medbay', staff: [] };
+  // Robuste Patientenauswahl (frühere Tests können State verändert haben: tot/bereits im Bett)
+  const pIdx = S.roster.findIndex(m => m && m.recruited && !m.dead && !(S.base.rooms[m.room] && S.base.rooms[m.room].type === 'medbay'));
+  assert(pIdx >= 0, 'v0.47: Test-Voraussetzung — lebendes, nicht bettes Roster-Mitglied vorhanden');
+  const bakRoom0 = S.roster[pIdx].room;
+  const resRest = healPatient(pIdx, 'rest');
+  const assignedTo = S.base.rooms[S.roster[pIdx].room];
+  assert(resRest.ok && typeof resRest.msg === 'string' && resRest.msg.length > 5 && assignedTo && assignedTo.type === 'medbay', 'v0.47: Bettaufnahme quittiert mit Message (kein stiller Klick)' + (resRest && resRest.ok === false ? ' [res=' + JSON.stringify(resRest) + ']' : ''));
+  if (assignedTo && assignedTo.id !== bakRoom0 && assignedTo.staff) assignedTo.staff = assignedTo.staff.filter(x => x !== pIdx);
+  delete S.base.rooms[mid];
+  S.roster[pIdx].room = bakRoom0;
+}
+
 for(let i=0;i<5;i++){
   now+=16;
   const cb=rafCb; rafCb=null;

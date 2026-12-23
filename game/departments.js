@@ -179,12 +179,17 @@ function showDeskChecklistModal(forEndDay) {
 function handleEndDayButton() {
   if (typeof S === 'undefined' || !S || S.over) return;
   if (typeof C !== 'undefined' && C.active) { doDay(); return; }
-  const depts = getDepartmentStatus();
-  const hasUrgentOrOpen = depts.some(d => d.open);
-  if (hasUrgentOrOpen) {
-    showDeskChecklistModal(true);
-  } else {
-    doDay();
+  // v0.47: "Tag beenden" blockiert nie mehr. Früher öffnete bei JEDEM offenen
+  // Abteilungsposten (praktisch ständig: nächste Mission, Labor im Leerlauf,
+  // verletzte Patientinnen) der Checklist-Modal-Statt-des-Tag-Endes; der Tag ließ
+  // sich nur über den grünen Modal-Knopf beenden und fühlte sich hakelig an.
+  // Offene/prioritäre Abläufe werden jetzt als Toast gemeldet; das Tagesmappen-
+  // Ritual bleibt über den 🗂-Knopf (showDeskChecklistModal) jederzeit erreichbar.
+  const urgent = getDepartmentStatus().filter(d => d.urgent);
+  doDay();
+  if (urgent.length) {
+    const names = urgent.map(d => (d.title.split('·')[1] || d.title).trim()).join(', ');
+    toast(`⚠️ Priorität offen: ${names} — Details in der Tagesmappe (🗂).`);
   }
 }
 
