@@ -1018,3 +1018,10 @@
   I18N.add('de', { 'game.dyn.map.signals': 'Signale (unentdeckt)' });
   I18N.add('en', { 'game.dyn.map.signals': 'Signals (undiscovered)' });
 })();
+
+// v0.60 (N1): Report-Fenster verweist auf Header-End-Turn
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('de', { 'game.dyn.report.header_hint': '▶ „Tag beenden“ sitzt oben rechts im Header — ein Klick, immer.' });
+  I18N.add('en', { 'game.dyn.report.header_hint': '▶ “End day” lives top-right in the header — one click, always.' });
+})();

@@ -2191,7 +2191,7 @@ for(const fn of loadFns){
   const dayB = S.day;
   showReport();
   const repHtml = els['modal'].innerHTML;
-  assert(repHtml.includes('closeReportToBase') && repHtml.includes('doDay()') && !repHtml.includes('startNextDay()'), 'v0.53: Missionsbericht bietet „Zurück zur Basis" + „Tag beenden" (kein Auto-Tag-Ende mehr)');
+  assert(repHtml.includes('closeReportToBase') && !repHtml.includes('doDay()') && /header/i.test(repHtml) && !repHtml.includes('startNextDay()'), 'v0.60: Missionsbericht bietet nur „Zurück zur Basis" + Header-Hinweis (End-Turn lebt im Header, nicht im Fenster)');
   closeReportToBase();
   assert(els['modal'].style.display === 'none' && _reportModalOpen === false && S.day === dayB, 'v0.53: „Zurück zur Basis" schließt nur — Tag bleibt derselbe');
 
@@ -2426,6 +2426,24 @@ assert(true,'frame-loop OK');
   assert(SGC_ONBOARD.renders === r0 + 1, 'v0.59: rAF-Callback repositioniert ohne Re-Render');
   assert(rafCb === null, 'v0.59: kein rekursives Re-Scheduling');
   SGC_ONBOARD.skip();
+}
+
+// ── v0.60 (N1): Klick-Zuverlässigkeit — #go nie disabled-schlucken, End-Turn aus dem Report-Fenster ──
+{
+  const uiSrc = fs.readFileSync(path.join(__dirname, 'game', 'ui.js'), 'utf8');
+  assert(uiSrc.includes("$('go').disabled=!!S.over;") && !uiSrc.includes("$('go').disabled=!!S.over||C.active;"), 'v0.60: #go disabled nur bei S.over');
+  const sr = uiSrc.slice(uiSrc.indexOf('function showReport('), uiSrc.indexOf('function closeReportToBase('));
+  assert(!sr.includes('onclick="doDay()"'), 'v0.60: Report-Fenster enthält keinen End-Turn-Button mehr');
+  assert(sr.includes('e.target===_m') && sr.includes('closeReportToBase()'), 'v0.60: Report-Backdrop schließt sauber');
+  const d0 = S.day;
+  doDay();
+  assert(S.day === d0 + 1, 'v0.60: ein doDay-Klick rückt den Tag um genau 1');
+  assert(document.getElementById('go').disabled === false, 'v0.60: #go nach Tag-Ende nicht disabled');
+  C.active = true;
+  renderAll();
+  assert(document.getElementById('go').disabled === false, 'v0.60: #go bleibt klickbar (Self-Heal oder Guard)');
+  C.active = false;
+  assert(I18N.tables.de['game.dyn.report.header_hint'] && I18N.tables.ar['game.dyn.report.header_hint'], 'v0.60: header_hint de+ar vorhanden');
 }
 
 if(failures>0){

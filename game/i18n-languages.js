@@ -621,3 +621,15 @@ if (typeof globalThis !== 'undefined') {
   I18N.add('pt', { 'game.dyn.map.signals': 'Sinais (não descobertos)' });
   I18N.add('ar', { 'game.dyn.map.signals': 'إشارات (غير مكتشفة)' });
 })();
+
+// v0.60: report.header_hint in 7 weiteren Sprachen
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('es', { 'game.dyn.report.header_hint': '▶ «Terminar día» está arriba a la derecha: un clic, siempre.' });
+  I18N.add('fr', { 'game.dyn.report.header_hint': '▶ «Fin de journée» est en haut à droite : un clic, toujours.' });
+  I18N.add('zh', { 'game.dyn.report.header_hint': '▶ “结束今天”在右上角头部——一次点击，始终有效。' });
+  I18N.add('ja', { 'game.dyn.report.header_hint': '▶「日終了」はヘッダー右上。クリック一発、常に。' });
+  I18N.add('ru', { 'game.dyn.report.header_hint': '▶ «Завершить день» — в шапке справа: один клик, всегда.' });
+  I18N.add('pt', { 'game.dyn.report.header_hint': '▶ «Fim do dia» fica no topo à direita: um clique, sempre.' });
+  I18N.add('ar', { 'game.dyn.report.header_hint': '▶ «إنهاء اليوم» أعلى اليمين: نقرة واحدة، دائمًا.' });
+})();

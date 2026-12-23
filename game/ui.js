@@ -1751,7 +1751,7 @@ function renderHeader(){
   const ov=$('combat-overlay');
   if(!ov||ov.style.display==='none'||ov.style.display===''){ C.active=false; }
  }
- $('go').disabled=!!S.over||C.active;
+ $('go').disabled=!!S.over;
  $('go').title=S.over?I18N.T('game.dyn.go.over'):C.active?I18N.T('game.dyn.go.combat'):I18N.T('game.dyn.go.day');
  if(typeof updateDeskBadge==='function')updateDeskBadge();
 }
@@ -3062,9 +3062,10 @@ function showReport(isDayEnd=false){
 
   <div style="display:flex;justify-content:flex-end;gap:10px">
    <button onclick="closeReportToBase()" style="background:#1e3a5f;border-color:#38bdf8;color:#e0f2fe;padding:10px 20px;font-weight:bold;cursor:pointer">${I18N.T('game.dyn.report.to_base')}</button>
-   <button onclick="doDay()" style="background:#1f6f3a;border-color:#34c76a;color:#fff;padding:10px 24px;font-weight:bold;cursor:pointer">${I18N.T('game.dyn.report.end_day')}</button>
+   <span style="color:#94a3b8;font-size:12px;align-self:center">${I18N.T('game.dyn.report.header_hint')}</span>
   </div>
  </div>`;
+ const _m=$('modal');if(_m)_m.onclick=e=>{if(e.target===_m)closeReportToBase();};
  renderAll();
 }
 
@@ -3076,7 +3077,7 @@ function showReport(isDayEnd=false){
 function closeReportToBase(){
  _reportModalOpen=false;
  const m=$('modal');
- if(m)m.style.display='none';
+ if(m){m.style.display='none';m.onclick=null;}
  renderAll();
 }
 function startNextDay(){
