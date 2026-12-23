@@ -1467,6 +1467,7 @@ function showStrudelModal(){
           <button class="winamp-btn active" onclick="executeStrudelEditor()" title="${I18N.T('game.dyn.str.run_title')}">⚡ RUN (Ctrl+Enter)</button>
           <button class="winamp-btn" onclick="SFX.stop()" title="Wiedergabe stoppen">⏹ STOP</button>
           <button class="winamp-btn" onclick="mutateCurrentSong()" title="Mutiert das Pattern algorithmisch">🧬 MUTIEREN</button>
+          <button class="winamp-btn" onclick="mutateAndMashup()" title="Mutiert das Pattern UND legt die MOD-Sample-Grid-Ebene darüber (Mashup)">🎛 MUTIEREN + MASHUP</button>
           <button class="winamp-btn" onclick="saveCustomSong()" title="Speichert die bearbeitete Version dauerhaft">💾 SPEICHERN</button>
           <button class="winamp-btn" onclick="resetCurrentSong()" title="${I18N.T('game.dyn.str.reset_title')}">↺ RESET</button>
           <button class="winamp-btn" onclick="applySoundbanksToCode()" title="${I18N.T('game.dyn.str.banks_title')}">${I18N.T('game.dyn.str.banks_btn')}</button>
@@ -1476,6 +1477,30 @@ function showStrudelModal(){
       <!-- Code Editor with Live Flashing / Pulse -->
       <div id="strudel-editor-wrapper" class="strudel-editor-wrapper">
         <textarea id="strudel-editor" class="strudel-code" spellcheck="false" onfocus="WINAMP.userEditing=true" onblur="WINAMP.userEditing=false" onkeydown="handleEditorKeyDown(event)">${curCode}</textarea>
+      </div>
+    </div>
+
+    <!-- v0.54: MOD-Sample-Mischer (Feedback: Mod-Samples witzig in die Strudel-Songs mashen) -->
+    <div class="winamp-code-panel" style="margin-top:6px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="font-weight:bold;color:#c4b5fd;font-size:12px">${I18N.T('game.dyn.mix.title')}</span>
+        <small style="color:#94a3b8">${I18N.T('game.dyn.mix.hint')}</small>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:6px">
+        ${SGC_MOD_MIX.LANES.map(lk => {
+          const st = SGC_MOD_MIX.laneState()[lk];
+          return `<div class="item" style="padding:5px">
+            <div style="display:flex;justify-content:space-between;font-size:11px"><b style="color:#7dd3fc">${lk.toUpperCase()}</b><small style="color:#64748b">${st && String(st.source).indexOf('user') === 0 ? 'USER' : 'SYNTH'}</small></div>
+            <input type="range" min="0" max="100" value="${Math.round((st ? st.gain : 0.8) * 100)}" style="width:100%" oninput="SGC_MOD_MIX.setLane('${lk}',{gain:this.value/100})">
+            <label style="font-size:10.5px;color:#94a3b8"><input type="checkbox" ${st && st.muted ? 'checked' : ''} onchange="SGC_MOD_MIX.setLane('${lk}',{muted:this.checked})"> Mute</label>
+          </div>`;
+        }).join('')}
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+        <button class="winamp-btn" onclick="SGC_MOD_MIX.playGrid(125,2,'groove')">${I18N.T('game.dyn.mix.test')}</button>
+        <button class="winamp-btn" onclick="SGC_MOD_MIX.playHomage('lostpatrol',128)" title="Eigene Komposition im Amiga-Look (keine fremden Samples)">🛰 Lost-Patrol-Hommage</button>
+        <button class="winamp-btn" onclick="SGC_MOD_MIX.playHomage('lotus',132)" title="Eigene Komposition im Amiga-Look (keine fremden Samples)">🏁 Lotus-Hommage</button>
+        <label class="winamp-btn" style="cursor:pointer">${I18N.T('game.dyn.mix.user')}<input type="file" accept=".mod" style="display:none" onchange="if(this.files[0])SGC_MOD_MIX.loadUserFile(this.files[0]).then(r=>{if(typeof toast==='function')toast((r.ok?'🎛 ':'⚠ ')+r.msg);})"></label>
       </div>
     </div>
 
@@ -1568,6 +1593,17 @@ function mutateCurrentSong(){
   STRUDEL.evaluate(mutated, true);
   toast(I18N.T('game.dyn.str.toast_mutated'));
   if(typeof updateWinampDisplay==='function')updateWinampDisplay();
+}
+
+// v0.54: Mutieren + Mashup — die Mutation läuft, darüber legt der MOD-Sample-Mischer
+// seine eigene Groove-Ebene (Stil je Rack: X-COM-Rack → Lost-Patrol-Hommage, sonst groove).
+function mutateAndMashup(){
+  mutateCurrentSong();
+  if(typeof SGC_MOD_MIX==='undefined')return;
+  const bpm=(typeof STRUDEL!=='undefined'&&typeof STRUDEL.bpm==='number')?STRUDEL.bpm:125;
+  const style=(typeof SGC_SHUFFLE!=='undefined'&&SGC_SHUFFLE.currentRackId==='xcom_sc55')?'lostpatrol':'groove';
+  SGC_MOD_MIX.mashup(bpm,style);
+  if(typeof setCinematicBanner==='function')setCinematicBanner('🎛 MASHUP AKTIV','Strudel-Mutation + MOD-Sample-Grid ('+style+')', '#c4b5fd');
 }
 
 function saveCustomSong(){

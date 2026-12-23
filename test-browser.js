@@ -98,6 +98,7 @@ const files=[
   'i18n-game-extra.js',
   'i18n-languages.js',
   'soundengine.js',
+  'mod-mixer.js',
   'planet-themes.js',
   'planet-backdrops.js',
   'midi-data.js',
@@ -2249,6 +2250,42 @@ for(const fn of loadFns){
   const lg9 = ['de', 'en', 'es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar'];
   const miss9 = lg9.flatMap(l => nk.filter(k => !I18N.tables[l] || !I18N.tables[l][k]));
   assert(miss9.length === 0, 'v0.53: Neue UX-Keys in allen 9 Sprachen (' + (miss9.join(',') || '0 fehlend') + ')');
+}
+
+// v0.54 / MOD-Sample-Mischer & Mashup (Feedback-Pass; Rechtebefund: nur eigene Sources)
+{
+  assert(typeof SGC_MOD_MIX === 'object' && SGC_MOD_MIX.LANES.length === 5, 'v0.54: SGC_MOD_MIX mit 5 Lanes (kick/snare/hat/stab/vox)');
+  const ls = SGC_MOD_MIX.laneState();
+  assert(SGC_MOD_MIX.LANES.every(l => ls[l] && ls[l].gain === 0.8 && ls[l].source === 'synth'), 'v0.54: Lanes standard-mäßig mit Synth-Samples & Gain 0.8');
+  const k1 = SGC_MOD_MIX.synthSample('kick'), k2 = SGC_MOD_MIX.synthSample('kick');
+  assert(k1.length > 64 && Array.from(k1).join(',') === Array.from(k2).join(','), 'v0.54: Paula-One-Shots deterministisch (LCG) & gefüllt');
+  SGC_MOD_MIX.setLane('kick', { gain: 5 });
+  assert(SGC_MOD_MIX.laneState().kick.gain === 1, 'v0.54: Lane-Gain wird geklemmt (0..1)');
+  SGC_MOD_MIX.setLane('kick', { muted: true });
+  assert(SGC_MOD_MIX.laneState().kick.muted === true, 'v0.54: Lane-Mute schaltbar');
+  SGC_MOD_MIX.setLane('kick', { gain: 0.8, muted: false });
+  const g = SGC_MOD_MIX.playGrid(125, 2, 'groove');
+  assert(g && g.ok === false && typeof g.msg === 'string', 'v0.54: playGrid ohne AudioContext (Headless) sauber ohne Throw');
+  // Minimal-MOD mit echtem Sample → Sample-Import in Lane 1
+  const buf = new Uint8Array(2300);
+  const dv = new DataView(buf.buffer);
+  'TESTMOD'.split('').forEach((ch, i) => { buf[i] = ch.charCodeAt(0); });
+  dv.setUint16(42, 64, false); // Sample-0-Länge: 64 Wörter = 128 Bytes
+  for (let i = 2108; i < 2236; i++) buf[i] = 90; // Sampeldaten ab Pattern-Ende
+  const r = SGC_MOD_MIX.loadUserSamples(buf);
+  assert(r.ok && r.count >= 1 && String(SGC_MOD_MIX.laneState().kick.source).indexOf('user:') === 0, 'v0.54: Nutzer-MOD-Import füllt Lane 1 mit USER-Samples');
+  const m = SGC_MOD_MIX.mashup(128, 'lostpatrol');
+  assert(m && m.ok === false, 'v0.54: mashup ohne ctx kein Throw');
+  showStrudelModal();
+  const mixHtml = els['modal'].innerHTML;
+  assert(mixHtml.includes('MUTIEREN + MASHUP') && mixHtml.includes('KICK') && mixHtml.includes('Lost-Patrol-Hommage'), 'v0.54: Strudel-Modal zeigt Mischer-Lanes + Mashup-Button + Hommages');
+  let mmErr = null;
+  try { mutateAndMashup(); } catch (e) { mmErr = e; }
+  assert(!mmErr, 'v0.54: mutateAndMashup läuft headless ohne Exception' + (mmErr ? ' → ' + mmErr.message : ''));
+  const nk = ['game.dyn.mix.title', 'game.dyn.mix.hint', 'game.dyn.mix.test', 'game.dyn.mix.user'];
+  const lg9 = ['de', 'en', 'es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar'];
+  const miss9 = lg9.flatMap(l => nk.filter(k => !I18N.tables[l] || !I18N.tables[l][k]));
+  assert(miss9.length === 0, 'v0.54: Mischer-Keys in allen 9 Sprachen (' + (miss9.join(',') || '0 fehlend') + ')');
 }
 
 for(let i=0;i<5;i++){

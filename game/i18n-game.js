@@ -909,3 +909,20 @@
     'game.dyn.colony.needs_visit': 'Planet not yet visited — fly a mission there first.'
   });
 })();
+
+// v0.54 (Feedback-Pass): MOD-Sample-Mischer & Mashup
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('de', {
+    'game.dyn.mix.title': '🎛 MOD-Sample-Mischer',
+    'game.dyn.mix.hint': 'Hommages = eigene Kompositionen im Amiga-Look; kommerzielle Klassik-Samples sind urheberrechtlich gesperrt. Eigene .mod lädst du lokal.',
+    'game.dyn.mix.test': '▶ Grid-Test',
+    'game.dyn.mix.user': '📂 Eigene .mod als Samples'
+  });
+  I18N.add('en', {
+    'game.dyn.mix.title': '🎛 MOD Sample Mixer',
+    'game.dyn.mix.hint': 'Homages = original compositions in Amiga look; commercial classic samples are rights-locked. Load your own .mod locally.',
+    'game.dyn.mix.test': '▶ Grid test',
+    'game.dyn.mix.user': '📂 Load own .mod as samples'
+  });
+})();

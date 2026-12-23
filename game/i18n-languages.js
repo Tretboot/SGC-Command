@@ -528,6 +528,15 @@ if (typeof I18N !== 'undefined' && typeof I18N.add === 'function') {
   I18N.add('pt', { 'game.dyn.report.to_base': '📋 Voltar à base', 'game.dyn.report.end_day': '🌙 Encerrar o dia', 'game.dyn.colony.needs_visit': 'Planeta ainda não visitado — voe uma missão primeiro.' });
   I18N.add('ar', { 'game.dyn.report.to_base': '📋 العودة إلى القاعدة', 'game.dyn.report.end_day': '🌙 إنهاء اليوم', 'game.dyn.colony.needs_visit': 'المخطط غير مُزار بعد — قم بمهمة إلى هناك أولاً.' });
 
+  // v0.54 (Feedback-Pass): MOD-Sample-Mischer & Mashup
+  I18N.add('es', { 'game.dyn.mix.title': '🎛 Mezclador de samples MOD', 'game.dyn.mix.hint': 'Hommages = composiciones propias con look Amiga; los samples clásicos comerciales tienen derechos. Carga tu propio .mod localmente.', 'game.dyn.mix.test': '▶ Prueba de grid', 'game.dyn.mix.user': '📂 Cargar .mod propia' });
+  I18N.add('fr', { 'game.dyn.mix.title': '🎛 Mixeur de samples MOD', 'game.dyn.mix.hint': 'Hommages = compositions originales au look Amiga ; les samples classiques commerciaux sont sous droits. Chargez votre .mod en local.', 'game.dyn.mix.test': '▶ Test de grille', 'game.dyn.mix.user': '📂 Charger son .mod' });
+  I18N.add('zh', { 'game.dyn.mix.title': '🎛 MOD 采样混音器', 'game.dyn.mix.hint': '致敬曲目 = 原创 Amiga 风格作曲；商业经典采样受版权保护。请本地加载你自己的 .mod。', 'game.dyn.mix.test': '▶ 网格测试', 'game.dyn.mix.user': '📂 载入自己的 .mod' });
+  I18N.add('ja', { 'game.dyn.mix.title': '🎛 MOD サンプラーミキサー', 'game.dyn.mix.hint': 'オマージュ = 自作の Amiga ルック作曲；商業クラシックサンプルは権利で保護。自分の .mod をローカルで読み込み。', 'game.dyn.mix.test': '▶ グリッドテスト', 'game.dyn.mix.user': '📂 自作 .mod を読み込み' });
+  I18N.add('ru', { 'game.dyn.mix.title': '🎛 Микшер MOD-семплов', 'game.dyn.mix.hint': 'Омонажи = собственные композиции в амага-стиле; коммерческие классические семплы защищены правами. Свой .mod загружайте локально.', 'game.dyn.mix.test': '▶ Тест грида', 'game.dyn.mix.user': '📂 Своя .mod как семплы' });
+  I18N.add('pt', { 'game.dyn.mix.title': '🎛 Mixer de samples MOD', 'game.dyn.mix.hint': 'Homenagens = composições próprias com visual Amiga; samples clássicos comerciais têm direitos. Carregue seu .mod localmente.', 'game.dyn.mix.test': '▶ Teste de grid', 'game.dyn.mix.user': '📂 Carregar .mod própria' });
+  I18N.add('ar', { 'game.dyn.mix.title': '🎛 مازج عينات MOD', 'game.dyn.mix.hint': 'التحايا = تأليفات أصلية بمظهر أميجا؛ العينات الكلاسيكية التجارية محمية بحقوق. حمّل ملف .mod الخاص بك محليًا.', 'game.dyn.mix.test': '▶ اختبار الشبكة', 'game.dyn.mix.user': '📂 تحميل .mod خاصة' });
+
   // Synchronisiere alle übrigen Schlüssel aus EN/DE, damit jede der 9 Sprachen 100% Key-Abdeckung besitzt
   I18N.syncLanguageFallbacks = function () {
     const baseEn = I18N.tables.en || {};
