@@ -2724,14 +2724,15 @@ function resolveMedbayIncident(choiceIdx){
 function showDossier(id){
  const m=S.roster[id];if(!m)return;
  const dos=DOSSIERS[m.name];
+ if(!dos)return;
  const mEl=$('modal');
- const en=isEn();
- let h=`<h3>📋 ${en?'Personnel File':'Personalakte'} · ${m.name}</h3><div class="mbody">`;
- h+=`<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">${pic(m,'pt big')}<div><b>${dos.file}</b><br><small>${clsName(m.cls)} · ${m.sg1?'SG-1':(en?'Recruit':'Rekrut')}</small></div></div>`;
- h+=`<div><b>${en?'Biography:':'Biografie:'}</b> ${L_(dos,'bio')}</div>`;
- h+=`<div><b>${en?'Special Trait:':'Besonderheit:'}</b> ${L_(dos,'trait')}</div>`;
+ const dossierText=(record,key)=>I18N.lang==='de'?record[key]:(record[key+'En']||record[key]);
+ let h=`<h3>${I18N.T('game.dyn.dos.title',[m.name])}</h3><div class="mbody">`;
+ h+=`<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">${pic(m,'pt big')}<div><b>${dos.file}</b><br><small>${clsName(m.cls)} · ${m.sg1?'SG-1':I18N.T('game.dyn.dos.recruit')}</small></div></div>`;
+ h+=`<div><b>${I18N.T('game.dyn.dos.bio')}</b> ${dossierText(dos,'bio')}</div>`;
+ h+=`<div><b>${I18N.T('game.dyn.dos.trait')}</b> ${dossierText(dos,'trait')}</div>`;
  if(dos.relatives&&dos.relatives.length){
-  h+=`<h4>${en?'Relatives & Contacts':'Verwandte'}</h4>`+dos.relatives.map(r=>`<div>👤 <b>${r.name}</b> (${r.rel}) – ${r.trait}<br><small class="warn">Quest-Hook: ${r.quest}</small></div>`).join('');
+  h+=`<h4>${I18N.T('game.dyn.dos.relatives')}</h4>`+dos.relatives.map(r=>`<div>👤 <b>${r.name}</b> (${dossierText(r,'rel')}) – ${dossierText(r,'trait')}<br><small class="warn">${I18N.T('game.dyn.dos.quest_hook')} ${dossierText(r,'quest')}</small></div>`).join('');
  }
  h+=`</div><button onclick="$('modal').style.display='none'">${I18N.T('game.dyn.btn.close')||(en?'Close':'Schließen')}</button>`;
  mEl.style.display='flex';

@@ -1858,6 +1858,25 @@ for(const fn of loadFns){
   assert(qJack && qJack.intro.includes('Nick') && !qJack.intro.includes('Melburn'), 'v0.45: Kanon-Fix q-jackson (Nicholas "Nick" Ballard statt Melburn)');
   assert(qCart && qCart.intro.includes('Jacob Carter') && qCart.intro.includes('Selmak') && !qCart.intro.includes('Richard Carter'), 'v0.45: Kanon-Fix q-carter (General Jacob Carter / Selmak statt Richard Carter)');
   assert(qTealc && qTealc.intro.includes('Stabwaffe') && !qTealc.intro.includes('Chakram'), 'v0.45: Kanon-Fix q-tealc (Ma\'Tok-Stabwaffe statt Chakram)');
+  const samFile = DOSSIERS['Samantha Carter'];
+  const danielFile = DOSSIERS['Daniel Jackson'];
+  assert(samFile.relatives.some(r => r.name === 'Maj. Gen. Jacob Carter' && r.trait.includes('Selmak')) && !samFile.relatives.some(r => r.name.includes('Richard Carter')), 'Dossiers: Samantha Carter file uses Jacob Carter and Selmak, not the incorrect Richard Carter');
+  assert(danielFile.relatives.some(r => r.name === 'Nick Ballard') && !danielFile.relatives.some(r => r.name.includes('Melburn')), 'Dossiers: Daniel Jackson file uses canon grandfather Nick Ballard');
+  assert(DOSSIERS.Apophis && DOSSIERS['Apophis (Ra)'] === DOSSIERS.Apophis && POOL.some(p => p.name === 'Apophis'), 'Dossiers: Apophis is no longer conflated with Ra and legacy saves retain a file alias');
+  const dossierCast = ["Jack O'Neill", 'Samantha Carter', 'Daniel Jackson', "Teal'c", 'Teyla Emmagan', 'Cameron Mitchell', 'Vala Mal Doran', 'Ronon Dex', 'John Sheppard', 'Dr. Beale', 'Eli Wallace', "Ba'al", 'General Hammond', 'Major West', 'Apophis'];
+  assert(dossierCast.every(name => DOSSIERS[name] && DOSSIERS[name].bio.length > 100 && DOSSIERS[name].bioEn && DOSSIERS[name].traitEn), 'Dossiers: core cast has expanded German/English character biographies and field traits');
+  const dossierIndex = S.roster.findIndex(member => member.name === 'Samantha Carter');
+  const priorLang = I18N.lang;
+  I18N.setLang('de');
+  showDossier(dossierIndex);
+  assert(els.modal.innerHTML.includes('Personalakte') && els.modal.innerHTML.includes('Biografie:') && els.modal.innerHTML.includes('Jacob Carter'), 'Dossiers: German personnel file renders translated labels and corrected family record');
+  I18N.setLang('en');
+  showDossier(dossierIndex);
+  assert(els.modal.innerHTML.includes('Personnel File') && els.modal.innerHTML.includes('Biography:') && els.modal.innerHTML.includes('host to Selmak'), 'Dossiers: English personnel file renders translated labels and English biography');
+  I18N.setLang('es');
+  showDossier(dossierIndex);
+  assert(els.modal.innerHTML.includes('Personnel File') && els.modal.innerHTML.includes('A USAF officer'), 'Dossiers: other game languages use the English dossier fallback instead of German text');
+  I18N.setLang(priorLang);
   vm.runInThisContext(fs.readFileSync(path.join(__dirname, 'game', 'quotes.js'), 'utf8'), { filename: 'quotes.js' });
   assert(typeof SGC_QUOTES === 'object' && SGC_QUOTES.list.length >= 20, 'v0.45: SGC_QUOTES auf 20 ikonische SG-1-Funksprüche erweitert');
 }

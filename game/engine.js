@@ -123,7 +123,7 @@ const POOL=[
  {name:"Ba'al",cls:'scientist',hp:70,move:5,weapon:'pistol',talent:"Goa'uld-Wissen: +25% vs Goa'uld",talentEn:"Goa'uld knowledge: +25% vs Goa'uld"},
  {name:'General Hammond',cls:'leader',hp:60,move:4,weapon:'pistol',talent:'Sandwich: 1×/Kapitel +20 Morale',talentEn:'Sandwich: 1×/chapter +20 morale'},
  {name:'Major West',cls:'fighter',hp:75,move:5,weapon:'rifle',talent:'Diplomat: -1 Bedrohung neutral',talentEn:'Diplomat: -1 threat (neutral)'},
-  {name:'Apophis (Ra)',cls:'leader',hp:85,move:5,weapon:'rifle',talent:'Götter-Charisma: +5% Schaden',talentEn:'God-Charisma: +5% damage'},
+  {name:'Apophis',cls:'leader',hp:85,move:5,weapon:'rifle',talent:'Systemlord-Charisma: +5% Schaden',talentEn:'System Lord charisma: +5% damage'},
  ];
  // Cannon Fodder: 24 generierte Rekruten (deterministisch via art2.js, Seed 100+i).
  // registerRecruit() trägt Name+Look+Akte in LOOKS/DOSSIERS ein – portrait() und

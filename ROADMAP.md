@@ -229,16 +229,29 @@
 - [x] Live-Vorschau-Canvas (`#planet-backdrop-cv`) mit Katalog-Badge und Pixel/ASCII-Parität (`40×12`) direkt in der Sternenkarten-Seitenleiste (`game/ui.js`).
 - [x] **v0.45 SG-1-Kanon-Politur & Multi-Model-Dialog-Triage:** 12 bisher unbedeckte ikonische Episoden (`1-6` Foothold, `1-7` Thors Hammer, `1-8` Die Nox, `1-9` Singularity/Cassandra, `1-10` Hundert Tage, `2-8` Tollana, `2-9` Vorash, `3-9` Kheb, `5-7` Kallana-Supergate, `5-8` Dakara, `5-9` Camelot, `5-10` Proclarush Taonas) zweisprachig (DE+EN) in `content/scenes.js` ergänzt, Kanon-Korrekturen in `content/quests.js` (Nick Ballard, General Jacob Carter/Selmak, Ma'Tok-Stabwaffe, Amaunet/Sha're) und `game/quotes.js` auf 20 Funksprüche ausgebaut.
 
-### 6.4 Modulare Standalone Audio-Engine (`SGC-Audio`) 🟡
+### 6.4 Charakterakten & Backstories (ERLEDIGT ✅)
+- [x] Dossiers für die 15 benannten Kernfiguren mit ausführlicheren Biografien, individuellen Feldmerkmalen und persönlichen Quest-Hooks in Deutsch und Englisch (`game/art2.js`).
+- [x] Kanon-Korrekturen: Jacob Carter/Selmak statt Richard Carter, Nick Ballard statt Melburn Jackson, Apophis getrennt von Ra; Legacy-Aktenname für bestehende Spielstände beibehalten.
+- [x] Akten-UI verwendet Übersetzungsschlüssel und zeigt für die übrigen sieben Spielsprachen den vorhandenen englischen Fallback (`game/ui.js`).
+
+### 6.5 Episodische Story- & Quest-Arcs 🟡
+- [ ] Neue planetengebundene Nebenquests mit klaren Auslösern, Entscheidungen, Folgen und Belohnungen; Figuren- und Serienkontinuität gegen bestehende Quests prüfen.
+- [ ] Neue Texte in Deutsch und Englisch verfassen; UI-Schlüssel weiterhin in allen neun Spielsprachen abdecken.
+
+### 6.6 Taktische Level, Missionen & Items 🟡
+- [ ] Eigenständige Einsatzkarten mit Missionszielen, Gegnerkompositionen und nachvollziehbaren Story-Bezügen ergänzen.
+- [ ] Missionsspezifische Ausrüstung/Belohnungen an Crafting, Inventar und Progression anbinden; Balance- und Browser-Regressionstests ergänzen.
+
+### 6.7 REXPaint (`.xp`) / CP437 Sprite-Importer & Mehrteilige Boss-Kämpfe 🟢
+- Direktes Laden von `.xp`-ASCII-Dateien für detailliertere mehrfarbige Goa'uld-Mutterschiffe (Ha'tak) und Death Glider.
+- Spezielle Voxel-Karten für Ha'tak-Brücken, Replikatoren-Mutterschiffe und MALP-/UAV-Drohnensteuerung im Feldeinsatz.
+
+### 6.8 Modulare Standalone Audio-Engine (`SGC-Audio`) 🟡
 - Kapselung der Audio-Engine (`game/sound.js`) in ein universell wiederverwendbares Modul für spätere Spiele und Demos.
 - Geplante Kompatibilität:
   - Chiptune- und Trackerformate: Amiga ProTracker (`.mod`), Commodore 64 (`.sid`)
   - Streaming- & komprimierte Samples: `.ogg`, `.mp3`
   - ReBirth-338 Synthesizer-Rack & Live-Coding DSL
-
-### 6.5 REXPaint (`.xp`) / CP437 Sprite-Importer & Mehrteilige Boss-Kämpfe 🟢
-- Direktes Laden von `.xp`-ASCII-Dateien für noch detailliertere mehrfarbige Goa'uld-Mutterschiffe (Ha'tak) und Death Glider.
-- Spezielle Voxel-Karten für Ha'tak-Brücken, Replikatoren-Mutterschiffe und MALP-/UAV-Drohnensteuerung im Feldeinsatz.
 
 ---
 

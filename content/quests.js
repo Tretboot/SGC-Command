@@ -130,7 +130,7 @@ const QUESTS=[
   fail:`Hammond stirbt. Kayla kommt zu Besuch. Der Berg ist leer. Der Kaffee ist kalt.`,
   epilogue:`Kayla ist da. Die Pizza ist da. Der Kaffee ist schlecht. Hammond sagt: "Willkommen im Berg." Kayla sagt: "Er ist klein." Hammond sagt: "Ja. Aber er ist unser."`,
   missionId:`3-5`},
- {id:`q-apophis`,charId:14,char:`Apophis (Ra)`,chapter:4,
+ {id:`q-apophis`,charId:14,char:`Apophis`,chapter:4,
   title:`Amaunet`,
   intro:`Eine Schattenflotte im Zeichen Amaunets taucht am Rand des Sektors auf — Apophis' einstiger Königin, die Sha'res Körper als Wirtin trug. „Mein Gemahl. Mein Systemlord.“ Apophis blickt auf das Stargate: „Dieses Imperium gehört der Vergangenheit an.“`,
   goal:`Beschütze das SGC vor der Schattenflotte und schließe das Kapitel Amaunet.`,

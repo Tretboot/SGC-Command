@@ -3,7 +3,7 @@
 **Projekt:** SGC Command (`g:\AgentHome\SGC-Command`)  
 **Forschungsrahmen:** Universität Osnabrück (Kognitionswissenschaft / Informatik) – KI-Pair-Programming-Studie  
 **Aktueller Modell-Status:** Übergabe an die **Qwen-Schicht (Uni-gehostet)**. Der 0.37-Evolutions-Pass („Chevron 8: Die dritte Dimension" – 3D-WebGL, 9 Sprachen, 55 Planeten) wurde von **Gemini 4 Argon** mit **Claude Opus 5.5** abgeschlossen; die Finalisierungs- und Release-Prüfung (26.10.2026, siehe `blog/captains-log-038.md`) lief im Modell-Wechsel zur Qwen-Schicht.  
-**Release:** SGC Command **0.45 „Low-End Local AI Renaissance: Phase 6.2 28-Level Ambience, Phase 6.3 Generative NASA Backdrops & SG-1 Canon Dialogue Polish"** – lauffähig (Doppelklick auf `index.html` oder `game/index.html`), 100 % offline (Zero-Dependency), alle `node test-browser.js`-Prüfungen grün (inkl. 16 neuer v0.45-Checks), entstanden aus drei realen lokalen Multi-Model-Evaluierungen & einer 2-Judge-Triage-Jury auf der lokalen GTX-1080-Workstation (Details: `blog/captains-log-045.md`). *(Vorgänger-Release: 0.44 „Timekeepers-Lehren", `blog/captains-log-044.md`.)*
+**Release:** SGC Command **0.45 „Low-End Local AI Renaissance: Phase 6.2 28-Level Ambience, Phase 6.3 Generative NASA Backdrops & SG-1 Canon Dialogue Polish"** – lauffähig (Doppelklick auf `index.html` oder `game/index.html`), 100 % offline (Zero-Dependency). Der anschließende Charakterakten-Pass korrigiert bekannte Kanonfehler und ergänzt zweisprachige Biografien; der nächste priorisierte Content-Pass ist ein neuer Story-/Quest-Arc (siehe `ROADMAP.md` Phase 6.5). *(Vorgänger-Release: 0.44 „Timekeepers-Lehren", `blog/captains-log-044.md`.)*
 
 **Beteiligte Modell-Schichten:**  
 1. **Gemini 4 Argon:**
@@ -55,10 +55,10 @@
 
 ### 0.4 Backlog / nächste Schicht (Priorisiert, Details in `ROADMAP.md` Phase 6)
 
-1. **Detaillierte Raum-Screens & Raum-spezifisches Klang-Ambiente (28 Räume)** 🔴 – teilweise vorhanden: Waffenkammer/Werkstatt/Lager-Modal + die vier Kommandoräume L27/L28.
-2. **Generative NASA-Grafik** unter dem 1,44-MB-Floppy-Budget 🟡 (Basis: `references/NASA-ASSETS.md`).
-3. **Modulare Standalone Audio-Engine `SGC-Audio`** (`.mod`/`.sid`/`.ogg`/`.mp3`-Kompatibilität) 🟡.
-4. **REXPaint (`.xp`) / CP437 Sprite-Importer & mehrteilige Boss-Kämpfe** 🟢.
+1. **Story- und Quest-Arcs** (Phase 6.5): planetengebundene Nebenquests mit Entscheidungen, Konsequenzen und Belohnungen.
+2. **Taktische Level, Missionen & Items** (Phase 6.6): neue Einsatzkarten und nachvollziehbare Missionsbelohnungen mit Balance- und Browser-Tests.
+3. **REXPaint (`.xp`) / CP437 Sprite-Importer & mehrteilige Boss-Kämpfe** (Phase 6.7).
+4. **Modulare Standalone Audio-Engine `SGC-Audio`** (Phase 6.8; bewusst nach Story-/Gameplay-Content priorisiert).
 
 ### 0.5 Regeln für jeden Durchgang (Pflicht)
 
