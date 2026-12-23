@@ -1025,3 +1025,10 @@
   I18N.add('de', { 'game.dyn.report.header_hint': '▶ „Tag beenden“ sitzt oben rechts im Header — ein Klick, immer.' });
   I18N.add('en', { 'game.dyn.report.header_hint': '▶ “End day” lives top-right in the header — one click, always.' });
 })();
+
+// v0.60 (N3): Rekrutierungs-Modal
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('de', { 'game.dyn.recruit.title': 'Rekrutierung', 'game.dyn.recruit.cost': 'Kosten: ⛏30 / Nahrung 10', 'game.dyn.recruit.active': '{0}/14 aktiv', 'game.dyn.recruit.team': '{0} im Team', 'game.dyn.recruit.locked': 'ab Kapitel {0}', 'game.dyn.recruit.btn': 'Rekrutieren', 'game.dyn.recruit.close': 'Schließen' });
+  I18N.add('en', { 'game.dyn.recruit.title': 'Recruitment', 'game.dyn.recruit.cost': 'Cost: ⛏30 / food 10', 'game.dyn.recruit.active': '{0}/14 active', 'game.dyn.recruit.team': '{0} in team', 'game.dyn.recruit.locked': 'from chapter {0}', 'game.dyn.recruit.btn': 'Recruit', 'game.dyn.recruit.close': 'Close' });
+})();

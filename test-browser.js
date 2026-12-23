@@ -127,7 +127,8 @@ const files=[
   'space-combat.js',
   'departments.js',
   'onboarding.js',
-  'day-sequence.js'
+  'day-sequence.js',
+  'recruits.js'
 ];
 for(const f of files){
   const full=path.join(__dirname,'game',f);
@@ -2465,6 +2466,38 @@ assert(true,'frame-loop OK');
   S.res.food = 200;
   endDay();
   assert(S.res.food === 200 + 10 - popN, 'v0.60: Food = 200 + 10 Versorgung − Verbrauch (' + popN + ' Köpfe)');
+}
+
+// ── v0.60 (N3): Rekruten für SG-2…SG-5 — Kanon-Kameos + generierter Pool, Schwäche-Gate, Kosten ──
+{
+  assert(typeof SGC_RECRUITS === 'object' && SGC_RECRUITS.canonList().length >= 6, 'v0.60: Kanon-Kameos Liste vorhanden');
+  const g1 = SGC_RECRUITS.generate(42), g2 = SGC_RECRUITS.generate(43);
+  assert(g1.name !== g2.name && g1.name.split(' ').length === 2, 'v0.60: generierte Namen deterministisch & zweisilbig-vorname-lastig');
+  const names = new Set();
+  for (let i = 0; i < 12; i++) names.add(SGC_RECRUITS.generate(100 + i).name);
+  assert(names.size === 12, 'v0.60: Namenspool liefert 12 eindeutige Rekruten');
+  newGame();
+  S.chapter = 3; S.res.ore = 200; S.res.food = 100;
+  const n0 = S.roster.length;
+  const r1 = recruitForTeam('sg2');
+  assert(r1.ok && S.roster.length === n0 + 1, 'v0.60: recruitForTeam fügt Member hinzu');
+  const rec = S.roster[S.roster.length - 1];
+  assert(rec.team === 'sg2' && rec.hp <= 30 && rec.weapon === 'pistol' && rec.sg1 === false, 'v0.60: Rekrut schwächer als SG-1 & Team gesetzt');
+  assert(S.res.ore === 170 && S.res.food === 90, 'v0.60: Kosten ⛏30/Nahrung10 abgezogen');
+  S.chapter = 0;
+  const r2 = recruitForTeam('sg5');
+  assert(!r2.ok, 'v0.60: SG-5 kappt bei Chapter-Gate');
+  S.chapter = 3; S.res.ore = 500; S.res.food = 200;
+  const cm = SGC_RECRUITS.createMember('sg2', 2, []);
+  assert(cm.canonId !== null, 'v0.60: createMember zieht Kanon-Kameo wenn Seedkanal passt');
+  for (let i = 0; i < 4; i++) recruitForTeam('sg3');
+  showRecruitModal();
+  assert(els['modal'].innerHTML.includes('SG-2') && els['modal'].style.display === 'flex', 'v0.60: Rekrutierungs-Modal listet Teams');
+  closeRecruitModal();
+  assert(els['modal'].style.display === 'none', 'v0.60: Modal schließt');
+  for (const l of ['de', 'en', 'es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar']) {
+    assert(typeof I18N.tables[l]['game.dyn.recruit.title'] === 'string' && typeof I18N.tables[l]['game.dyn.recruit.btn'] === 'string', 'recruit keys in ' + l);
+  }
 }
 
 if(failures>0){

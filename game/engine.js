@@ -1271,6 +1271,27 @@ function resolveQuestDecision(qid,idx){
   save();
   return R(true,outcome);
 }
+function recruitForTeam(teamId){
+  const tbl=(typeof SG_TEAMS!=='undefined')?SG_TEAMS:null;
+  const t=tbl?(Array.isArray(tbl)?tbl.find(x=>x.id===teamId):tbl[teamId]):null;
+  if(!t)return R(false,'Unbekannte Team-ID.');
+  if((S.chapter||0)<(t.unlockChap||0))return R(false,t.name+' verfügbar erst ab Kapitel '+((t.unlockChap||0)+1)+'.');
+  if(S.roster.filter(m=>m.recruited&&!m.dead).length>=14)return R(false,'Kaserne überfüllt (max. 14 aktive Mitglieder).');
+  const cost={ore:30,food:10};
+  if(S.res.ore<cost.ore||S.res.food<cost.food)return R(false,'Zu wenig Ressourcen für die Rekrutierung (⛏30 / Nahrung 10).');
+  if(typeof SGC_RECRUITS==='undefined'||!SGC_RECRUITS.createMember)return R(false,'Recruit-Modul fehlt.');
+  S.res.ore-=cost.ore;S.res.food-=cost.food;
+  S.recruitedCanon=S.recruitedCanon||[];
+  const seed=S.day*31+S.roster.length*7+(S.recruitedCanon.length+1)*13;
+  const m=SGC_RECRUITS.createMember(teamId,seed,S.recruitedCanon);
+  m.id=S.roster.length?Math.max.apply(null,S.roster.map(x=>x.id))+1:S.roster.length;
+  S.roster.push(m);
+  if(m.canonId)S.recruitedCanon.push(m.canonId);
+  const msg='Recruit '+m.name+' ('+m.cls+') schließt sich '+t.name+' an.';
+  if(S.rlog)S.rlog.push(msg);
+  return R(true,msg);
+}
+
 function endDay(){
   if(S.over)return;
   S.rlog=[];

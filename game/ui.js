@@ -3608,3 +3608,29 @@ if (typeof I18N !== 'undefined') {
 }
 
 window.addEventListener('load',init);
+
+// ===================== v0.60/N3: Rekrutierungs-Modal (SG-2…SG-5) =====================
+function showRecruitModal(){
+  const m=$('modal');
+  const tbl=SG_TEAMS;
+  const teams=Array.isArray(tbl)?tbl:Object.keys(tbl).map(k=>tbl[k]);
+  const active=S.roster.filter(x=>x.recruited&&!x.dead).length;
+  let h='<div class="sgc-card" style="max-width:520px;margin:8vh auto;background:#0d1522;border:1px solid #4ade80;border-radius:10px;padding:18px;font-family:monospace;color:#e2e8f0">';
+  h+='<h3 style="margin:0 0 6px;color:#4ade80">'+I18N.T('game.dyn.recruit.title')+'</h3>';
+  h+='<p style="font-size:12px;color:#94a3b8;margin:0 0 10px">'+I18N.T('game.dyn.recruit.cost')+' · '+I18N.T('game.dyn.recruit.active',[active,14])+'</p>';
+  teams.forEach(t=>{
+    const locked=(S.chapter||0)<(t.unlockChap||0);
+    const n=S.roster.filter(x=>x.team===t.id&&x.recruited&&!x.dead).length;
+    h+='<div style="display:flex;align-items:center;gap:8px;margin:6px 0">'+
+       '<b style="color:'+t.color+';min-width:52px">'+t.name+'</b>'+
+       '<small style="color:#94a3b8;flex:1">'+(locked?I18N.T('game.dyn.recruit.locked',[ (t.unlockChap||0)+1 ]):I18N.T('game.dyn.recruit.team',[n]))+'</small>'+
+       (locked?'':`<button class="small" style="background:#14532d;border-color:#4ade80;color:#bbf7d0" onclick="recruitForTeam('${t.id}');showRecruitModal()">${I18N.T('game.dyn.recruit.btn')}</button>`)+
+       '</div>';
+  });
+  h+='<div style="text-align:right;margin-top:10px"><button class="small" onclick="closeRecruitModal()">'+I18N.T('game.dyn.recruit.close')+'</button></div></div>';
+  m.innerHTML=h;m.style.display='flex';
+  m.onclick=e=>{if(e.target===m)closeRecruitModal();};
+}
+function closeRecruitModal(){const m=$('modal');m.style.display='none';m.onclick=null;}
+if(typeof window!=='undefined'){window.showRecruitModal=showRecruitModal;window.closeRecruitModal=closeRecruitModal;}
+if(typeof globalThis!=='undefined'){globalThis.showRecruitModal=showRecruitModal;globalThis.closeRecruitModal=closeRecruitModal;}

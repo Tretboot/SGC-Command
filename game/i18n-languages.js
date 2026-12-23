@@ -633,3 +633,15 @@ if (typeof globalThis !== 'undefined') {
   I18N.add('pt', { 'game.dyn.report.header_hint': '▶ «Fim do dia» fica no topo à direita: um clique, sempre.' });
   I18N.add('ar', { 'game.dyn.report.header_hint': '▶ «إنهاء اليوم» أعلى اليمين: نقرة واحدة، دائمًا.' });
 })();
+
+// v0.60 (N3): Rekrutierungs-Modal in 7 weiteren Sprachen
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('es', { 'game.dyn.recruit.title': 'Reclutamiento', 'game.dyn.recruit.cost': 'Coste: ⛏30 / comida 10', 'game.dyn.recruit.active': '{0}/14 activos', 'game.dyn.recruit.team': '{0} en el equipo', 'game.dyn.recruit.locked': 'desde el capítulo {0}', 'game.dyn.recruit.btn': 'Reclutar', 'game.dyn.recruit.close': 'Cerrar' });
+  I18N.add('fr', { 'game.dyn.recruit.title': 'Recrutement', 'game.dyn.recruit.cost': 'Coût : ⛏30 / nourriture 10', 'game.dyn.recruit.active': '{0}/14 actifs', 'game.dyn.recruit.team': "{0} dans l'équipe", 'game.dyn.recruit.locked': 'dès le chapitre {0}', 'game.dyn.recruit.btn': 'Recruter', 'game.dyn.recruit.close': 'Fermer' });
+  I18N.add('zh', { 'game.dyn.recruit.title': '招募', 'game.dyn.recruit.cost': '费用：⛏30 / 食物10', 'game.dyn.recruit.active': '{0}/14 在役', 'game.dyn.recruit.team': '{0} 人在队', 'game.dyn.recruit.locked': '第 {0} 章起', 'game.dyn.recruit.btn': '招募', 'game.dyn.recruit.close': '关闭' });
+  I18N.add('ja', { 'game.dyn.recruit.title': '採用', 'game.dyn.recruit.cost': '費用：⛏30 / 食料10', 'game.dyn.recruit.active': '{0}/14 在籍', 'game.dyn.recruit.team': '{0} 人在 team', 'game.dyn.recruit.locked': '章節 {0} から', 'game.dyn.recruit.btn': '採用', 'game.dyn.recruit.close': '閉じる' });
+  I18N.add('ru', { 'game.dyn.recruit.title': 'Набор', 'game.dyn.recruit.cost': 'Цена: ⛏30 / еда 10', 'game.dyn.recruit.active': '{0}/14 в строю', 'game.dyn.recruit.team': '{0} в отряде', 'game.dyn.recruit.locked': 'с главы {0}', 'game.dyn.recruit.btn': 'Нанять', 'game.dyn.recruit.close': 'Закрыть' });
+  I18N.add('pt', { 'game.dyn.recruit.title': 'Recrutamento', 'game.dyn.recruit.cost': 'Custo: ⛏30 / comida 10', 'game.dyn.recruit.active': '{0}/14 ativos', 'game.dyn.recruit.team': '{0} na equipe', 'game.dyn.recruit.locked': 'a partir do capítulo {0}', 'game.dyn.recruit.btn': 'Recrutar', 'game.dyn.recruit.close': 'Fechar' });
+  I18N.add('ar', { 'game.dyn.recruit.title': 'التجنيد', 'game.dyn.recruit.cost': 'التكلفة: ⛏30 / طعام 10', 'game.dyn.recruit.active': '{0}/14 نشطون', 'game.dyn.recruit.team': '{0} في الفريق', 'game.dyn.recruit.locked': 'من الفصل {0}', 'game.dyn.recruit.btn': 'جنّد', 'game.dyn.recruit.close': 'إغلاق' });
+})();
