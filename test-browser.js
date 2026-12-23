@@ -2408,6 +2408,26 @@ assert(true,'frame-loop OK');
   assert(gi.includes('onboard-btn') && gi.includes('onboarding.js'), 'game/index.html wires tour button + script');
 }
 
+// ── v0.59 (Map-Politur + Onboarding-Click-Fix): Signale statt grauer ?-Planeten, One-Shot-Reposition ──
+{
+  for (const l of ['de', 'en', 'es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar']) {
+    assert(typeof I18N.tables[l]['game.dyn.map.signals'] === 'string' && I18N.tables[l]['game.dyn.map.signals'].length > 0, 'map.signals in ' + l);
+  }
+  const uiSrc = fs.readFileSync(path.join(__dirname, 'game', 'ui.js'), 'utf8');
+  assert(!uiSrc.includes("fillText('?'"), 'v0.59: keine grauen ?-Markierungen mehr auf der Karte');
+  assert(uiSrc.includes('if(!disc&&!openList.some(o=>o.planet===id))continue;'), 'v0.59: unbekannte Planeten ohne Signal werden gezeichnet übersprungen');
+  assert(uiSrc.includes('const openDisc=openList.filter') && uiSrc.includes("I18N.T('game.dyn.map.signals')"), 'v0.59: Map-Side teilt offene Missionen & Signale');
+  // Onboarding: Re-Position ist One-Shot (kein rekursives rAF-Render, das Klicks tötet)
+  const r0 = SGC_ONBOARD.renders;
+  SGC_ONBOARD.start();
+  assert(SGC_ONBOARD.renders === r0 + 1, 'v0.59: start rendert genau einmal');
+  const cb = rafCb; rafCb = null;
+  if (cb) cb();
+  assert(SGC_ONBOARD.renders === r0 + 1, 'v0.59: rAF-Callback repositioniert ohne Re-Render');
+  assert(rafCb === null, 'v0.59: kein rekursives Re-Scheduling');
+  SGC_ONBOARD.skip();
+}
+
 if(failures>0){
   console.error(`✘ ${failures} test(s) failed.`);
   process.exit(1);

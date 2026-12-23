@@ -3,7 +3,7 @@
 **Projekt:** SGC Command (`g:\AgentHome\SGC-Command`)  
 **Forschungsrahmen:** Universität Osnabrück (Kognitionswissenschaft / Informatik) – KI-Pair-Programming-Studie  
 **Aktueller Modell-Status:** Übergabe an die **Qwen-Schicht (Uni-gehostet)**. Der 0.37-Evolutions-Pass („Chevron 8: Die dritte Dimension" – 3D-WebGL, 9 Sprachen, 55 Planeten) wurde von **Gemini 4 Argon** mit **Claude Opus 5.5** abgeschlossen; die Finalisierungs- und Release-Prüfung (26.10.2026, siehe `blog/captains-log-038.md`) lief im Modell-Wechsel zur Qwen-Schicht.  
-**Release:** SGC Command **0.58 (Onboarding-Tour: geführte Hand durch alle Systeme)** – lauffähig (Doppelklick auf `index.html` oder `game/index.html`), 100 % offline (Zero-Dependency), alle `node test-browser.js`-Prüfungen grün (961). Neues Modul `game/onboarding.js`: 6-stufige Spotlight-Tour (Basis, Räume/Personal, Forschung, Sternenkarte, Quests/Trupp, Tag-Ende) mit First-Run-Auto-Start, 🎓-Header-Button und persistenter Abschluss-Flag; 18 Keys × 9 Sprachen (`blog/captains-log-059.md`). *(Vorgänger-Release: 0.57 Sprach-Pass, 0.56 Release-ZIP, `blog/captains-log-057/058.md`.)*
+**Release:** SGC Command **0.59 (Feedback-Pass: klickbare Tour, ehrliche Sternenkarte, kopfzeilen-freies README)** – lauffähig (Doppelklick auf `index.html` oder `game/index.html`), 100 % offline (Zero-Dependency), alle `node test-browser.js`-Prüfungen grün (976). Onboarding-Tour: One-Shot-Reposition statt rekursivem rAF (Klicks funktionieren), modales Backdrop, ESC-Skip; Sternenkarte verbirgt unentdeckte Planeten ohne Signal, Missionssignal-Planeten bleiben als dezente graue Punkte sondierbar, Map-Side teilt „Offene Missionen" und „📡 Signale (unentdeckt)"; README ohne Versions-Titel, Intro auf aktuellem Stand; Single-Window-Modus als Backlog (`blog/captains-log-060.md`). *(Vorgänger-Release: 0.58 Onboarding-Tour, 0.57 Sprach-Pass, 0.56 Release-ZIP.)*
 
 **Beteiligte Modell-Schichten:**  
 1. **Gemini 4 Argon:**
@@ -63,7 +63,7 @@
 
 ### 0.5 Regeln für jeden Durchgang (Pflicht)
 
-1. `node test-browser.js` muss am Ende **grün** sein (aktuell 961 Prüfungen – bei neuen Features erweitern).
+1. `node test-browser.js` muss am Ende **grün** sein (aktuell 976 Prüfungen – bei neuen Features erweitern).
 2. **Captain's Log** (nächste Nummer in `blog/`) **und** dieses `HANDOFF.md` aktualisieren.
 3. Neue UI-Strings in **allen 9 Sprachen** anlegen (DE+EN Pflicht; die i18n-Coverage-Prüfungen greifen automatisch).
 4. **Zero-Dependency & Offline-Betrieb** bleiben harte Kriterien: kein npm, kein CDN, keine Assets > 1,44 MB.
@@ -112,7 +112,7 @@ Die vollständige Beschreibung steht in `blog/captains-log-037.md`; hier die Ker
 | `content/dialogue-trees.js` | Branching-Dialoge (Phase 6.5): 4 Szenen aus dem D1-Kandidaten (gereinigt), DIALOGUE_MAP, Condition-Helfer, Validator |
 | `content/planet-levels.js` | Taktische 24×16-Level (Phase 6.6): gefixter P1-Kandidat + Karten-Konverter + deterministischer Generator |
 | `game/mod-mixer.js` | MOD-Sample-Mischer (v0.54): 5 Lanes, eigene Paula-Synth-Samples + Hommages, Nutzer-.mod-Import, Mashup-Grid |
-| `test-browser.js` | Headless Test-Suite mit **961 Prüfungen** (100% bestanden, ohne NPM-Abhängigkeiten; v0.58-Stand) |
+| `test-browser.js` | Headless Test-Suite mit **976 Prüfungen** (100% bestanden, ohne NPM-Abhängigkeiten; v0.59-Stand) |
 | `references/NASA-ASSETS.md` | Kuratierter Katalog gemeinfreier NASA-Weltraum- und Planetenbilder |
 
 ---
@@ -123,7 +123,7 @@ Die vollständige Beschreibung steht in `blog/captains-log-037.md`; hier die Ker
 node test-browser.js
 ```
 
-Ergebnis: **961 Prüfungen bestanden (0 Fehler)** (v0.58-Stand; ältere Angaben sind historische Verifikations-Stände).  
+Ergebnis: **976 Prüfungen bestanden (0 Fehler)** (v0.59-Stand; ältere Angaben sind historische Verifikations-Stände).  
 Verifiziert u. a.: Voxel-Projektion, 3D-Hex-Zoom & Picking, GL3D-Basis-/Kolonie-Rendering, Orbit-Kamera & Gate-Intro, MIDI-Parsing, Strudel-Instrumente, Jukebox-Lock/Unlock (Codevault `sa_*` + `hit_*` inkl. 80s/90s-Hit-Compilation), SONGGEN-Exklusion für „Stand Orders", SGC-Core-Playlists, 9-Sprachen-Key-Coverage, lokalisierte Krankenstation, 55-Planeten-Katalog, Patrol-Mission-Fallback, Single-Click-`doDay`, Combat-UI, ReBirth-338 DSP, Intro-Audio und Kolonie-Berechnungen.
 
 ---

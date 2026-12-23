@@ -1011,3 +1011,10 @@
     'onb.next': 'Next →', 'onb.back': '← Back', 'onb.skip': 'Skip tour', 'onb.done': '✓ Finish tour', 'onb.step': 'Step {0}/{1}', 'onb.btn': '🎓 Tour'
   });
 })();
+
+// v0.59 (Map-Politur): Signal-Sektion fuer unentdeckte Missionssignale
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('de', { 'game.dyn.map.signals': 'Signale (unentdeckt)' });
+  I18N.add('en', { 'game.dyn.map.signals': 'Signals (undiscovered)' });
+})();

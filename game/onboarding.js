@@ -1,5 +1,5 @@
 /* =====================================================================
-   SGC Command · onboarding.js (v0.58)
+   SGC Command · onboarding.js (v0.59)
    Geführte Anfängertour: Spotlight-Overlay über alle Systeme
    (Basis, Räume/Personal, Forschung, Sternenkarte, Quests/Trupp,
    Tag-Ende). First-Run-Auto-Start + 🎓-Button im Header.
@@ -24,6 +24,7 @@
   var OB = {
     active: false,
     idx: 0,
+    _tk: 0,
     steps: STEPS,
     start: function () {
       if (typeof document === 'undefined' || !document.body) return;
@@ -49,13 +50,35 @@
       var r = e.getBoundingClientRect();
       if (!r || (!r.width && !r.height)) return { left: w / 2 - 160, top: h / 2 - 90, width: 320, height: 180 };
       return r;
-    },    render: function () {
+    },    renders: 0,
+    reposition: function () {
+      var n = el(); if (!n || !this.active) return;
+      var st = this.steps[this.idx];
+      var r = this.rectFor(st.target);
+      var pad = 6;
+      var kids = n.childNodes || [];
+      var sp = kids[0], card = kids[1];
+      if (sp && sp.style) {
+        sp.style.left = (r.left - pad) + 'px'; sp.style.top = (r.top - pad) + 'px';
+        sp.style.width = (r.width + pad * 2) + 'px'; sp.style.height = (r.height + pad * 2) + 'px';
+      }
+      if (card && card.style) {
+        var vw = (typeof window !== 'undefined' && window.innerHeight) || 720;
+        var vx = (typeof window !== 'undefined' && window.innerWidth) || 1280;
+        card.style.left = Math.max(8, Math.min(r.left - pad, vx - 356)) + 'px';
+        var top = r.top + r.height + pad + 10;
+        if (r.top + r.height + pad + 200 > vw) top = Math.max(8, r.top - pad - 200);
+        card.style.top = top + 'px';
+      }
+    },
+    render: function () {
+      this.renders++;
       var self = this, st = this.steps[this.idx], last = (this.idx === this.steps.length - 1);
       var n = el();
       if (!n) {
         n = document.createElement('div');
         n.id = 'sgc-onboard';
-        n.style.cssText = 'position:fixed;inset:0;z-index:9600;pointer-events:none;';
+        n.style.cssText = 'position:fixed;inset:0;z-index:9600;pointer-events:auto;';
       }
       if (!n.parentNode && typeof document.body.appendChild === 'function') document.body.appendChild(n);
       var addC = function (x) { if (n && typeof n.appendChild === 'function') n.appendChild(x); };
@@ -91,9 +114,16 @@
       var bs = document.getElementById('onb-skip');
       if (bs) bs.onclick = function () { self.skip(); };
       if (st.tab && typeof setTab === 'function') { try { setTab(st.tab); } catch (e) {} }
-      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(function () { self.render(); });
+      var tk = ++this._tk;
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(function () { if (OB.active && OB._tk === tk) OB.reposition(); });
     }
   };
+
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('keydown', function (e) {
+      if (OB.active && (e.key === 'Escape' || e.key === 'Esc')) OB.skip();
+    });
+  }
 
   if (typeof window !== 'undefined') {
     var W = (typeof window !== 'undefined') ? window : (typeof globalThis !== 'undefined' ? globalThis : null);

@@ -1,13 +1,13 @@
-<!-- 0.44 "Timekeepers Lessons: Click-Safe UI, 3D Facing & Animations, Cinematic Auto-Battle, 4-Bed Infirmary & Crafting": siehe blog/captains-log-044.md und HANDOFF.md -->
+<!-- Aktueller Stand & Release-Historie: siehe HANDOFF.md, ROADMAP.md und das aktuelle blog/captains-log-*.md (Titel bewusst ohne Versionsnummer). -->
 > **Legal notice:** This is a strictly non-commercial fan project. Stargate is a registered trademark of MGM Studios / Amazon. No copyright infringement intended. This project is unofficial and is not affiliated with, endorsed by, or sponsored by MGM Studios, Amazon, or any Stargate rights holder.
 >
 > **License scope:** The AGPL-3.0-or-later license in this repository applies to the program code identified in [LICENSE](LICENSE). It does not grant any rights to Stargate, its universe, names, characters, settings, story elements, dialogue, trademarks, or any artwork, audio, screenshots, or other non-code material. Rights to third-party materials remain with their respective owners.
 
-### SGC Command 0.44 ("Click-Safe UI, 3D Character Animations, Cinematic Auto-Battle, 4-Bed Infirmary & Crafting")
+### SGC Command
 
-An experimental, non-commercial fan-made tactical strategy game prototype. Manage the 28 subterranean levels of the Cheyenne Mountain Complex, lead SG teams through the Stargate, establish offworld colonies, research alien technology, and fight turn-based tactical battles — powered by a high-octane algorithmic Strudel live-coding audio engine and Roland TR-808 drum synthesizers.
+An experimental, non-commercial fan-made tactical strategy game prototype. Manage the 28 subterranean levels of the Cheyenne Mountain Complex, assign room staff, lead SG teams through the Stargate to canonical planets, establish offworld colonies, research alien technology, fight turn-based tactical battles on hex/3D-voxel grids, and shape the story through branching dialogues and quest decisions — all in nine languages.
 
-The project is built entirely with vanilla HTML5, CSS3, and modern JavaScript. It has **zero build steps** and requires **zero package installations** (`node_modules`), maintaining 100% offline portability within a single floppy disk footprint (< 1.44 MB).
+The project is built entirely with vanilla HTML5, CSS3, and modern JavaScript. It has **zero build steps** and requires **zero package installations** (`node_modules`), maintaining 100% offline portability: the release ritual ships a single ZIP package plus SHA-256 checksum (see `release/` and the GitHub Releases).
 
 ---
 
@@ -68,7 +68,7 @@ The opening cinematic starts upon first launch and can be replayed anytime via t
 * **Tactical Evacuation:** Downed teammates can be physically carried through the open Stargate (`extract()`) or saved via emergency withdrawal.
 * **Hospital Crisis Events:** Canonical medical emergencies (viral outbreaks, nanite infections) requiring immediate triage decisions.
 
-### 4. Internationalization & Dual-Language Architecture (DE / EN)
+### 4. Internationalization & 9-Language Architecture (DE / EN / ES / FR / ZH / JA / RU / PT / AR)
 * **Instant 1-Click Toggle:** Switch smoothly between German and English via the header button (`🌐 EN/DE`).
 * **100% Comprehensive Coverage:** Every UI label, weapon tooltip, mission brief, tech description, dialogue, and daily debriefing log is localized with zero missing keys.
 

@@ -609,3 +609,15 @@ if (typeof globalThis !== 'undefined') {
   I18N.add('pt', { 'onb.s1.t': 'Base e recursos', 'onb.s1.b': 'Créditos, comida, suprimentos e tech no topo. Clique nas salas da base para entrar.', 'onb.s2.t': 'Salas e pessoal', 'onb.s2.b': 'Atribui pessoal: clica numa sala, escolhe a tripulação. Sem staff a sala não trabalha.', 'onb.s3.t': 'Pesquisa', 'onb.s3.b': 'Gasta PA para desbloquear plantas: primeiro pesquisa, depois construir e equipar.', 'onb.s4.t': 'Mapa estelar e missões', 'onb.s4.b': 'Inicia missões a planetas descobertos. Vitórias revelam sistemas; sondas MALP custam recursos.', 'onb.s5.t': 'Missões e esquadra', 'onb.s5.b': 'Missões, esquadra e enfermaria vivem aqui. Decisões moldam a história.', 'onb.s6.t': 'Fim do dia', 'onb.s6.b': 'Após a missão: lê o relatório e termina o dia para recuperar e avançar.', 'onb.next': 'Seguinte →', 'onb.back': '← Voltar', 'onb.skip': 'Saltar tour', 'onb.done': '✓ Concluir', 'onb.step': 'Passo {0}/{1}', 'onb.btn': '🎓 Tour' });
   I18N.add('ar', { 'onb.s1.t': 'القاعدة والموارد', 'onb.s1.b': 'الأرصدة والطعام والتموين والتقنية في الأعلى. انقر الغرف في شبكة القاعدة للدخول.', 'onb.s2.t': 'الغرف والأفراد', 'onb.s2.b': 'عيّن الأفراد: انقر غرفة واختر الطاقم. الغرفة بلا أفراد لا تعمل.', 'onb.s3.t': 'البحوث', 'onb.s3.b': 'أنفق نقاط البحث لفتح المخططات: البحث أولًا ثم التصنيع والتجهيز.', 'onb.s4.t': 'خريطة النجوم والمهام', 'onb.s4.b': 'أطلق مهام إلى الكواكب المكتشفة. الانتصارات تكشف أنظمة جديدة؛ مجسات MALP تكلف موارد.', 'onb.s5.t': 'المهام والفرقة', 'onb.s5.b': 'المهام والفرقة والمرفق الطبية هنا. قرارات المهام تصنع القصة.', 'onb.s6.t': 'نهاية اليوم', 'onb.s6.b': 'بعد المهمة: اقرأ التقرير ثم أنهِ اليوم للتعافي والبحوث والأحداث.', 'onb.next': 'التالي →', 'onb.back': '← رجوع', 'onb.skip': 'تخطي الجولة', 'onb.done': '✓ إنهاء الجولة', 'onb.step': 'الخطوة {0}/{1}', 'onb.btn': '🎓 جولة' });
 })();
+
+// v0.59: map.signals in 7 weiteren Sprachen
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('es', { 'game.dyn.map.signals': 'Señales (sin descubrir)' });
+  I18N.add('fr', { 'game.dyn.map.signals': 'Signaux (non découverts)' });
+  I18N.add('zh', { 'game.dyn.map.signals': '信号（未发现）' });
+  I18N.add('ja', { 'game.dyn.map.signals': 'シグナル（未発見）' });
+  I18N.add('ru', { 'game.dyn.map.signals': 'Сигналы (не открыты)' });
+  I18N.add('pt', { 'game.dyn.map.signals': 'Sinais (não descobertos)' });
+  I18N.add('ar', { 'game.dyn.map.signals': 'إشارات (غير مكتشفة)' });
+})();

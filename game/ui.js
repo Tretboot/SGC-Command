@@ -1882,18 +1882,21 @@ function drawMap(cv,now){
  const openList=openMissions();
  for(const id in PLANETS){if(!vis(id))continue;const P=PLANETS[id];if(P.sgc)continue;
   const disc=S.planets[id]&&S.planets[id].disc;
+  if(!disc&&!openList.some(o=>o.planet===id))continue;
   c.setLineDash(disc?[]:[3,7]);
   c.strokeStyle=disc?'rgba(79,195,247,.4)':'rgba(120,140,170,.25)';
   c.globalAlpha=disc?.5+.25*Math.sin(now/500):1;
   c.beginPath();c.moveTo(sgc.x,sgc.y);c.lineTo(P.x,P.y);c.stroke();
   c.globalAlpha=1;c.setLineDash([]);}
  for(const id in PLANETS){if(!vis(id))continue;const P=PLANETS[id],disc=S.planets[id]&&S.planets[id].disc;
+  const _sig=!disc&&openList.some(o=>o.planet===id);
+  if(!disc&&!_sig)continue;
   const r=P.sgc?20:disc?14:11;MAP.nodes.push({id,x:P.x,y:P.y,r:r+8});
   if(MAP.sel===id){c.strokeStyle='#fff';c.lineWidth=2;c.setLineDash([4,3]);c.beginPath();c.arc(P.x,P.y,r+14,0,7);c.stroke();c.setLineDash([]);}
   const col=P.sgc?'#4fc3f7':disc?(P.type==='hostile'?'#ef4444':P.type==='empty'?'#4ade80':P.type==='space'?'#a78bfa':'#facc15'):'#5a6a80';
   const gl=c.createRadialGradient(P.x,P.y,2,P.x,P.y,r*2.4);gl.addColorStop(0,col+'88');gl.addColorStop(1,col+'00');c.fillStyle=gl;c.beginPath();c.arc(P.x,P.y,r*2.4,0,7);c.fill();
-  if(!disc){c.fillStyle='#1b2433';c.strokeStyle='#5a6a80';c.lineWidth=2;c.setLineDash([3,3]);c.beginPath();c.arc(P.x,P.y,r,0,7);c.fill();c.stroke();c.setLineDash([]);
-   c.fillStyle='#8a9ab0';c.font='bold 16px sans-serif';c.textAlign='center';c.fillText('?',P.x,P.y+6);}
+   if(!disc){c.fillStyle='rgba(27,36,51,.55)';c.strokeStyle='rgba(138,154,176,.5)';c.lineWidth=1.5;c.setLineDash([2,4]);c.beginPath();c.arc(P.x,P.y,7,0,7);c.fill();c.stroke();c.setLineDash([]);}
+
   else if(P.sgc){c.fillStyle='#0f2a3f';c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.arc(P.x,P.y,r,0,7);c.fill();c.stroke();
    c.beginPath();c.arc(P.x,P.y,r-8,0,7);c.stroke();c.fillStyle=col;for(let i=0;i<7;i++){const a=i/7*6.28;c.fillRect(P.x+Math.cos(a)*(r-3)-1,P.y+Math.sin(a)*(r-3)-1,3,3);}}
   else{const pg=c.createRadialGradient(P.x-4,P.y-4,2,P.x,P.y,r);
@@ -1901,7 +1904,7 @@ function drawMap(cv,now){
    pg.addColorStop(0,shade(base,50));pg.addColorStop(1,base);c.fillStyle=pg;c.beginPath();c.arc(P.x,P.y,r,0,7);c.fill();c.strokeStyle=col;c.lineWidth=2;c.stroke();}
   const hasM=openList.some(o=>o.planet===id);
   if(hasM){c.fillStyle='#f2c230';c.font='bold 18px sans-serif';c.textAlign='center';c.fillText('!',P.x+r+6,P.y-r+4+Math.sin(now/250)*2);}
-  c.fillStyle=disc?'#d6e4f0':'#6b7a90';c.font='12px sans-serif';c.textAlign='center';c.fillText(disc?P.name:I18N.T('game.dyn.map.unknown'),P.x,P.y+r+18);
+  if(disc||P.sgc){c.fillStyle=disc?'#d6e4f0':'#6b7a90';c.font='12px sans-serif';c.textAlign='center';c.fillText(P.name,P.x,P.y+r+18);}
  }
  c.textAlign='left';
  c.fillStyle='rgba(6,10,16,.7)';c.fillRect(8,Ht-40,232,32);c.font='11px sans-serif';
@@ -2018,10 +2021,14 @@ function renderMapSide(){
  const holoOn=typeof GL3D!=='undefined'&&((typeof getGfxMode==='function'&&getGfxMode()==='webgl3d')||GL3D.mapHoloMode);
  const holoBar=`<div style="margin-bottom:8px"><button class="btn small" style="width:100%;border-color:${holoOn?'#38bdf8':'#475569'};color:${holoOn?'#7dd3fc':'#cbd5e1'};background:${holoOn?'rgba(14,165,233,0.18)':'#0f172a'}" onclick="if(typeof GL3D!=='undefined'){GL3D.mapHoloMode=!GL3D.mapHoloMode;renderAll();}">🌐 ${en?'3D Hologram Projection: '+(holoOn?'ACTIVE':'OFF'):'3D-Hologramm-Projektion: '+(holoOn?'AKTIV':'AUS')}</button></div>`;
  const openList=openMissions();
+ const _dp=id=>(S.planets[id]&&S.planets[id].disc)||id==='sgc';
+ const openDisc=openList.filter(m=>!m.planet||_dp(m.planet));
+ const signals=openList.filter(m=>m.planet&&!_dp(m.planet));
  if(!MAP.sel){
   $('map-side').innerHTML=holoBar+`<h3>${I18N.T('game.dyn.map.title')}</h3><p class="dim">${I18N.T('game.dyn.map.hint')}</p>
-  <h3>${I18N.T('game.dyn.map.open')} (${openList.length})</h3>`+openList.map(m=>
-   `<div class="item" onclick="MAP.sel='${m.planet}';renderAll()" style="cursor:pointer"><b>${L_(m,'name')}</b> <small style="color:#38bdf8">${(S.planets[m.planet]&&S.planets[m.planet].disc&&PLANETS[m.planet])?PLANETS[m.planet].name:I18N.T('game.dyn.map.unknown')}</small><br><small style="color:#94a3b8">${L_(m,'goal')}</small></div>`).join('');
+  <h3>${I18N.T('game.dyn.map.open')} (${openDisc.length})</h3>`+openDisc.map(m=>
+   `<div class="item" onclick="MAP.sel='${m.planet}';renderAll()" style="cursor:pointer"><b>${L_(m,'name')}</b> <small style="color:#38bdf8">${(S.planets[m.planet]&&S.planets[m.planet].disc&&PLANETS[m.planet])?PLANETS[m.planet].name:I18N.T('game.dyn.map.unknown')}</small><br><small style="color:#94a3b8">${L_(m,'goal')}</small></div>`).join('')
+    +(signals.length?`<h3 style="margin-top:10px">📡 ${I18N.T('game.dyn.map.signals')} (${signals.length})</h3>`+signals.map(m=>`<div class="item" style="border-color:#334155;opacity:.85" onclick="MAP.sel='${m.planet}';renderAll()"><b style="color:#94a3b8">📡 ${L_(m,'name')}</b><br><small style="color:#64748b">${L_(m,'goal')}</small></div>`).join(''):'');
   return;
  }
  const P=PLANETS[MAP.sel],disc=S.planets[MAP.sel]&&S.planets[MAP.sel].disc;
