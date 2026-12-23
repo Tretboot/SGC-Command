@@ -1933,8 +1933,8 @@ function renderCombat(cv){
   c.fillStyle='rgba(6,10,16,0.9)';c.fillRect(HUD_INSET,HUD_INSET,W-HUD_INSET*2,32);
   c.strokeStyle='#243248';c.lineWidth=1;c.strokeRect(HUD_INSET,HUD_INSET,W-HUD_INSET*2,32);
   c.fillStyle='#e8b040';c.font='bold 13px monospace';c.textAlign='left';
-  const phase=C.phase==='player'?'▶ SPIELER':'⚔ GEGNER';
-  const goal=C.objective.type==='survive'?`Halte ${C.objective.rounds} Runden`:
+  const phase=C.phase==='player'?I18N.T('game.dyn.combat.phase_player'):I18N.T('game.dyn.combat.phase_enemy');
+  const goal=C.objective.type==='survive'?I18N.T('game.dyn.combat.hold_rounds',[C.objective.rounds]):
    C.objective.type==='contact'?(C.contactComplete?I18N.T('game.dyn.combat.obj_contact_done'):I18N.T('game.dyn.combat.obj_contact_todo')):I18N.T('game.dyn.combat.obj_kill');
   c.fillText(`Runde ${C.round}  ·  ${phase}  ·  🎯 ${goal}`,HUD_INSET+10,HUD_INSET+19);
   const g=gateReady();

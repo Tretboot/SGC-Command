@@ -282,7 +282,7 @@
       <button class="nav-btn active" onclick="showTab('game')">🎮 <span data-i18n="portal.nav.game">Spiel</span></button>
       <button class="nav-btn" onclick="showTab('wiki')">📚 <span data-i18n="portal.nav.wiki">Datenbank &amp; Lore</span></button>
       <button class="nav-btn" onclick="showTab('about')">ℹ️ <span data-i18n="portal.nav.about">Über &amp; Labor</span></button>
-      <button class="nav-btn" id="lang-toggle" title="Sprache wechseln (Switch to English)" data-i18n-title="portal.lang.title" onclick="I18N.setLang(I18N.lang==='de'?'en':'de')">🌐 <span data-i18n="portal.lang.btn">EN</span></button>
+      <select class="lang-select nav-btn" onchange="I18N.setLang(this.value)" aria-label="Language"><option value="de">🇩🇪 DE</option><option value="en">🇬🇧 EN</option><option value="es">🇪🇸 ES</option><option value="fr">🇫🇷 FR</option><option value="zh">🇨🇳 ZH</option><option value="ja">🇯🇵 JA</option><option value="ru">🇷🇺 RU</option><option value="pt">🇵🇹 PT</option><option value="ar">🇸🇦 AR</option></select><button class="nav-btn" id="lang-toggle" title="Sprache wechseln (Switch to English)" data-i18n-title="portal.lang.title" onclick="I18N.setLang(I18N.lang==='de'?'en':'de')">🌐 <span data-i18n="portal.lang.btn">EN</span></button>
     </nav>
   </header>
 
@@ -305,7 +305,7 @@
           <div data-i18n-html="portal.game.status"><b>Status:</b> Betriebsbereit · SGC-AMP v2.80 · C&amp;C Hell March &amp; Lo-Fi Remixes aktiv · Strudel Core Online</div>
           <div data-i18n-html="portal.game.controls">Steuerung: <b>WASD/Pfeile</b> = Kamera · <b>Q/E</b> = 90° Drehung · <b>V</b> = Pixel/ASCII (8-Bit) · <b>TAB</b> = Nächstes Mitglied · <b>ESC</b> = Menü</div>
         </div>
-        <iframe id="game-iframe" src="game/index.html?v=0.24"></iframe>
+        <iframe id="game-iframe" src="game/index.html?v=0.57"></iframe>
       </div>
     </section>
 

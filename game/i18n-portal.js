@@ -1,5 +1,5 @@
 /* =====================================================================
-   SGC Command · i18n-portal.js (v0.30)
+   SGC Command · i18n-portal.js (v0.57)
    DE/EN-Tabellen für das Portal (index.html / hub.html).
 
    Voraussetzungen:  i18n.js (Engine)

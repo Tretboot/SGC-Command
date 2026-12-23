@@ -943,3 +943,48 @@
     'game.dyn.map.probe_ok': '📡 Address decoded: {0} on the star map!' 
   });
 })();
+
+// v0.57 (Sprach-Pass): Kampf-HUD, Roster-Aktionen, Basis-Zuweisung, MedBay, Speicher-Modal
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('de', {
+    'game.dyn.combat.phase_player': '▶ SPIELER',
+    'game.dyn.combat.phase_enemy': '⚔ GEGNER',
+    'game.dyn.combat.hold_rounds': 'Halte {0} Runden',
+    'game.dyn.combat.end_turn_btn': 'RUNDE BEENDEN',
+    'game.dyn.roster.to_bed': 'Ins Krankenbett',
+    'game.dyn.roster.to_medbay': 'Krankenstation',
+    'game.dyn.roster.ready': 'Bereit',
+    'game.dyn.base.assign_bed_ph': 'Patient ins Bett legen...',
+    'game.dyn.base.assign_staff_ph': 'Personal zuweisen...',
+    'game.dyn.medbay.blanket': 'DECKE',
+    'game.dyn.save.title': 'SGC SPEICHERSTAND-VERWALTUNG (DATEN-CARTRIDGE)',
+    'game.dyn.save.save': 'Speichern',
+    'game.dyn.save.load': 'Laden',
+    'game.dyn.save.del': 'Löschen',
+    'game.dyn.save.copy': 'In Zwischenablage kopieren',
+    'game.dyn.save.import': 'Aus Textfeld importieren',
+    'game.dyn.save.json_dl': 'Als .json herunterladen',
+    'game.dyn.save.json_ul': '.json-Datei hochladen'
+  });
+  I18N.add('en', {
+    'game.dyn.combat.phase_player': '▶ PLAYER',
+    'game.dyn.combat.phase_enemy': '⚔ ENEMY',
+    'game.dyn.combat.hold_rounds': 'Hold {0} rounds',
+    'game.dyn.combat.end_turn_btn': 'END TURN',
+    'game.dyn.roster.to_bed': 'To infirmary bed',
+    'game.dyn.roster.to_medbay': 'Infirmary',
+    'game.dyn.roster.ready': 'Ready',
+    'game.dyn.base.assign_bed_ph': 'Place patient in bed...',
+    'game.dyn.base.assign_staff_ph': 'Assign personnel...',
+    'game.dyn.medbay.blanket': 'BLANKET',
+    'game.dyn.save.title': 'SGC SAVE MANAGEMENT (DATA CARTRIDGE)',
+    'game.dyn.save.save': 'Save',
+    'game.dyn.save.load': 'Load',
+    'game.dyn.save.del': 'Delete',
+    'game.dyn.save.copy': 'Copy to clipboard',
+    'game.dyn.save.import': 'Import from text field',
+    'game.dyn.save.json_dl': 'Download as .json',
+    'game.dyn.save.json_ul': 'Upload .json file'
+  });
+})();

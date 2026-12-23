@@ -590,7 +590,7 @@ function showSaveModal(){
  let h=`<div class="mbox" style="width:min(880px,96vw);max-height:90vh;border-color:#e8b040;background:radial-gradient(ellipse at top,#1e293b,#0b101b 75%)">
   <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e8b040;padding-bottom:8px">
    <div>
-    <h3 style="margin:0;color:#e8b040">💾 SGC SPEICHERSTAND-VERWALTUNG (DATEN-CARTRIDGE)</h3>
+    <h3 style="margin:0;color:#e8b040">💾 ${I18N.T('game.dyn.save.title')}</h3>
     <small style="color:#94a3b8">Cheyenne Mountain Sub-Ebene 28 Archiv · Aktiver Slot: <b style="color:#e8b040">${active.toUpperCase()}</b></small>
    </div>
    <button class="winamp-btn" style="padding:4px 10px;background:#78350f;border-color:#e8b040;color:#fff" onclick="$('modal').style.display='none'">✕ ${I18N.T('game.dyn.btn.close')||'Schließen'}</button>
@@ -616,10 +616,10 @@ function showSaveModal(){
          `:`<div style="font-size:12px;color:#64748b;margin:12px 0;font-style:italic">Leer / Nicht belegt</div>`}
         </div>
         <div style="display:flex;gap:4px;flex-wrap:wrap">
-         <button class="winamp-btn" style="flex:1;background:#1e3a5f;border-color:#38bdf8;color:#e0f2fe;padding:4px" onclick="SGC_SAVES.saveToSlot('${sId}');toast('In Slot ${sId} gespeichert!');showSaveModal()">💾 Speichern</button>
+         <button class="winamp-btn" style="flex:1;background:#1e3a5f;border-color:#38bdf8;color:#e0f2fe;padding:4px" onclick="SGC_SAVES.saveToSlot('${sId}');toast('In Slot ${sId} gespeichert!');showSaveModal()">💾 ${I18N.T('game.dyn.save.save')}</button>
          ${info?`
-          <button class="winamp-btn" style="flex:1;background:#064e3b;border-color:#10b981;color:#a7f3d0;padding:4px" onclick="if(confirm('Slot ${sId} laden? Ungespeicherter Fortschritt geht verloren.')){SGC_SAVES.loadFromSlot('${sId}');renderAll();toast('Slot ${sId} geladen!');showSaveModal();}">📂 Laden</button>
-          <button class="winamp-btn" style="background:#450a0a;border-color:#ef4444;color:#fca5a5;padding:4px" title="Löschen" onclick="if(confirm('Slot ${sId} wirklich löschen?')){SGC_SAVES.deleteSlot('${sId}');toast('Slot ${sId} gelöscht.');showSaveModal();}">✕</button>
+          <button class="winamp-btn" style="flex:1;background:#064e3b;border-color:#10b981;color:#a7f3d0;padding:4px" onclick="if(confirm('Slot ${sId} laden? Ungespeicherter Fortschritt geht verloren.')){SGC_SAVES.loadFromSlot('${sId}');renderAll();toast('Slot ${sId} geladen!');showSaveModal();}">📂 ${I18N.T('game.dyn.save.load')}</button>
+          <button class="winamp-btn" style="background:#450a0a;border-color:#ef4444;color:#fca5a5;padding:4px" title="${I18N.T('game.dyn.save.del')}" onclick="if(confirm('Slot ${sId} wirklich löschen?')){SGC_SAVES.deleteSlot('${sId}');toast('Slot ${sId} gelöscht.');showSaveModal();}">✕</button>
          `:''}
         </div>
        </div>
@@ -632,11 +632,11 @@ function showSaveModal(){
     <div style="font-size:12px;color:#94a3b8;margin-bottom:6px">Kopiere deinen Speicherstand als handlichen Textcode oder füge einen Code ein:</div>
     <textarea id="sgc-save-text" style="width:100%;height:65px;background:#020617;border:1px solid #334155;color:#4ade80;font-family:monospace;font-size:11px;padding:6px;box-sizing:border-box;resize:vertical">${SGC_SAVES.exportString()}</textarea>
     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-     <button class="winamp-btn" style="background:#0e4a7b;color:#fff;padding:4px 8px;font-size:11px" onclick="const t=$('sgc-save-text');t.select();navigator.clipboard.writeText(t.value);toast('Speicher-Code in Zwischenablage kopiert!')">📋 In Zwischenablage kopieren</button>
-     <button class="winamp-btn" style="background:#065f46;color:#fff;padding:4px 8px;font-size:11px" onclick="const res=SGC_SAVES.importString($('sgc-save-text').value);if(res.ok){renderAll();toast('Speicherstand erfolgreich importiert!');showSaveModal();}else{alert(res.err);}">📥 Aus Textfeld importieren</button>
-     <button class="winamp-btn" style="background:#374151;color:#e5e7eb;padding:4px 8px;font-size:11px" onclick="const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sgc-save-day'+S.day+'.json';a.click();">💾 Als .json herunterladen</button>
+     <button class="winamp-btn" style="background:#0e4a7b;color:#fff;padding:4px 8px;font-size:11px" onclick="const t=$('sgc-save-text');t.select();navigator.clipboard.writeText(t.value);toast('Speicher-Code in Zwischenablage kopiert!')">📋 ${I18N.T('game.dyn.save.copy')}</button>
+     <button class="winamp-btn" style="background:#065f46;color:#fff;padding:4px 8px;font-size:11px" onclick="const res=SGC_SAVES.importString($('sgc-save-text').value);if(res.ok){renderAll();toast('Speicherstand erfolgreich importiert!');showSaveModal();}else{alert(res.err);}">📥 ${I18N.T('game.dyn.save.import')}</button>
+     <button class="winamp-btn" style="background:#374151;color:#e5e7eb;padding:4px 8px;font-size:11px" onclick="const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sgc-save-day'+S.day+'.json';a.click();">💾 ${I18N.T('game.dyn.save.json_dl')}</button>
      <input type="file" id="sgc-save-file" accept=".json" style="display:none" onchange="const f=this.files[0];if(f){const r=new FileReader();r.onload=e=>{const res=SGC_SAVES.importString(e.target.result);if(res.ok){renderAll();toast('Datei importiert!');showSaveModal();}else{alert(res.err);}};r.readAsText(f);}">
-     <button class="winamp-btn" style="background:#374151;color:#e5e7eb;padding:4px 8px;font-size:11px" onclick="$('sgc-save-file').click()">📂 .json-Datei hochladen</button>
+     <button class="winamp-btn" style="background:#374151;color:#e5e7eb;padding:4px 8px;font-size:11px" onclick="$('sgc-save-file').click()">📂 ${I18N.T('game.dyn.save.json_ul')}</button>
     </div>
    </div>
 
@@ -1837,7 +1837,7 @@ function renderBaseSide(){
    <br><small>${r.type==='medbay'?`🛏 ${staff.length}/${R.staff} Betten`:I18N.T('game.dyn.room.staff',[staff.length,R.staff])} ${out?`· Output ${out}`:''}</small>
    ${staff.length?`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">${staff.map(m=>`<span class="tag" style="background:#16263a;border:1px solid #38bdf8;color:#e0f2fe;display:inline-flex;align-items:center;gap:4px">👤 ${m.name.split(' ')[0]} <button style="background:none;border:none;color:#f87171;padding:0 2px;font-size:10px;cursor:pointer" title="Abziehen" onclick="event.stopPropagation();act(assignRoom(${m.id},-1))">✕</button></span>`).join('')}</div>`:''}
    ${canAdd&&assignable.length?`<select style="width:100%;margin-top:5px;font-size:11px;padding:3px 5px;background:#0a1220;border-color:#334155" onclick="event.stopPropagation()" onchange="event.stopPropagation();if(this.value!=='')act(assignRoom(parseInt(this.value),${r.id}))">
-    <option value="">+ ${r.type==='medbay'?'Patient ins Bett legen...':'Personal zuweisen...'}</option>
+    <option value="">+ ${r.type==='medbay'?I18N.T('game.dyn.base.assign_bed_ph'):I18N.T('game.dyn.base.assign_staff_ph')}</option>
     ${assignable.map(m=>`<option value="${m.id}">${m.name} (${m.hp}/${m.maxHp} HP${m.room>=0?' · versetzen':''})</option>`).join('')}
    </select>`:''}
    ${r.type==='medbay'?`<button class="small" style="background:#134e4a;border-color:#2dd4bf;color:#ccfbf1;margin-top:6px;width:100%" onclick="event.stopPropagation();setTab('medbay')">${I18N.T('game.dyn.btn.medbay_open')}</button>`:''}
@@ -2522,7 +2522,7 @@ function renderCombatUI(force=false){
  const gReady=g.at===g.total&&g.total>0;
  h+=`<div class="cui-right" style="min-width:230px">
   <div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap">
-   ${C.phase==='player'&&!C.result?`<button class="cui-btn end-turn-btn" style="border-color:#f59e0b;color:#fef3c7;font-weight:bold;background:linear-gradient(180deg,#b45309,#92400e);padding:6px 12px" onclick="endPlayerPhase()" title="${I18N.T('game.dyn.cui.end_turn.title')}">⏭ RUNDE BEENDEN</button>`:''}
+   ${C.phase==='player'&&!C.result?`<button class="cui-btn end-turn-btn" style="border-color:#f59e0b;color:#fef3c7;font-weight:bold;background:linear-gradient(180deg,#b45309,#92400e);padding:6px 12px" onclick="endPlayerPhase()" title="${I18N.T('game.dyn.cui.end_turn.title')}">⏭ ${I18N.T('game.dyn.combat.end_turn_btn')}</button>`:''}
    ${gReady&&!(C.mission&&(C.mission.tutorial||C.mission.peaceful))?`<button class="cui-btn cui-btn-go" onclick="extract()">${I18N.T('game.dyn.cui.extract_btn')}</button>`:''}
    ${!C.result&&!(C.mission&&C.mission.tutorial)?`<button class="cui-btn" style="background:#4a151b;border-color:#ef4444;color:#fca5a5;padding:4px 7px;font-size:10.5px" onclick="if(confirm(I18N.T('game.dyn.cui.retreat.confirm')))emergencyRetreat()" title="Notfall-Rückzug">⏏</button>`:''}
   </div>
@@ -2582,7 +2582,7 @@ function renderRoster(){
   const inMedbay=curRoom&&curRoom.type==='medbay';
   const trainingRoom=Object.values(S.base.rooms).find(r=>r.type==='training'&&r.staff.length<(ROOMS.training.staff||2));
   const needsMed=m.hp<m.maxHp||(m.injuries||0)>0||(m.fatigue||0)>=40;
-  return `<div class="rc" title="${L_(m,'talent')}"><div style="display:flex;flex-direction:column;align-items:center;gap:4px">${pic(m,'pt big')}<span class="tag" style="background:${inMedbay?'#0c4a6e':'#131e2e'};color:${inMedbay?'#7dd3fc':'#94a3b8'};font-size:9.5px">${curRoom?(ROOMS[curRoom.type].icon+' '+L_(ROOMS[curRoom.type],'name')):'🏢 Bereit'}</span></div><div class="ri" style="flex:1">
+  return `<div class="rc" title="${L_(m,'talent')}"><div style="display:flex;flex-direction:column;align-items:center;gap:4px">${pic(m,'pt big')}<span class="tag" style="background:${inMedbay?'#0c4a6e':'#131e2e'};color:${inMedbay?'#7dd3fc':'#94a3b8'};font-size:9.5px">${curRoom?(ROOMS[curRoom.type].icon+' '+L_(ROOMS[curRoom.type],'name')):'🏢 '+I18N.T('game.dyn.roster.ready')}</span></div><div class="ri" style="flex:1">
    <div style="display:flex;justify-content:space-between;align-items:center">
     <b>${m.name}</b>
     <span class="tag" style="background:#14202e;border:1px solid ${tInfo?tInfo.color:'#4fc3f7'};color:${tInfo?tInfo.color:'#4fc3f7'}">${tInfo?tInfo.name:'SG'}</span>
@@ -2621,7 +2621,7 @@ function renderRoster(){
      }).join('')}
     </select>
     ${dos?`<button class="small" onclick="showDossier(${m.id})" title="${I18N.T('game.dyn.btn.dossier.title')}">${I18N.T('game.dyn.btn.dossier')}</button>`:`<span></span>`}
-    ${needsMed&&!inMedbay?`<button class="small" style="background:#0c4a6e;border-color:#38bdf8;color:#e0f2fe" onclick="act(healPatient(${m.id},'rest'))">🛏 Ins Krankenbett</button>`:(inMedbay?`<button class="small" style="background:#134e4a;border-color:#2dd4bf;color:#ccfbf1" onclick="setTab('medbay')">🏥 Krankenstation</button>`:(trainingRoom&&m.room!==trainingRoom.id?`<button class="small" style="background:#1e293b;border-color:#eab308;color:#fde68a" onclick="act(assignRoom(${m.id},${trainingRoom.id}))">🎓 Training</button>`:''))}
+    ${needsMed&&!inMedbay?`<button class="small" style="background:#0c4a6e;border-color:#38bdf8;color:#e0f2fe" onclick="act(healPatient(${m.id},'rest'))">🛏 ${I18N.T('game.dyn.roster.to_bed')}</button>`:(inMedbay?`<button class="small" style="background:#134e4a;border-color:#2dd4bf;color:#ccfbf1" onclick="setTab('medbay')">🏥 ${I18N.T('game.dyn.roster.to_medbay')}</button>`:(trainingRoom&&m.room!==trainingRoom.id?`<button class="small" style="background:#1e293b;border-color:#eab308;color:#fde68a" onclick="act(assignRoom(${m.id},${trainingRoom.id}))">🎓 Training</button>`:''))}
     ${m.hp<m.maxHp||(m.injuries||0)>0?`<button class="small" style="background:#4a151b;border-color:#ef4444;color:#fca5a5" onclick="setTab('medbay')">${I18N.T('game.dyn.btn.medbay_treat',[m.hp,m.maxHp])}</button>`:''}
    </div>
   </div></div>`;
@@ -2729,7 +2729,7 @@ function renderMedbayView(){
             <div style="position:relative;background:#07131e;border:1px solid #1e3a5f;border-radius:6px;padding:8px;display:flex;align-items:center;gap:10px;overflow:hidden">
               <div style="position:relative;flex:none">
                 ${pic(p, 'pt big')}
-                <div style="position:absolute;bottom:-2px;left:-2px;right:-2px;height:14px;background:rgba(56,189,248,0.35);border-top:2px solid #7dd3fc;border-radius:0 0 4px 4px;font-size:9px;text-align:center;color:#e0f2fe;font-weight:bold">DECKE</div>
+                <div style="position:absolute;bottom:-2px;left:-2px;right:-2px;height:14px;background:rgba(56,189,248,0.35);border-top:2px solid #7dd3fc;border-radius:0 0 4px 4px;font-size:9px;text-align:center;color:#e0f2fe;font-weight:bold">${I18N.T('game.dyn.medbay.blanket')}</div>
               </div>
               <div style="flex:1;min-width:0">
                 <b style="color:#f8fafc;font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</b>

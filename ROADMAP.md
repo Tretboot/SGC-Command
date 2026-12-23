@@ -277,6 +277,7 @@
 - [ ] **Forschungsoverhaul + kanonisches Basispersonal:** Räume mit Skills besetzen (Wissenschaftler/Verteidiger aus SG-1-Kanon), Forschungs-Zweige schärfen.
 - [ ] **Referenz-Recherche für Blender:** gute Referenzbilder zu Folgen/Objekten/Planeten sammeln und danach Mesh-Nachbauten.
 - [x] **Progressions-Pass (v0.55):** Karte startet fast leer (SGC+Chulak), keine Auto-Discovery beim Chaptersprung, Entdeckung via Missionssieg oder kostenpflichtiger MALP-Sondierung (⛏40/⚙20); Baupläne erst nach Forschung/Missionssieg in Craft- & Equip-Dropdowns (`isRecipeOpen`-Gates); Start-Inventar nur P90/Sidearm.
+- [ ] **i18n-Politur (Restliste aus v0.57):** transiente Toast-/Confirm-Texte, departments-/Strudel-Fließtext und Tutorial-Prosa in 9 Sprachen führen; sichtbare Chrome ist seit v0.57 vollständig.
 
 ---
 
@@ -305,6 +306,7 @@
 | 0.54 | MOD-Sample-Mischer & Mashup: `game/mod-mixer.js` (eigene Paula-Synth-Samples + Hommages + Nutzer-.mod-Import), Strudel-Modal-Mischer-Sektion, „MUTIEREN + MASHUP"; Rechtebefund: keine fremden Samples (11 neue Tests) | 23. Dez 2026 ✅ |
 | 0.55 | Progressions-Pass: leere Karte zum Start (SGC+Chulak), Discovery via Sieg/Sondierung (⛏40/⚙20), Bauplan-Freischaltung über Forschung/Missionen in Craft- & Dropdown-Gates (12 neue Tests) | 23. Dez 2026 ✅ |
 | 0.56 | Release-Pass: Offline-ZIP `release/SGC-Command-0.56.zip` (134 Einträge, 1,1 MB) + SHA-256-Datei, Download-Panel repariert (Link + Meta in 9 Sprachen), Release-Ritual wiederbelebt | 23. Dez 2026 ✅ |
+| 0.57 | Sprach-Pass: 18 i18n-Keys × 9 Sprachen (Kampf-HUD, Roster, Basis, MedBay, Speicher-Modal), 9-Sprachen-Selektor in hub.html, ?v=0.57 (+176 Tests → 790) | 23. Dez 2026 ✅ |
 | 0.38 | Vollständige Planetenkarte & alle SG-1 Welten | Geplant (Backlog) 🟡 |
 
 **Regel:** Nach jedem Durchgang → `Captain's Log` + `HANDOFF.md` + `node test-browser.js` grün.

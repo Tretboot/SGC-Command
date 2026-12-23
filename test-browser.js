@@ -2363,6 +2363,28 @@ for(let i=0;i<5;i++){
 }
 assert(true,'frame-loop OK');
 
+// ── v0.57 (Sprach-Pass): Kampf-HUD/Roster/MedBay/Speicher-Modal i18n in 9 Sprachen + Verlinkung ──
+{
+  const KEYS = ['game.dyn.combat.phase_player', 'game.dyn.combat.phase_enemy', 'game.dyn.combat.hold_rounds',
+    'game.dyn.combat.end_turn_btn', 'game.dyn.roster.to_bed', 'game.dyn.roster.to_medbay', 'game.dyn.roster.ready',
+    'game.dyn.base.assign_bed_ph', 'game.dyn.base.assign_staff_ph', 'game.dyn.medbay.blanket',
+    'game.dyn.save.title', 'game.dyn.save.save', 'game.dyn.save.load', 'game.dyn.save.del', 'game.dyn.save.copy',
+    'game.dyn.save.import', 'game.dyn.save.json_dl', 'game.dyn.save.json_ul'];
+  const langs = ['de', 'en', 'es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar'];
+  for (const l of langs) {
+    assert(typeof I18N.tables[l] === 'object', 'table ' + l + ' exists');
+    for (const k of KEYS) assert(typeof I18N.tables[l][k] === 'string' && I18N.tables[l][k].length > 0, 'key ' + k + ' explicit in ' + l);
+  }
+  // Verlinkung: hub.html hat den 9-Sprachen-Sprachselektor wie das Portal
+  const hubSrc = fs.readFileSync(path.join(__dirname, 'hub.html'), 'utf8');
+  assert(hubSrc.includes('lang-select') && hubSrc.includes('value="ar"'), 'hub.html has 9-lang selector');
+  const gameSrc = fs.readFileSync(path.join(__dirname, 'game', 'ui.js'), 'utf8');
+  assert(gameSrc.includes("I18N.T('game.dyn.save.title')") && gameSrc.includes("I18N.T('game.dyn.combat.end_turn_btn')"), 'ui.js uses save/turn keys');
+  assert(gameSrc.includes("I18N.T('game.dyn.medbay.blanket')") && gameSrc.includes("I18N.T('game.dyn.roster.to_bed')"), 'ui.js uses medbay/roster keys');
+  const combatSrc = fs.readFileSync(path.join(__dirname, 'game', 'combat.js'), 'utf8');
+  assert(combatSrc.includes("I18N.T('game.dyn.combat.phase_player')") && combatSrc.includes("I18N.T('game.dyn.combat.hold_rounds'"), 'combat.js HUD uses keys');
+}
+
 if(failures>0){
   console.error(`✘ ${failures} test(s) failed.`);
   process.exit(1);
