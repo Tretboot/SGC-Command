@@ -270,7 +270,7 @@
 - [x] 11 neue Regressionstests (Compilation aller Tracks, Unlock-Flow, Planeten-Mapping, Tab); `node test-browser.js` grün (531 Prüfungen, 0 Fehler).
 
 ### 6.11 User-Feedback-Backlog (Stand 23. Dez 2026, nach v0.53) 🟡
-- [ ] **Mod-Sample-Mischer & Mutieren-Integration:** Solo-Wing-1990-Mods (`G:\AgentHome\solo_wing_1990\audio\mod\`, Rechte-Check: `G:\AgentHome\docs\SOLO-WING-WC-MOD-FEASIBILITY.md`) als Sample-Quelle; Mischer-Funktionen in den Mutieren-Button integrieren (Mashups „auf lustige Weise").
+- [ ] **Mod-Sample-Mischer & Mutieren-Integration:** Mischer-Funktionen in den Mutieren-Button integrieren (Mashups „auf lustige Weise"). **Rechtebefund (23.12.):** Die `wing_commander_*.mod` aus `G:\AgentHome\solo_wing_1990\audio\mod\` sind laut `SOLO-WING-BYOA-AND-LEGAL-FRAMEWORK.md` **Transkriptionen der Original-Musik aus Wing Commander 1 (Amiga)** — fremdes Werk, NICHT redistribution-fähig (Solo-Wing-MIT deckt nur Code & eigene Assets). Sample-Quellen für den Mischer daher nur: (a) eingebettete Original-Chiptune-MODs (`buildStargateChiptuneMod`), (b) neu komponierte Amiga-Style-Module als Code-Assets, (c) prozedurale Paula-Samples, (d) optional vom Nutzer geladene .mod via File-Dialog (keine Redistribution). Engine-Credit an Solo Wing 1990 bleibt bestehen.
 - [ ] **Onboarding/Tutorial-Erweiterung:** geführte Anfängertour durch alle Systeme (Basis, Forschung, Kolonien, Quests, Dialogue).
 - [ ] **Tagesende-Teaser:** Folge-Vorspann-Animation beim Tageswechsel + zufällige Serien-Events.
 - [ ] **MedBay Drag&Drop + Ausrüstungsbildschirm:** Xcom/Xenonauts-Inspiration, bewusst micromanagement-arm (Buttons bleiben).
