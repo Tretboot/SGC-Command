@@ -1283,10 +1283,17 @@ function endDay(){
     if(r.type==='medbay')heal+=out;
     if(r.type==='training')xp+=out;
   });
+  const pop=S.roster.filter(m=>m.recruited&&!m.dead).length+Object.keys(S.colonies||{}).length;
+  const short=S.res.food<pop;
+  const mult=short?0.5:1;
+  rp=Math.round(rp*mult);ore=Math.round(ore*mult);heal=Math.round(heal*mult);xp=Math.round(xp*mult);
   S.research.rp+=rp;
   S.res.ore+=ore;
-  if(rp||ore||heal||xp)S.rlog.push(`🏗 Produktion: 🔬+${rp} · ⛏+${ore} · ✚${heal} · 🎓${xp}`);
-  S.rlog.push(`📦 Passive Versorgung: ⛏+50 · ⚙+15 · ✚+10 · 🍞+15`);
+  if(rp||ore||heal||xp)S.rlog.push(`🏗 Produktion${short?' (Rationierung ×0.5)':''}: 🔬+${rp} · ⛏+${ore} · ✚${heal} · 🎓${xp}`);
+  const colN=Object.keys(S.colonies||{}).length;
+  const pOre=40+8*colN;
+  S.rlog.push(`📦 Passive Versorgung: ⛏+${pOre} · ⚙+15 · ✚+10 · 🍞+10`);
+  S.rlog.push(`🍞 Verbrauch: −${pop} Rationen (${pop} Köpfe, ${colN} Kolonien)`);
   const qId=S.research.queue;
   const qTech=qId&&getTech(qId);
   if(qTech&&S.research.rp>=qTech.cost){
@@ -1298,7 +1305,8 @@ function endDay(){
     S.rlog.push(msg);
   }
   // Passive Income
-  S.res.ore+=50;S.res.tech+=15;S.res.medicine+=10;S.res.food+=15;
+  S.res.ore+=pOre;S.res.tech+=15;S.res.medicine+=10;S.res.food+=10-pop;
+  if(S.res.food<0)S.res.food=0;
   // Kolonien: Tägliche Produktion & Verteidigungscheck
   if(S.colonies){
     let colOre=0,colTech=0,colMed=0;

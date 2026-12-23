@@ -3417,6 +3417,11 @@ function doDay(forcedIdx=null){
  endDay();
  if(typeof checkChapterAdvance==='function')checkChapterAdvance();
  checkDailyIncident(forcedIdx);
+ // v0.60/N2: End-Turn-Zwischensequenz (Sonne unter/an, Lichter, Korridore) — skippbar
+ if(typeof SGC_DAYSEQ==='function'){
+  const sum=(S.rlog&&S.rlog.length)?S.rlog[S.rlog.length-2]||S.rlog[S.rlog.length-1]:'';
+  SGC_DAYSEQ(function(){ if(sum&&typeof toast==='function')toast('🌅 Tag '+S.day+' · '+sum); });
+ }
 }
 function resetGame(force){
  if(!force&&!confirm('Neues Spiel starten? Der Spielstand geht verloren.'))return;

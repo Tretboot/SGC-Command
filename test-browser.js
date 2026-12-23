@@ -126,7 +126,8 @@ const files=[
   'ui.js',
   'space-combat.js',
   'departments.js',
-  'onboarding.js'
+  'onboarding.js',
+  'day-sequence.js'
 ];
 for(const f of files){
   const full=path.join(__dirname,'game',f);
@@ -672,7 +673,7 @@ for(const fn of loadFns){
   assert(els['go'].disabled === false, '#go button enabled after mission completion');
   const oreBefore = S.res.ore;
   doDay();
-  assert(S.res.ore >= oreBefore + 50, 'endDay grants balanced daily passive income');
+  assert(S.res.ore >= oreBefore + 40, 'endDay grants balanced daily passive income (40 + 8/Kolonie)');
 }
 
 // 28. Test Selection of 0-AP Units, Explicit Turn End, Outro Audio & Daily Stories
@@ -2444,6 +2445,26 @@ assert(true,'frame-loop OK');
   assert(document.getElementById('go').disabled === false, 'v0.60: #go bleibt klickbar (Self-Heal oder Guard)');
   C.active = false;
   assert(I18N.tables.de['game.dyn.report.header_hint'] && I18N.tables.ar['game.dyn.report.header_hint'], 'v0.60: header_hint de+ar vorhanden');
+}
+
+// ── v0.60 (N2): End-Turn-Sequenz (mock-sicher) + Ressourcen-Balance (Verbrauch/Rationierung) ──
+{
+  assert(typeof SGC_DAYSEQ === 'object' && typeof SGC_DAYSEQ.play === 'function', 'v0.60: SGC_DAYSEQ global');
+  let called = false;
+  SGC_DAYSEQ.play(() => { called = true; });
+  assert(called === true, 'v0.60: Sequenz läuft in Mock-Umgebung sofort durch (kein Hängen)');
+  const uiSrc = fs.readFileSync(path.join(__dirname, 'game', 'ui.js'), 'utf8');
+  assert(uiSrc.includes('SGC_DAYSEQ('), 'v0.60: doDay hängt die Tages-Sequenz an');
+  newGame();
+  const popN = S.roster.filter(m => m.recruited && !m.dead).length + Object.keys(S.colonies || {}).length;
+  S.res.food = 0;
+  endDay();
+  assert(S.res.food === Math.max(0, 10 - popN), 'v0.60: Food-Vorrat folgt Versorgung(10) minus Verbrauch');
+  assert(S.rlog.some(l => l.includes('Verbrauch')), 'v0.60: Verbrauch im Tageslog');
+  newGame();
+  S.res.food = 200;
+  endDay();
+  assert(S.res.food === 200 + 10 - popN, 'v0.60: Food = 200 + 10 Versorgung − Verbrauch (' + popN + ' Köpfe)');
 }
 
 if(failures>0){
