@@ -144,6 +144,8 @@ const ENEMIES={
  };
 
 // Charaktere (SG-1 + Rekruten)
+const CLS_SKILLS={leader:{cmd:4,def:2,sci:1,med:0},engineer:{def:3,sci:3,cmd:1,med:0},scientist:{sci:4,cmd:1,med:1,def:0},fighter:{def:4,cmd:1,med:0,sci:0},medic:{med:4,sci:1,cmd:0,def:1}};
+function roomSkill(type){return type==='lab'?'sci':type==='medbay'?'med':type==='training'?'cmd':'def';}
 const POOL=[
  {name:"Jack O'Neill",cls:'leader',hp:80,move:5,weapon:'rifle',sg1:true,talent:"Chekhov's Pencil: 1×/Mission verhindert Extraktion",talentEn:"Chekhov's Pencil: 1×/mission prevents extraction"},
  {name:'Samantha Carter',cls:'engineer',hp:75,move:5,weapon:'rifle',sg1:true,talent:'Gate-Genius: Extraktion-Beute +10%',talentEn:'Gate Genius: extraction loot +10%'},
@@ -737,6 +739,7 @@ function newGame(){
     weapon:p.weapon,melee:p.melee||null,armor:i===3?'medium':(i===0?'light':null),
     special:i===1?'medkit':(i===2?'smoke':null),
     sg1:!!p.sg1,team:defaultTeamForChar(i,p),talent:p.talent,
+    skills:Object.assign({},CLS_SKILLS[p.cls]||CLS_SKILLS.fighter),
     lvl:1,xp:0,morale:85,fatigue:0,injuries:0,dead:false,room:-1,
     recruited:START.includes(i)
   }));
@@ -744,6 +747,7 @@ function newGame(){
   addRoom(base,'gate',0,0);
   addRoom(base,'generator',0,BASE_LEVELS-9);
   addRoom(base,'generator',1,BASE_LEVELS-9);
+  addRoom(base,'generator',3,BASE_LEVELS-9); // v0.60: Balance-Fix — Start-blackout vermeiden (20 Gen vs 21 Use)
   addRoom(base,'lab',2,BASE_LEVELS-19);
   addRoom(base,'workshop',2,BASE_LEVELS-16);
   addRoom(base,'barracks',2,BASE_LEVELS-25);
@@ -1149,6 +1153,10 @@ function roomOutput(r){
   if(r.type==='lab'&&staff.some(m=>m.cls==='scientist'))mult*=1.5;
   if(r.type==='lab'&&S.commander==='weir')mult*=1.25;
   if(r.type==='workshop'&&staff.some(m=>m.cls==='engineer'))mult*=1.5;
+  // v0.60/N4: Skill-Bonus der Besatzung + Raum-Level
+  const sk=staff.reduce((acc,m)=>acc+((m.skills&&m.skills[roomSkill(r.type)])||0),0);
+  mult*=1+0.12*Math.min(sk,10);
+  mult*=1+0.35*((r.lvl||1)-1);
   return Math.round(mult*10);
 }
 
@@ -1271,6 +1279,18 @@ function resolveQuestDecision(qid,idx){
   save();
   return R(true,outcome);
 }
+function upgradeRoom(roomId){
+  const r=S.base.rooms[roomId];
+  if(!r)return R(false,'Raum nicht gefunden.');
+  const lvl=r.lvl||1;
+  if(lvl>=3)return R(false,(ROOMS[r.type].name||r.type)+' ist bereits auf Stufe 3 ausgebaut.');
+  const cost={ore:40*lvl,tech:20*lvl};
+  if(S.res.ore<cost.ore||S.res.tech<cost.tech)return R(false,'Upgrade benoetigt ⛏'+cost.ore+' / ⚙'+cost.tech+'.');
+  S.res.ore-=cost.ore;S.res.tech-=cost.tech;
+  r.lvl=lvl+1;
+  return R(true,(ROOMS[r.type].name||r.type)+' ausgebaut auf Stufe '+r.lvl+' (Output +35%).');
+}
+
 function recruitForTeam(teamId){
   const tbl=(typeof SG_TEAMS!=='undefined')?SG_TEAMS:null;
   const t=tbl?(Array.isArray(tbl)?tbl.find(x=>x.id===teamId):tbl[teamId]):null;

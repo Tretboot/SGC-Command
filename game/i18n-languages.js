@@ -645,3 +645,15 @@ if (typeof globalThis !== 'undefined') {
   I18N.add('pt', { 'game.dyn.recruit.title': 'Recrutamento', 'game.dyn.recruit.cost': 'Custo: ⛏30 / comida 10', 'game.dyn.recruit.active': '{0}/14 ativos', 'game.dyn.recruit.team': '{0} na equipe', 'game.dyn.recruit.locked': 'a partir do capítulo {0}', 'game.dyn.recruit.btn': 'Recrutar', 'game.dyn.recruit.close': 'Fechar' });
   I18N.add('ar', { 'game.dyn.recruit.title': 'التجنيد', 'game.dyn.recruit.cost': 'التكلفة: ⛏30 / طعام 10', 'game.dyn.recruit.active': '{0}/14 نشطون', 'game.dyn.recruit.team': '{0} في الفريق', 'game.dyn.recruit.locked': 'من الفصل {0}', 'game.dyn.recruit.btn': 'جنّد', 'game.dyn.recruit.close': 'إغلاق' });
 })();
+
+// v0.60 (N4): Raum-Upgrades in 7 weiteren Sprachen
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('es', { 'game.dyn.room.upgrade': 'Mejorar al nivel {0}', 'game.dyn.room.max': '★ Nivel máximo' });
+  I18N.add('fr', { 'game.dyn.room.upgrade': 'Améliorer au niveau {0}', 'game.dyn.room.max': '★ Niveau maximal' });
+  I18N.add('zh', { 'game.dyn.room.upgrade': '升级至等级 {0}', 'game.dyn.room.max': '★ 最高等级' });
+  I18N.add('ja', { 'game.dyn.room.upgrade': 'レベル {0} に拡張', 'game.dyn.room.max': '★ 最大レベル' });
+  I18N.add('ru', { 'game.dyn.room.upgrade': 'Улучшить до уровня {0}', 'game.dyn.room.max': '★ Максимальный уровень' });
+  I18N.add('pt', { 'game.dyn.room.upgrade': 'Melhorar para o nível {0}', 'game.dyn.room.max': '★ Nível máximo' });
+  I18N.add('ar', { 'game.dyn.room.upgrade': 'ترقية إلى المستوى {0}', 'game.dyn.room.max': '★ المستوى الأقصى' });
+})();

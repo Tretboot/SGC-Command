@@ -1842,6 +1842,10 @@ function renderBaseSide(){
    </select>`:''}
    ${r.type==='medbay'?`<button class="small" style="background:#134e4a;border-color:#2dd4bf;color:#ccfbf1;margin-top:6px;width:100%" onclick="event.stopPropagation();setTab('medbay')">${I18N.T('game.dyn.btn.medbay_open')}</button>`:''}
    ${r.type==='lab'?`<button class="small" style="background:#0e7490;border-color:#38bdf8;color:#cffafe;margin-top:6px;width:100%" onclick="event.stopPropagation();showResearchModal()">${I18N.T('game.dyn.btn.lab_open')}</button>`:''}
+   <div style="display:flex;gap:6px;margin-top:6px;width:100%">
+     <span style="color:#facc15;font-size:11px" title="Raum-Stufe">${'★'.repeat(r.lvl||1)}${'☆'.repeat(3-(r.lvl||1))}</span>
+     ${(r.lvl||1)<3?`<button class="small" style="flex:1;background:#713f12;border-color:#facc15;color:#fef08a" onclick="event.stopPropagation();upgradeRoom(${r.id})" title="⛏${40*(r.lvl||1)} ⚙${20*(r.lvl||1)}">${I18N.T('game.dyn.room.upgrade',[(r.lvl||1)+1])} ⛏${40*(r.lvl||1)} ⚙${20*(r.lvl||1)}</button>`:`<span style="flex:1;text-align:center;color:#facc15;font-size:11px">${I18N.T('game.dyn.room.max')}</span>`}
+   </div>
    ${(r.type==='armory'||r.type==='workshop'||r.type==='storage')?`<button class="small" style="background:#78350f;border-color:#f59e0b;color:#fef08a;margin-top:6px;width:100%" onclick="event.stopPropagation();showArmoryModal('${r.type}')">🛠 ${en?'Open '+L_(R,'name'):L_(R,'name')+' öffnen'}</button>`:''}</div>`;
  }).join('');
  const qTech = S.research && S.research.queue ? getTech(S.research.queue) : null;

@@ -46,12 +46,15 @@
     var avail = CANON.filter(function (c) { return usedCanon.indexOf(c.id) < 0; });
     var isCanon = !!(useCanon && avail.length);
     var src = isCanon ? avail[seed % avail.length] : generate(seed);
+    var SK = { soldier: { def: 3, cmd: 1, sci: 0, med: 0 }, tech: { def: 2, sci: 2, cmd: 0, med: 0 }, sci: { sci: 3, cmd: 1, med: 0, def: 0 }, medic: { med: 3, sci: 1, cmd: 0, def: 0 } };
+    var skills = SK[src.cls] || SK.soldier;
     var hp = src.cls === 'soldier' ? 30 : (src.cls === 'medic' ? 26 : 24);
     var move = src.cls === 'soldier' ? 5 : 4;
     return {
       name: src.name, cls: src.cls, hp: hp, maxHp: hp, move: move,
       weapon: 'pistol', melee: null, armor: null, special: src.cls === 'medic' ? 'medkit' : null,
       sg1: false, team: teamId, talent: src.talent, canonId: isCanon ? src.id : null,
+      skills: skills,
       lvl: 1, xp: 0, morale: 80, fatigue: 0, injuries: 0, dead: false, room: -1, recruited: true
     };
   }

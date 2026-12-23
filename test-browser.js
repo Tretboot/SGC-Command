@@ -2500,6 +2500,35 @@ assert(true,'frame-loop OK');
   }
 }
 
+// ── v0.60 (N4): Raum-Skills & Upgrades — Output-Skalierung, Kosten, Cap ──
+{
+  const sci = S.roster.find(m => m.cls === 'scientist');
+  assert(sci && sci.skills && typeof sci.skills.sci === 'number', 'v0.60: POOL-Member haben Skill-Profile');
+  newGame();
+  // Startkraftwerk reicht für alle Starträume nicht ganz — Test baut ein Zusatzgenerator
+  for (let gi = 0; gi < S.base.grid.length; gi++) { if (S.base.grid[gi] === null) { addRoom(S.base, 'generator', gi % 20, (gi / 20) | 0); break; } }
+  const lab = Object.values(S.base.rooms).find(r => r.type === 'lab');
+  const scientist = S.roster.find(m => m.cls === 'scientist');
+  assignRoom(scientist.id, lab.id);
+  const o1 = roomOutput(lab);
+  assert(o1 > 0, 'v0.60: bemanntes Labor produziert');
+  lab.lvl = 2;
+  const o2 = roomOutput(lab);
+  assert(o2 > o1, 'v0.60: Raum-Level erhöht Output');
+  lab.lvl = 1;
+  S.res.ore = 500; S.res.tech = 500;
+  const up1 = upgradeRoom(lab.id);
+  assert(up1.ok && lab.lvl === 2 && S.res.ore === 500 - 40 && S.res.tech === 500 - 20, 'v0.60: Upgrade Stufe 2 mit Kosten');
+  upgradeRoom(lab.id);
+  const up3 = upgradeRoom(lab.id);
+  assert(!up3.ok && lab.lvl === 3, 'v0.60: Upgrade-Cap bei Stufe 3');
+  const cm = SGC_RECRUITS.createMember('sg2', 7, []);
+  assert(cm.skills && typeof cm.skills.def === 'number', 'v0.60: Rekruten haben Skills');
+  for (const l of ['de', 'en', 'es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar']) {
+    assert(typeof I18N.tables[l]['game.dyn.room.upgrade'] === 'string' && typeof I18N.tables[l]['game.dyn.room.max'] === 'string', 'room keys in ' + l);
+  }
+}
+
 if(failures>0){
   console.error(`✘ ${failures} test(s) failed.`);
   process.exit(1);
