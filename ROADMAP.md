@@ -242,8 +242,8 @@
 
 ### 6.6 Taktische Level, Missionen & Items 🟡
 - [x] **v0.46 Datenbasis:** Benchmark-Kandidat `planet-levels.js` (Suite v2) + No-Truncation-Rerun von Qwen4 MTP3 evaluiert – Integration nach Fit-Prüfung (taktisches Raster vs. visuelle Planeten-Dateien); Laufergebnisse in `references/BENCHMARK-LOG.md`.
-- [ ] Eigenständige Einsatzkarten mit Missionszielen, Gegnerkompositionen und nachvollziehbaren Story-Bezügen ergänzen.
-- [ ] Missionsspezifische Ausrüstung/Belohnungen an Crafting, Inventar und Progression anbinden; Balance- und Browser-Regressionstests ergänzen.
+- [x] **v0.51 Einsatzkarten:** P1-Kandidat (Qwen4 @0.5, 19/23) als `content/planet-levels.js` integriert — Fit-Prüfung bestanden (24×16-Template in `expandBattleMap` 64×48), Objective-/Hazard-Fixes (chulak/cimmeria), Karten-Konverter `levelToMapRows` + `MAPS.p1_*`-Wiring; Missionen **1-11** (Abydos-Fluss/desert), **2-13** (Cimmeria-Eis/nordic), **3-11** (Chulak-Außenposten/jungle) mit Gegnerkomposition & DE/EN-Belohnungstexten; BFS-Erreichbarkeits-Tests.
+- [ ] Missionsspezifische Ausrüstung/Belohnungen an Crafting, Inventar und Progression anbinden; Balance- und Browser-Regressionstests ergänzen. *(Offen — Backlog.)*
 
 ### 6.7 REXPaint (`.xp`) / CP437 Sprite-Importer & Mehrteilige Boss-Kämpfe 🟢
 - Direktes Laden von `.xp`-ASCII-Dateien für detailliertere mehrfarbige Goa'uld-Mutterschiffe (Ha'tak) und Death Glider.
@@ -291,6 +291,7 @@
 | 0.48 | „Chevron 11: Local Dreams" — Qwen4-Album (5 originale Strudel-Tracks mit planetgebundener Freischaltung), neuer Winamp-Album-Tab & Playlist-Skalierung mit sichtbarem Scrollbar (11 neue Tests) | 23. Dez 2026 ✅ |
 | 0.49 | „Chevron 12: Gehämmerte Silhouetten" — Blender-MCP-Feinschliff: verfeinertes Todesgleiter-Wrack & Langhaus-Detail (`voxel-assets.js`), schattierte Planeten-Kugeln im Sternenkarten-Hologramm (`gl3d.js`), UI-Polish Focus-Ring/Scrollbars (`style.css`) (5 neue Tests) | 23. Dez 2026 ✅ |
 | 0.50 | „Chevron 13: Ehre ist eine Wahl" — Phase 6.5: Branching-Dialog-UI (D1-Kandidat gereinigt, 4 Szenen, Briefing-Flow-Hook), zweisprachige Quests (24× `*En` + `qT`), Entscheidungen/Konsequenzen (3 Quests), Ketten-UI-Hinweis, 5 neue i18n-Keys in 9 Sprachen (28 neue Tests) | 23. Dez 2026 ✅ |
+| 0.51 | „Chevron 14: Drei Welten, drei Karten" — Phase 6.6: taktische Level aus dem P1-Kandidaten (`content/planet-levels.js` mit Objective-/Hazard-Fixes + Konverter), `MAPS.p1_*`-Wiring, Missionen 1-11/2-13/3-11 (11 neue Tests) | 23. Dez 2026 ✅ |
 | 0.38 | Vollständige Planetenkarte & alle SG-1 Welten | Geplant (Backlog) 🟡 |
 
 **Regel:** Nach jedem Durchgang → `Captain's Log` + `HANDOFF.md` + `node test-browser.js` grün.

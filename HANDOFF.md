@@ -3,7 +3,7 @@
 **Projekt:** SGC Command (`g:\AgentHome\SGC-Command`)  
 **Forschungsrahmen:** Universität Osnabrück (Kognitionswissenschaft / Informatik) – KI-Pair-Programming-Studie  
 **Aktueller Modell-Status:** Übergabe an die **Qwen-Schicht (Uni-gehostet)**. Der 0.37-Evolutions-Pass („Chevron 8: Die dritte Dimension" – 3D-WebGL, 9 Sprachen, 55 Planeten) wurde von **Gemini 4 Argon** mit **Claude Opus 5.5** abgeschlossen; die Finalisierungs- und Release-Prüfung (26.10.2026, siehe `blog/captains-log-038.md`) lief im Modell-Wechsel zur Qwen-Schicht.  
-**Release:** SGC Command **0.50 „Chevron 13: Ehre ist eine Wahl" (Phase 6.5: Branching-Dialoge & zweisprachige Quests)** – lauffähig (Doppelklick auf `index.html` oder `game/index.html`), 100 % offline (Zero-Dependency), alle `node test-browser.js`-Prüfungen grün (564, inkl. 28 neuer v0.50-Checks). Neu: der gereinigte D1-Benchmark-Kandidat als `content/dialogue-trees.js` (4 Szenen, Bridge-Regel, Conditions, CJK-frei) + Branching-Dialog-UI im Briefing-Flow (`showDialogueModal`/`dlgChoose`/`dlgSkip`, `launchMission`-Hook); alle 24 Quests zweisprachig (`*En`-Felder + `qT`-Helper); Quest-Entscheidungen mit Konsequenzen (`resolveQuestDecision`, 3 Quests); Ketten-UI-Hinweis; 5 neue i18n-Keys in 9 Sprachen (`blog/captains-log-051.md`). Vorgänger v0.49 lieferte den Blender-MCP-Feinschliff (`blog/captains-log-050.md`). *(Vorgänger-Release: 0.49, `blog/captains-log-050.md`.)*
+**Release:** SGC Command **0.51 „Chevron 14: Drei Welten, drei Karten" (Phase 6.6: taktische Level aus dem P1-Kandidaten)** – lauffähig (Doppelklick auf `index.html` oder `game/index.html`), 100 % offline (Zero-Dependency), alle `node test-browser.js`-Prüfungen grün (577, inkl. 11 neuer v0.51-Checks). Neu: `content/planet-levels.js` — die gefixten 24×16-Level des P1-Benchmark-Kandidaten (Qwen4 @0.5, 19/23) mit Objective-/Hazard-Fixes, Karten-Konverter & deterministischem Generator; `MAPS.p1_*`-Wiring + drei neue Missionen (1-11 Abydos-Fluss, 2-13 Cimmeria-Eis, 3-11 Chulak-Außenposten) in CHAPTERS (`blog/captains-log-052.md`). Vorgänger v0.50 lieferte die Branching-Dialoge & zweisprachigen Quests (`blog/captains-log-051.md`). *(Vorgänger-Release: 0.50, `blog/captains-log-051.md`.)*
 
 **Beteiligte Modell-Schichten:**  
 1. **Gemini 4 Argon:**
@@ -56,13 +56,13 @@
 ### 0.4 Backlog / nächste Schicht (Priorisiert, Details in `ROADMAP.md` Phase 6)
 
 1. **Story- und Quest-Arcs** (Phase 6.5): planetengebundene Nebenquests mit Entscheidungen, Konsequenzen und Belohnungen. *(v0.46: Ketten-Mechanik `requires`/`nextQuestId`, `q-ronan`, Konsistenz-Guards. v0.50 erledigt: Branching-Dialog-UI (`content/dialogue-trees.js` + Briefing-Flow), zweisprachige Quest-Texte (`*En` + `qT`), Entscheidungen/Konsequenzen (3 Quests), Ketten-UI-Hinweis – siehe `ROADMAP.md` 6.5.)*
-2. **Taktische Level, Missionen & Items** (Phase 6.6): neue Einsatzkarten und nachvollziehbare Missionsbelohnungen mit Balance- und Browser-Tests. *(Benchmark-Datenbasis: `references/BENCHMARK-LOG.md`.)*
+2. **Taktische Level, Missionen & Items** (Phase 6.6): neue Einsatzkarten und nachvollziehbare Missionsbelohnungen mit Balance- und Browser-Tests. *(v0.51 erledigt: P1-Kandidaten als `content/planet-levels.js` mit Fixes + Konverter; `MAPS.p1_*` + Missionen 1-11/2-13/3-11; Offenes: missionsspezifische Items an Crafting binden. Benchmark-Datenbasis: `references/BENCHMARK-LOG.md`.)*
 3. **REXPaint (`.xp`) / CP437 Sprite-Importer & mehrteilige Boss-Kämpfe** (Phase 6.7).
 4. **Modulare Standalone Audio-Engine `SGC-Audio`** (Phase 6.8; bewusst nach Story-/Gameplay-Content priorisiert).
 
 ### 0.5 Regeln für jeden Durchgang (Pflicht)
 
-1. `node test-browser.js` muss am Ende **grün** sein (aktuell 564 Prüfungen – bei neuen Features erweitern).
+1. `node test-browser.js` muss am Ende **grün** sein (aktuell 577 Prüfungen – bei neuen Features erweitern).
 2. **Captain's Log** (nächste Nummer in `blog/`) **und** dieses `HANDOFF.md` aktualisieren.
 3. Neue UI-Strings in **allen 9 Sprachen** anlegen (DE+EN Pflicht; die i18n-Coverage-Prüfungen greifen automatisch).
 4. **Zero-Dependency & Offline-Betrieb** bleiben harte Kriterien: kein npm, kein CDN, keine Assets > 1,44 MB.
@@ -109,7 +109,8 @@ Die vollständige Beschreibung steht in `blog/captains-log-037.md`; hier die Ker
 | `game/ui.js` | SGC-AMP v2.80 Winamp-Controller, Quartiermeister-Fenster (`showArmoryModal`), Oszilloskop, ReBirth-338, Tastenbelegungs-Modal |
 | `index.html` / `hub.html` | Einheitliches Web-Portal mit Spiel-Player, Lore-Wiki, Studien-Doku und Downloads |
 | `content/dialogue-trees.js` | Branching-Dialoge (Phase 6.5): 4 Szenen aus dem D1-Kandidaten (gereinigt), DIALOGUE_MAP, Condition-Helfer, Validator |
-| `test-browser.js` | Headless Test-Suite mit **564 Prüfungen** (100% bestanden, ohne NPM-Abhängigkeiten; v0.50-Stand) |
+| `content/planet-levels.js` | Taktische 24×16-Level (Phase 6.6): gefixter P1-Kandidat + Karten-Konverter + deterministischer Generator |
+| `test-browser.js` | Headless Test-Suite mit **577 Prüfungen** (100% bestanden, ohne NPM-Abhängigkeiten; v0.51-Stand) |
 | `references/NASA-ASSETS.md` | Kuratierter Katalog gemeinfreier NASA-Weltraum- und Planetenbilder |
 
 ---
@@ -120,7 +121,7 @@ Die vollständige Beschreibung steht in `blog/captains-log-037.md`; hier die Ker
 node test-browser.js
 ```
 
-Ergebnis: **564 Prüfungen bestanden (0 Fehler)** (v0.50-Stand; ältere Angaben sind historische Verifikations-Stände).  
+Ergebnis: **577 Prüfungen bestanden (0 Fehler)** (v0.51-Stand; ältere Angaben sind historische Verifikations-Stände).  
 Verifiziert u. a.: Voxel-Projektion, 3D-Hex-Zoom & Picking, GL3D-Basis-/Kolonie-Rendering, Orbit-Kamera & Gate-Intro, MIDI-Parsing, Strudel-Instrumente, Jukebox-Lock/Unlock (Codevault `sa_*` + `hit_*` inkl. 80s/90s-Hit-Compilation), SONGGEN-Exklusion für „Stand Orders", SGC-Core-Playlists, 9-Sprachen-Key-Coverage, lokalisierte Krankenstation, 55-Planeten-Katalog, Patrol-Mission-Fallback, Single-Click-`doDay`, Combat-UI, ReBirth-338 DSP, Intro-Audio und Kolonie-Berechnungen.
 
 ---

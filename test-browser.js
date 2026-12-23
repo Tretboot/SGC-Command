@@ -114,6 +114,7 @@ const files=[
   '../content/intros.js',
   '../content/scenes.js',
   '../content/dialogue-trees.js',
+  '../content/planet-levels.js',
   'engine.js',
   'iso.js',
   'voxel-assets.js',
@@ -2127,6 +2128,56 @@ for(const fn of loadFns){
   const langs9 = ['de', 'en', 'es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar'];
   const missing9 = langs9.flatMap(l => newKeys.filter(k => !I18N.tables[l] || !I18N.tables[l][k]));
   assert(missing9.length === 0, 'v0.50: Neue Dialog-/Quest-UI-Strings in allen 9 Sprachen (' + (missing9.join(',') || '0 fehlend') + ')');
+}
+
+// v0.51 / Phase 6.6: Taktische Level aus dem P1-Kandidaten (content/planet-levels.js) → MAPS + CHAPTERS
+{
+  // A. Kandidat mit Fixes validiert + deterministischer Generator
+  const p1ok = ['abydos', 'chulak', 'cimmeria'].every(p => PLANET_LEVELS.validateLevel(PLANET_LEVELS.LEVELS[p]).ok);
+  assert(p1ok, 'v0.51: P1-Level bestehen validateLevel mit Objective-/Hazard-Fixes (begehbar + erreichbar)');
+  const gA = PLANET_LEVELS.generateLevel('abydos', 42), gB = PLANET_LEVELS.generateLevel('abydos', 42);
+  assert(JSON.stringify(gA) === JSON.stringify(gB) && gA.id === 'abydos-proc-42', 'v0.51: generateLevel deterministisch (Seed 42, mulberry32+FNV)');
+
+  // B. MAPS-Wiring: 24×16-Zeilen mit Gate-Anker + BFS-Erreichbarkeit auf der konvertierten Karte
+  for (const p of ['abydos', 'chulak', 'cimmeria']) {
+    const rows = MAPS['p1_' + p];
+    assert(rows && rows.length === 16 && rows.every(r => r.length === 24) && rows.join('').includes('GG'), 'v0.51: MAPS.p1_' + p + ' = 16×24-Zeilen mit GG-Gate-Anker');
+  }
+  let reachBad = 0;
+  for (const p of ['abydos', 'chulak', 'cimmeria']) {
+    const lv = PLANET_LEVELS.LEVELS[p], rows = MAPS['p1_' + p];
+    const walk = ch => ch === '.' || ch === 'l' || ch === 'H';
+    const vis = Array.from({ length: 16 }, () => new Array(24).fill(false));
+    const g = lv.gate;
+    const q = [[g[0] + 1, g[1]]];
+    vis[g[1]][g[0] + 1] = true;
+    while (q.length) {
+      const c = q.pop();
+      for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = c[0] + d[0], ny = c[1] + d[1];
+        if (nx >= 0 && nx < 24 && ny >= 0 && ny < 16 && !vis[ny][nx] && walk(rows[ny][nx])) { vis[ny][nx] = true; q.push([nx, ny]); }
+      }
+    }
+    lv.objectives.forEach(o => { if (!vis[o.y][o.x]) reachBad++; });
+    lv.cover.forEach(c => { if (!vis[c.y][c.x]) reachBad++; });
+  }
+  assert(reachBad === 0, 'v0.51: Alle Objectives & Deckungs-Kacheln auf der konvertierten Karte vom Gate aus erreichbar (BFS)');
+
+  // C. Missionen in CHAPTERS + Combat-Smoke-Test auf den neuen Karten
+  const allM = CHAPTERS.flatMap(c => c.missions);
+  const m11 = allM.find(m => m.id === '1-11'), m13 = allM.find(m => m.id === '2-13'), m11b = allM.find(m => m.id === '3-11');
+  assert(m11 && m11.map === 'p1_abydos' && m11.theme === 'desert' && m13 && m13.map === 'p1_cimmeria' && m13.theme === 'nordic' && m11b && m11b.map === 'p1_chulak' && m11b.theme === 'jungle', 'v0.51: 3 neue Missionen (1-11/2-13/3-11) auf p1-Karten + Biome verdrahtet');
+  newGame();
+  startCombat(m11, [0, 1, 2]);
+  assert(C.active && GW === 64 && GH === 48 && !!C.gatePos, 'v0.51: startCombat auf p1_abydos baut 64×48-World mit Gate-Position');
+  const squad = Object.values(C.units).filter(u => u.side === 'player' && !u.isMalp);
+  assert(squad.length === 3 && squad.every(u => isWalkable(u.x, u.y)), 'v0.51: SG-1 spawnnt auf begehbaren Tiles direkt am Gate (isWalkable)');
+  GL3D.renderCombat(els['combat-cv']);
+  assert(ISO.lastHitMap.length > 0, 'v0.51: 3D-Renderer zeichnet die neue taktische Karte fehlerfrei');
+  C.active = false;
+  startCombat(m13, [0, 1, 2]);
+  assert(C.active && JSON.stringify(MAPS.p1_cimmeria) === JSON.stringify(PLANET_LEVELS.mapRowsForPlanet('cimmeria')), 'v0.51: p1_cimmeria-Karte identisch mit Konverter-Ausgabe');
+  C.active = false;
 }
 
 for(let i=0;i<5;i++){

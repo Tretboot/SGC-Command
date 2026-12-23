@@ -336,6 +336,17 @@ const MAPS={
  '..H......pp......H..'],
 };
 
+// v0.51 (Phase 6.6): Taktische Level aus dem P1-Benchmark-Kandidaten (content/planet-levels.js).
+// Die 24×16-Level werden per levelToMapRows() in das MAPS-Legend-Raster übersetzt
+// (0→'.', 1→'H', 2/3→'~', 4→'#', Cover-Overlay l/H, Gate-Anker GG) und von expandBattleMap()
+// zentriert in die 64×48-World eingesetzt. Objective-/Hazard-Fixes siehe content-Datei-Kopf.
+if (typeof PLANET_LEVELS !== 'undefined' && typeof PLANET_LEVELS.mapRowsForPlanet === 'function') {
+  for (const p1pid of ['abydos', 'chulak', 'cimmeria']) {
+    const p1rows = PLANET_LEVELS.mapRowsForPlanet(p1pid);
+    if (p1rows) MAPS['p1_' + p1pid] = p1rows;
+  }
+}
+
 // v0.40 Kanon-Planetenprofile: exakte Zuordnung aller 55 Planeten -> Biom, Karte, Fraktion & Kanon-Beute
 const PLANET_PROFILES={
   sgc:{biome:'sgc',map:'sgc',faction:'jaffa',canonDrop:'gdo'},
@@ -417,6 +428,7 @@ const CHAPTERS=[
    {id:'1-8',name:'Die Unsichtbaren',nameEn:'The Nox',planet:'nox',goal:'Apophis\' Jagdtrupp im Wald der Nox abwehren',goalEn:'Repel Apophis\' hunting party in the Nox forest',map:'jungle',theme:'mystic',type:'defense',enemies:{jaffa:6,elite:1},timer:26,reward:{medicine:30,tech:30,food:25},text:'Vertrauen der Nox gewonnen',textEn:'Won the trust of the Nox'},
    {id:'1-9',name:'Singularity (Cassandra)',nameEn:'Singularity (Cassandra)',planet:'hanka',goal:'Observatorium auf Hanka vor Nirrtis Wachen sichern',goalEn:'Secure the Hanka observatory from Nirrti\'s guards',map:'desert',theme:'desert',type:'assault',enemies:{jaffa:7,veteran:2},timer:28,reward:{medicine:35,ore:50},text:'Überlebende gerettet',textEn:'Survivor rescued'},
    {id:'1-10',name:'Hundert Tage (Feuerregen)',nameEn:'A Hundred Days (Fire Rain)',planet:'edora',goal:'Edora-Siedler vor dem Meteoritenschauer & Jaffa-Plünderern schützen',goalEn:'Protect Edora settlers from meteor shower & Jaffa raiders',map:'desert',theme:'desert',type:'defense',enemies:{jaffa:8,veteran:2},timer:26,reward:{ore:95,food:30},text:'Naquadah-Meteorit geborgen',textEn:'Naquadah meteorite recovered'},
+   {id:'1-11',name:'Ras Jaffa am Nil-Fluss',nameEn:'Ra\'s Jaffa by the Nile',planet:'abydos',goal:'Tempel und Dorf am Fluss sichern und Kasufs Leute schützen',goalEn:'Secure temple and village by the river and protect Kasuf\'s people',map:'p1_abydos',theme:'desert',type:'assault',enemies:{jaffa:8,veteran:3},timer:28,reward:{ore:90,tech:35,medicine:10},text:'Abydos-Fluss gesichert',textEn:'Abydos river secured'},
  ]},
  {title:'Kapitel 2 – Das Netz wächst',titleEn:'Chapter 2 – The Network Grows',sub:'Das Telefon hat jetzt mehrere Leitungen.',subEn:'The phone now has several lines.',missions:[
   {id:'2-1',name:'Netz',nameEn:'The Network',planet:'p2u744',goal:'Jaffa-Nachbasis sabotieren',goalEn:'Sabotage the Jaffa backup base',map:'jungle',theme:'jungle',type:'assault',enemies:{jaffa:8,veteran:4},timer:28,reward:{tech:15,ore:10},recruit:6,text:'Antiquitäten-Lizenz',textEn:'Antiques license'},
@@ -431,6 +443,7 @@ const CHAPTERS=[
   {id:'2-10',name:'Meridian (Naquadria-Krise)',nameEn:'Meridian (Naquadria Crisis)',planet:'langara',goal:'Kelownas Naquadria-Reaktor sichern',goalEn:'Secure Kelowna\'s naquadria reactor',map:'tollan',theme:'tollan',type:'assault',enemies:{veteran:6,elite:3},timer:28,reward:{tech:55,ore:60},text:'Naquadria-Probe geborgen',textEn:'Naquadria sample recovered'},
   {id:'2-11',name:'Gefangene auf Hadante',nameEn:'Prisoners of Hadante',planet:'hadante',goal:'Ausbruch durch das unterirdische Tor von Hadante',goalEn:'Break out through the underground gate of Hadante',map:'sgc',theme:'city',type:'assault',enemies:{jaffa:6,veteran:4},timer:26,reward:{ore:50,medicine:25},text:'Kaltfusion-Katalysator analysiert',textEn:'Cold-fusion catalyst analyzed'},
   {id:'2-12',name:'Feindliche Mine (P3X-403)',nameEn:'Enemy Mine (P3X-403)',planet:'onas',goal:'Naquadah-Tagebau sichern und Unas-Krieger abwehren',goalEn:'Secure the naquadah open-pit mine',map:'desert',theme:'desert',type:'defense',enemies:{jaffa:6,veteran:5},timer:28,reward:{ore:110,tech:20},text:'Große Naquadah-Ader erschlossen',textEn:'Major naquadah vein tapped'},
+  {id:'2-13',name:'Die Asgard-Basis im Eis',nameEn:'The Asgard Base in Ice',planet:'cimmeria',goal:'Asgard-Datenkristall bergen und Thors Waffensystem ausschalten',goalEn:'Recover the Asgard data crystal and shut down Thor\'s weapon system',map:'p1_cimmeria',theme:'nordic',type:'assault',enemies:{jaffa:6,veteran:4,elite:2},timer:30,reward:{ore:80,tech:60},text:'Asgard-Resonanzdaten gesichert',textEn:'Asgard resonance data secured'},
  ]},
  {title:'Kapitel 3 – Bedrohungen',titleEn:'Chapter 3 – Threats',sub:'Jetzt hat jeder die Telefonnummer.',subEn:'Now everyone has the phone number.',missions:[
   {id:'3-1',name:'Gärten des Pharao',nameEn:'Gardens of the Pharaoh',planet:'p5u666',goal:'Kalender beschaffen',goalEn:'Obtain the calendar',map:'city',type:'assault',enemies:{veteran:10,elite:4},timer:28,reward:{tech:20},recruit:7,text:'Asgard-Karte',textEn:'Asgard map'},
@@ -443,6 +456,7 @@ const CHAPTERS=[
   {id:'3-8',name:'Brutstätte auf Tartarus',nameEn:'Breeding Ground on Tartarus',planet:'tartarus',goal:'Anubis\' Schildgenerator auf Tartarus sprengen',goalEn:'Blow up Anubis\' shield generator on Tartarus',map:'volcanic',theme:'volcanic',type:'assault',enemies:{elite:10,veteran:4},timer:30,reward:{tech:55,ore:45},text:'Kull-Rüstungsdaten gesichert',textEn:'Kull armor data secured'},
   {id:'3-9',name:'Der Tempel von Kheb',nameEn:'The Temple of Kheb',planet:'kheb',goal:'Heiligen Zen-Tempel auf Kheb vor Jaffa-Sturmtruppen schützen',goalEn:'Protect the sacred temple on Kheb from Jaffa assault troops',map:'temple',theme:'mystic',type:'defense',enemies:{veteran:8,elite:5},timer:28,reward:{medicine:40,tech:40},text:'Oma Desalas Segen',textEn:'Oma Desala\'s blessing'},
   {id:'3-10',name:'Befreiung von Erebus',nameEn:'Liberation of Erebus',planet:'erebus',goal:'Gefangene Jaffa-Rebellen aus Ba\'als Minenwerft befreien',goalEn:'Free captured Jaffa rebels from Ba\'al\'s shipyard mines',map:'volcanic',theme:'volcanic',type:'assault',enemies:{jaffa:8,veteran:6,elite:4},timer:30,reward:{ore:90,tech:35},text:'Freie Jaffa-Brigade schließt sich an',textEn:'Free Jaffa brigade joins'},
+  {id:'3-11',name:'Apophis\' Außenposten',nameEn:'Apophis\' Outpost',planet:'chulak',goal:'Den Goa\'uld-Außenposten sprengen und Teal\'c\'s Heimat bergen',goalEn:'Destroy the Goa\'uld outpost and recover Teal\'c\'s homestead keepsakes',map:'p1_chulak',theme:'jungle',type:'assault',enemies:{jaffa:8,veteran:5},timer:28,reward:{ore:100,tech:40,medicine:15},text:'Chulak-Außenposten zerstört',textEn:'Chulak outpost destroyed'},
  ]},
  {title:'Kapitel 4 – Replikatoren',titleEn:'Chapter 4 – Replicators',sub:'Strand, Sand, Drohnen, das Geräusch.',subEn:'Beach, sand, drones, the sound.',missions:[
   {id:'4-1',name:'B-612',nameEn:'B-612',planet:'p5u666',goal:'Scan + Exfil',goalEn:'Scan + exfil',map:'desert',type:'assault',enemies:{drone:6,repl:4},timer:30,reward:{tech:15},text:'Replikat-Studie',textEn:'Replicate study'},

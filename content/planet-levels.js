@@ -1,0 +1,372 @@
+'use strict';
+// ===================== SGC COMMAND v0.51 – Taktische Planeten-Level (Phase 6.6) =====================
+// Quelle: Benchmark-Kandidat P1 (Qwen4-35B-A3B MTP3 @ temp 0.5, Run 20261223-201535, 19/23 —
+// bester P1-Wert), integriert gemäß references/BENCHMARK-LOG.md §4:
+//   - Objective-/Hazard-Fixes: chulak obj2 (4,11)→(6,11), chulak hazard (12,7)→(12,9);
+//     cimmeria obj1 (8,2)→(6,2), obj2 (20,10)→(18,10)  (lagen auf Struktur-Tiles = blocking)
+//   - Fit-Prüfung: 24×16-Raster passt in expandBattleMap (64×48-World, zentriert);
+//     Tile-Mapping 0→'.', 1→'H' (passable schwere Deckung), 2/3→'~', 4→'#';
+//     Cover-Overlay l/H; Gate-Anker je Level (GG); generateLevel/validateLevel übernommen.
+const PLANET_LEVELS = (function () {
+  function hashSeed(s) {
+    s = String(s);
+    var h = 0;
+    for (var i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+    return h >>> 0;
+  }
+  function mulberry32(a) {
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function ri(rng, lo, hi) { return lo + Math.floor(rng() * (hi - lo + 1)); }
+  function isWalk(t) { return t === 0 || t === 2; }
+  function bfs(grid, w, h, sx, sy) {
+    var vis = [];
+    for (var i = 0; i < h; i++) { vis[i] = new Uint8Array(w); }
+    var q = [[sx, sy]];
+    vis[sy][sx] = 1;
+    var dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+    while (q.length > 0) {
+      var c = q.shift();
+      for (var d = 0; d < 4; d++) {
+        var nx = c[0] + dirs[d][0], ny = c[1] + dirs[d][1];
+        if (nx >= 0 && nx < w && ny >= 0 && ny < h && !vis[ny][nx] && isWalk(grid[ny][nx])) { vis[ny][nx] = 1; q.push([nx, ny]); }
+      }
+    }
+    return vis;
+  }
+  var BIOMES = {
+    desert: { name: 'Wüste', nameEn: 'Desert' },
+    jungle: { name: 'Dschungel', nameEn: 'Jungle' },
+    ice: { name: 'Eiswelt', nameEn: 'Ice World' }
+  };
+  var LEVELS = {
+    "abydos": {"id":"abydos-village","planetId":"abydos","name":"Das Dorf am Fluss","nameEn":"The Village by the River","biome":"desert","size":{"w":24,"h":16},"tiles":[[0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,1,1,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,1],[0,0,0,1,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,1,1,0,0,0,0],[0,0,0,0,0,0,0,0,4,4,4,0,0,0,0,0,0,0,1,0,0,0,0,0],[0,0,0,0,0,0,0,0,4,4,4,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,1,0,0,0,0,0,4,4,4,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,1,1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,1,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,1,1,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,1,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0]],"spawns":[{"x":1,"y":1,"team":"sg1"},{"x":22,"y":14,"team":"sg1"}],"objectives":[{"x":9,"y":4,"type":"rescue","desc":"Sha're befreien","descEn":"Rescue Sha're"},{"x":5,"y":14,"type":"destroy","desc":"Das Dorf-Depot sprengen","descEn":"Destroy the village depot"}],"hazards":[{"x":15,"y":6,"type":"snake"},{"x":6,"y":12,"type":"quicksand"}],"cover":[{"x":8,"y":8,"level":"half"},{"x":13,"y":3,"level":"full"},{"x":17,"y":10,"level":"half"},{"x":4,"y":5,"level":"full"}],"pois":[{"x":9,"y":6,"name":"Goa'uld-Tempel","nameEn":"Go'uld Temple"},{"x":11,"y":8,"name":"Flussufer","nameEn":"River Bank"},{"x":4,"y":13,"name":"Kasuk's Hütte","nameEn":"Kasuf's Hut"}],"meta":{"faction":"Jaffa (Ra)","threat":4,"desc":"Das Dorf von Kasuf am Nil-Fluss auf Abydos. Ra's Jaffa patrouillieren zwischen Tempel und Dorf.","descEn":"Kasuf's village along the Nile river on Abydos. Ra's Jaffa patrol between temple and village.","address":"27-7-15-32-12-30"},"gate":[1,1]},
+    "chulak": {"id":"chulak-outpost","planetId":"chulak","name":"Apophis' Außenposten","nameEn":"Apophis' Outpost","biome":"jungle","size":{"w":24,"h":16},"tiles":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,0,0,0,0,0,1,0,0,1,0,0,4,4,4,4,0,0,0,0],[0,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0,4,4,4,4,0,1,0,0],[0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,4,4,4,4,1,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0],[0,0,1,0,0,1,0,0,1,0,0,1,4,4,1,0,0,1,0,0,1,0,0,0],[0,0,0,0,1,0,0,0,0,0,0,0,4,4,0,0,1,0,0,1,0,0,0,0],[0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0],[0,0,1,4,4,4,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0],[0,0,0,4,4,4,0,0,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0,0],[0,0,0,4,4,4,1,0,0,1,0,0,1,0,0,0,0,0,1,0,0,1,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"spawns":[{"x":1,"y":14,"team":"sg1"}],"objectives":[{"x":17,"y":5,"type":"destroy","desc":"Den Goa'uld-Außenposten sprengen","descEn":"Destroy the Goa'uld outpost"},{"x":6,"y":11,"type":"retrieve","desc":"Teal'cs persönliche Gegenstände bergen","descEn":"Retrieve Teal'c's personal belongings"}],"hazards":[{"x":12,"y":9,"type":"radiation"}],"cover":[{"x":10,"y":6,"level":"half"},{"x":15,"y":9,"level":"full"},{"x":7,"y":13,"level":"half"},{"x":20,"y":3,"level":"full"}],"pois":[{"x":12,"y":12,"name":"Alter Tempel","nameEn":"Ancient Temple"},{"x":17,"y":3,"name":"Apophis' Thronkammer","nameEn":"Apophis' Throne Room"},{"x":4,"y":11,"name":"Teal'cs Heimat","nameEn":"Teal'c's Homestead"}],"meta":{"faction":"Jaffa (Apophis)","threat":4,"desc":"Teal'cs Heimatwelt unter Apophis' Besatzung. Dichter Dschungel und uralte Tempel verdecken den Goa'uld-Außenposten.","descEn":"Teal'c's homeworld under Apophis' occupation. Dense jungle and ancient temples conceal the Goa'uld outpost."},"gate":[1,14]},
+    "cimmeria": {"id":"cimmeria-asgard","planetId":"cimmeria","name":"Die Asgard-Basis im Eis","nameEn":"The Asgard Base in Ice","biome":"ice","size":{"w":24,"h":16},"tiles":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,1,1,4,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,3,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,4,0,0],[0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,4,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"spawns":[{"x":1,"y":1,"team":"sg1"},{"x":1,"y":14,"team":"sg1"}],"objectives":[{"x":6,"y":2,"type":"retrieve","desc":"Asgard-Datenkristall bergen","descEn":"Retrieve the Asgard data crystal"},{"x":18,"y":10,"type":"destroy","desc":"Thor's Waffensystem zerstören","descEn":"Destroy Thor's weapon system"}],"hazards":[{"x":12,"y":9,"type":"coldsnap"},{"x":5,"y":5,"type":"coldsnap"}],"cover":[{"x":10,"y":4,"level":"full"},{"x":16,"y":9,"level":"half"},{"x":6,"y":13,"level":"full"},{"x":20,"y":1,"level":"half"}],"pois":[{"x":8,"y":3,"name":"Asgard-Labor","nameEn":"Asgard Laboratory"},{"x":20,"y":11,"name":"Thor's Kommandozentrum","nameEn":"Thor's Command Center"},{"x":5,"y":9,"name":"Gefrorener See","nameEn":"Frozen Lake"}],"meta":{"faction":"Asgard vs Goa'uld/Thor","threat":5,"desc":"Eisige Welt im Bündnis mit den Asgard. Thor's Truppen bedrohen die Asgard-Forschungsanlage.","descEn":"Icy world allied with the Asgard. Thor's forces threaten the Asgard research facility."},"gate":[1,1]},
+  };
+
+  // Karten-Konverter: Level → MAPS-Zeilen (Legend: . offen, l Deckung, H schwere Deckung,
+  // ~ Wasser/Gefahr, # Gebäude; Gate-Anker als GG). engine.js hängt die Zeilen als MAPS.p1_* an.
+  function levelToMapRows(lv) {
+    if (!lv) return null;
+    var rows = lv.tiles.map(function (row) { return row.map(function (t) { return t === 0 ? '.' : t === 1 ? 'H' : (t === 2 || t === 3) ? '~' : '#'; }).join(''); });
+    (lv.cover || []).forEach(function (c) {
+      var ch = c.level === 'full' ? 'H' : 'l';
+      if (rows[c.y] && rows[c.y][c.x] === '.') rows[c.y] = rows[c.y].slice(0, c.x) + ch + rows[c.y].slice(c.x + 1);
+    });
+    if (lv.gate) {
+      var gx = lv.gate[0], gy = lv.gate[1];
+      rows[gy] = rows[gy].slice(0, gx) + 'GG' + rows[gy].slice(gx + 2);
+    }
+    return rows;
+  }
+  function mapRowsForPlanet(planetId) { return levelToMapRows(LEVELS[planetId]); }
+
+  function makeGrid(w, h, fill) {
+    var g = [];
+    for (var y = 0; y < h; y++) {
+      var row = [];
+      for (var x = 0; x < w; x++) { row.push(fill); }
+      g.push(row);
+    }
+    return g;
+  }
+
+  function carveH(grid, x1, x2, y) {
+    var lo = Math.min(x1, x2), hi = Math.max(x1, x2);
+    for (var x = lo; x <= hi; x++) { grid[y][x] = 0; }
+  }
+
+  function carveV(grid, y1, y2, x) {
+    var lo = Math.min(y1, y2), hi = Math.max(y1, y2);
+    for (var y = lo; y <= hi; y++) { grid[y][x] = 0; }
+  }
+
+  function placeOnWalk(grid, w, h, rng, used) {
+    var attempts = 0;
+    while (attempts < 200) {
+      var x = ri(rng, 0, w - 1), y = ri(rng, 0, h - 1);
+      var k = y * w + x;
+      if (isWalk(grid[y][x]) && !used[k]) {
+        used[k] = 1;
+        return { x: x, y: y };
+      }
+      attempts++;
+    }
+    for (var yy = 0; yy < h; yy++) {
+      for (var xx = 0; xx < w; xx++) {
+        var kk = yy * w + xx;
+        if (isWalk(grid[yy][xx]) && !used[kk]) { used[kk] = 1; return { x: xx, y: yy }; }
+      }
+    }
+    return { x: 0, y: 0 };
+  }
+
+  function generateLevel(planetId, seed) {
+    if (planetId !== 'abydos' && planetId !== 'chulak' && planetId !== 'cimmeria') { return null; }
+    var rng = mulberry32(hashSeed(String(seed)));
+    var w = ri(rng, 16, 32);
+    var h = ri(rng, 16, 32);
+    var g = makeGrid(w, h, 0);
+
+    var fillTile, blockTile, biome;
+    if (planetId === 'abydos') { fillTile = 1; blockTile = 1; biome = 'desert'; }
+    else if (planetId === 'chulak') { fillTile = 1; blockTile = 1; biome = 'jungle'; }
+    else { fillTile = 1; blockTile = 1; biome = 'ice'; }
+
+    // Scatter terrain features
+    var density = planetId === 'chulak' ? 0.35 : 0.25;
+    for (var y = 2; y < h - 2; y++) {
+      for (var x = 2; x < w - 2; x++) {
+        if (rng() < density) {
+          if (planetId === 'abydos' && rng() < 0.15) { g[y][x] = 2; }
+          else if (planetId === 'cimmeria' && rng() < 0.1) { g[y][x] = 3; }
+          else { g[y][x] = fillTile; }
+        }
+      }
+    }
+
+    // Add structures
+    var numStruct = ri(rng, 2, 4);
+    for (var s = 0; s < numStruct; s++) {
+      var sx = ri(rng, 2, w - 4), sy = ri(rng, 2, h - 4);
+      var sw = ri(rng, 2, 3), sh = ri(rng, 2, 3);
+      for (var dy = 0; dy < sh; dy++) {
+        for (var dx = 0; dx < sw; dx++) {
+          if (sy + dy < h && sx + dx < w) { g[sy + dy][sx + dx] = 4; }
+        }
+      }
+    }
+
+    // Carve border
+    for (var bx = 0; bx < w; bx++) { g[0][bx] = 0; g[h - 1][bx] = 0; }
+    for (var by = 0; by < h; by++) { g[by][0] = 0; g[by][w - 1] = 0; }
+
+    // Carve main corridors (guarantee connectivity)
+    var numCorr = ri(rng, 4, 7);
+    for (var c = 0; c < numCorr; c++) {
+      if (rng() < 0.5) {
+        var cy = ri(rng, 1, h - 2);
+        carveH(g, 0, w - 1, cy);
+      } else {
+        var cx = ri(rng, 1, w - 2);
+        carveV(g, 0, h - 1, cx);
+      }
+    }
+
+    // Carve additional random corridors
+    var extraCorr = ri(rng, 3, 6);
+    for (var ec = 0; ec < extraCorr; ec++) {
+      var ey = ri(rng, 1, h - 2);
+      var ex1 = ri(rng, 0, w - 1), ex2 = ri(rng, 0, w - 1);
+      carveH(g, ex1, ex2, ey);
+    }
+    var extraCorrV = ri(rng, 2, 5);
+    for (var ev = 0; ev < extraCorrV; ev++) {
+      var exx = ri(rng, 1, w - 2);
+      var ey1 = ri(rng, 0, h - 1), ey2 = ri(rng, 0, h - 1);
+      carveV(g, ey1, ey2, exx);
+    }
+
+    // Place spawn
+    var spawnPos = placeOnWalk(g, w, h, rng, {});
+    var spawns = [{ x: spawnPos.x, y: spawnPos.y, team: 'sg1' }];
+
+    // Place objectives (ensure reachable via BFS from spawn)
+    var vis = bfs(g, w, h, spawnPos.x, spawnPos.y);
+    var walkList = [];
+    for (var py = 0; py < h; py++) {
+      for (var px = 0; px < w; px++) {
+        if (isWalk(g[py][px]) && vis[py][px]) { walkList.push([px, py]); }
+      }
+    }
+    var usedSet = {};
+    usedSet[spawnPos.y * w + spawnPos.x] = 1;
+
+    var objTypes = ['rescue', 'destroy', 'retrieve', 'escort'];
+    var objectives = [];
+    for (var oi = 0; oi < 2; oi++) {
+      var op = placeOnWalk(g, w, h, rng, usedSet);
+      objectives.push({
+        x: op.x, y: op.y,
+        type: objTypes[oi % objTypes.length],
+        desc: 'Ziel ' + (oi + 1),
+        descEn: 'Objective ' + (oi + 1)
+      });
+    }
+
+    // Hazards
+    var usedH = {};
+    var hazardTypes = ['snake', 'quicksand', 'coldsnap', 'radiation'];
+    var hazards = [];
+    var hp = placeOnWalk(g, w, h, rng, usedH);
+    hazards.push({ x: hp.x, y: hp.y, type: hazardTypes[ri(rng, 0, hazardTypes.length - 1)] });
+
+    // Cover
+    var usedC = {};
+    var coverLevels = ['half', 'full'];
+    var cover = [];
+    for (var ci = 0; ci < 3; ci++) {
+      var cp = placeOnWalk(g, w, h, rng, usedC);
+      cover.push({ x: cp.x, y: cp.y, level: coverLevels[ci % 2] });
+    }
+
+    // POIs
+    var usedP = {};
+    var pois = [];
+    var poiNames = [
+      ['Landemarker', 'Landing Marker'],
+      ['Alte Ruine', 'Ancient Ruin'],
+      ['Kampfpunkt', 'Combat Point'],
+      ['Ressourcenfund', 'Resource Find'],
+      ['Geheimpfad', 'Secret Path']
+    ];
+    for (var pi = 0; pi < 3; pi++) {
+      var pp = placeOnWalk(g, w, h, rng, usedP);
+      var nm = poiNames[pi % poiNames.length];
+      pois.push({ x: pp.x, y: pp.y, name: nm[0], nameEn: nm[1] });
+    }
+
+    var factionMap = { abydos: 'Jaffa (Ra)', chulak: 'Jaffa (Apophis)', cimmeria: 'Asgard vs Goa\'uld/Thor' };
+    var threatMap = { abydos: 4, chulak: 4, cimmeria: 5 };
+
+    return {
+      id: planetId + '-proc-' + seed,
+      planetId: planetId,
+      name: planetId + ' Level',
+      nameEn: planetId + ' Level',
+      biome: biome,
+      size: { w: w, h: h },
+      tiles: g,
+      spawns: spawns,
+      objectives: objectives,
+      hazards: hazards,
+      cover: cover,
+      pois: pois,
+      meta: {
+        faction: factionMap[planetId],
+        threat: threatMap[planetId],
+        desc: 'Prozedural generiertes Level auf ' + planetId,
+        descEn: 'Procedurally generated level on ' + planetId
+      }
+    };
+  }
+
+  // ===== VALIDATION =====
+  function validateLevel(level) {
+    var errors = [];
+    try {
+      if (!level || typeof level !== 'object') {
+        return { ok: false, errors: ['Level is null or not an object'] };
+      }
+      var required = ['id', 'planetId', 'name', 'nameEn', 'biome', 'size', 'tiles', 'spawns', 'objectives', 'hazards', 'cover', 'pois', 'meta'];
+      for (var r = 0; r < required.length; r++) {
+        if (level[required[r]] === undefined || level[required[r]] === null) {
+          errors.push('Missing field: ' + required[r]);
+        }
+      }
+      if (errors.length > 0) { return { ok: false, errors: errors }; }
+
+      var validBiomes = ['desert', 'jungle', 'ice'];
+      if (validBiomes.indexOf(level.biome) === -1) { errors.push('Invalid biome: ' + level.biome); }
+
+      var w = level.size.w, h = level.size.h;
+      if (w < 16 || w > 40 || h < 16 || h > 40) { errors.push('Size out of range'); }
+
+      if (!Array.isArray(level.tiles) || level.tiles.length !== h) {
+        errors.push('Tiles grid height mismatch');
+        return { ok: errors.length === 0, errors: errors };
+      }
+      for (var ty = 0; ty < h; ty++) {
+        if (!Array.isArray(level.tiles[ty]) || level.tiles[ty].length !== w) {
+          errors.push('Tiles grid row ' + ty + ' width mismatch');
+          return { ok: false, errors: errors };
+        }
+        for (var tx = 0; tx < w; tx++) {
+          var v = level.tiles[ty][tx];
+          if (typeof v !== 'number' || v < 0 || v > 4 || v !== Math.floor(v)) {
+            errors.push('Invalid tile code at ' + tx + ',' + ty + ': ' + v);
+          }
+        }
+      }
+
+      if (!Array.isArray(level.spawns) || level.spawns.length < 1) { errors.push('Need >= 1 spawn'); }
+      if (!Array.isArray(level.objectives) || level.objectives.length < 2) { errors.push('Need >= 2 objectives'); }
+      if (!Array.isArray(level.hazards) || level.hazards.length < 1) { errors.push('Need >= 1 hazard'); }
+      if (!Array.isArray(level.cover) || level.cover.length < 3) { errors.push('Need >= 3 cover'); }
+      if (!Array.isArray(level.pois) || level.pois.length < 3) { errors.push('Need >= 3 pois'); }
+
+      function checkWalkable(arr, label, min) {
+        if (!Array.isArray(arr)) { errors.push(label + ' not an array'); return; }
+        for (var i = 0; i < arr.length; i++) {
+          var p = arr[i];
+          if (p.x < 0 || p.x >= w || p.y < 0 || p.y >= h) {
+            errors.push(label + '[' + i + '] out of bounds');
+            continue;
+          }
+          if (!isWalk(level.tiles[p.y][p.x])) {
+            errors.push(label + '[' + i + '] at (' + p.x + ',' + p.y + ') is not walkable');
+          }
+        }
+      }
+
+      checkWalkable(level.spawns, 'spawns');
+      checkWalkable(level.objectives, 'objectives');
+      checkWalkable(level.hazards, 'hazards');
+      checkWalkable(level.cover, 'cover');
+
+      // BFS reachability from first spawn to all objectives
+      if (level.spawns.length > 0 && level.objectives.length > 0 && errors.length === 0) {
+        var sp = level.spawns[0];
+        var vis = bfs(level.tiles, w, h, sp.x, sp.y);
+        for (var oi = 0; oi < level.objectives.length; oi++) {
+          var ob = level.objectives[oi];
+          if (ob.x >= 0 && ob.x < w && ob.y >= 0 && ob.y < h && !vis[ob.y][ob.x]) {
+            errors.push('Objective ' + oi + ' at (' + ob.x + ',' + ob.y + ') unreachable from spawn');
+          }
+        }
+      }
+
+      if (level.meta) {
+        if (!level.meta.faction) { errors.push('meta.faction missing'); }
+        if (typeof level.meta.threat !== 'number' || level.meta.threat < 1 || level.meta.threat > 5) { errors.push('meta.threat invalid'); }
+        if (!level.meta.desc) { errors.push('meta.desc missing'); }
+        if (!level.meta.descEn) { errors.push('meta.descEn missing'); }
+      }
+
+    } catch (e) {
+      errors.push('Validation error: ' + e.message);
+    }
+    return { ok: errors.length === 0, errors: errors };
+  }
+
+  function getLevelForPlanet(planetId) {
+    if (planetId === 'abydos') return LEVELS['abydos'];
+    if (planetId === 'chulak') return LEVELS['chulak'];
+    if (planetId === 'cimmeria') return LEVELS['cimmeria'];
+    return null;
+  }
+
+  function getLevelForPlanet(planetId) { return LEVELS[planetId] || null; }
+
+  var INFO = { version: '1.1.0', game: 'SGC-Command', planets: 3 };
+
+  return {
+    LEVELS: LEVELS,
+    BIOMES: BIOMES,
+    INFO: INFO,
+    generateLevel: generateLevel,
+    validateLevel: validateLevel,
+    getLevelForPlanet: getLevelForPlanet,
+    levelToMapRows: levelToMapRows,
+    mapRowsForPlanet: mapRowsForPlanet
+  };
+})();
+
+if (typeof globalThis !== 'undefined') { globalThis.PLANET_LEVELS = PLANET_LEVELS; }
+if (typeof module !== 'undefined' && module.exports) { module.exports = PLANET_LEVELS; }
