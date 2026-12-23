@@ -57,8 +57,9 @@
 
 1. **Story- und Quest-Arcs** (Phase 6.5): planetengebundene Nebenquests mit Entscheidungen, Konsequenzen und Belohnungen. *(v0.46: Ketten-Mechanik `requires`/`nextQuestId`, `q-ronan`, Konsistenz-Guards. v0.50 erledigt: Branching-Dialog-UI (`content/dialogue-trees.js` + Briefing-Flow), zweisprachige Quest-Texte (`*En` + `qT`), Entscheidungen/Konsequenzen (3 Quests), Ketten-UI-Hinweis – siehe `ROADMAP.md` 6.5.)*
 2. **Taktische Level, Missionen & Items** (Phase 6.6): neue Einsatzkarten und nachvollziehbare Missionsbelohnungen mit Balance- und Browser-Tests. *(v0.51 erledigt: P1-Kandidaten als `content/planet-levels.js` mit Fixes + Konverter; `MAPS.p1_*` + Missionen 1-11/2-13/3-11; Offenes: missionsspezifische Items an Crafting binden. Benchmark-Datenbasis: `references/BENCHMARK-LOG.md`.)*
-3. **REXPaint (`.xp`) / CP437 Sprite-Importer & mehrteilige Boss-Kämpfe** (Phase 6.7).
+3. **REXPaint (`.xp`) / CP437 Sprite-Importer & mehrteilige Boss-Kämpfe** (Phase 6.7; offener Backlog — `.xp`-Runtime-Importer kollidiert mit Offline/Zero-Dependency, Boss-Phasen brauchen einen eigenen Kampfsystem-Pass; Stand: Captain's Log 053).
 4. **Modulare Standalone Audio-Engine `SGC-Audio`** (Phase 6.8; bewusst nach Story-/Gameplay-Content priorisiert).
+5. **Benchmark-Backlog** (`references/BENCHMARK-LOG.md` §5): §5.1 Varianz-Quantifizierung, §5.3 Bonsai-D1, §5.4 spec-draft n-max, §5.5 Coder-Profile, §5.6 Runner-Härtung. (§5.2 M1-Rerun @0.5 erledigt: 18/20 → temp 0.6 bleibt Default für strukturierte Inhalte.)
 
 ### 0.5 Regeln für jeden Durchgang (Pflicht)
 

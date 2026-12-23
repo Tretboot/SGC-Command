@@ -60,6 +60,18 @@ python run_suite_v2.py --models llamacpp_qwen4_ista_mtp3 --tasks D1,P1 --temp 0.
 
 ## 3. Lauf-Logbuch (neueste zuerst)
 
+### 2026-12-23 · Run `20261223-220722` — Qwen4 MTP3, **temp 0.5**, M1 (§5.2-Rerun) — ✅ complete
+
+| Task | Checks | syn | trunc | tok | tg | ttft | wall |
+|---|---|---|---|---|---|---|---|
+| M1 | **18/20** | ✓ | Nein (stop) | 3282 | 17.79 | 43.35 s | 227.7 s |
+
+- **Fails:** `chain_after_done` (chain=null, want q-carter) und `serialize_roundtrip` (roundtrip differs).
+- **Einordnung:** 18/20 < 19/20 @ temp 0.6 → **temp 0.6 bleibt Default für Dialog/strukturierte Inhalte**; temp 0.5 bleibt der Level-/Generator-Sweet-Spot (P1-Evidenz 19/23). Beide Fails sind für das Projekt irrelevant: `serialize_roundtrip` entfällt, weil `save()` das gesamte `S` persistiert (QUEST-ENGINE-SPEC 0.1), und Ketten-Aktivierung deckt unsere `advanceQuests`-Implementierung ab (v0.46-Guards + Laufzeit-Tests).
+- Preflight sauber (keine Fremdprozesse, Ports frei, VRAM 1,6/8 GiB idle); Server/Ports nach dem Lauf freigegeben. §5.2 damit **erledigt**.
+
+---
+
 ### 2026-12-23 · Run `20261223-201535` — Qwen4 MTP3, **temp 0.5** (A/B), D1+P1 — ✅ complete
 
 | Task | Checks | syn | trunc | Bytes | tok | tg | TTFT | wall | MTP-Accept |
@@ -122,7 +134,7 @@ Signal: Truncation war bei den 35B/27B-Modellen ein **Budget-Problem** — best�
 ## 5. Offene Benchmark-Ideen (Backlog, nicht beauftragt)
 
 1. **Varianz-Quantifizierung:** D1/P1 je 3× pro temp (0.5/0.6/0.7) — A/B-Siege sind sonst n=1-Anekdoten.
-2. **M1-Rerun bei temp 0.5** — prüfen, ob die Quest-Engine-Qualität (19/20 @0.6) hält oder steigt.
+2. ~~**M1-Rerun bei temp 0.5**~~ — ✅ erledigt (Run `20261223-220722`): **18/20** vs 19/20 @0.6 → 0.6 bleibt Default für strukturierte Inhalte (siehe §3).
 3. **Bonsai D1 mit erhöhten Budgets** — würde es die 21/28 von Qwen4 knacken? (Langsam: ~20 min/Lauf.)
 4. **`--spec-draft-n-max 4/5`** — reiner Durchsatz-Test (spec-decode ist verlustfrei); Acceptance bei n=3 bereits 84-86 % auf P1.
 5. **Qwen4-Coder-Expert-Profile** (aus TretiStrata-TODO): 40×256-Profile für Qwen4 statt des 48×256-Flash-Next-Artefakts.
