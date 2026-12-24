@@ -44,6 +44,17 @@ The opening cinematic starts upon first launch and can be replayed anytime via t
 
 ---
 
+## 📸 Screenshots & Promo Art
+
+| | |
+|---|---|
+| ![SG-1 before the Stargate](blog/screenshots/promo_sg1_vor_dem_tor.png) | ![Ha'tak hangar](blog/screenshots/ship_hatak_hangar.png) |
+| **SG-1 before the active Stargate** — Blender boxel promo shoot | **Ha'tak mothership** — boxel kit with Blender-verified proportions |
+| ![Fleet lineup](blog/screenshots/ship_fleet_lineup.png) | ![Portal](blog/screenshots/ui_portal.png) |
+| **Fleet lineup** — F-302 · Death Glider · Al'kesh · Ha'tak · BC-304 | **The web portal** — game player, database, sound lab, downloads |
+
+All ship art is generated from a **Blender-MCP modelling loop** (model in Blender → viewport screenshot → proportion fix → port to `game/voxel-assets.js` boxel kits). The same loop powers the in-game **3D hangar** (🛠 button per ship in Department 5 / Space Command): orbit camera, drag-to-rotate, pulsing naquadah glows — pure code, zero binary assets.
+
 ## Features & Subsystems
 
 ### 1. Retro Winamp SGC-AMP & Roland TR-808 Live Studio (`game/sound.js`, `game/ui.js`)
@@ -112,6 +123,12 @@ The opening cinematic starts upon first launch and can be replayed anytime via t
 * **Mission Auto-Resolve (Schnellkampf mit Prognose):** One-click simulated resolution with squad-vs-enemy win chance forecast (e.g. `78%`) and injury risk display. Includes a -25% loot/XP penalty to reward manual play, with story and boss missions locked out.
 
 ---
+
+### 11. Service Record — XP Log, Ranks & Medals (`game/engine.js`, `game/ui.js`)
+Every XP event (mission, first blood, training) is logged with its source into a rolling `S.xpLog`; the 📊 **Dienstbericht / Service Record** modal shows per soldier: rank ladder (Recruit → Colonel, from level), XP progress bar, the four skills (command/defense/science/medicine), lifetime kills & missions and derived medals (Gold/Silver Star, Campaign Ribbon, Veteran Badge…). Savegames migrate automatically.
+
+### 12. 3D Hangar & Boxel Fleet (`game/gl3d.js`, `game/space-combat.js`, `game/voxel-assets.js`)
+Five ships (Ha'tak, Death Glider, Al'kesh, F-302, BC-304) exist as boxel voxel kits generated from Blender-MCP exports (`SHIP_VOX`). `GL3D.renderHangar()` draws them on a lit landing pad with an orbit camera; the Space Command modal opens a drag-to-rotate 3D hangar viewer per fleet ship and per enemy signature.
 
 ## Academic AI Study (Universität Osnabrück)
 

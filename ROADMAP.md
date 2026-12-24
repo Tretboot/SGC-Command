@@ -283,7 +283,10 @@
 - [x] **Nacht-Pass N1–N6 (24. Dez, lokale Commits ohne Release):** Klick-Zuverlässigkeit (#go nie disabled, Report-Fenster ohne End-Turn), End-Turn-Sequenz + Rationen-Balance, Rekruten SG-2..5 (Kanon+Pool), Raum-Skills + Upgrades + Start-Blackout-Fix, Sprach-Panel mit Coverage-Badges + Engine-i18n, Raumszenen (VN-Stil) + Zufalls-Events.
 - [x] **Outpost P1 Vertikal-Slice (fertig: game/outpost.js + Modal)** nach references/BASE-BUILDING-VISION.md (Grid-Bau, Ressourcen-Loop, Defense-Slice).
 - [ ] **N6-Texte in ES/FR/ZH/JA/RU/PT/AR nachziehen** (Szenen/Events; UI-Rahmen sind bereits 9-sprachig).
-- [ ] **N7 Voxel-Polish via Blender-MCP** — blockiert in dieser Nacht (Addon offline); erneut versuchen, sobald Blender läuft.
+- [x] **N14 v0.61 „Chevron 15" (24. Dez):** 📊 Dienstbericht (awardXp/xpLog, Ränge, Medaillen, 9 Sprachen), Tag-Ende-Button zurück im Report, Boxel-Flotte (Ha'tak/Glider/Al'kesh/F-302/BC-304) via Blender-MCP + `GL3D.renderHangar` + Hangar-3D-Modal, Promo-/Hangar-/Lineup-Renders für README & Portal, Blender-Nutzer-Bibliothek (`G:/AgentHome/blender-scenes/`). Tests 1145 → 1167.
+- [x] **N7 Voxel-Polish via Blender-MCP** — Flotte erledigt (N14); verbleiben: Basis-/Kolonie-Voxel-Detail.
+- [ ] **Emoji→Art-Coverage-Pass:** drawRoomIcon/Colony-Icons konsequent statt Emoji-Platzhaltern.
+- [ ] **Loop-Pass:** Wochendossier, sichtbare Bedrohungseskalation, Beute-Aufschlüsselung im Bericht (ROADMAP 6.6-Rest).
 ---
 
 ## Version Release Plan
