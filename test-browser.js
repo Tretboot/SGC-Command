@@ -2725,6 +2725,19 @@ assert(true,'frame-loop OK');
   for (const l of ['es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar']) {
     assert(typeof (CONTENT_I18N[l] || {})['rs.lab.1'] === 'string' && (CONTENT_I18N[l] || {})['rs.gate.3'], 'rs translations in ' + l);
   }
+  // Slice 2: NPC-Plaudern in 7 Sprachen
+  I18N.setLang('fr');
+  showNPCChat('tannen');
+  assert(els['modal'].innerHTML.includes('caisses'), 'v0.60: NPC-Plaudern Tannen in FR');
+  closeNPCChat();
+  I18N.setLang('ja');
+  showNPCChat('voss');
+  assert(els['modal'].innerHTML.includes('コックピット'), 'v0.60: NPC-Plaudern Voss in JA');
+  closeNPCChat();
+  I18N.setLang(bak);
+  for (const l of ['es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar']) {
+    assert(typeof (CONTENT_I18N[l] || {})['npc.ramam.1'] === 'string' && (CONTENT_I18N[l] || {})['npc.voss.2'], 'npc translations in ' + l);
+  }
 }
 
 if(failures>0){

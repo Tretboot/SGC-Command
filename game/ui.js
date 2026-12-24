@@ -3842,7 +3842,7 @@ function showNPCChat(id){
   const m=$('modal');
   m.innerHTML='<div style="max-width:520px;margin:10vh auto;background:#0d1522;border:1px solid #facc15;border-radius:10px;padding:18px;font-family:monospace;color:#e2e8f0">'+
     '<div style="color:#facc15;font-size:12px;margin-bottom:8px">💬 '+n.name+' · '+(en&&n.roleEn?n.roleEn:n.role)+'</div>'+
-    n.lines.map(l=>'<div style="font-size:13px;line-height:1.6;margin-bottom:8px">„'+(en&&l.tEn?l.tEn:l.t)+'“</div>').join('')+
+    n.lines.map(l=>'<div style="font-size:13px;line-height:1.6;margin-bottom:8px">„'+(l.id&&typeof ctext==='function'?ctext(l.id,l.t,l.tEn):(en&&l.tEn?l.tEn:l.t))+'“</div>').join('')+
     '<div style="text-align:right"><button class="small" onclick="closeNPCChat()">'+I18N.T('game.dyn.event.close')+'</button></div></div>';
   m.style.display='flex';
   m.onclick=e=>{if(e.target===m)closeNPCChat();};

@@ -8,24 +8,24 @@ const NPCS = [
   {
     id: 'tannen', name: 'Major Ellis Tannen', role: 'Logistikoffizier', roleEn: 'Logistics Officer', room: 'storage',
     lines: [
-      { t: 'Ich zähle Kisten, Soldat — und zurzeit zählt die Basis zu wenige davon. Bau, was fehlt, dann reden wir.', tEn: 'I count boxes, soldier — and right now the base has too few of them. Build what is missing, then we talk.' },
-      { t: 'Ein Ausrüstungskoffer pro Mission wäre schön. Zwei wären Luxus. Zero wäre eine Court-Martial.', tEn: 'One equipment case per mission would be nice. Two would be luxury. Zero would be court-martial.' }
+      { id: 'npc.tannen.1', t: 'Ich zähle Kisten, Soldat — und zurzeit zählt die Basis zu wenige davon. Bau, was fehlt, dann reden wir.', tEn: 'I count boxes, soldier — and right now the base has too few of them. Build what is missing, then we talk.' },
+      { id: 'npc.tannen.2', t: 'Ein Ausrüstungskoffer pro Mission wäre schön. Zwei wären Luxus. Zero wäre eine Court-Martial.', tEn: 'One equipment case per mission would be nice. Two would be luxury. Zero would be court-martial.' }
     ],
     chain: ['q-npc-tan-1', 'q-npc-tan-2']
   },
   {
     id: 'ramam', name: 'Chief Warrant Officer Priya Raman', role: 'Technikchefin', roleEn: 'Chief Engineer', room: 'workshop',
     lines: [
-      { t: 'McKay sagt „bekanntes Faktum“. Ich sage: Datenblatt lesen. Beides ergibt am Ende denselben Generator.', tEn: 'McKay says “known fact”. I say: read the datasheet. Both end up at the same generator.' },
-      { t: 'Wenn das Labor wieder fünf Schichten schafft, zeige ich dir meinen Lieblings-Schaltplan. Er ist illegal. Schön.', tEn: 'When the lab finishes five shifts, I will show you my favorite schematic. It is illegal. Beautiful.' }
+      { id: 'npc.ramam.1', t: 'McKay sagt „bekanntes Faktum“. Ich sage: Datenblatt lesen. Beides ergibt am Ende denselben Generator.', tEn: 'McKay says “known fact”. I say: read the datasheet. Both end up at the same generator.' },
+      { id: 'npc.ramam.2', t: 'Wenn das Labor wieder fünf Schichten schafft, zeige ich dir meinen Lieblings-Schaltplan. Er ist illegal. Schön.', tEn: 'When the lab finishes five shifts, I will show you my favorite schematic. It is illegal. Beautiful.' }
     ],
     chain: ['q-npc-ram-1', 'q-npc-ram-2']
   },
   {
     id: 'voss', name: 'Captain Lena Voss', role: 'Pilotin (X-302)', roleEn: 'Pilot (X-302)', room: 'gate',
     lines: [
-      { t: 'Ich fliege jede Mission zweimal in meinem Kopf, bevor sie startet. Danach ist sie langweilig. Gut so.', tEn: 'I fly every mission twice in my head before it starts. After that it is boring. Good so.' },
-      { t: 'Fünf Siege und ich nehme dich mit in die Cockpit-Kamera-Show. Du winkst dann. Pflichten.', tEn: 'Five victories and I take you into the cockpit camera show. You wave. Duties.' }
+      { id: 'npc.voss.1', t: 'Ich fliege jede Mission zweimal in meinem Kopf, bevor sie startet. Danach ist sie langweilig. Gut so.', tEn: 'I fly every mission twice in my head before it starts. After that it is boring. Good so.' },
+      { id: 'npc.voss.2', t: 'Fünf Siege und ich nehme dich mit in die Cockpit-Kamera-Show. Du winkst dann. Pflichten.', tEn: 'Five victories and I take you into the cockpit camera show. You wave. Duties.' }
     ],
     chain: ['q-npc-vos-1', 'q-npc-vos-2']
   }
