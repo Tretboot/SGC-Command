@@ -280,6 +280,10 @@
 - [ ] **i18n-Politur (Restliste aus v0.57):** transiente Toast-/Confirm-Texte, departments-/Strudel-Fließtext und Tutorial-Prosa in 9 Sprachen führen; sichtbare Chrome ist seit v0.57 vollständig.
 - [ ] **Single-Window-Modus (Idee):** Fenster-um-Fenster-Öffnungen abbauen und deren UI-/Info-Inhalte ins Main-Fenster integrieren; Start im einen Fenster statt externem Fenster.
 
+- [x] **Nacht-Pass N1–N6 (24. Dez, lokale Commits ohne Release):** Klick-Zuverlässigkeit (#go nie disabled, Report-Fenster ohne End-Turn), End-Turn-Sequenz + Rationen-Balance, Rekruten SG-2..5 (Kanon+Pool), Raum-Skills + Upgrades + Start-Blackout-Fix, Sprach-Panel mit Coverage-Badges + Engine-i18n, Raumszenen (VN-Stil) + Zufalls-Events.
+- [ ] **Outpost P1 Vertikal-Slice** nach references/BASE-BUILDING-VISION.md (Grid-Bau, Ressourcen-Loop, Defense-Slice).
+- [ ] **N6-Texte in ES/FR/ZH/JA/RU/PT/AR nachziehen** (Szenen/Events; UI-Rahmen sind bereits 9-sprachig).
+- [ ] **N7 Voxel-Polish via Blender-MCP** — blockiert in dieser Nacht (Addon offline); erneut versuchen, sobald Blender läuft.
 ---
 
 ## Version Release Plan

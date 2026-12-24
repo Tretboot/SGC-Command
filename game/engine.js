@@ -1292,7 +1292,12 @@ function applyEventChoice(evId, idx){
 }
 function rollRandomEvent(force){
   if(typeof EVENT_POOL==='undefined'||!EVENT_POOL.length)return null;
-  if(force===undefined&&typeof window!=='undefined'&&window.__SGC_NO_EVENTS)return null;
+  if(force===undefined){
+    var noEv=(typeof window!=='undefined'&&window.__SGC_NO_EVENTS)||(typeof globalThis!=='undefined'&&globalThis.__SGC_NO_EVENTS);
+    if(noEv)return null;
+    var _m=(typeof document!=='undefined'&&document.getElementById)?document.getElementById('modal'):null;
+    if(_m&&_m.style.display==='flex')return null; // kein Event ueber offenem Modal hinweg
+  }
   if(S.over)return null;
   const roll=(force!==undefined)?force:Math.random();
   if(force===undefined&&roll>0.35)return null;

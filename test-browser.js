@@ -87,6 +87,7 @@ let rafCb=null;
 global.requestAnimationFrame=cb=>{rafCb=cb;return 1;};
 global.cancelAnimationFrame=()=>{};
 globalThis.__SGC_NO_EVENTS=true; // Tests: keine ueberraschenden Zufalls-Events
+if(global.window)global.window.__SGC_NO_EVENTS=true;
 
 // Verify Strudel vendor bundle downloaded
 const vendorPath=path.join(__dirname,'game','vendor','strudel-web.js');
