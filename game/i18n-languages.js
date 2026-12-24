@@ -705,3 +705,15 @@ if (typeof globalThis !== 'undefined') {
   I18N.add('pt', { 'game.dyn.op.day': 'Dia {0}', 'game.dyn.op.tick': '▶ Construir dia', 'game.dyn.op.title': 'Outpost (demo)' });
   I18N.add('ar', { 'game.dyn.op.day': 'اليوم {0}', 'game.dyn.op.tick': '▶ بناء اليوم', 'game.dyn.op.title': 'مركز متقدم (تجريبي)' });
 })();
+
+// v0.60 (N9): VN-Viewer in 7 weiteren Sprachen
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('es', { 'game.dyn.vn.done': '✓ Terminar historia' });
+  I18N.add('fr', { 'game.dyn.vn.done': '✓ Terminer l\'histoire' });
+  I18N.add('zh', { 'game.dyn.vn.done': '✓ 完成故事' });
+  I18N.add('ja', { 'game.dyn.vn.done': '✓ ストーリー終了' });
+  I18N.add('ru', { 'game.dyn.vn.done': '✓ Завершить историю' });
+  I18N.add('pt', { 'game.dyn.vn.done': '✓ Concluir história' });
+  I18N.add('ar', { 'game.dyn.vn.done': '✓ إنهاء القصة' });
+})();

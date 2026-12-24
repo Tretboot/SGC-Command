@@ -120,6 +120,7 @@ const files=[
   '../content/planet-levels.js',
   '../content/room-scenes.js',
   '../content/scientists.js',
+  '../content/vn-arcs.js',
   'engine.js',
   'iso.js',
   'voxel-assets.js',
@@ -2639,6 +2640,26 @@ assert(true,'frame-loop OK');
   for (const l of ['de', 'en', 'es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar']) {
     assert(typeof I18N.tables[l]['game.dyn.op.tick'] === 'string' && typeof I18N.tables[l]['game.dyn.op.day'] === 'string', 'op keys in ' + l);
   }
+}
+
+// ── v0.60 (N9): VN-Storylines, Zähler-Quests, neue Planeten, Charakter-Grafiken ──
+{
+  assert(typeof VN_ARCS === 'object' && VN_ARCS.length >= 3 && VN_ARCS.every(a => a.scenes.length === 3 && a.scenes.every(sc => sc.lines.length === 3 && sc.lines.every(l => l.t && l.tEn && l.s && l.sEn))), 'v0.60: 3 VN-Arcs à 3 Scenes à 3 zweisprachige Zeilen');
+  newGame();
+  showVN('mckay');
+  assert(els['modal'].innerHTML.includes('McKay') && els['modal'].innerHTML.includes('🔒'), 'v0.60: VN-Liste zeigt Arc & gesperrte Szenen');
+  showVNScene('arc-mckay', 0);
+  assert(els['modal'].innerHTML.includes('1/3'), 'v0.60: Scene zeigt Zeilen-Fortschritt');
+  vnNext(); vnNext(); vnNext();
+  assert((S.vnSeen || {})['arc-mckay'] === 1 && (S.qCount || {}).scene_talk === 1, 'v0.60: Scene-Abschluss setzt vnSeen + Zähler');
+  S.qCount.lab_research = 2;
+  checkQuests();
+  advanceRoomQuests();
+  const q1 = S.quests.find(q => q.id === 'q-lab-1');
+  assert(q1 && q1.status === 'done', 'v0.60: Zähler-Quest schließt bei Erreichen des Ziels');
+  assert(PLANETS.kheb && PLANETS.kheb.descEn && PLANETS.orilla && PLANETS.orilla.descEn, 'v0.60: Neue Planeten Kheb & Orilla mit EN-Descri');
+  const pUrl = portrait({ name: 'Dr. Rodney McKay', cls: 'scientist' });
+  assert(typeof pUrl === 'string' && pUrl.startsWith('data:'), 'v0.60: Charakter-Portrait rendert (Look-Override)');
 }
 
 if(failures>0){

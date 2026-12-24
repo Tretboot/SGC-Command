@@ -3686,8 +3686,8 @@ function scenePool(type){
 }
 function sciNames(type){
   if(typeof SCIENTISTS==='undefined')return '—';
-  const n=SCIENTISTS.filter(s=>s.room===type).map(s=>s.name);
-  return n.length?n.join(', '):'—';
+  const n=SCIENTISTS.filter(s=>s.room===type).map(s=>"<button class=\"small\" style=\"background:#1e1b4b;border-color:#a78bfa;color:#e9d5ff;padding:1px 6px\" onclick=\"showVN('"+s.id+"')\">"+s.name+"</button>");
+  return n.length?n.join(' '):'—';
 }
 function showRoomScene(type){
   const pool=scenePool(type);
@@ -3777,3 +3777,55 @@ function opTick(){if(typeof SGC_OUTPOST!=='undefined'&&SGC_OUTPOST.st){SGC_OUTPO
 function closeOutpost(){const m=$('modal');m.style.display='none';m.onclick=null;}
 if(typeof window!=='undefined'){window.showOutpostModal=showOutpostModal;window.renderOutpost=renderOutpost;window.opSel=opSel;window.opTick=opTick;window.closeOutpost=closeOutpost;}
 if(typeof globalThis!=='undefined'){globalThis.showOutpostModal=showOutpostModal;globalThis.opSel=opSel;globalThis.opTick=opTick;globalThis.closeOutpost=closeOutpost;}
+// ===================== v0.60/N9: VN-Storylines der Wissenschaftler =====================
+let _vnState=null;
+function showVN(charId){
+  const arc=(typeof VN_ARCS!=='undefined'?VN_ARCS:[]).find(a=>a.charId===charId);
+  if(!arc)return;
+  S.vnSeen=S.vnSeen||{};
+  const seen=S.vnSeen[arc.id]||0;
+  const m=$('modal');
+  let h='<div style="max-width:560px;margin:8vh auto;background:#0d1522;border:1px solid #a78bfa;border-radius:10px;padding:16px;font-family:monospace;color:#e2e8f0">';
+  h+='<div style="color:#a78bfa;font-size:12px;margin-bottom:8px">💬 '+arc.name+' · VN-Story</div>';
+  arc.scenes.forEach((sc,i)=>{
+    const locked=i>seen;
+    h+='<button class="small" style="display:block;width:100%;margin:4px 0;background:#1e293b;border-color:'+(locked?'#334155':'#a78bfa')+';color:'+(locked?'#64748b':'#e2e8f0')+'" '+(locked?'disabled':'')+' onclick="showVNScene(\''+arc.id+'\','+i+')">'+(locked?'🔒 ':'')+(isEn()&&sc.tEn?sc.tEn:sc.t)+'</button>';
+  });
+  h+='<div style="text-align:right;margin-top:8px"><button class="small" onclick="closeVN()">'+I18N.T('game.dyn.event.close')+'</button></div></div>';
+  m.innerHTML=h;m.style.display='flex';
+  m.onclick=e=>{if(e.target===m)closeVN();};
+}
+function showVNScene(arcId,idx){
+  const arc=(typeof VN_ARCS!=='undefined'?VN_ARCS:[]).find(a=>a.id===arcId);
+  if(!arc||!arc.scenes[idx])return;
+  _vnState={arcId:arcId,idx:idx,line:0};
+  renderVNScene();
+}
+function renderVNScene(){
+  const st=_vnState;if(!st)return;
+  const arc=VN_ARCS.find(a=>a.id===st.arcId);
+  const sc=arc.scenes[st.idx];
+  const en=isEn();
+  const line=sc.lines[st.line];
+  const m=$('modal');
+  m.innerHTML='<div style="max-width:560px;margin:10vh auto;background:#0d1522;border:1px solid #a78bfa;border-radius:10px;padding:18px;font-family:monospace;color:#e2e8f0">'+
+    '<div style="color:#a78bfa;font-size:11px;margin-bottom:6px">💬 '+(en&&sc.tEn?sc.tEn:sc.t)+' · '+(st.line+1)+'/'+sc.lines.length+'</div>'+
+    '<div style="font-size:13px;line-height:1.6;margin-bottom:10px"><b style="color:#facc15">'+(en&&line.sEn?line.sEn:line.s)+':</b> „'+(en&&line.tEn?line.tEn:line.t)+'“</div>'+
+    '<div style="text-align:right"><button class="small" onclick="vnNext()">'+(st.line<sc.lines.length-1?I18N.T('game.dyn.room.next'):I18N.T('game.dyn.vn.done'))+'</button></div></div>';
+  m.style.display='flex';
+}
+function vnNext(){
+  const st=_vnState;if(!st)return;
+  const arc=VN_ARCS.find(a=>a.id===st.arcId);
+  const sc=arc.scenes[st.idx];
+  if(st.line<sc.lines.length-1){st.line++;renderVNScene();return;}
+  S.vnSeen=S.vnSeen||{};
+  S.vnSeen[st.arcId]=Math.max(S.vnSeen[st.arcId]||0,st.idx+1);
+  S.qCount=S.qCount||{};S.qCount.scene_talk=(S.qCount.scene_talk||0)+1;
+  if(typeof advanceRoomQuests==='function')advanceRoomQuests();
+  _vnState=null;
+  showVN(arc.charId);
+}
+function closeVN(){_vnState=null;const m=$('modal');m.style.display='none';m.onclick=null;}
+if(typeof window!=='undefined'){window.showVN=showVN;window.showVNScene=showVNScene;window.vnNext=vnNext;window.closeVN=closeVN;}
+if(typeof globalThis!=='undefined'){globalThis.showVN=showVN;globalThis.showVNScene=showVNScene;globalThis.vnNext=vnNext;globalThis.closeVN=closeVN;}

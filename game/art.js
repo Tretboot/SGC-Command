@@ -23,7 +23,15 @@ const UNI={leader:['#5d6b3c','#8a9a5a'],fighter:['#3d4a2b','#6a7a4a'],scientist:
 // v0.46-Kanon-Alias: POOL/DOSSIERS führen jetzt 'Apophis' (Ra war eine Verwechslung); der alte
 // Key bleibt erhalten, damit gespeicherte Spielstände & Referenzen ihre Lookups nicht verlieren.
 LOOKS['Apophis']=LOOKS['Apophis (Ra)'];
-const lookOf=m=>LOOKS[m.name]||{skin:'#e0b090',hair:'#444',style:'short'};
+const LOOK_OVR={
+ 'Dr. Rodney McKay':{skin:'#e8c8a8',hair:'#6b4423',style:'messy',glasses:1},
+ 'Dr. Radek Zelenka':{skin:'#e0b898',hair:'#222222',style:'short'},
+ 'Dr. Carolyn Lam':{skin:'#e8d0b0',hair:'#1a1a1a',style:'bob'},
+ 'Dr. Carson Beckett':{skin:'#e8c8a8',hair:'#8a6a3a',style:'short',beard:1},
+ 'Dr. Beale':{skin:'#e0c0a0',hair:'#9ca3af',style:'slick',glasses:1},
+ 'Eli Wallace':{skin:'#e8c8a8',hair:'#4a3320',style:'fringe'}
+};
+const lookOf=m=>Object.assign({},LOOKS[m.name]||{skin:'#e0b090',hair:'#444',style:'short'},LOOK_OVR[m.name]||{});
 const _pc={};
 function px(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h);}
 function drawFace(c,m,lk){
@@ -46,6 +54,8 @@ function drawFace(c,m,lk){
   case 'fringe':px(c,8,9,2,6,H);px(c,22,9,2,6,H);px(c,10,6,12,1,shade(lk.skin,-10));break;
   case 'messy':px(c,9,4,14,5,H);px(c,10,2,3,2,H);px(c,16,2,4,2,H);px(c,21,3,3,3,H);px(c,8,7,1,4,H);break;
  }
+ if(lk.glasses){px(c,9,13,5,3,'#0f172a');px(c,18,13,5,3,'#0f172a');px(c,14,14,4,1,'#0f172a');px(c,8,13,1,1,'#0f172a');px(c,23,13,1,1,'#0f172a');}
+ if(lk.beard){px(c,10,19,12,4,lk.hair||'#5a3a1a');px(c,11,23,10,1,shade(lk.hair||'#5a3a1a',-30));}
  const eye=lk.glow?'#ffd23a':'#1a1a1a';
  px(c,12,13,3,2,'#f4f4f4');px(c,18,13,3,2,'#f4f4f4');px(c,13,13,2,2,eye);px(c,19,13,2,2,eye);
  px(c,12,11,3,1,H||shade(lk.skin,-50));px(c,18,11,3,1,H||shade(lk.skin,-50));
