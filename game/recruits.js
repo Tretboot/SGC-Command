@@ -55,7 +55,7 @@
       weapon: 'pistol', melee: null, armor: null, special: src.cls === 'medic' ? 'medkit' : null,
       sg1: false, team: teamId, talent: src.talent, canonId: isCanon ? src.id : null,
       skills: skills,
-      lvl: 1, xp: 0, morale: 80, fatigue: 0, injuries: 0, dead: false, room: -1, recruited: true
+      lvl: 1, xp: 0, kills: 0, missions: 0, morale: 80, fatigue: 0, injuries: 0, dead: false, room: -1, recruited: true
     };
   }
 

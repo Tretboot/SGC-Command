@@ -2605,7 +2605,7 @@ function renderRoster(){
     <b>${m.name}</b>
     <span class="tag" style="background:#14202e;border:1px solid ${tInfo?tInfo.color:'#4fc3f7'};color:${tInfo?tInfo.color:'#4fc3f7'}">${tInfo?tInfo.name:'SG'}</span>
    </div>
-   <small>${clsName(m.cls)} · Lv ${m.lvl}${m.injuries?` · 🩹${m.injuries}`:''}</small>
+   <small>${clsName(m.cls)} · ${typeof rankOf==='function'?rankOf(m):'Lv '+(m.lvl||1)} · Lv ${m.lvl}${m.injuries?` · 🩹${m.injuries}`:''}</small>
    <div class="bars">❤${bar(m.hp/m.maxHp*100,'#4ade80')} 💤${bar(m.fatigue,'#facc15')} ☺${bar(m.morale,'#60a5fa')}</div>
    <small class="tal">${L_(m,'talent')}</small>
    <div class="loadout-grid">
@@ -3071,9 +3071,10 @@ function showReport(isDayEnd=false){
    <div style="color:#cbd5e1;font-size:13px;font-style:italic;line-height:1.5">„${dailyStory}“</div>
   </div>
 
-  <div style="display:flex;justify-content:flex-end;gap:10px">
+  <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
+   <button onclick="showServiceRecordModal()" style="background:#3b2f63;border-color:#a78bfa;color:#ede9fe;padding:10px 16px;font-weight:bold;cursor:pointer">${I18N.T('game.dyn.report.stats_btn')}</button>
+   <button onclick="doDay()" style="background:#1e3a5f;border-color:#38bdf8;color:#e0f2fe;padding:10px 16px;font-weight:bold;cursor:pointer">${I18N.T('game.dyn.report.end_day')}</button>
    <button onclick="closeReportToBase()" style="background:#1e3a5f;border-color:#38bdf8;color:#e0f2fe;padding:10px 20px;font-weight:bold;cursor:pointer">${I18N.T('game.dyn.report.to_base')}</button>
-   <span style="color:#94a3b8;font-size:12px;align-self:center">${I18N.T('game.dyn.report.header_hint')}</span>
   </div>
  </div>`;
  const _m=$('modal');if(_m)_m.onclick=e=>{if(e.target===_m)closeReportToBase();};
@@ -3111,6 +3112,71 @@ function startNextDay(){
  
  renderAll();
 }
+
+// ===================== v0.61 (S1): 📊 Dienstbericht — Statistik-Modal =====================
+// Zeigt pro Soldat: Rang, Level, XP-Fortschritt, Fertigkeiten, Abschüsse, Einsätze & Medaillen.
+// Dazu die letzten XP-Ereignisse aus S.xpLog (wer hat wieviel XP für was bekommen).
+function showServiceRecordModal(){
+ const m=$('modal');if(!m)return;
+ const en=isEn();
+ const members=S.roster.filter(x=>x.recruited);
+ const log=(S.xpLog||[]).slice(-14).reverse();
+ const nameOf=id=>{const mm=S.roster[id];return mm?mm.name:('#'+id);};
+ const XPS=(typeof globalThis!=='undefined'&&globalThis.XP_SOURCES)||(typeof window!=='undefined'&&window.XP_SOURCES)||null;
+ const icoOf=s=>{const x=XPS?XPS[s]:null;return x?x.icon:'•';};
+ const srcOf=s=>{const x=XPS?XPS[s]:null;return x?(en?x.en:x.de):String(s);};
+ const skName=k=>I18N.T('game.dyn.stats.skill.'+k);
+ let cards='';
+ members.forEach(mm=>{
+  const need=30*(mm.lvl||1);
+  const pct=Math.max(0,Math.min(100,((mm.xp||0)/need)*100));
+  const sk=mm.skills||{cmd:0,def:0,sci:0,med:0};
+  const md=(typeof medalsOf==='function'?medalsOf(mm):[]);
+  const rk=(typeof rankOf==='function')?rankOf(mm):('Lv '+(mm.lvl||1));
+  const medalHtml=md.length?md.map(x=>`<span title="${en?x.en:x.de}" style="font-size:15px;cursor:help">${x.icon}</span>`).join(' '):`<span style="color:#475569;font-size:11px">${en?'— none yet —':'— noch keine —'}</span>`;
+  cards+=`<div style="background:#0f1622;border:1px solid #243248;border-radius:8px;padding:10px;display:flex;gap:10px;align-items:flex-start">
+   <div style="flex-shrink:0">${pic(mm,'pt big')}</div>
+   <div style="flex:1;min-width:0">
+    <div style="display:flex;justify-content:space-between;gap:6px;align-items:baseline">
+     <b style="color:#f1f5f9">${mm.name}</b>
+     <span class="tag" style="background:#1e1b4b;border:1px solid #a78bfa;color:#ddd6fe;font-size:10px">${rk}</span>
+    </div>
+    <small style="color:#94a3b8">${clsName(mm.cls)} · ${I18N.T('game.dyn.stats.level')} ${mm.lvl||1}</small>
+    <div style="margin:4px 0">${bar(pct,'#a78bfa')}<small style="color:#64748b"> ${mm.xp||0}/${need} ${I18N.T('game.dyn.stats.xp')}</small></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:11px;color:#cbd5e1">
+     <span>🎖 ${skName('cmd')}: <b>${sk.cmd||0}</b></span>
+     <span>🛡 ${skName('def')}: <b>${sk.def||0}</b></span>
+     <span>🔬 ${skName('sci')}: <b>${sk.sci||0}</b></span>
+     <span>✚ ${skName('med')}: <b>${sk.med||0}</b></span>
+    </div>
+    <div style="margin-top:5px;font-size:12px;color:#e2e8f0">
+     💀 ${I18N.T('game.dyn.stats.kills')}: <b style="color:#f87171">${mm.kills||0}</b> ·
+     🎯 ${I18N.T('game.dyn.stats.missions')}: <b style="color:#4ade80">${mm.missions||0}</b>
+    </div>
+    <div style="margin-top:4px">${I18N.T('game.dyn.stats.medals')}: ${medalHtml}</div>
+   </div>
+  </div>`;
+ });
+ const logHtml=log.length?log.map(e=>`<div style="padding:2px 0;border-bottom:1px dashed #1e293b">
+   <span style="color:#64748b">T${e.d}</span> · <b style="color:#e2e8f0">${nameOf(e.id)}</b>
+   <span style="color:#a78bfa">+${e.a} ${I18N.T('game.dyn.stats.xp')}</span>
+   <span style="color:#94a3b8">${icoOf(e.s)} ${srcOf(e.s)}</span></div>`).join('')
+  :`<div style="color:#475569">${I18N.T('game.dyn.stats.empty')}</div>`;
+ m.style.display='flex';
+ m.innerHTML=`<div class="mbox" style="max-width:860px;width:95vw;max-height:90vh;overflow-y:auto">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #a78bfa;padding-bottom:8px;margin-bottom:12px">
+   <h3 style="margin:0;font-size:18px;color:#f8fafc">${I18N.T('game.dyn.stats.title')}</h3>
+   <button class="small" onclick="closeServiceRecordModal()">✕ ${I18N.T('game.dyn.event.close')}</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:8px;margin-bottom:14px">${cards||`<div style="color:#475569">${I18N.T('game.dyn.stats.empty')}</div>`}</div>
+  <h4 style="margin:0 0 6px;color:#c4b5fd;font-size:13px">📈 ${I18N.T('game.dyn.stats.recent')}</h4>
+  <div style="background:#060a12;border:1px solid #1e293b;border-radius:6px;padding:8px;font-size:12px;max-height:200px;overflow-y:auto">${logHtml}</div>
+ </div>`;
+ m.onclick=e=>{if(e.target===m)closeServiceRecordModal();};
+ renderAll();
+}
+function closeServiceRecordModal(){const m=$('modal');if(m){m.style.display='none';m.onclick=null;}renderAll();}
+if(typeof window!=='undefined'){window.showServiceRecordModal=showServiceRecordModal;window.closeServiceRecordModal=closeServiceRecordModal;}
 
 // ===================== Render-Orchestrator =====================
 function renderAll(){

@@ -1108,3 +1108,38 @@
   I18N.add('de', { 'game.dyn.npc.title': 'Basis-Personal', 'game.dyn.npc.chat': '💬 Plaudern' });
   I18N.add('en', { 'game.dyn.npc.title': 'Base personnel', 'game.dyn.npc.chat': '💬 Chat' });
 })();
+
+// v0.61 (S1): Dienstbericht — Statistik-/XP-Modal & Report-Buttons
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('de', {
+    'game.dyn.report.stats_btn': '📊 Dienstbericht',
+    'game.dyn.stats.title': '📊 Dienstbericht · SGC Personalakte',
+    'game.dyn.stats.level': 'Level',
+    'game.dyn.stats.xp': 'XP',
+    'game.dyn.stats.kills': 'Abschüsse',
+    'game.dyn.stats.missions': 'Einsätze',
+    'game.dyn.stats.medals': 'Auszeichnungen',
+    'game.dyn.stats.recent': 'Letzte XP-Ereignisse',
+    'game.dyn.stats.empty': 'Noch keine Stats — spiele eine Mission!',
+    'game.dyn.stats.skill.cmd': 'Führung',
+    'game.dyn.stats.skill.def': 'Verteidigung',
+    'game.dyn.stats.skill.sci': 'Wissenschaft',
+    'game.dyn.stats.skill.med': 'Medizin'
+  });
+  I18N.add('en', {
+    'game.dyn.report.stats_btn': '📊 Service Record',
+    'game.dyn.stats.title': '📊 Service Record · SGC Personnel Files',
+    'game.dyn.stats.level': 'Level',
+    'game.dyn.stats.xp': 'XP',
+    'game.dyn.stats.kills': 'Kills',
+    'game.dyn.stats.missions': 'Missions',
+    'game.dyn.stats.medals': 'Medals',
+    'game.dyn.stats.recent': 'Recent XP events',
+    'game.dyn.stats.empty': 'No stats yet — play a mission!',
+    'game.dyn.stats.skill.cmd': 'Command',
+    'game.dyn.stats.skill.def': 'Defense',
+    'game.dyn.stats.skill.sci': 'Science',
+    'game.dyn.stats.skill.med': 'Medicine'
+  });
+})();

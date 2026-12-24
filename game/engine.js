@@ -146,6 +146,60 @@ const ENEMIES={
 // Charaktere (SG-1 + Rekruten)
 const CLS_SKILLS={leader:{cmd:4,def:2,sci:1,med:0},engineer:{def:3,sci:3,cmd:1,med:0},scientist:{sci:4,cmd:1,med:1,def:0},fighter:{def:4,cmd:1,med:0,sci:0},medic:{med:4,sci:1,cmd:0,def:1}};
 function roomSkill(type){return type==='lab'?'sci':type==='medbay'?'med':type==='training'?'cmd':'def';}
+
+// ===================== v0.61 (S1): XP-Ereignisse, Ränge & Medaillen =====================
+// Zentrale XP-Vergabe: Jedes Event (Einsatz/First-Blood/Training) landet mit Quelle
+// im rollierenden S.xpLog — Grundlage für den 📊 Dienstbericht (Statistik-Modal).
+const XP_SOURCES={
+  mission:{de:'Einsatz',en:'Mission',icon:'🎯'},
+  firstblood:{de:'First Blood',en:'First Blood',icon:'🩸'},
+  training:{de:'Training',en:'Training',icon:'🏋'},
+};
+function xpSourceLabel(s){
+  const x=XP_SOURCES[s];if(!x)return String(s);
+  const lang=(typeof I18N!=='undefined'&&I18N.lang)?I18N.lang:'de';
+  return lang==='de'?x.de:x.en;
+}
+function checkLevelUp(m){
+  let ups=0;
+  while(m.lvl<12&&m.xp>=30*m.lvl){m.xp-=30*m.lvl;m.lvl++;m.maxHp+=5;m.hp=m.maxHp;ups++;note(`★ ${m.name} erreicht Level ${m.lvl}`);}
+  return ups;
+}
+function awardXp(memberId,amount,source){
+  if(!(amount>0))return 0;
+  const m=(typeof S!=='undefined'&&S.roster)?S.roster[memberId]:null;
+  if(!m||!m.recruited||m.dead)return 0;
+  m.xp=(m.xp||0)+amount;
+  if(!S.xpLog)S.xpLog=[];
+  S.xpLog.push({d:S.day,id:memberId,a:amount,s:source||'mission'});
+  if(S.xpLog.length>80)S.xpLog=S.xpLog.slice(-80);
+  checkLevelUp(m);
+  return amount;
+}
+// Rang-Leiter: Level 1-12 → Dienstgrad (DE/EN; weitere Sprachen nutzen EN wie L_())
+const RANK_LADDER=[
+  {de:'Rekrut',en:'Recruit'},{de:'Gefreiter',en:'Private'},{de:'Obergefreiter',en:'Corporal'},
+  {de:'Hauptgefreiter',en:'Sergeant'},{de:'Stabsgefreiter',en:'Staff Sergeant'},{de:'Feldwebel',en:'Sergeant First Class'},
+  {de:'Wachtmeister',en:'Master Sergeant'},{de:'Leutnant',en:'Lieutenant'},{de:'Hauptmann',en:'Captain'},
+  {de:'Major',en:'Major'},{de:'Oberstleutnant',en:'Lieutenant Colonel'},{de:'Oberst',en:'Colonel'}
+];
+function rankOf(m){
+  const r=RANK_LADDER[clamp((m.lvl||1)-1,0,11)];
+  const lang=(typeof I18N!=='undefined'&&I18N.lang)?I18N.lang:'de';
+  return lang==='de'?r.de:r.en;
+}
+// Medaillen: aus dem Lebenslauf abgeleitet (nichts zu speichern, nie zu desynchronisieren)
+function medalsOf(m){
+  const k=m.kills||0,mi=m.missions||0,lvl=m.lvl||1,out=[];
+  if(k>=25)out.push({icon:'🥇',de:'Goldener Stern',en:'Gold Star'});
+  else if(k>=10)out.push({icon:'🥈',de:'Silberner Stern',en:'Silver Star'});
+  if(mi>=10)out.push({icon:'🎖️',de:'Kampagnen-Ehrung',en:'Campaign Ribbon'});
+  if(lvl>=8)out.push({icon:'⭐',de:'Veteranen-Abzeichen',en:'Veteran Badge'});
+  if(k>=1&&mi>=1&&k<10)out.push({icon:'🎗️',de:'Einsatzkette',en:'Service Stripe'});
+  return out;
+}
+if(typeof window!=='undefined'){window.awardXp=awardXp;window.checkLevelUp=checkLevelUp;window.xpSourceLabel=xpSourceLabel;window.rankOf=rankOf;window.medalsOf=medalsOf;window.XP_SOURCES=XP_SOURCES;window.RANK_LADDER=RANK_LADDER;}
+if(typeof globalThis!=='undefined'){globalThis.awardXp=awardXp;globalThis.checkLevelUp=checkLevelUp;globalThis.xpSourceLabel=xpSourceLabel;globalThis.rankOf=rankOf;globalThis.medalsOf=medalsOf;}
 const POOL=[
  {name:"Jack O'Neill",cls:'leader',hp:80,move:5,weapon:'rifle',sg1:true,talent:"Chekhov's Pencil: 1×/Mission verhindert Extraktion",talentEn:"Chekhov's Pencil: 1×/mission prevents extraction"},
  {name:'Samantha Carter',cls:'engineer',hp:75,move:5,weapon:'rifle',sg1:true,talent:'Gate-Genius: Extraktion-Beute +10%',talentEn:'Gate Genius: extraction loot +10%'},
@@ -743,7 +797,7 @@ function newGame(){
     special:i===1?'medkit':(i===2?'smoke':null),
     sg1:!!p.sg1,team:defaultTeamForChar(i,p),talent:p.talent,
     skills:Object.assign({},CLS_SKILLS[p.cls]||CLS_SKILLS.fighter),
-    lvl:1,xp:0,morale:85,fatigue:0,injuries:0,dead:false,room:-1,
+    lvl:1,xp:0,kills:0,missions:0,morale:85,fatigue:0,injuries:0,dead:false,room:-1,
     recruited:START.includes(i)
   }));
   const base={grid:Array(BASE_COLS*BASE_LEVELS).fill(null),rooms:{},nextId:1};
@@ -774,7 +828,7 @@ function newGame(){
     roster,base,
     planets:{},
     research:{rp:0,queue:null,done:[]},
-    done:[],log:[],rlog:[],
+    done:[],log:[],rlog:[],xpLog:[],
     over:null,memorial:[],sandUsed:false,quests:[],
     difficulty:'easy',jaffaSeen:false,jaffaKills:0,
     introSeen:false,pilotBriefingSeen:false,
@@ -879,7 +933,10 @@ function load(){
         if(m.armor===undefined)m.armor=null;
         if(m.special===undefined)m.special=null;
         if(!m.team)m.team=defaultTeamForChar(i,m);
+        if(m.kills===undefined)m.kills=0;         // v0.61: Dienstbericht-Statistiken
+        if(m.missions===undefined)m.missions=0;
       });
+      if(!S.xpLog)S.xpLog=[];                      // v0.61: XP-Ereignis-Log (rollierend)
       if(typeof ensureFleetState==='function')ensureFleetState();
       return true;
     }
@@ -1474,7 +1531,7 @@ function endDay(){
       if(m.room>=0){
         const r=S.base.rooms[m.room];
         if(r.type==='barracks')m.morale=Math.min(100,m.morale+3);
-        if(r.type==='training')m.xp+=Math.round(xp/2);
+        if(r.type==='training')awardXp(m.id,Math.round(xp/2),'training');
         if(r.type==='canteen')m.morale=Math.min(100,m.morale+2);
       }else{
         m.morale=Math.min(100,m.morale+2);

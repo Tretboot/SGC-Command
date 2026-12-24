@@ -844,6 +844,7 @@ function doAttack(attacker,target){
     const arm=target.armor&&typeof ARMORS!=='undefined'&&ARMORS[target.armor];
     if(arm)dmg=Math.max(1,Math.round(dmg*(1-arm.reduction)));
     if(target.shieldTurns>0)dmg=Math.max(1,Math.round(dmg*0.5));
+    target.lastHitBy=attacker; // v0.61: Kill-Attribution für den Dienstbericht
     target.hp-=dmg;
     target._hitT0=performance.now();
     // v0.31: dynamische Musik – erster Treffer / eigener Verwundeter
@@ -893,6 +894,7 @@ function useSpecial(unit){
     if(enemies[0]){
       const t=enemies[0];
       t.ap=Math.max(0,(t.ap||2)-1);
+      t.lastHitBy=unit; // v0.61: Kill-Attribution
       t.hp=Math.max(0,t.hp-8);
       spawnTrace(unit.x,unit.y,t.x,t.y);
       spawnDamage(t.x,t.y,8,'#4fc3f7');
@@ -909,6 +911,7 @@ function useSpecial(unit){
     let hits=0;
     Object.values(C.units).forEach(e=>{
       if(e.side==='enemy'&&!e.dead&&C.distance(center.x,center.y,e.x,e.y)<=2){
+        e.lastHitBy=unit; // v0.61: Kill-Attribution
         e.hp=Math.max(0,e.hp-18);
         spawnDamage(e.x,e.y,18,'#fb923c');
         hits++;
@@ -962,6 +965,7 @@ function doMelee(attacker,target){
   if(attacker.name==="Teal'c"&&target.type&&target.type.startsWith('jaffa'))dmg+=8;
   if(attacker.side==='player')dmg=Math.round(dmg*diff().playerDmg); // Schwierigkeit: Spieler-Schaden
   else dmg=Math.round(dmg*diff().enemyDmg); // Schwierigkeit: Gegner-Schaden
+  target.lastHitBy=attacker; // v0.61: Kill-Attribution für den Dienstbericht
   target.hp-=dmg;
   sfx('melee');
   spawnFlash(target.x,target.y,'#ff8844');
@@ -973,12 +977,18 @@ function doMelee(attacker,target){
 function killUnit(u){
   if(u.side==='enemy'){
     u.dead=true;spawnDeath(u.x,u.y);sfx('death');clog(I18N.T('game.dyn.combat.destroyed',[u.name]));
+    // v0.61: Kill des letzten Angreifers verbuchen (Dienstbericht 📊)
+    const hb=u.lastHitBy;
+    if(hb&&hb.side==='player'&&hb.charId>=0){
+      const km=(typeof S!=='undefined'&&S.roster)?S.roster[hb.charId]:null;
+      if(km&&!km.dead)km.kills=(km.kills||0)+1;
+    }
     // Jaffa-Toten: Zähler + einmaliger „First Blood"-Bonus (der erste Jaffa ist etwas Besonderes).
     if(u.type&&(u.type.startsWith('jaffa')||u.type==='veteran'||u.type==='elite'||u.type==='goauld')){
       S.jaffaKills=(S.jaffaKills||0)+1;
       if(S.jaffaKills===1){
         clog(I18N.T('game.dyn.combat.first_jaffa'));
-        Object.values(C.units).forEach(p=>{if(p.side==='player'){const m=S.roster[p.charId];if(m){m.xp+=30;m.morale=Math.min(100,m.morale+10);}}});
+        Object.values(C.units).forEach(p=>{if(p.side==='player'){const m=S.roster[p.charId];if(m){awardXp(m.id,30,'firstblood');m.morale=Math.min(100,m.morale+10);}}});
       }
     }
     playCombatScene('firstKill');
@@ -1647,7 +1657,7 @@ function applyCombatResult(){
         logNote(`⭐ Bonusziel abgeschlossen: ${C.secondaryObj.label} (+${C.secondaryObj.rp} RP, +${C.secondaryObj.tech} Tech)!`);
       }
       logNote(full?`✔ ${m.name}: ${m.text} (+${rpReward} RP)`:`🌀 ${m.name}: Extraktion (${Math.round(lootPct*100)}% Beute, +${rpReward} RP).`);
-      teamUnits.forEach(u=>{const m=S.roster[u.charId];if(m&&!m.dead)m.xp+=Math.round((20+S.chapter*5)*(full?1:0.5));});
+      teamUnits.forEach(u=>{const m=S.roster[u.charId];if(m&&!m.dead){awardXp(m.id,Math.round((20+S.chapter*5)*(full?1:0.5)),'mission');m.missions=(m.missions||0)+1;}});
       // Beute-Drops fürs Inventar (INVENTAR-SPEC.md §9)
       const defeated=Object.values(C.units).filter(u=>u.side==='enemy'&&u.dead).length;
       if(defeated>0&&S.inventory){

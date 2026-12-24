@@ -2196,12 +2196,14 @@ for(const fn of loadFns){
 
 // v0.53 / UX- & Logik-Pass: Missionsbericht endet Tag nicht mehr, Visit-Logik, HUD-Safe-Inset, Klick-Diebstahl-Fix
 {
-  // A. Missionsbericht: zwei klare Aktionen statt Automatik-Tag-Ende
+  // A. Missionsbericht: drei klare Aktionen (Basis / Tag beenden / Dienstbericht) — v0.61:
+  //    Der „Tag beenden"-Button ist auf Nutzerwunsch zurück ins Fenster gekehrt (War der
+  //    Header-Hinweis „witzig, aber sinnlos"), plus neuer 📊 Dienstbericht-Button.
   newGame();
   const dayB = S.day;
   showReport();
   const repHtml = els['modal'].innerHTML;
-  assert(repHtml.includes('closeReportToBase') && !repHtml.includes('doDay()') && /header/i.test(repHtml) && !repHtml.includes('startNextDay()'), 'v0.60: Missionsbericht bietet nur „Zurück zur Basis" + Header-Hinweis (End-Turn lebt im Header, nicht im Fenster)');
+  assert(repHtml.includes('closeReportToBase') && repHtml.includes('doDay()') && repHtml.includes('showServiceRecordModal') && !repHtml.includes('startNextDay()'), 'v0.61: Missionsbericht bietet Zurück-zur-Basis + Tag-Ende-Button + Dienstbericht (End-Turn zurück im Fenster)');
   closeReportToBase();
   assert(els['modal'].style.display === 'none' && _reportModalOpen === false && S.day === dayB, 'v0.53: „Zurück zur Basis" schließt nur — Tag bleibt derselbe');
 
@@ -2443,7 +2445,8 @@ assert(true,'frame-loop OK');
   const uiSrc = fs.readFileSync(path.join(__dirname, 'game', 'ui.js'), 'utf8');
   assert(uiSrc.includes("$('go').disabled=!!S.over;") && !uiSrc.includes("$('go').disabled=!!S.over||C.active;"), 'v0.60: #go disabled nur bei S.over');
   const sr = uiSrc.slice(uiSrc.indexOf('function showReport('), uiSrc.indexOf('function closeReportToBase('));
-  assert(!sr.includes('onclick="doDay()"'), 'v0.60: Report-Fenster enthält keinen End-Turn-Button mehr');
+  assert(sr.includes('onclick="doDay()"'), 'v0.61: Report-Fenster enthält den Tag-Ende-Button wieder (Nutzerfeedback: Header-Hinweis war sinnlos)');
+  assert(sr.includes('showServiceRecordModal'), 'v0.61: Report-Fenster bietet den 📊 Dienstbericht an');
   assert(sr.includes('e.target===_m') && sr.includes('closeReportToBase()'), 'v0.60: Report-Backdrop schließt sauber');
   const d0 = S.day;
   doDay();
@@ -2738,6 +2741,42 @@ assert(true,'frame-loop OK');
   for (const l of ['es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar']) {
     assert(typeof (CONTENT_I18N[l] || {})['npc.ramam.1'] === 'string' && (CONTENT_I18N[l] || {})['npc.voss.2'], 'npc translations in ' + l);
   }
+}
+
+// ── v0.61 (S1): Dienstbericht — XP-Log, Ränge, Medaillen & Statistik-Modal ──
+{
+  newGame();
+  assert(Array.isArray(S.xpLog) && S.xpLog.length === 0, 'v0.61: xpLog initial leer');
+  assert(typeof S.roster[0].kills === 'number' && typeof S.roster[0].missions === 'number', 'v0.61: Roster-Mitglieder starten mit kills/missions-Statistiken');
+  // awardXp vergibt XP + loggt die Quelle + levelt auf
+  const before = S.roster[0].xp;
+  awardXp(0, 35, 'mission');
+  assert(S.roster[0].xp === before + 35 - 30 && S.roster[0].lvl === 2, 'v0.61: awardXp levelt bei 30 XP auf Level 2 auf');
+  assert(S.xpLog.length === 1 && S.xpLog[0].s === 'mission' && S.xpLog[0].a === 35 && S.xpLog[0].id === 0, 'v0.61: XP-Ereignis mit Quelle im Log');
+  awardXp(99, 50, 'mission'); // ungültige ID → kein Log-Eintrag
+  assert(S.xpLog.length === 1, 'v0.61: awardXp ignoriert unbekannte Member-IDs');
+  // Ränge & Medaillen
+  assert(rankOf({lvl:1}).length > 0 && rankOf({lvl:12}).length > 0, 'v0.61: rankOf liefert Dienstgrad für Lv1 & Lv12');
+  const vet = {kills:30, missions:12, lvl:9};
+  const md = medalsOf(vet);
+  assert(md.some(x => x.icon === '🥇') && md.some(x => x.icon === '🎖️'), 'v0.61: medalsOf leitet Gold-Stern + Kampagnen-Ehrung ab');
+  // Dienstbericht-Modal rendert (Mock-DOM)
+  S.roster[0].kills = 12; S.roster[0].missions = 3;
+  showServiceRecordModal();
+  const srHtml = els['modal'].innerHTML;
+  assert(els['modal'].style.display === 'flex', 'v0.61: Dienstbericht-Modal öffnet');
+  assert(srHtml.includes('Jack O') && srHtml.includes('Dienstbericht'), 'v0.61: Dienstbericht zeigt Soldatennamen & Titel');
+  assert(srHtml.includes('Letzte XP-Ereignisse'), 'v0.61: Dienstbericht zeigt XP-Ereignis-Log');
+  closeServiceRecordModal();
+  assert(els['modal'].style.display === 'none', 'v0.61: Dienstbericht-Modal schließt sauber');
+  // i18n: neue Stats-Keys in allen 9 Sprachen
+  const sk9 = ['game.dyn.report.stats_btn','game.dyn.stats.title','game.dyn.stats.level','game.dyn.stats.xp','game.dyn.stats.kills','game.dyn.stats.missions','game.dyn.stats.medals','game.dyn.stats.recent','game.dyn.stats.empty','game.dyn.stats.skill.cmd','game.dyn.stats.skill.def','game.dyn.stats.skill.sci','game.dyn.stats.skill.med'];
+  const lg9 = ['de','en','es','fr','zh','ja','ru','pt','ar'];
+  const miss9 = lg9.flatMap(l => sk9.filter(k => !I18N.tables[l] || !I18N.tables[l][k]));
+  assert(miss9.length === 0, 'v0.61: Dienstbericht-Keys in allen 9 Sprachen (' + (miss9.join(',') || '0 fehlend') + ')');
+  // Header-Button 📊 vorhanden
+  const giHtml = fs.readFileSync(path.join(__dirname, 'game', 'index.html'), 'utf8');
+  assert(giHtml.includes('id="stats-btn"') && giHtml.includes('showServiceRecordModal()'), 'v0.61: Header trägt 📊 Dienstbericht-Button');
 }
 
 if(failures>0){
