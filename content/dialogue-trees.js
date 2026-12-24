@@ -327,6 +327,67 @@ const SCENES = {
       }
     ],
     startNode: 'n1'
+  },
+  'kheb-guardian': {
+    id: 'kheb-guardian',
+    title: 'Die Hüterin von Kheb',
+    titleEn: 'The Guardian of Kheb',
+    planet: 'kheb',
+    characters: ['Oma Desala', 'Colonel Jack O\'Neill', 'Dr. Daniel Jackson', 'Dr. Samantha Carter'],
+    nodes: [
+      {
+        id: 'n1', speaker: 'Oma Desala', role: 'Hüterin von Kheb',
+        text: 'Der Gate-Adress-Code liegt in dir wie ein Lied, das du vergessen hast. Willst du ihn singen — oder zuhören?',
+        textEn: 'The gate address code lives in you like a half-remembered song. Will you sing it — or listen?',
+        choices: [
+          { id: 'n1-a', text: 'Singen — die Adresse wird eingegeben', textEn: 'Sing — the address is entered', next: 'n2', set: 'kheb_sung' },
+          { id: 'n1-b', text: 'Zuhören — die Hüterin spricht', textEn: 'Listen — the guardian speaks', next: 'n3', set: 'kheb_listened' }
+        ],
+        end: false
+      },
+      {
+        id: 'n2', speaker: 'Colonel Jack O\'Neill', role: 'Kommandant · SGC',
+        text: 'Sie singt durch uns hindurch. Carter, notier das als „metaphysische Chevron-Symphonie“ — und niemand fragt danach.',
+        textEn: 'She sings through us. Carter, log it as “metaphysical chevron symphony” — and nobody asks afterwards.',
+        choices: [
+          { id: 'n2-a', text: 'Protokoll lückenlos führen', textEn: 'Keep a complete log', next: 'END', set: 'kheb_log_full' },
+          { id: 'n2-b', text: 'Carter schweigt diskret', textEn: 'Carter stays discreetly silent', next: 'END', set: 'kheb_log_quiet' },
+          { id: 'n2-c', text: 'Carter spielt die Symphonie rückwärts ab', textEn: 'Carter plays the symphony backwards', next: 'n4', set: 'kheb_reverse', condition: 'flag:kheb_sung' }
+        ],
+        end: false
+      },
+      {
+        id: 'n3', speaker: 'Dr. Daniel Jackson', role: 'Linguist · SGC',
+        text: 'Hören ist auch eine Antwort. Die Hüterin lächelt — so, wie man jemanden lächelt, der gerade nicht sterben muss.',
+        textEn: 'Listening is also an answer. The guardian smiles — the way you smile at someone who does not have to die just yet.',
+        choices: [
+          { id: 'n3-a', text: 'Danke sagen', textEn: 'Say thank you', next: 'n4', set: 'kheb_thanks' },
+          { id: 'n3-b', text: 'Nach dem nächsten Rat fragen', textEn: 'Ask about the next council', next: 'n5', set: 'kheb_ask_next' }
+        ],
+        end: false
+      },
+      {
+        id: 'n4', speaker: 'Oma Desala', role: 'Hüterin von Kheb',
+        text: 'Der nächste Rat wird leise sein — oder gar keiner. Ihr habt die Wahl getroffen, und beides ist richtig. Geht nun; die Basis hat euch nötig.',
+        textEn: 'The next council will be quiet — or none at all. You have made your choice, and both are right. Go now; the base needs you.',
+        choices: [
+          { id: 'n4-a', text: 'Den Rat annehmen und berichten', textEn: 'Accept the council and report', next: 'END', set: 'kheb_council' },
+          { id: 'n4-b', text: 'Ablehnen — die Basis braucht sie jetzt', textEn: 'Decline — the base needs her now', next: 'END', set: 'kheb_decline' }
+        ],
+        end: false
+      },
+      {
+        id: 'n5', speaker: 'Dr. Samantha Carter', role: 'Wissenschaftliche Offizierin',
+        text: 'Ich habe den Rat als Frequenz notiert, nicht als Wort. Wenn wir ihn einmal verstehen, brauchen wir keine Hüterin mehr — nur ein gutes Ohr.',
+        textEn: 'I logged the council as a frequency, not a word. Once we understand it, we will need no guardian — only a good ear.',
+        choices: [
+          { id: 'n5-a', text: 'Frequenz ins Archiv aufnehmen', textEn: 'Add the frequency to the archive', next: 'END', set: 'kheb_archive' },
+          { id: 'n5-b', text: 'Erst prüfen, dann archivieren', textEn: 'Verify first, then archive', next: 'END', set: 'kheb_verify' }
+        ],
+        end: false
+      }
+    ],
+    startNode: 'n1'
   }
 };
 // ---------- v0.50 Helfer: Bedingungen, Mission-Mapping, Validator ----------
@@ -337,7 +398,8 @@ const DIALOGUE_MAP = {
   '1-7': 'cimmeria-hammer',
   '2-1': 'chevron-9',
   '3-2': 'sara-rescue',
-  '3-3': 'goauld-interrogation'
+  '3-3': 'goauld-interrogation',
+  'patrol_kheb': 'kheb-guardian'
 };
 
 function getScene(id) {

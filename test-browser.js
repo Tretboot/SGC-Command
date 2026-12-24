@@ -2065,7 +2065,7 @@ for(const fn of loadFns){
   const allNodes = Object.values(SCENES).flatMap(s => s.nodes);
   assert(allNodes.every(n => n.choices.length >= 2), 'v0.50: Jeder Dialog-Knoten trägt 2+ Choices (Bridge-Nodes gehoben: ' + allNodes.length + ' Knoten)');
   const condScenes = Object.keys(SCENES).filter(id => SCENES[id].nodes.some(n => n.choices.some(c => c.condition)));
-  assert(condScenes.length === 4, 'v0.50: Alle 4 Szenen führen konditionierte Choices (chevron-9 & cimmeria-hammer ergänzt)');
+  assert(condScenes.length === 5, 'v0.50: Alle 5 Szenen führen konditionierte Choices (kheb-guardian ergänzt)');
   const cjkLeak = allNodes.some(n => /[\u3040-\u30ff\u4e00-\u9fff]/.test(n.text + n.textEn + n.choices.map(c => c.text + c.textEn).join('')));
   assert(!cjkLeak, 'v0.50: Kein CJK-/Sprach-Leck mehr in den Dialogbäumen („Das ist首要“ behoben)');
 
