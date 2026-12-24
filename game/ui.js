@@ -3708,7 +3708,7 @@ function renderRoomScene(){
   const m=$('modal');
   m.innerHTML='<div style="max-width:560px;margin:10vh auto;background:#0d1522;border:1px solid #a78bfa;border-radius:10px;padding:18px;font-family:monospace;color:#e2e8f0">'+
     '<div style="color:#a78bfa;font-size:12px;margin-bottom:8px">💬 '+sc.speaker+' · '+I18N.T('game.dyn.event.scene')+' '+(st.idx+1)+'/'+sc.lines.length+'</div>'+
-    '<div style="font-size:13px;line-height:1.6;margin-bottom:12px">„'+(en&&line.tEn?line.tEn:line.t)+'“</div>'+
+    '<div style="font-size:13px;line-height:1.6;margin-bottom:12px">„'+(line.id&&typeof ctext==='function'?ctext(line.id,line.t,line.tEn):(en&&line.tEn?line.tEn:line.t))+'“</div>'+
     '<div style="text-align:right"><button class="small" onclick="roomSceneNext()">'+(st.idx<sc.lines.length-1?I18N.T('game.dyn.room.next'):I18N.T('game.dyn.event.close'))+'</button></div></div>';
   m.style.display='flex';
   m.onclick=e=>{if(e.target===m)closeSceneModal();};
@@ -3815,7 +3815,7 @@ function renderVNScene(){
   const m=$('modal');
   m.innerHTML='<div style="max-width:560px;margin:10vh auto;background:#0d1522;border:1px solid #a78bfa;border-radius:10px;padding:18px;font-family:monospace;color:#e2e8f0">'+
     '<div style="color:#a78bfa;font-size:11px;margin-bottom:6px">💬 '+(en&&sc.tEn?sc.tEn:sc.t)+' · '+(st.line+1)+'/'+sc.lines.length+'</div>'+
-    '<div style="font-size:13px;line-height:1.6;margin-bottom:10px"><b style="color:#facc15">'+(en&&line.sEn?line.sEn:line.s)+':</b> „'+(en&&line.tEn?line.tEn:line.t)+'“</div>'+
+    '<div style="font-size:13px;line-height:1.6;margin-bottom:10px"><b style="color:#facc15">'+(en&&line.sEn?line.sEn:line.s)+':</b> „'+(line.id&&typeof ctext==='function'?ctext(line.id,line.t,line.tEn):(en&&line.tEn?line.tEn:line.t))+'“</div>'+
     '<div style="text-align:right"><button class="small" onclick="vnNext()">'+(st.line<sc.lines.length-1?I18N.T('game.dyn.room.next'):I18N.T('game.dyn.vn.done'))+'</button></div></div>';
   m.style.display='flex';
 }

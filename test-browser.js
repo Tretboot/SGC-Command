@@ -119,6 +119,7 @@ const files=[
   '../content/dialogue-trees.js',
   '../content/planet-levels.js',
   '../content/room-scenes.js',
+  '../content/content-i18n.js',
   '../content/scientists.js',
   '../content/vn-arcs.js',
   '../content/npcs.js',
@@ -2704,6 +2705,26 @@ assert(true,'frame-loop OK');
   assert(fb === 1, 'v0.60: Unbekannte Planeten fallen auf Biome-Landmark zurück');
   const gl3 = fs.readFileSync(path.join(__dirname, 'game', 'gl3d.js'), 'utf8');
   assert(gl3.includes('pushPlanetLandmark(this, (C.mission && C.mission.planet)'), 'v0.60: gl3d planet-bewusst verdrahtet');
+}
+
+// ── v0.60 (N13): Content-i18n-Layer — Raumszenen in 7 weiteren Sprachen ──
+{
+  const bak = I18N.lang;
+  I18N.setLang('fr');
+  showRoomScene('lab');
+  assert(els['modal'].innerHTML.includes('puce ancienne'), 'v0.60: Raumszene Lab in FR via ctext');
+  I18N.setLang('ja');
+  showRoomScene('gate');
+  assert(els['modal'].innerHTML.includes('プローブ'), 'v0.60: Raumszene Gate in JA via ctext');
+  closeSceneModal();
+  I18N.setLang('de');
+  showRoomScene('medbay');
+  assert(els['modal'].innerHTML.includes('Stabwaffen'), 'v0.60: DE bleibt Default-Pfad');
+  closeSceneModal();
+  I18N.setLang(bak);
+  for (const l of ['es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar']) {
+    assert(typeof (CONTENT_I18N[l] || {})['rs.lab.1'] === 'string' && (CONTENT_I18N[l] || {})['rs.gate.3'], 'rs translations in ' + l);
+  }
 }
 
 if(failures>0){
