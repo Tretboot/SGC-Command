@@ -1279,6 +1279,29 @@ function resolveQuestDecision(qid,idx){
   save();
   return R(true,outcome);
 }
+function applyEventChoice(evId, idx){
+  const ev=(typeof EVENT_POOL!=='undefined'?EVENT_POOL:[]).find(e=>e.id===evId);
+  if(!ev||!ev.choices[idx])return R(false,'Unbekanntes Event.');
+  const c=ev.choices[idx], fx=c.fx||{};
+  ['ore','tech','medicine','food'].forEach(k=>{if(fx[k])S.res[k]=Math.max(0,(S.res[k]||0)+fx[k]);});
+  if(fx.rp)S.research.rp=Math.max(0,S.research.rp+fx.rp);
+  if(fx.morale)S.roster.forEach(m=>{if(m.recruited&&!m.dead)m.morale=Math.max(0,Math.min(100,(m.morale||80)+fx.morale));});
+  const txt=(typeof I18N!=='undefined'&&I18N.lang!=='de'&&c.resEn)?c.resEn:c.res;
+  if(S.rlog)S.rlog.push('📡 '+ev.tit+': '+txt);
+  return R(true,txt);
+}
+function rollRandomEvent(force){
+  if(typeof EVENT_POOL==='undefined'||!EVENT_POOL.length)return null;
+  if(force===undefined&&typeof window!=='undefined'&&window.__SGC_NO_EVENTS)return null;
+  if(S.over)return null;
+  const roll=(force!==undefined)?force:Math.random();
+  if(force===undefined&&roll>0.35)return null;
+  const pick=(force!==undefined)?(roll*EVENT_POOL.length|0):(Math.random()*EVENT_POOL.length|0);
+  const ev=EVENT_POOL[pick%EVENT_POOL.length];
+  if(typeof showEventModal==='function')showEventModal(ev);
+  return ev;
+}
+
 function upgradeRoom(roomId){
   const r=S.base.rooms[roomId];
   if(!r)return R(false,I18N.T('game.dyn.upgrade.msg_noroom'));

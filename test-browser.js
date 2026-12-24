@@ -86,6 +86,7 @@ global.performance={now:()=>now};
 let rafCb=null;
 global.requestAnimationFrame=cb=>{rafCb=cb;return 1;};
 global.cancelAnimationFrame=()=>{};
+globalThis.__SGC_NO_EVENTS=true; // Tests: keine ueberraschenden Zufalls-Events
 
 // Verify Strudel vendor bundle downloaded
 const vendorPath=path.join(__dirname,'game','vendor','strudel-web.js');
@@ -116,6 +117,7 @@ const files=[
   '../content/scenes.js',
   '../content/dialogue-trees.js',
   '../content/planet-levels.js',
+  '../content/room-scenes.js',
   'engine.js',
   'iso.js',
   'voxel-assets.js',
@@ -2543,6 +2545,33 @@ assert(true,'frame-loop OK');
   }
   const engSrc = fs.readFileSync(path.join(__dirname, 'game', 'engine.js'), 'utf8');
   assert(!engSrc.includes("'Kaserne überfüllt (max. 14 aktive Mitglieder).'") && engSrc.includes("I18N.T('game.dyn.recruit.msg_full')"), 'v0.60: Engine-Meldungen laufen über i18n');
+}
+
+// ── v0.60 (N6): Raumszenen (VN-Stil) + Zufalls-Events mit Entscheidungen ──
+{
+  assert(typeof ROOM_SCENES === 'object' && ['lab', 'medbay', 'gate'].every(k => ROOM_SCENES[k] && ROOM_SCENES[k].lines.length === 3 && ROOM_SCENES[k].lines.every(l => l.t && l.tEn)), 'v0.60: 3 Raumszenen mit je 3 zweisprachigen Zeilen');
+  assert(Array.isArray(EVENT_POOL) && EVENT_POOL.length >= 3 && EVENT_POOL.every(e => e.choices.length === 2 && e.choices.every(c => c.fx && c.res && c.resEn)), 'v0.60: Event-Pool mit Entscheidungen & Folgen');
+  newGame();
+  S.res.ore = 100; S.res.food = 100;
+  const mor0 = S.roster.find(m => m.recruited && !m.dead).morale;
+  const rEv = applyEventChoice('ev-merc', 0);
+  assert(rEv.ok && S.res.ore === 140, 'v0.60: Event-Wahl wirkt auf Ressourcen');
+  const mor1 = S.roster.find(m => m.recruited && !m.dead).morale;
+  assert(mor1 === mor0 - 5, 'v0.60: Morale-Effekt angewendet');
+  assert(S.rlog.some(l => l.includes('📡')), 'v0.60: Event landet im Log');
+  const ev = rollRandomEvent(0.1);
+  assert(ev && els['modal'].innerHTML.includes(ev.tit) && els['modal'].style.display === 'flex', 'v0.60: Event-Modal öffnet mit Titel & choices');
+  closeSceneModal();
+  showRoomScene('lab');
+  assert(els['modal'].innerHTML.includes('Carter') && els['modal'].innerHTML.includes('1/3'), 'v0.60: Raumszene zeigt Sprecher & Fortschritt');
+  roomSceneNext();
+  assert(els['modal'].innerHTML.includes('2/3'), 'v0.60: Raumszene blättert weiter');
+  closeSceneModal();
+  const uiSrc = fs.readFileSync(path.join(__dirname, 'game', 'ui.js'), 'utf8');
+  assert(uiSrc.includes('rollRandomEvent()') && uiSrc.includes("showRoomScene('${r.type}')"), 'v0.60: doDay- und Raum-Hooks verdrahtet');
+  for (const l of ['de', 'en', 'es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar']) {
+    assert(typeof I18N.tables[l]['game.dyn.room.talk'] === 'string' && typeof I18N.tables[l]['game.dyn.event.title'] === 'string', 'N6 keys in ' + l);
+  }
 }
 
 if(failures>0){

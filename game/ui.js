@@ -1843,6 +1843,7 @@ function renderBaseSide(){
    ${r.type==='medbay'?`<button class="small" style="background:#134e4a;border-color:#2dd4bf;color:#ccfbf1;margin-top:6px;width:100%" onclick="event.stopPropagation();setTab('medbay')">${I18N.T('game.dyn.btn.medbay_open')}</button>`:''}
    ${r.type==='lab'?`<button class="small" style="background:#0e7490;border-color:#38bdf8;color:#cffafe;margin-top:6px;width:100%" onclick="event.stopPropagation();showResearchModal()">${I18N.T('game.dyn.btn.lab_open')}</button>`:''}
    <div style="display:flex;gap:6px;margin-top:6px;width:100%">
+     <button class="small" style="background:#3b0764;border-color:#a78bfa;color:#e9d5ff" onclick="event.stopPropagation();showRoomScene('${r.type}')">💬 ${I18N.T('game.dyn.room.talk')}</button>
      <span style="color:#facc15;font-size:11px" title="Raum-Stufe">${'★'.repeat(r.lvl||1)}${'☆'.repeat(3-(r.lvl||1))}</span>
      ${(r.lvl||1)<3?`<button class="small" style="flex:1;background:#713f12;border-color:#facc15;color:#fef08a" onclick="event.stopPropagation();upgradeRoom(${r.id})" title="⛏${40*(r.lvl||1)} ⚙${20*(r.lvl||1)}">${I18N.T('game.dyn.room.upgrade',[(r.lvl||1)+1])} ⛏${40*(r.lvl||1)} ⚙${20*(r.lvl||1)}</button>`:`<span style="flex:1;text-align:center;color:#facc15;font-size:11px">${I18N.T('game.dyn.room.max')}</span>`}
    </div>
@@ -3422,6 +3423,7 @@ function doDay(forcedIdx=null){
  if(typeof checkChapterAdvance==='function')checkChapterAdvance();
  checkDailyIncident(forcedIdx);
  // v0.60/N2: End-Turn-Zwischensequenz (Sonne unter/an, Lichter, Korridore) — skippbar
+ if(typeof rollRandomEvent==='function')rollRandomEvent();
  if(typeof SGC_DAYSEQ==='function'){
   const sum=(S.rlog&&S.rlog.length)?S.rlog[S.rlog.length-2]||S.rlog[S.rlog.length-1]:'';
   SGC_DAYSEQ(function(){ if(sum&&typeof toast==='function')toast('🌅 Tag '+S.day+' · '+sum); });
@@ -3672,3 +3674,48 @@ if(typeof document!=='undefined'&&document.addEventListener){
 }
 if(typeof window!=='undefined'){window.toggleLangPanel=toggleLangPanel;window.pickLang=pickLang;window.renderLangPanel=renderLangPanel;}
 if(typeof globalThis!=='undefined'){globalThis.toggleLangPanel=toggleLangPanel;globalThis.pickLang=pickLang;globalThis.renderLangPanel=renderLangPanel;}
+
+// ===================== v0.60/N6: Raumszenen (VN-Stil) & Zufalls-Events =====================
+let _roomSceneState = null;
+function showRoomScene(type){
+  const sc=(typeof ROOM_SCENES!=='undefined'&&ROOM_SCENES[type]);
+  if(!sc)return;
+  _roomSceneState={type:type,idx:0};
+  renderRoomScene();
+}
+function renderRoomScene(){
+  const st=_roomSceneState; if(!st)return;
+  const sc=ROOM_SCENES[st.type];
+  const en=isEn();
+  const line=sc.lines[st.idx];
+  const m=$('modal');
+  m.innerHTML='<div style="max-width:560px;margin:10vh auto;background:#0d1522;border:1px solid #a78bfa;border-radius:10px;padding:18px;font-family:monospace;color:#e2e8f0">'+
+    '<div style="color:#a78bfa;font-size:12px;margin-bottom:8px">💬 '+sc.speaker+' · '+I18N.T('game.dyn.event.scene')+' '+(st.idx+1)+'/'+sc.lines.length+'</div>'+
+    '<div style="font-size:13px;line-height:1.6;margin-bottom:12px">„'+(en&&line.tEn?line.tEn:line.t)+'“</div>'+
+    '<div style="text-align:right"><button class="small" onclick="roomSceneNext()">'+(st.idx<sc.lines.length-1?I18N.T('game.dyn.room.next'):I18N.T('game.dyn.event.close'))+'</button></div></div>';
+  m.style.display='flex';
+  m.onclick=e=>{if(e.target===m)closeSceneModal();};
+}
+function roomSceneNext(){
+  const st=_roomSceneState; if(!st)return;
+  const sc=ROOM_SCENES[st.type];
+  if(st.idx<sc.lines.length-1){st.idx++;renderRoomScene();}
+  else closeSceneModal();
+}
+function closeSceneModal(){_roomSceneState=null;const m=$('modal');m.style.display='none';m.onclick=null;}
+function showEventModal(ev){
+  const en=isEn();
+  const m=$('modal');
+  let h='<div style="max-width:560px;margin:10vh auto;background:#0d1522;border:1px solid #facc15;border-radius:10px;padding:18px;font-family:monospace;color:#e2e8f0">'+
+    '<div style="color:#facc15;font-size:12px;margin-bottom:8px">📡 '+I18N.T('game.dyn.event.title')+' · '+ev.id+'</div>'+
+    '<div style="font-size:14px;font-weight:bold;margin-bottom:6px">'+(en&&ev.titEn?ev.titEn:ev.tit)+'</div>'+
+    '<div style="font-size:13px;line-height:1.6;margin-bottom:12px;color:#cbd5e1">'+(en&&ev.introEn?ev.introEn:ev.intro)+'</div>';
+  ev.choices.forEach((c,i)=>{
+    h+='<button class="small" style="display:block;width:100%;margin:4px 0;background:#1e293b;border-color:#475569;color:#e2e8f0;padding:8px" onclick="applyEventChoice(\''+ev.id+'\','+i+');closeSceneModal();">'+(en&&c.lEn?c.lEn:c.l)+'</button>';
+  });
+  h+='<div style="text-align:right;margin-top:8px"><button class="small" onclick="closeSceneModal()">'+I18N.T('game.dyn.event.close')+'</button></div></div>';
+  m.innerHTML=h;m.style.display='flex';
+  m.onclick=e=>{if(e.target===m)closeSceneModal();};
+}
+if(typeof window!=='undefined'){window.showRoomScene=showRoomScene;window.roomSceneNext=roomSceneNext;window.closeSceneModal=closeSceneModal;window.showEventModal=showEventModal;}
+if(typeof globalThis!=='undefined'){globalThis.showRoomScene=showRoomScene;globalThis.roomSceneNext=roomSceneNext;globalThis.closeSceneModal=closeSceneModal;globalThis.showEventModal=showEventModal;}

@@ -1,0 +1,64 @@
+/* =====================================================================
+   SGC Command · content/room-scenes.js (v0.60 / N6)
+   Visual-Novel-artige Raum-Szenen + Zufalls-Events mit Entscheidungen.
+   Texte zweisprachig (de/en); weite Sprachen folgen im i18n-Nachzug
+   (Coverage-Badge im Sprach-Panel macht den Stand sichtbar).
+   ===================================================================== */
+const ROOM_SCENES = {
+  lab: {
+    speaker: 'Dr. Carter', speakerEn: 'Dr. Carter',
+    lines: [
+      { t: 'Die Antikertools-Chip-Simulation läuft wieder — dritter Anlauf heute.', tEn: 'The Ancient tool-chip simulation is running again — third attempt today.' },
+      { t: 'Weißt du, Daniel immer sagt: Die Antwort ist immer eine Frage.', tEn: 'You know, Daniel always says: the answer is always a question.' },
+      { t: 'Wenn wir das Gate stabilisieren, brauche ich zwei Ruhe-Schichten…', tEn: 'If we stabilize the gate, I need two quiet shifts…' }
+    ]
+  },
+  medbay: {
+    speaker: 'Dr. Fraiser', speakerEn: 'Dr. Fraiser',
+    lines: [
+      { t: 'Noch eine Verletzung mit Stabwaffen-Spuren? Leg dich hin, bevor du umfällst.', tEn: 'Another injury with staff-weapon traces? Lie down before you fall over.' },
+      { t: 'Und du, Major: Mentally bin ich immer erreichbar — physisch bin ich es nicht.', tEn: 'And you, Major: mentally I am always available — physically I am not.' },
+      { t: 'Tretonin-Studie: vielversprechend, aber noch nicht für die Truppe.', tEn: 'Tretonin study: promising, but not for the troops yet.' }
+    ]
+  },
+  gate: {
+    speaker: 'General Hammond', speakerEn: 'General Hammond',
+    lines: [
+      { t: 'Erst die Sonde, dann der Trupp — und danach Kaffee. Immer in dieser Reihenfolge.', tEn: 'First the probe, then the team — and after that coffee. Always in that order.' },
+      { t: 'Cheyenne Mountain hält, solange wir zusammenhalten.', tEn: 'Cheyenne Mountain holds as long as we stick together.' },
+      { t: 'Schicken Sie mir die Berichte vor 0800 — ich liebe Überraschungen nicht.', tEn: 'Send me the reports before 0800 — I do not love surprises.' }
+    ]
+  }
+};
+
+const EVENT_POOL = [
+  {
+    id: 'ev-jaffa', tit: 'Der Hunger-Jaffa-Trupp', titEn: 'The Hungry Jaffa Party',
+    intro: 'Ein Trupp Jaffa späht die Basis von oben ab — keine Waffen, nur Kameras und Hunger.',
+    introEn: 'A Jaffa party scouts the base from above — no weapons, only cameras and hunger.',
+    choices: [
+      { l: 'Friedlich speisen', lEn: 'Feed them peacefully', fx: { food: -15, ore: 20 }, res: 'Sie ziehen zufrieden ab und lassen eine Naquadah-Probe zurück.', resEn: 'They leave satisfied and leave a naquadah sample behind.' },
+      { l: 'Alarm & Vertreiben', lEn: 'Alarm and drive off', fx: { tech: 5 }, res: 'Die Jaffa fliehen; im Dreck finden wir Teile ihrer Camouflage.', resEn: 'The Jaffa flee; in the dirt we find parts of their camouflage.' }
+    ]
+  },
+  {
+    id: 'ev-whisper', tit: 'Das Wurmloch-Flüstern', titEn: 'The Wormhole Whisper',
+    intro: 'Das Gate summt in einer Tonlage, die nur Carter und die Hunde hören.',
+    introEn: 'The gate hums at a pitch only Carter and the dogs can hear.',
+    choices: [
+      { l: 'Analyse starten', lEn: 'Start analysis', fx: { tech: -10, rp: 15 }, res: 'Carter notiert eine neue Frequenz — Forschungsaufschluss gesichert.', resEn: 'Carter notes a new frequency — research breakthrough secured.' },
+      { l: 'Ruhe einkehren', lEn: 'Keep the peace', fx: {}, res: 'Mal quiet gehorcht: das Summen legt sich von selbst.', resEn: 'Mal quiet obeys: the humming settles on its own.' }
+    ]
+  },
+  {
+    id: 'ev-merc', tit: 'Der Söldner-Anruf', titEn: 'The Mercenary Call',
+    intro: 'Ein Anruf: Söldner bieten „Sicherheitsberatung“ an — Bezahlung vorab, Fragen später.',
+    introEn: 'A call: mercenaries offer “security consulting” — payment upfront, questions later.',
+    choices: [
+      { l: 'Auftrag annehmen', lEn: 'Accept the contract', fx: { ore: 40, morale: -5 }, res: 'Das Geld sitzt, aber die Truppe murmelt über die Abmachung.', resEn: 'The money lands, but the troops mutter about the deal.' },
+      { l: 'Höflich ablehnen', lEn: 'Politely decline', fx: { morale: 5 }, res: 'Landry nickt: Loyalität zahlt sich oft besser als bares Geld.', resEn: 'Landry nods: loyalty often pays better than cold cash.' }
+    ]
+  }
+];
+
+if (typeof module !== 'undefined' && module.exports) { module.exports = { ROOM_SCENES, EVENT_POOL }; }
