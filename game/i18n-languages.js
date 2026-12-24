@@ -693,3 +693,15 @@ if (typeof globalThis !== 'undefined') {
   I18N.add('pt', { 'game.dyn.room.residents': 'Reside aqui' });
   I18N.add('ar', { 'game.dyn.room.residents': 'مقيم هنا' });
 })();
+
+// v0.60 (N8-P1): Outpost-Modus in 7 weiteren Sprachen
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('es', { 'game.dyn.op.day': 'Día {0}', 'game.dyn.op.tick': '▶ Construir día', 'game.dyn.op.title': 'Outpost (demo)' });
+  I18N.add('fr', { 'game.dyn.op.day': 'Jour {0}', 'game.dyn.op.tick': '▶ Journée de chantier', 'game.dyn.op.title': 'Outpost (démo)' });
+  I18N.add('zh', { 'game.dyn.op.day': '第 {0} 天', 'game.dyn.op.tick': '▶ 建造一天', 'game.dyn.op.title': '前哨站（演示）' });
+  I18N.add('ja', { 'game.dyn.op.day': '{0} 日め', 'game.dyn.op.tick': '▶ 建設デュー', 'game.dyn.op.title': ' outpost（デモ）' });
+  I18N.add('ru', { 'game.dyn.op.day': 'День {0}', 'game.dyn.op.tick': '▶ Построить день', 'game.dyn.op.title': 'Аутпост (демо)' });
+  I18N.add('pt', { 'game.dyn.op.day': 'Dia {0}', 'game.dyn.op.tick': '▶ Construir dia', 'game.dyn.op.title': 'Outpost (demo)' });
+  I18N.add('ar', { 'game.dyn.op.day': 'اليوم {0}', 'game.dyn.op.tick': '▶ بناء اليوم', 'game.dyn.op.title': 'مركز متقدم (تجريبي)' });
+})();

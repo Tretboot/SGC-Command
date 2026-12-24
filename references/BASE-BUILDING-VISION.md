@@ -29,7 +29,7 @@
 ## 4. Phasenplan (jeweils eigener Pass mit Test-Gate)
 
 - **P0 ✅ diese Doku** + ROADMAP-Backlog-Einträge.
-- **P1 Vertikal-Slice:** Grid-Bau (3 Raumtypen), 1 Ressourcen-Loop, Power-Limit, Slice-Test.
+- **P1 ✅ fertig (game/outpost.js):** Grid-Bau (3 Raumtypen), 1 Ressourcen-Loop, Power-Limit, Slice-Test.
 - **P2 Ökonomie-Ketten:** Produktionsabhängigkeiten, Rationen, Skill-Boni.
 - **P3 Defense-Slice:** Wave-Event + generierte Taktik-Map aus dem Layout.
 - **P4 Meta:** Outpost-Auswahl, Kampagne-Brücke, Polish (Voxel-Detail via Blender, sobald verfügbar).

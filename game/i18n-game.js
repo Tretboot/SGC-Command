@@ -1094,3 +1094,10 @@
   I18N.add('de', { 'game.dyn.room.residents': 'Staemme hier' });
   I18N.add('en', { 'game.dyn.room.residents': 'Resident here' });
 })();
+
+// v0.60 (N8-P1): Outpost-Modus
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('de', { 'game.dyn.op.day': 'Tag {0}', 'game.dyn.op.tick': '▶ Tag bauen', 'game.dyn.op.title': 'Outpost (Demo)' });
+  I18N.add('en', { 'game.dyn.op.day': 'Day {0}', 'game.dyn.op.tick': '▶ Build day', 'game.dyn.op.title': 'Outpost (demo)' });
+})();

@@ -132,7 +132,8 @@ const files=[
   'departments.js',
   'onboarding.js',
   'day-sequence.js',
-  'recruits.js'
+  'recruits.js',
+  'outpost.js'
 ];
 for(const f of files){
   const full=path.join(__dirname,'game',f);
@@ -2610,6 +2611,34 @@ assert(true,'frame-loop OK');
   assert(b1 > b0 && b2 > b1 && b3 > b2, 'v0.60: Crate/Mast/Pad-Builder erzeugen Voxel-Geometrie');
   const gl3 = fs.readFileSync(path.join(__dirname, 'game', 'gl3d.js'), 'utf8');
   assert(gl3.includes('pushCargoCrates(this') && gl3.includes('pushAntennaMast(this'), 'v0.60: gl3d platziert Props deterministisch auf Tiles');
+}
+
+// ── v0.60 (N8-P1): Outpost-Modus — Grid-Bau, Ressourcen-Loop, Save-Roundtrip, UI-Modal ──
+{
+  const OP = SGC_OUTPOST;
+  OP.newOutpost('test-world');
+  assert(OP.at(OP.W >> 1, OP.H >> 1) === 'pad', 'v0.60: Outpost startet mit Landeplattform');
+  assert(OP.canBuild('mine', 0, 0) && !OP.canBuild('mine', OP.W >> 1, OP.H >> 1), 'v0.60: Bau-Regeln (frei vs. belegt)');
+  const ore0 = OP.st.res.ore;
+  const r = OP.build('mine', 0, 0);
+  assert(r.ok && OP.at(0, 0) === 'mine' && OP.st.res.ore === ore0 - 30, 'v0.60: Bau zieht Ressourcen ab');
+  const prod = OP.tick();
+  assert(prod.ore === 8 && OP.st.day === 2 && OP.st.res.ore === ore0 - 30 + 8, 'v0.60: Tag-Tick produziert & zählt Tag');
+  OP.st.res.ore = 5;
+  assert(!OP.canBuild('lab', 1, 1), 'v0.60: Kosten-Gate bei zu wenigen Ressourcen');
+  const dayB = OP.st.day;
+  const re = OP.load();
+  assert(re && re.day === dayB && re.grid[0] === 'mine', 'v0.60: Save/Load-Roundtrip');
+  showOutpostModal();
+  assert(els['modal'].innerHTML.includes('Outpost') && els['modal'].innerHTML.includes('op-cv'), 'v0.60: Outpost-Modal rendert Grid-Canvas');
+  opSel('farm');
+  opTick();
+  assert(OP.st.day === dayB + 1, 'v0.60: UI-Tick wirkt');
+  closeOutpost();
+  assert(els['modal'].style.display === 'none', 'v0.60: Modal schließt');
+  for (const l of ['de', 'en', 'es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar']) {
+    assert(typeof I18N.tables[l]['game.dyn.op.tick'] === 'string' && typeof I18N.tables[l]['game.dyn.op.day'] === 'string', 'op keys in ' + l);
+  }
 }
 
 if(failures>0){
