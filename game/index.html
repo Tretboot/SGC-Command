@@ -11,7 +11,7 @@
 <button id="strudel-btn" class="small" title="Strudel Core Sound-Engine &amp; Live-Coding" data-i18n-title="game.strudel.title">🎵</button>
 <button id="help" class="small" title="Anleitung &amp; Tutorial" data-i18n-title="game.help.title">❓</button>
 <button id="sound" class="small" title="Sound an/aus" data-i18n-title="game.sound.title">🔊</button>
-<button id="lang-btn" class="small" title="Sprache wechseln (Switch Language)" data-i18n-title="game.lang.title" onclick="var L=['de','en','es','fr','zh','ja','ru','pt','ar'];I18N.setLang(L[(L.indexOf(I18N.lang)+1)%L.length])">🌐 <span data-i18n="game.lang.btn">EN</span></button>
+<button id="lang-btn" class="small" title="Sprache wechseln (Switch Language)" data-i18n-title="game.lang.title" onclick="toggleLangPanel()" style="position:relative">🌐 <span data-i18n="game.lang.btn">EN</span></button><div id="lang-panel" style="display:none;position:absolute;right:8px;top:44px;z-index:300;background:#0d1522;border:1px solid #4fc3f7;border-radius:8px;padding:8px;min-width:230px;box-shadow:0 8px 30px rgba(0,0,0,.6)"></div>
 <button id="recruit-btn" class="small" onclick="showRecruitModal()" data-i18n-title="game.dyn.recruit.title" title="Rekrutierung">👥</button><button id="onboard-btn" class="small" onclick="SGC_ONBOARD.start()" data-i18n-title="onb.btn" title="Tour">🎓</button><button id="go" data-i18n="game.go">▶ Tag beenden</button><button id="reset" class="small">⟲</button></header>
 <nav>
 <button data-tab="base" data-i18n="game.nav.base">🏗 Basis</button>

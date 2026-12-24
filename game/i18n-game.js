@@ -1039,3 +1039,44 @@
   I18N.add('de', { 'game.dyn.room.upgrade': 'Ausbauen auf Stufe {0}', 'game.dyn.room.max': '★ Maximale Ausbaustufe' });
   I18N.add('en', { 'game.dyn.room.upgrade': 'Upgrade to level {0}', 'game.dyn.room.max': '★ Maximum upgrade level' });
 })();
+
+// v0.60 (N5): Engine-Meldungen (Rekrut/Upgrade/Tages-Log) + Sprach-Panel
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('de', {
+    'game.dyn.recruit.msg_noid': 'Unbekannte Team-ID.',
+    'game.dyn.recruit.msg_chap': '{0} verfügbar erst ab Kapitel {1}.',
+    'game.dyn.recruit.msg_full': 'Kaserne überfüllt (max. 14 aktive Mitglieder).',
+    'game.dyn.recruit.msg_cost': 'Zu wenig Ressourcen für die Rekrutierung (⛏30 / Nahrung 10).',
+    'game.dyn.recruit.msg_nomod': 'Recruit-Modul fehlt.',
+    'game.dyn.recruit.msg_ok': '{0} ({1}) schließt sich {2} an.',
+    'game.dyn.upgrade.msg_noroom': 'Raum nicht gefunden.',
+    'game.dyn.upgrade.msg_max3': '{0} ist bereits auf Stufe 3 ausgebaut.',
+    'game.dyn.upgrade.msg_cost3': 'Upgrade benötigt ⛏{0} / ⚙{1}.',
+    'game.dyn.upgrade.msg_ok3': '{0} ausgebaut auf Stufe {1} (Output +35%).',
+    'game.dyn.log.msg_prod': '🏗 Produktion: 🔬+{0} · ⛏+{1} · ✚+{2} · 🎓+{3}',
+    'game.dyn.log.msg_prod_rat': '🏗 Produktion (Rationierung ×0.5): 🔬+{0} · ⛏+{1} · ✚+{2} · 🎓+{3}',
+    'game.dyn.log.msg_supply': '📦 Passive Versorgung: ⛏+{0} · ⚙+15 · ✚+10 · 🍞+10',
+    'game.dyn.log.msg_consume': '🍞 Verbrauch: −{0} Rationen ({0} Köpfe, {1} Kolonien)',
+    'game.dyn.lang.pick': 'Sprache wählen',
+    'game.dyn.lang.coverage': 'Abdeckung {0} %'
+  });
+  I18N.add('en', {
+    'game.dyn.recruit.msg_noid': 'Unknown team id.',
+    'game.dyn.recruit.msg_chap': '{0} available from chapter {1}.',
+    'game.dyn.recruit.msg_full': 'Barracks full (max 14 active members).',
+    'game.dyn.recruit.msg_cost': 'Not enough resources to recruit (⛏30 / food 10).',
+    'game.dyn.recruit.msg_nomod': 'Recruit module missing.',
+    'game.dyn.recruit.msg_ok': '{0} ({1}) joins {2}.',
+    'game.dyn.upgrade.msg_noroom': 'Room not found.',
+    'game.dyn.upgrade.msg_max3': '{0} is already at level 3.',
+    'game.dyn.upgrade.msg_cost3': 'Upgrade needs ⛏{0} / ⚙{1}.',
+    'game.dyn.upgrade.msg_ok3': '{0} upgraded to level {1} (output +35%).',
+    'game.dyn.log.msg_prod': '🏗 Production: 🔬+{0} · ⛏+{1} · ✚+{2} · 🎓+{3}',
+    'game.dyn.log.msg_prod_rat': '🏗 Production (rationing ×0.5): 🔬+{0} · ⛏+{1} · ✚+{2} · 🎓+{3}',
+    'game.dyn.log.msg_supply': '📦 Passive supply: ⛏+{0} · ⚙+15 · ✚+10 · 🍞+10',
+    'game.dyn.log.msg_consume': '🍞 Consumption: −{0} rations ({0} heads, {1} colonies)',
+    'game.dyn.lang.pick': 'Choose language',
+    'game.dyn.lang.coverage': 'Coverage {0} %'
+  });
+})();

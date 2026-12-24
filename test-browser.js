@@ -2529,6 +2529,22 @@ assert(true,'frame-loop OK');
   }
 }
 
+// ── v0.60 (N5): Sprach-Panel (einklappbar, Coverage-Badge) + i18n-Engine-Meldungen ──
+{
+  toggleLangPanel();
+  const lp = els['lang-panel'];
+  assert(lp.style.display === 'block' && lp.innerHTML.includes('Deutsch') && lp.innerHTML.includes('%'), 'v0.60: Sprach-Panel öffnet mit Coverage-Badges');
+  assert(lp.innerHTML.includes('Español') && lp.innerHTML.includes('العربية'), 'v0.60: Panel listet alle 9 Sprachen mit Endonymen');
+  pickLang('fr');
+  assert(I18N.lang === 'fr' && lp.style.display === 'none', 'v0.60: pickLang wechselt & schließt');
+  pickLang('de');
+  for (const l of ['de', 'en', 'es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar']) {
+    assert(typeof I18N.tables[l]['game.dyn.lang.pick'] === 'string' && typeof I18N.tables[l]['game.dyn.recruit.msg_ok'] === 'string' && typeof I18N.tables[l]['game.dyn.log.msg_consume'] === 'string', 'N5 keys in ' + l);
+  }
+  const engSrc = fs.readFileSync(path.join(__dirname, 'game', 'engine.js'), 'utf8');
+  assert(!engSrc.includes("'Kaserne überfüllt (max. 14 aktive Mitglieder).'") && engSrc.includes("I18N.T('game.dyn.recruit.msg_full')"), 'v0.60: Engine-Meldungen laufen über i18n');
+}
+
 if(failures>0){
   console.error(`✘ ${failures} test(s) failed.`);
   process.exit(1);

@@ -1281,25 +1281,25 @@ function resolveQuestDecision(qid,idx){
 }
 function upgradeRoom(roomId){
   const r=S.base.rooms[roomId];
-  if(!r)return R(false,'Raum nicht gefunden.');
+  if(!r)return R(false,I18N.T('game.dyn.upgrade.msg_noroom'));
   const lvl=r.lvl||1;
-  if(lvl>=3)return R(false,(ROOMS[r.type].name||r.type)+' ist bereits auf Stufe 3 ausgebaut.');
+  if(lvl>=3)return R(false,I18N.T('game.dyn.upgrade.msg_max3',[ROOMS[r.type].name||r.type]));
   const cost={ore:40*lvl,tech:20*lvl};
-  if(S.res.ore<cost.ore||S.res.tech<cost.tech)return R(false,'Upgrade benoetigt ⛏'+cost.ore+' / ⚙'+cost.tech+'.');
+  if(S.res.ore<cost.ore||S.res.tech<cost.tech)return R(false,I18N.T('game.dyn.upgrade.msg_cost3',[cost.ore,cost.tech]));
   S.res.ore-=cost.ore;S.res.tech-=cost.tech;
   r.lvl=lvl+1;
-  return R(true,(ROOMS[r.type].name||r.type)+' ausgebaut auf Stufe '+r.lvl+' (Output +35%).');
+  return R(true,I18N.T('game.dyn.upgrade.msg_ok3',[ROOMS[r.type].name||r.type,r.lvl]));
 }
 
 function recruitForTeam(teamId){
   const tbl=(typeof SG_TEAMS!=='undefined')?SG_TEAMS:null;
   const t=tbl?(Array.isArray(tbl)?tbl.find(x=>x.id===teamId):tbl[teamId]):null;
-  if(!t)return R(false,'Unbekannte Team-ID.');
-  if((S.chapter||0)<(t.unlockChap||0))return R(false,t.name+' verfügbar erst ab Kapitel '+((t.unlockChap||0)+1)+'.');
-  if(S.roster.filter(m=>m.recruited&&!m.dead).length>=14)return R(false,'Kaserne überfüllt (max. 14 aktive Mitglieder).');
+  if(!t)return R(false,I18N.T('game.dyn.recruit.msg_noid'));
+  if((S.chapter||0)<(t.unlockChap||0))return R(false,I18N.T('game.dyn.recruit.msg_chap',[t.name,(t.unlockChap||0)+1]));
+  if(S.roster.filter(m=>m.recruited&&!m.dead).length>=14)return R(false,I18N.T('game.dyn.recruit.msg_full'));
   const cost={ore:30,food:10};
-  if(S.res.ore<cost.ore||S.res.food<cost.food)return R(false,'Zu wenig Ressourcen für die Rekrutierung (⛏30 / Nahrung 10).');
-  if(typeof SGC_RECRUITS==='undefined'||!SGC_RECRUITS.createMember)return R(false,'Recruit-Modul fehlt.');
+  if(S.res.ore<cost.ore||S.res.food<cost.food)return R(false,I18N.T('game.dyn.recruit.msg_cost'));
+  if(typeof SGC_RECRUITS==='undefined'||!SGC_RECRUITS.createMember)return R(false,I18N.T('game.dyn.recruit.msg_nomod'));
   S.res.ore-=cost.ore;S.res.food-=cost.food;
   S.recruitedCanon=S.recruitedCanon||[];
   const seed=S.day*31+S.roster.length*7+(S.recruitedCanon.length+1)*13;
@@ -1307,7 +1307,7 @@ function recruitForTeam(teamId){
   m.id=S.roster.length?Math.max.apply(null,S.roster.map(x=>x.id))+1:S.roster.length;
   S.roster.push(m);
   if(m.canonId)S.recruitedCanon.push(m.canonId);
-  const msg='Recruit '+m.name+' ('+m.cls+') schließt sich '+t.name+' an.';
+  const msg=I18N.T('game.dyn.recruit.msg_ok',[m.name,m.cls,t.name]);
   if(S.rlog)S.rlog.push(msg);
   return R(true,msg);
 }
@@ -1330,11 +1330,11 @@ function endDay(){
   rp=Math.round(rp*mult);ore=Math.round(ore*mult);heal=Math.round(heal*mult);xp=Math.round(xp*mult);
   S.research.rp+=rp;
   S.res.ore+=ore;
-  if(rp||ore||heal||xp)S.rlog.push(`🏗 Produktion${short?' (Rationierung ×0.5)':''}: 🔬+${rp} · ⛏+${ore} · ✚${heal} · 🎓${xp}`);
+  if(rp||ore||heal||xp)S.rlog.push(I18N.T(short?'game.dyn.log.msg_prod_rat':'game.dyn.log.msg_prod',[rp,ore,heal,xp]));
   const colN=Object.keys(S.colonies||{}).length;
   const pOre=40+8*colN;
-  S.rlog.push(`📦 Passive Versorgung: ⛏+${pOre} · ⚙+15 · ✚+10 · 🍞+10`);
-  S.rlog.push(`🍞 Verbrauch: −${pop} Rationen (${pop} Köpfe, ${colN} Kolonien)`);
+  S.rlog.push(I18N.T('game.dyn.log.msg_supply',[pOre]));
+  S.rlog.push(I18N.T('game.dyn.log.msg_consume',[pop,colN]));
   const qId=S.research.queue;
   const qTech=qId&&getTech(qId);
   if(qTech&&S.research.rp>=qTech.cost){

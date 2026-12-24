@@ -3638,3 +3638,37 @@ function showRecruitModal(){
 function closeRecruitModal(){const m=$('modal');m.style.display='none';m.onclick=null;}
 if(typeof window!=='undefined'){window.showRecruitModal=showRecruitModal;window.closeRecruitModal=closeRecruitModal;}
 if(typeof globalThis!=='undefined'){globalThis.showRecruitModal=showRecruitModal;globalThis.closeRecruitModal=closeRecruitModal;}
+
+// ===================== v0.60/N5: einklappbares Sprach-Panel mit Abdeckungs-Badge =====================
+const LANG_META=[['de','Deutsch','Deutschland'],['en','English','United Kingdom'],['es','Español','España'],['fr','Français','France'],['zh','中文','中国'],['ja','日本語','日本'],['ru','Русский','Россия'],['pt','Português','Portugal'],['ar','العربية','السعودية']];
+function renderLangPanel(){
+  const p=$('lang-panel'); if(!p)return;
+  const base=Object.keys((typeof I18N!=='undefined'&&I18N.tables.de)||{}).length||1;
+  let h='<div style="font-size:11px;color:#7dd3fc;margin-bottom:6px">'+I18N.T('game.dyn.lang.pick')+'</div>';
+  LANG_META.forEach(function(e){
+    const c=e[0],nat=e[1],geo=e[2];
+    const own=Object.keys((typeof I18N!=='undefined'&&I18N.tables[c])||{}).length;
+    const pct=Math.min(100,Math.round(100*own/base));
+    const on=(typeof I18N!=='undefined'&&I18N.lang===c);
+    h+='<button onclick="pickLang(\''+c+'\')" style="display:flex;width:100%;gap:6px;align-items:center;background:'+(on?'#164e63':'transparent')+';border:1px solid '+(on?'#38bdf8':'#1e3a5f')+';border-radius:6px;color:#e2e8f0;padding:4px 6px;margin:2px 0;cursor:pointer;font-size:12px">'+
+      '<span style="min-width:70px;text-align:left">'+nat+'</span>'+
+      '<span style="color:#94a3b8;flex:1;text-align:left">'+geo+'</span>'+
+      '<span style="color:'+(pct>=99?'#4ade80':pct>=80?'#facc15':'#f87171')+';font-size:10px" title="'+I18N.T('game.dyn.lang.coverage',[pct])+'">'+pct+'%</span></button>';
+  });
+  p.innerHTML=h;
+}
+function toggleLangPanel(){
+  const p=$('lang-panel'); if(!p)return;
+  if(p.style.display==='block'){p.style.display='none';return;}
+  renderLangPanel(); p.style.display='block';
+}
+function pickLang(c){
+  if(typeof I18N!=='undefined')I18N.setLang(c);
+  const p=$('lang-panel'); if(p)p.style.display='none';
+  if(typeof renderAll==='function')renderAll();
+}
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){const p=$('lang-panel');if(p)p.style.display='none';}});
+}
+if(typeof window!=='undefined'){window.toggleLangPanel=toggleLangPanel;window.pickLang=pickLang;window.renderLangPanel=renderLangPanel;}
+if(typeof globalThis!=='undefined'){globalThis.toggleLangPanel=toggleLangPanel;globalThis.pickLang=pickLang;globalThis.renderLangPanel=renderLangPanel;}
