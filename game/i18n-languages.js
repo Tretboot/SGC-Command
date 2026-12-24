@@ -681,3 +681,15 @@ if (typeof globalThis !== 'undefined') {
   I18N.add('pt', { 'game.dyn.room.talk': 'Cena', 'game.dyn.room.next': 'Seguinte →', 'game.dyn.event.title': 'Evento aleatório', 'game.dyn.event.close': 'Fechar', 'game.dyn.event.scene': 'Interação' });
   I18N.add('ar', { 'game.dyn.room.talk': 'مشهد', 'game.dyn.room.next': 'التالي →', 'game.dyn.event.title': 'حدث عشوائي', 'game.dyn.event.close': 'إغلاق', 'game.dyn.event.scene': 'تفاعل' });
 })();
+
+// v0.60 (N7a): room.residents in 7 weiteren Sprachen
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('es', { 'game.dyn.room.residents': 'Reside aquí' });
+  I18N.add('fr', { 'game.dyn.room.residents': 'Résident ici' });
+  I18N.add('zh', { 'game.dyn.room.residents': '驻于此' });
+  I18N.add('ja', { 'game.dyn.room.residents': 'ここに在籍' });
+  I18N.add('ru', { 'game.dyn.room.residents': 'Здесь состоит' });
+  I18N.add('pt', { 'game.dyn.room.residents': 'Reside aqui' });
+  I18N.add('ar', { 'game.dyn.room.residents': 'مقيم هنا' });
+})();

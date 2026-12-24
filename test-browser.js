@@ -119,6 +119,7 @@ const files=[
   '../content/dialogue-trees.js',
   '../content/planet-levels.js',
   '../content/room-scenes.js',
+  '../content/scientists.js',
   'engine.js',
   'iso.js',
   'voxel-assets.js',
@@ -2573,6 +2574,42 @@ assert(true,'frame-loop OK');
   for (const l of ['de', 'en', 'es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar']) {
     assert(typeof I18N.tables[l]['game.dyn.room.talk'] === 'string' && typeof I18N.tables[l]['game.dyn.event.title'] === 'string', 'N6 keys in ' + l);
   }
+}
+
+// ── v0.60 (N7a): Kanon-Wissenschaftler als Raumszenen-Pool, Bewohner-Zeile, Scientists-Events ──
+{
+  assert(typeof SCIENTISTS === 'object' && SCIENTISTS.length >= 6, 'v0.60: Wissenschaftler-Pool vorhanden');
+  assert(SCIENTISTS.every(s => s.quirk && s.quirkEn && s.lines.length === 3 && s.lines.every(l => l.t && l.tEn) && ['lab', 'medbay', 'workshop'].includes(s.room)), 'v0.60: jeder Wissenschaftler mit Quirk, 3 Zeilen, Raum');
+  assert(EVENT_POOL.length >= 5 && EVENT_POOL.some(e => e.id === 'ev-mckay') && EVENT_POOL.some(e => e.id === 'ev-zel'), 'v0.60: Scientists-Events im Pool');
+  assert(typeof scenePool === 'function' && scenePool('lab').length >= 4, 'v0.60: Labor-Szenen-Pool = Basis-Szene + Wissenschaftler');
+  assert(sciNames('medbay').includes('Beckett') && sciNames('gate') === '—', 'v0.60: Bewohner-Liste pro Raum');
+  S.day = 1; showRoomScene('lab');
+  const sp1 = els['modal'].innerHTML;
+  S.day = 2; showRoomScene('lab');
+  const sp2 = els['modal'].innerHTML;
+  assert(sp1 !== sp2, 'v0.60: Szenen-Rotation wechselt mit dem Tag');
+  closeSceneModal();
+  const uiSrc = fs.readFileSync(path.join(__dirname, 'game', 'ui.js'), 'utf8');
+  assert(uiSrc.includes('game.dyn.room.residents') && uiSrc.includes('sciNames(r.type)'), 'v0.60: Bewohner-Zeile im Raum-View verdrahtet');
+  for (const l of ['de', 'en', 'es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar']) {
+    assert(typeof I18N.tables[l]['game.dyn.room.residents'] === 'string', 'residents key in ' + l);
+  }
+}
+
+// ── v0.60 (N7b): Voxel-Detail-Pass — neue Builder erzeugen Geometrie, gl3d verdrahtet Props ──
+{
+  let boxes = 0;
+  const mockGl = { pushBox: () => { boxes++; }, pushPyramid: () => { boxes++; }, pushCylinder: () => { boxes++; } };
+  const b0 = boxes;
+  VOXEL_ASSETS.pushCargoCrates(mockGl, 0, 0, 0, 0);
+  const b1 = boxes;
+  VOXEL_ASSETS.pushAntennaMast(mockGl, 0, 0, 0, 0);
+  const b2 = boxes;
+  VOXEL_ASSETS.pushOutpostPad(mockGl, 0, 0, 0, 0);
+  const b3 = boxes;
+  assert(b1 > b0 && b2 > b1 && b3 > b2, 'v0.60: Crate/Mast/Pad-Builder erzeugen Voxel-Geometrie');
+  const gl3 = fs.readFileSync(path.join(__dirname, 'game', 'gl3d.js'), 'utf8');
+  assert(gl3.includes('pushCargoCrates(this') && gl3.includes('pushAntennaMast(this'), 'v0.60: gl3d platziert Props deterministisch auf Tiles');
 }
 
 if(failures>0){

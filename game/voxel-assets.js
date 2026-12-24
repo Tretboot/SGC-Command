@@ -414,7 +414,31 @@ const VOXEL_ASSETS = {
       gl.pushBox(cx - 0.34 + drift, y0 + 0.12 + rise * 0.4, cz - 0.34, cx + 0.34 + drift, y0 + 0.68 + rise * 0.4, cz + 0.34, '#94a3b8', '#475569', 0.34);
       gl.pushBox(cx - 0.24 - drift, y0 + 0.56 + rise, cz - 0.24, cx + 0.24 - drift, y0 + 1.04 + rise, cz + 0.24, '#cbd5e1', '#64748b', 0.26);
     }
-  }
+  },
+  // v0.60/N7 (Voxel-Detail-Pass): environment props for more life on tactical maps
+  pushCargoCrates(gl, cx, y0, cz, now) {
+    gl.pushBox(cx - 0.30, y0, cz - 0.22, cx - 0.02, y0 + 0.26, cz + 0.06, '#7c5a34', '#4a3320', 0.98);
+    gl.pushBox(cx - 0.32, y0 + 0.10, cz - 0.24, cx - 0.00, y0 + 0.14, cz + 0.08, '#3f2d18', '#2a1c0e', 0.98);
+    gl.pushBox(cx + 0.02, y0, cz - 0.18, cx + 0.30, y0 + 0.22, cz + 0.10, '#8a6a3e', '#54402a', 0.98);
+    gl.pushBox(cx - 0.26, y0 + 0.26, cz - 0.18, cx - 0.06, y0 + 0.44, cz + 0.02, '#6b4a28', '#3f2d18', 0.98);
+    gl.pushBox(cx + 0.06, y0 + 0.22, cz - 0.14, cx + 0.26, y0 + 0.34, cz + 0.06, '#0e7490', '#155e75', 0.96);
+    gl.pushBox(cx + 0.10, y0 + 0.34, cz - 0.10, cx + 0.22, y0 + 0.40, cz + 0.02, '#67e8f9', '#22d3ee', 0.9);
+  },
+  pushAntennaMast(gl, cx, y0, cz, now) {
+    gl.pushBox(cx - 0.03, y0, cz - 0.03, cx + 0.03, y0 + 1.30, cz + 0.03, '#94a3b8', '#475569', 0.98);
+    gl.pushBox(cx - 0.22, y0 + 0.86, cz - 0.02, cx + 0.22, y0 + 0.92, cz + 0.02, '#cbd5e1', '#64748b', 0.98);
+    gl.pushBox(cx - 0.16, y0 + 1.06, cz - 0.02, cx + 0.16, y0 + 1.12, cz + 0.02, '#cbd5e1', '#64748b', 0.98);
+    gl.pushBox(cx - 0.02, y0 + 1.30, cz - 0.02, cx + 0.02, y0 + 1.42, cz + 0.02, '#f87171', '#b91c1c', 0.95);
+    gl.pushBox(cx - 0.10, y0, cz - 0.10, cx + 0.10, y0 + 0.08, cz + 0.10, '#334155', '#1e293b', 0.98);
+  },
+  pushOutpostPad(gl, cx, y0, cz, now) {
+    gl.pushBox(cx - 0.44, y0, cz - 0.44, cx + 0.44, y0 + 0.06, cz + 0.44, '#1f2937', '#111827', 0.98);
+    gl.pushBox(cx - 0.30, y0 + 0.06, cz - 0.06, cx + 0.30, y0 + 0.08, cz + 0.06, '#facc15', '#ca8a04', 0.95);
+    gl.pushBox(cx - 0.06, y0 + 0.06, cz - 0.30, cx + 0.06, y0 + 0.08, cz + 0.30, '#facc15', '#ca8a04', 0.95);
+    [[-0.40, -0.40], [0.40, -0.40], [-0.40, 0.40], [0.40, 0.40]].forEach(function (o) {
+      gl.pushBox(cx + o[0] - 0.04, y0 + 0.06, cz + o[1] - 0.04, cx + o[0] + 0.04, y0 + 0.16, cz + o[1] + 0.04, '#38bdf8', '#0369a1', 0.95);
+    });
+  },
 };
 
 if (typeof window !== 'undefined') window.VOXEL_ASSETS = VOXEL_ASSETS;

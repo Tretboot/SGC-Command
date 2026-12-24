@@ -59,6 +59,25 @@ const EVENT_POOL = [
       { l: 'Höflich ablehnen', lEn: 'Politely decline', fx: { morale: 5 }, res: 'Landry nickt: Loyalität zahlt sich oft besser als bares Geld.', resEn: 'Landry nods: loyalty often pays better than cold cash.' }
     ]
   }
-];
+  ,
+  {
+    id: 'ev-mckay', tit: 'McKays Durchbruch', titEn: 'McKay\'s Breakthrough',
+    intro: 'McKay hat einen „einfachen“ Experiment-Plan: das Gate einen Moment laenger offen — fuer Messwerte.',
+    introEn: 'McKay has a “simple” experiment plan: keep the gate open a moment longer — for readings.',
+    choices: [
+      { l: 'Zulassen', lEn: 'Allow it', fx: { rp: 25, tech: -15 }, res: 'Die Messwerte sind gold wert — und Carter atmet wieder normal.', resEn: 'The readings are worth gold — and Carter breathes normally again.' },
+      { l: 'Ablehnen', lEn: 'Refuse', fx: { morale: 3 }, res: 'McKay murmelt etwas von „verlorener Generation“ — aber die Basis bleibt heil.', resEn: 'McKay mutters something about a “lost generation” — but the base stays intact.' }
+    ]
+  },
+  {
+    id: 'ev-zel', tit: 'Zelenkas Apparat', titEn: 'Zelenka\'s Device',
+    intro: 'Zelenka stellt ein Geraet auf, das laut Plan „nur“ die Lichter flackern lassen soll.',
+    introEn: 'Zelenka sets up a device that is only supposed to make the lights flicker.',
+    choices: [
+      { l: 'Beobachten', lEn: 'Observe', fx: { rp: 10 }, res: 'Das Geraet flackert — und sendet dabei ein Muster. Carter ist fasziniert.', resEn: 'The device flickers — and sends a pattern. Carter is fascinated.' },
+      { l: 'Ausschalten', lEn: 'Switch off', fx: {}, res: 'Zelenka nickt langsam: „Weisheit. Selten bei McKay-Plaenen.“', resEn: 'Zelenka nods slowly: “Wisdom. Rare with McKay plans.”' }
+    ]
+  }
+  ];
 
-if (typeof module !== 'undefined' && module.exports) { module.exports = { ROOM_SCENES, EVENT_POOL }; }
+  if (typeof module !== 'undefined' && module.exports) { module.exports = { ROOM_SCENES, EVENT_POOL }; }

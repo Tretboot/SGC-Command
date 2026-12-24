@@ -1087,3 +1087,10 @@
   I18N.add('de', { 'game.dyn.room.talk': 'Szene', 'game.dyn.room.next': 'Weiter →', 'game.dyn.event.title': 'Zufallsereignis', 'game.dyn.event.close': 'Schließen', 'game.dyn.event.scene': 'Interaktion' });
   I18N.add('en', { 'game.dyn.room.talk': 'Scene', 'game.dyn.room.next': 'Next →', 'game.dyn.event.title': 'Random event', 'game.dyn.event.close': 'Close', 'game.dyn.event.scene': 'Interaction' });
 })();
+
+// v0.60 (N7a): Bewohner-Zeile im Raum
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('de', { 'game.dyn.room.residents': 'Staemme hier' });
+  I18N.add('en', { 'game.dyn.room.residents': 'Resident here' });
+})();

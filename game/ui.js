@@ -1842,6 +1842,7 @@ function renderBaseSide(){
    </select>`:''}
    ${r.type==='medbay'?`<button class="small" style="background:#134e4a;border-color:#2dd4bf;color:#ccfbf1;margin-top:6px;width:100%" onclick="event.stopPropagation();setTab('medbay')">${I18N.T('game.dyn.btn.medbay_open')}</button>`:''}
    ${r.type==='lab'?`<button class="small" style="background:#0e7490;border-color:#38bdf8;color:#cffafe;margin-top:6px;width:100%" onclick="event.stopPropagation();showResearchModal()">${I18N.T('game.dyn.btn.lab_open')}</button>`:''}
+   <div style="font-size:10px;color:#a78bfa;margin-top:4px;width:100%">👥 ${I18N.T('game.dyn.room.residents')}: ${sciNames(r.type)}</div>
    <div style="display:flex;gap:6px;margin-top:6px;width:100%">
      <button class="small" style="background:#3b0764;border-color:#a78bfa;color:#e9d5ff" onclick="event.stopPropagation();showRoomScene('${r.type}')">💬 ${I18N.T('game.dyn.room.talk')}</button>
      <span style="color:#facc15;font-size:11px" title="Raum-Stufe">${'★'.repeat(r.lvl||1)}${'☆'.repeat(3-(r.lvl||1))}</span>
@@ -3677,15 +3678,26 @@ if(typeof globalThis!=='undefined'){globalThis.toggleLangPanel=toggleLangPanel;g
 
 // ===================== v0.60/N6: Raumszenen (VN-Stil) & Zufalls-Events =====================
 let _roomSceneState = null;
+function scenePool(type){
+  const pool=[];
+  if(typeof ROOM_SCENES!=='undefined'&&ROOM_SCENES[type])pool.push(ROOM_SCENES[type]);
+  if(typeof SCIENTISTS!=='undefined')SCIENTISTS.forEach(s=>{if(s.room===type)pool.push({speaker:s.name,lines:s.lines});});
+  return pool;
+}
+function sciNames(type){
+  if(typeof SCIENTISTS==='undefined')return '—';
+  const n=SCIENTISTS.filter(s=>s.room===type).map(s=>s.name);
+  return n.length?n.join(', '):'—';
+}
 function showRoomScene(type){
-  const sc=(typeof ROOM_SCENES!=='undefined'&&ROOM_SCENES[type]);
-  if(!sc)return;
-  _roomSceneState={type:type,idx:0};
+  const pool=scenePool(type);
+  if(!pool.length)return;
+  _roomSceneState={type:type,idx:0,pi:((S.day||1)+type.length)%pool.length};
   renderRoomScene();
 }
 function renderRoomScene(){
   const st=_roomSceneState; if(!st)return;
-  const sc=ROOM_SCENES[st.type];
+  const sc=scenePool(st.type)[st.pi];
   const en=isEn();
   const line=sc.lines[st.idx];
   const m=$('modal');
@@ -3698,7 +3710,7 @@ function renderRoomScene(){
 }
 function roomSceneNext(){
   const st=_roomSceneState; if(!st)return;
-  const sc=ROOM_SCENES[st.type];
+  const sc=scenePool(st.type)[st.pi];
   if(st.idx<sc.lines.length-1){st.idx++;renderRoomScene();}
   else closeSceneModal();
 }
