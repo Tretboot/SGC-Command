@@ -2137,6 +2137,8 @@ function renderMapSide(){
 // Skip) läuft der klassische Briefing-/Gate-Flow unverändert weiter.
 const DLG_UI={sceneId:null,nodeId:null,path:[],onDone:null};
 function launchMission(mission,teamIds,startWithAuto){
+  // v0.61 (S6): Beobachtungs-Vignette vor markierten Missionen (einmalig pro Mission)
+  if(mission&&mission.recon&&!(S.reconSeen&&S.reconSeen[mission.id])){showReconScene(mission,teamIds,startWithAuto);return;}
  const proceed=()=>{
   if(typeof showMissionBriefingRoom==='function'){
    showMissionBriefingRoom(mission,teamIds,startWithAuto);
@@ -3110,6 +3112,8 @@ function startNextDay(){
   ];
   toast(events[Math.floor(Math.random() * events.length)]);
  }
+ // v0.61 (S6): Kommandeur-Entscheidung zwischendurch (Wing-Commander-Intermezzo)
+ if(typeof maybeBriefingDecision==='function')maybeBriefingDecision();
  
  renderAll();
 }
@@ -4005,6 +4009,126 @@ function vnNext(){
 function closeVN(){_vnState=null;const m=$('modal');m.style.display='none';m.onclick=null;}
 if(typeof window!=='undefined'){window.showVN=showVN;window.showVNScene=showVNScene;window.vnNext=vnNext;window.closeVN=closeVN;}
 if(typeof globalThis!=='undefined'){globalThis.showVN=showVN;globalThis.showVNScene=showVNScene;globalThis.vnNext=vnNext;globalThis.closeVN=closeVN;}
+// ===================== v0.61 (S6): 🔭 Beobachtungs-Szene — Hügel über dem Tal =====================
+// Wing-Commander-artige Intro-Vignette: liegender Soldat beobachtet vom Hang
+// unten die feindlichen Signaturen; Wahl: beobachten (+Aufklärung) oder sofort angreifen.
+let _reconState = null;
+function showReconScene(mission, teamIds, startWithAuto) {
+  const m = $('modal'); if (!m) return;
+  const en = isEn();
+  _reconState = { mission, teamIds, startWithAuto };
+  m.innerHTML = `<div class="mbox" style="max-width:700px;width:95vw;border:1px solid #4ade80;background:#0d1522;padding:0;overflow:hidden">
+    <div style="position:relative">
+      <canvas id="recon-cv" width="698" height="300" style="width:100%;height:auto;display:block"></canvas>
+      <span style="position:absolute;left:10px;top:8px;background:#0d1522cc;border:1px solid #4ade80;color:#86efac;font-size:11px;padding:2px 8px;border-radius:4px">🔭 ${en ? 'OBSERVATION POST — ' + (mission.name || mission.id) : 'BEOBACHTUNGSSTANDSTELLE — ' + (mission.name || mission.id)}</span>
+    </div>
+    <div style="padding:12px 16px 14px;font-family:monospace;color:#e2e8f0">
+      <div style="font-size:13px;line-height:1.6;margin-bottom:10px">${en ? 'Prone on the ridge, telescope in hand: below, the landing zone fills with silhouettes. Count them first — then decide.' : 'Flach im Hang liegen, Fernrohr im Griff: Unten füllt sich die Landezone mit Silhouetten. Erst zählen — dann entscheiden.'}</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+        <button class="small" style="border-color:#4ade80;color:#bbf7d0" onclick="applyReconChoice('observe')">🔭 ${en ? 'Observe (+intel)' : 'Beobachten (+Aufklärung)'}</button>
+        <button class="small" style="border-color:#f87171;color:#fecaca" onclick="applyReconChoice('go')">⚔ ${en ? 'Attack now' : 'Jetzt angreifen'}</button>
+      </div>
+    </div>
+  </div>`;
+  m.style.display = 'flex';
+  m.onclick = e => { if (e.target === m) closeRecon(); };
+  const cv = document.getElementById('recon-cv');
+  if (cv) drawReconVignette(cv, mission);
+}
+function drawReconVignette(cv, mission) {
+  const c = cv.getContext ? cv.getContext('2d') : null; if (!c) return;
+  const W = cv.width, H = cv.height;
+  const en = (typeof I18N !== 'undefined' && I18N.lang !== 'de');
+  const g = c.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#050a14'); g.addColorStop(0.55, '#0a1526'); g.addColorStop(1, '#132036');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  for (let i = 0; i < 40; i++) { c.fillStyle = 'rgba(148,197,253,' + (0.2 + ((i * 37) % 10) / 14).toFixed(2) + ')'; c.fillRect((i * 97) % W, (i * 53) % Math.floor(H * 0.5), i % 6 === 0 ? 2 : 1, i % 6 === 0 ? 2 : 1); }
+  // Talesohle + feindliche Silhouetten (Delta-Rumpfe mit Signallicht)
+  c.fillStyle = '#0e1930'; c.fillRect(0, Math.floor(H * 0.55), W, Math.floor(H * 0.2));
+  for (let i = 0; i < 4; i++) {
+    const sx = W * 0.18 + i * W * 0.19, sy = H * 0.62 + (i % 2) * 10;
+    c.fillStyle = '#1e293b';
+    c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + 34, sy); c.lineTo(sx + 17, sy - 12); c.closePath(); c.fill();
+    c.fillStyle = '#38bdf8'; c.fillRect(sx + 14, sy - 2, 6, 2);
+    c.fillStyle = 'rgba(250,204,21,' + (0.4 + 0.3 * ((i * 13) % 2)).toFixed(2) + ')'; c.fillRect(sx + 6, sy + 3, 3, 3);
+  }
+  // Hang im Vordergrund + liegender Soldat mit Fernrohr
+  c.fillStyle = '#1a2436';
+  c.beginPath(); c.moveTo(0, H); c.lineTo(0, H * 0.62); c.quadraticCurveTo(W * 0.35, H * 0.52, W * 0.62, H * 0.78); c.lineTo(W, H); c.closePath(); c.fill();
+  const px = W * 0.30, py = H * 0.60;
+  c.fillStyle = '#2b3644'; c.fillRect(px - 16, py - 4, 30, 6);
+  c.fillStyle = '#3d4a2b'; c.fillRect(px - 4, py - 8, 16, 6);
+  c.fillStyle = '#e3b48e'; c.fillRect(px + 12, py - 10, 6, 5);
+  c.fillStyle = '#1e293b'; c.fillRect(px + 18, py - 9, 10, 2);
+  // Fernrohr-Fadenkreuz
+  c.strokeStyle = 'rgba(74,222,128,0.75)'; c.lineWidth = 1.5;
+  c.beginPath(); c.arc(W * 0.5, H * 0.62, 46, 0, Math.PI * 2); c.stroke();
+  c.beginPath(); c.moveTo(W * 0.5 - 60, H * 0.62); c.lineTo(W * 0.5 + 60, H * 0.62); c.moveTo(W * 0.5, H * 0.62 - 60); c.lineTo(W * 0.5, H * 0.62 + 60); c.stroke();
+  c.fillStyle = 'rgba(134,239,172,0.9)'; c.font = '11px monospace'; c.textAlign = 'left';
+  c.fillText(en ? 'SIGNATURES: 4 — HOLDING FIRE' : 'SIGNATUREN: 4 — FEUER EINGESTELLT', 12, H - 12);
+}
+function applyReconChoice(choice) {
+  const st = _reconState; if (!st) return;
+  _reconState = null;
+  S.reconSeen = S.reconSeen || {};
+  S.reconSeen[st.mission.id] = 1;
+  if (choice === 'observe') {
+    S.reconIntel = true;
+    if (typeof toast === 'function') toast((isEn() ? '🔭 Intel logged: +10% hit chance this mission.' : '🔭 Aufklärung gesichert: +10% Trefferchance in diesem Einsatz.'));
+  }
+  const m = $('modal'); if (m) { m.style.display = 'none'; m.onclick = null; }
+  if (typeof startCombat === 'function') startCombat(st.mission, st.teamIds);
+}
+function closeRecon() { _reconState = null; const m = $('modal'); if (m) { m.style.display = 'none'; m.onclick = null; } }
+// ===== V061-DECISIONS-ANCHOR =====
+// ===================== v0.61 (S6): 🗂 Entscheidung des Kommandeurs (Zwischendurch-Dialoge) =====================
+// Wing-Commander-artige Intermezzi: zwischen den Einsätzen entscheidet der Spieler
+// über Ressourcen/Moral — jeder Zug hat eine Konsequenz (Content: briefing-decisions.js).
+let _decisionState = null;
+function maybeBriefingDecision() {
+  const D = (typeof BRIEFING_DECISIONS !== 'undefined' && BRIEFING_DECISIONS) ? BRIEFING_DECISIONS : null;
+  if (!D || !D.length) return;
+  S.decSeen = S.decSeen || {};
+  const unseen = D.filter(d => !S.decSeen[d.id]);
+  if (!unseen.length) return;
+  if ((S.day || 1) < 3) return;
+  if (Math.random() > 0.30) return;
+  showDecisionModal(unseen[Math.floor(Math.random() * unseen.length)]);
+}
+function showDecisionModal(d) {
+  const m = $('modal'); if (!m || !d) return;
+  const en = isEn();
+  _decisionState = d;
+  let h = `<div style="max-width:600px;margin:9vh auto;background:#0d1522;border:1px solid #facc15;border-radius:10px;padding:18px;font-family:monospace;color:#e2e8f0">
+    <div style="color:#facc15;font-size:12px;margin-bottom:6px">🗂 ${en ? 'COMMAND DECISION' : 'ENTSCHEIDUNG DES KOMMANDEURS'} · ${en && d.titEn ? d.titEn : d.tit}</div>
+    <div style="font-size:13px;line-height:1.6;margin-bottom:12px;color:#cbd5e1">${en && d.introEn ? d.introEn : d.intro}</div>`;
+  d.choices.forEach((c, i) => {
+    h += `<button class="small" style="display:block;width:100%;margin:4px 0;background:#1e293b;border-color:#475569;color:#e2e8f0;padding:8px" onclick="applyDecisionChoice(${i})">${en && c.lEn ? c.lEn : c.l}</button>`;
+  });
+  h += `</div>`;
+  m.innerHTML = h; m.style.display = 'flex';
+  m.onclick = e => { if (e.target === m) closeDecision(); };
+}
+function applyDecisionChoice(i) {
+  const d = _decisionState; if (!d) return;
+  const c = d.choices[i]; if (!c) return;
+  _decisionState = null;
+  S.decSeen = S.decSeen || {}; S.decSeen[d.id] = 1;
+  const fx = c.fx || {};
+  if (fx.ore) S.res.ore = Math.max(0, (S.res.ore || 0) + fx.ore);
+  if (fx.tech) S.res.tech = Math.max(0, (S.res.tech || 0) + fx.tech);
+  if (fx.medicine) S.res.medicine = Math.max(0, (S.res.medicine || 0) + fx.medicine);
+  if (fx.food) S.res.food = Math.max(0, (S.res.food || 0) + fx.food);
+  if (fx.rp && S.research) S.research.rp = (S.research.rp || 0) + fx.rp;
+  if (fx.morale) S.roster.forEach(x => { if (x.recruited && !x.dead) x.morale = Math.max(0, Math.min(100, (x.morale || 0) + fx.morale)); });
+  S.log.unshift(`[T${S.day}] 🗂 ${isEn() && d.titEn ? d.titEn : d.tit}: ${isEn() && c.resEn ? c.resEn : c.res}`);
+  if (typeof toast === 'function') toast('🗂 ' + (isEn() && c.resEn ? c.resEn : c.res));
+  const m = $('modal'); if (m) { m.style.display = 'none'; m.onclick = null; }
+  save(); renderAll();
+}
+function closeDecision() { _decisionState = null; const m = $('modal'); if (m) { m.style.display = 'none'; m.onclick = null; } }
+if (typeof window !== 'undefined') { window.showReconScene = showReconScene; window.applyReconChoice = applyReconChoice; window.closeRecon = closeRecon; window.showDecisionModal = showDecisionModal; window.applyDecisionChoice = applyDecisionChoice; window.closeDecision = closeDecision; window.maybeBriefingDecision = maybeBriefingDecision; }
+if (typeof globalThis !== 'undefined') { globalThis.showReconScene = showReconScene; globalThis.applyReconChoice = applyReconChoice; globalThis.showDecisionModal = showDecisionModal; globalThis.applyDecisionChoice = applyDecisionChoice; globalThis.maybeBriefingDecision = maybeBriefingDecision; }
 // ===================== v0.61 (S5): 📄 Tech-Dossier — Dokumentensicht je Forschung =====================
 // Dokumenten-Look inspiriert von Terminal-/Enzyklopädie-Dokumenten: Stempel,
 // Abschnitte, Wissenschaftler-Portrait & Feldnotiz.

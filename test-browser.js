@@ -123,6 +123,7 @@ const files=[
   '../content/scientists.js',
   '../content/vn-arcs.js',
   '../content/npcs.js',
+  '../content/briefing-decisions.js',
   'engine.js',
   'iso.js',
   'voxel-assets.js',
@@ -2853,6 +2854,41 @@ assert(true,'frame-loop OK');
   showNPCChat('tannen');
   assert(els['modal'].innerHTML.includes('<img'), 'v0.61: NPC-Plaudern zeigt Portrait');
   closeNPCChat();
+}
+
+// ── v0.61 (S6): Cine-Direktor, Beobachtungs-Szene & Kommandeur-Entscheidungen ──
+{
+  newGame();
+  assert(typeof setCine === 'function' && typeof CINE_THEME_LINES === 'object', 'v0.61: Cine-Direktor & Themen-Sätze existieren');
+  const m21 = CHAPTERS[1].missions[0];
+  assert(m21 && m21.recon, 'v0.61: Mission 2-1 trägt recon-Flag für die Beobachtungs-Szene');
+  // Gate-Einzug löst Cine-Intro aus
+  startCombat(CHAPTERS[0].missions[0], [0, 1, 2]);
+  assert(C.cine && C.cine.kind === 'gate', 'v0.61: Gate-Einzug setzt Cine-Intro (Banner + Punch)');
+  C.active = false; C.cine = null;
+  // Beobachtungs-Szene: launchMission zeigt Vignette, Beobachten gibt Intel-Bonus
+  newGame();
+  launchMission(m21, [0, 1, 2]);
+  assert(els['modal'].innerHTML.includes('recon-cv'), 'v0.61: Recon-Mission öffnet die Beobachtungs-Vignette');
+  applyReconChoice('observe');
+  assert(S.reconIntel === true && S.reconSeen[m21.id] === 1 && C.active === true, 'v0.61: Beobachten verleiht Intel und startet den Einsatz');
+  C.active = false;
+  // Kommandeur-Entscheidung: Modal + Konsequenz
+  newGame();
+  const bd = (typeof BRIEFING_DECISIONS !== 'undefined' && BRIEFING_DECISIONS[0]) || null;
+  assert(bd && bd.choices.length >= 2, 'v0.61: briefing-decisions.js liefert Entscheidungen mit Optionen');
+  if (bd) {
+    const rp0 = (S.research && S.research.rp) || 0;
+    showDecisionModal(bd);
+    assert(els['modal'].innerHTML.includes('ENTSCHEIDUNG DES KOMMANDEURS'), 'v0.61: Entscheidungs-Modal öffnet');
+    applyDecisionChoice(0);
+    assert(S.decSeen[bd.id] === 1 && S.research.rp !== rp0, 'v0.61: Entscheidung wirkt auf Ressourcen & merkt sich die Wahl');
+  }
+  // Bullet-Time im Luftkampf verdrahtet
+  const scSrc = fs.readFileSync(path.join(__dirname, 'game', 'space-combat.js'), 'utf8');
+  assert(scSrc.includes('SPACE_COMBAT.cine') && scSrc.includes('dtc *= 0.35'), 'v0.61: Luftkampf kennt Slow-Mo-Bullet-Time nach Kills');
+  const gi = fs.readFileSync(path.join(__dirname, 'game', 'index.html'), 'utf8');
+  assert(gi.includes('briefing-decisions.js'), 'v0.61: Portal lädt briefing-decisions.js');
 }
 
 if(failures>0){

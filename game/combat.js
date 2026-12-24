@@ -557,6 +557,11 @@ function startCombat(mission,teamIds){
   const D=diff(),chapterScale=1+S.chapter*0.05;
   C.result=null;C.log=[];C.selected=null;C.moveRange=[];C.atkRange=[];C.coverRange=[];C.nextId=1;C.units={};C.hover=null;C.fx=[];C.debris=[];C.fog=null;C.shake=0;C.cameraX=0;C.cameraY=0;C.mapVersion++;C.contactComplete=false;C.buildType=null;C.autoBattle=false;C.gdoBoostTurns=0;
   C.gateIntroStart=performance.now();
+  // v0.61 (S6): Gate-Einzug serienhaft — Banner mit Planeten-Satz + Funk-Spruch + Cine-Punch
+  const tl=CINE_THEME_LINES[C.theme]||CINE_THEME_LINES.desert;
+  const langC=(typeof I18N!=='undefined'&&I18N.lang==='de')?'de':'en';
+  setCinematicBanner((mission.name||mission.id||'')+' · '+((typeof PLANETS!=='undefined'&&PLANETS[mission.planet])?(PLANETS[mission.planet].name||mission.planet):mission.planet||''),tl[langC],'#38bdf8',null);
+  setCine('gate',null,null);
   // v0.53: Planeten-Besuch markieren — Kolonien dürfen erst nach einem echten Einsatz dort gegründet werden
   if(mission.planet&&S){S.visited=S.visited||{};S.visited[mission.planet]=true;}
   C.tutorial=mission.tutorial?{step:0}:null;
@@ -811,6 +816,7 @@ function doAttack(attacker,target){
   if(attacker.side==='player'&&C.gdoBoostTurns>0)hit+=20;
   if(attacker.side==='player'&&target.scannedTurns>0)hit+=15;
   hit=clamp(hit,10,95);
+  if(typeof S!=='undefined'&&S.reconIntel)hit=clamp(hit+10,10,95); // v0.61 (S6): Beobachtungs-Bonus
   spawnTrace(attacker.x,attacker.y,target.x,target.y,attacker.weapon);
   spawnMuzzle(attacker.x,attacker.y);
   if(attacker.weapon==='shotgun')sfx('shotgun');
@@ -989,6 +995,7 @@ function killUnit(u){
       if(S.jaffaKills===1){
         clog(I18N.T('game.dyn.combat.first_jaffa'));
         Object.values(C.units).forEach(p=>{if(p.side==='player'){const m=S.roster[p.charId];if(m){awardXp(m.id,30,'firstblood');m.morale=Math.min(100,m.morale+10);}}});
+        setCine('firstblood',u,null); // v0.61 (S6): Bullet-Time auf den ersten Fall
       }
     }
     playCombatScene('firstKill');
@@ -998,7 +1005,7 @@ function killUnit(u){
 }
 function checkDowned(){
   const downed=Object.values(C.units).filter(u=>u.side==='player'&&u.downed);
-  if(downed.length>=2&&!C.result){C.result='extracted';clog('⚡ 2+ Mitglieder down → Auto-Extraktion!');}
+  if(downed.length>=2&&!C.result){C.result='extracted';clog('⚡ 2+ Mitglieder down → Auto-Extraktion!');setCine('downed',downed[0],null);}
 }
 
 // ---------- Taktisches Beutesystem (XCOM/Jagged Alliance Caches & Banter) ----------
@@ -1242,6 +1249,52 @@ function setCinematicBanner(title,sub,color,focusPos,zoom){
   C.cinematicBanner={title,sub:sub||'',color:color||'#38bdf8',t0:performance.now()};
   if(focusPos&&typeof focusPos.x==='number'){
     C.cinematicFocus={x:focusPos.x,y:focusPos.y,zoom:zoom||1.08,t0:performance.now()};
+  }
+}
+// ===================== v0.61 (S6): Cine-Direktor — Bullet-Time & Erzähl-Kamera =====================
+// Serien-Gefühl: bei Schlüsselmomenten (First Blood, Down, Sieg, Extraktion, Gate-Einzug)
+// zoomt die Kamera kurz punched rein (Bullet-Time), Letterbox-Balken + Funk-Spruch
+// erscheinen als Overlay — Wing-Commander-artige Erzählung zwischen den Zügen.
+const CINE_THEME_LINES = {
+  desert:   { de: 'Sand, Gräber und eine Sonne, die nichts vergisst.', en: 'Sand, tombs and a sun that forgets nothing.' },
+  jungle:   { de: 'Dschungelrauschen — irgendwo atmet etwas, das keine Kameras mag.', en: 'Jungle noise — somewhere something breathes that hates cameras.' },
+  nordic:   { de: 'Hier oben friert selbst das Wurmloch.', en: 'Up here even the wormhole freezes.' },
+  ancient:  { de: 'Antike Mauern, neue Feinde — vertrautes Gemurmel.', en: 'Ancient walls, new enemies — familiar murmurs.' },
+  city:     { de: 'Zivile Straßen unter Truppenmärschen.', en: 'Civilian streets under troop marches.' },
+  hatak:    { de: 'Im Bauch des Pyramidenschiffs: Bronze und Drohung.', en: 'Inside the pyramid ship: bronze and dread.' },
+  asgard:   { de: 'Kristalllicht — die Asgard lassen grüßen.', en: 'Crystal light — the Asgard say hello.' },
+  volcanic: { de: 'Lavaglut und der Geruch von verbrannten Schilden.', en: 'Lava glow and the smell of burnt shields.' },
+  mystic:   { de: 'Feuer, die keine Hitze haben.', en: 'Fire that carries no heat.' },
+  tollan:   { de: 'Tolaner Licht — klar wie eine Warnung.', en: 'Tollan light — clear as a warning.' },
+  sgc:      { de: 'Cheyenne im Rücken, das Unbekannte vor der Brust.', en: 'Cheyenne at our backs, the unknown in front.' },
+  temple:   { de: 'Steine, die älter sind als unser Sternenhimmel.', en: 'Stones older than our sky.' },
+};
+function cineQuote(scene) {
+  const Q = (typeof SGC_QUOTES !== 'undefined' && SGC_QUOTES) ? SGC_QUOTES : null;
+  if (!Q) return null;
+  const q = Q.pick(scene);
+  if (!q) return null;
+  const lang = (typeof I18N !== 'undefined' && I18N.lang) || 'de';
+  return { who: q.who, line: (lang === 'de' ? (q.de || q.en) : q.en) };
+}
+function setCine(kind, focus, lineObj) {
+  const now = (typeof performance !== 'undefined' ? performance.now() : 0);
+  const q = lineObj || cineQuote(kind === 'firstblood' ? 'any' : (kind === 'victory' || kind === 'extracted' ? 'combat.win' : (kind === 'downed' ? 'combat.wound' : 'combat.start')));
+  C.cine = { kind: kind || 'event', t0: now, line: q ? q.line : '', who: q ? q.who : '' };
+  if (focus && typeof focus.x === 'number') C.cinematicFocus = { x: focus.x, y: focus.y, zoom: 1.22, t0: now };
+  if (typeof document !== 'undefined' && document.body) {
+    const old = document.getElementById('cine-overlay');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    const d = document.createElement('div');
+    d.id = 'cine-overlay';
+    d.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:60;overflow:hidden;';
+    d.innerHTML =
+      '<div style="position:absolute;left:0;right:0;top:0;height:30px;background:#000"></div>' +
+      '<div style="position:absolute;left:0;right:0;bottom:0;height:40px;background:#000"></div>' +
+      (C.cine.line ? '<div style="position:absolute;left:6%;right:6%;bottom:48px;text-align:center;font-family:monospace;color:#fde68a;font-size:13px;text-shadow:0 2px 8px #000">„' + C.cine.line + '”' + (C.cine.who ? ' — ' + C.cine.who : '') + '</div>' : '');
+    const host = (typeof document !== 'undefined' && document.getElementById('combat-overlay')) || (typeof document !== 'undefined' && document.body);
+    if (host && typeof host.appendChild === 'function') host.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2600);
   }
 }
 function scheduleAutoBattle(delayMs){
@@ -1657,6 +1710,8 @@ function applyCombatResult(){
         logNote(`⭐ Bonusziel abgeschlossen: ${C.secondaryObj.label} (+${C.secondaryObj.rp} RP, +${C.secondaryObj.tech} Tech)!`);
       }
       logNote(full?`✔ ${m.name}: ${m.text} (+${rpReward} RP)`:`🌀 ${m.name}: Extraktion (${Math.round(lootPct*100)}% Beute, +${rpReward} RP).`);
+      setCine(full?'victory':'extracted',null,null); // v0.61 (S6): Sieg-/Extraktions-Moment cineastisch
+      if(typeof S!=='undefined')S.reconIntel=false; // v0.61 (S6): Aufklärung wird verbraucht
       teamUnits.forEach(u=>{const m=S.roster[u.charId];if(m&&!m.dead){awardXp(m.id,Math.round((20+S.chapter*5)*(full?1:0.5)),'mission');m.missions=(m.missions||0)+1;}});
       // Beute-Drops fürs Inventar (INVENTAR-SPEC.md §9)
       const defeated=Object.values(C.units).filter(u=>u.side==='enemy'&&u.dead).length;

@@ -543,7 +543,10 @@ const GL3D = {
 
     const yaw = rot * (Math.PI / 2) + 0.62 + (this.yawOffset || 0) + introSpin + Math.sin(now / 9000) * 0.04;
     const baseDist = 16.5 / zoom;
-    const dist = inIntro ? (6.2 * (1 - introEase) + baseDist * introEase) : baseDist;
+    // v0.61 (S6): Bullet-Time-Punch bei Cine-Momenten (First Blood/Down/Sieg/Extraktion)
+    const cineAge = C.cine ? (now - C.cine.t0) : 1e9;
+    const cinePunch = cineAge < 1500 ? 1 - 0.16 * Math.sin(Math.PI * cineAge / 1500) : 1;
+    const dist = (inIntro ? (6.2 * (1 - introEase) + baseDist * introEase) : baseDist) * cinePunch;
 
     const isHex = this.isHexGrid();
     const centerW = this.tileToWorld(C.cameraX + Math.min(VIEW_W, GW) * 0.5, C.cameraY + Math.min(VIEW_H, GH) * 0.5);

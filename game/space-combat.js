@@ -324,7 +324,10 @@ function fireSpaceMissile(shipId) {
 
 function stepSpaceCombat(dt) {
   if (!SPACE_COMBAT.active || SPACE_COMBAT.paused || SPACE_COMBAT.result) return;
-  const d = Math.min(0.08, Math.max(0.005, dt || 0.033));
+  // v0.61 (S6): Bullet-Time — nach Kills für ~1.1s Zeitlupe
+  let dtc = dt || 0.033;
+  if (SPACE_COMBAT.cine && typeof performance !== 'undefined' && (performance.now() - SPACE_COMBAT.cine.t0) < 1100) dtc *= 0.35;
+  const d = Math.min(0.08, Math.max(0.005, dtc));
   SPACE_COMBAT.elapsed += d;
 
   const speedMult = SPACE_COMBAT.stance === 'engines' ? 1.35 : 1.0;
@@ -452,6 +455,8 @@ function stepSpaceCombat(dt) {
           u.dead = true;
           SPACE_COMBAT.explosions.push({ x: u.x, y: u.y, t: 0, maxT: 0.9, color: '#facc15', big: true });
           if (typeof sfx === 'function') sfx('death');
+          // v0.61 (S6): Kill-Moment — Bullet-Time Slow-Mo + Letterbox (Wing-Commander-Drama)
+          SPACE_COMBAT.cine = { t0: (typeof performance !== 'undefined' ? performance.now() : 0), kind: u.side === 'player' ? 'lost' : 'kill' };
         }
         hit = true;
         break;
@@ -657,6 +662,17 @@ function drawSpaceCombatCanvas(cv) {
     c.fillStyle = SPACE_COMBAT.result === 'victory' ? '#4ade80' : '#ef4444';
     c.font = 'bold 30px monospace'; c.textAlign = 'center';
     c.fillText(SPACE_COMBAT.result === 'victory' ? '✔ ORBIT GESICHERT — ABSTURZSTELLE GEORTET!' : '✘ RÜCKZUG IN DEN HANGAR', W * 0.5, H * 0.46);
+  }
+
+  // v0.61 (S6): Letterbox-Balken während Bullet-Time (Wing-Commander-Drama)
+  if (SPACE_COMBAT.cine && typeof performance !== 'undefined' && (performance.now() - SPACE_COMBAT.cine.t0) < 1100) {
+    const bar = Math.floor(H * 0.07);
+    c.fillStyle = '#000';
+    c.fillRect(0, 0, W, bar);
+    c.fillRect(0, H - bar, W, bar);
+    c.fillStyle = SPACE_COMBAT.cine.kind === 'lost' ? '#fca5a5' : '#fde68a';
+    c.font = 'bold 13px monospace'; c.textAlign = 'center';
+    c.fillText(SPACE_COMBAT.cine.kind === 'lost' ? '⚠ VERLOREN — SCHIFF GETROFFEN' : '✦ KILL BESTÄTIGT', W * 0.5, H - bar - 8);
   }
 }
 
