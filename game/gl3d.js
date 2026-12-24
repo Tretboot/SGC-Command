@@ -1458,6 +1458,74 @@ const GL3D = {
     }
   },
 
+  // ---------- v0.61 (S2): 3D-Hangar-Ansicht der Flotte (Boxel-Schiffe aus SHIP_VOX) ----------
+  // Orbit-Kamera + Landeplatz-Gitter + Schiff aus Blender-MCP-verifizierten Boxlisten.
+  renderHangar(cv, shipId, now, userYaw) {
+    if (!cv) return;
+    const c = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const t = now || (typeof performance !== 'undefined' ? performance.now() : 0);
+    const shd = (hex, d) => {
+      const n = parseInt(hex.slice(1), 16);
+      let r = (n >> 16) + d, g = ((n >> 8) & 255) + d, b = (n & 255) + d;
+      r = Math.max(0, Math.min(255, r)); g = Math.max(0, Math.min(255, g)); b = Math.max(0, Math.min(255, b));
+      return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+    };
+    const bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0b1220'); bg.addColorStop(0.55, '#070d18'); bg.addColorStop(1, '#04070d');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 42; i++) {
+      const sx = (i * 97 + 13) % W, sy = (i * 53 + 7) % Math.floor(H * 0.5);
+      c.fillStyle = 'rgba(148,197,253,' + (0.12 + 0.28 * ((i * 37) % 10) / 10).toFixed(2) + ')';
+      c.fillRect(sx, sy, i % 5 === 0 ? 2 : 1, i % 5 === 0 ? 2 : 1);
+    }
+    const VOX = (typeof SHIP_VOX !== 'undefined' && SHIP_VOX) ? SHIP_VOX : ((typeof globalThis !== 'undefined' && globalThis.SHIP_VOX) || null);
+    const rows = (VOX && VOX[shipId]) ? VOX[shipId] : null;
+    const S = 0.16;
+    const yaw = (userYaw || 0) + t * 0.00022;
+    const dist = 6.8, eyeH = 3.1;
+    const eye = [Math.sin(yaw) * dist, eyeH, Math.cos(yaw) * dist];
+    const proj = this.mat4Perspective(0.62, W / Math.max(1, H), 0.5, 60);
+    const view = this.mat4LookAt(eye, [0, 0.7, 0], [0, 1, 0]);
+    const mvp = this.mat4Multiply(proj, view);
+    // Landeplatz: 8×8-Pads + cyan-leuchtende Kantenstreifen
+    for (let gx = -4; gx < 4; gx++) {
+      for (let gz = -4; gz < 4; gz++) {
+        const alt = ((gx + gz) & 1) === 0;
+        this.drawBox3D(c, mvp, gx, gz, -0.12, 1, 1, 0.12, alt ? '#16202e' : '#121a26', '#0b1119', '#080d14', null, W, H);
+      }
+    }
+    const edges = [[-4.15, -4.15, 8.3, 0.15], [-4.15, 4.0, 8.3, 0.15], [-4.15, -4.0, 0.15, 8.0], [4.0, -4.0, 0.15, 8.0]];
+    for (const e of edges) {
+      this.drawBox3D(c, mvp, e[0], e[1], 0.0, e[2], e[3], 0.06, '#1d4ed8', '#1e40af', '#1e3a8a', 'rgba(56,189,248,0.5)', W, H);
+    }
+    if (!rows || !rows.length) {
+      this.drawBox3D(c, mvp, -0.8, -0.8, 0, 1.6, 1.6, 1.2, '#334155', '#1e293b', '#0f172a', '#475569', W, H);
+      return;
+    }
+    // Schiff-Boxen rückwärts zum Auge sortieren (Maler-Algorithmus)
+    const list = rows.map(r => ({ r, d: Math.pow((r[0] + r[3]) / 2 - eye[0], 2) + Math.pow((r[1] + r[4]) / 2 - eye[2], 2) }));
+    list.sort((a, b) => b.d - a.d);
+    for (const it of list) {
+      const r = it.r;
+      const x0 = r[0] * S, x1 = r[3] * S, z0 = r[1] * S, z1 = r[4] * S;
+      const y0 = r[2] * S + 0.35, y1 = r[5] * S + 0.35;
+      let top = r[7];
+      let sideL = shd(top, -30), sideR = shd(top, -46);
+      if (r[6] === 'glow') {
+        const pulse = Math.sin(t * 0.004 + r[0] * 3.1);
+        if (pulse > 0.2) top = '#7dd3fc';
+        sideL = shd(top, -20); sideR = shd(top, -40);
+      }
+      this.drawBox3D(c, mvp, x0, z0, y0, x1 - x0, z1 - z0, y1 - y0, top, sideL, sideR, null, W, H);
+    }
+    // Werft-Kennzeichnung
+    const NAMES = { hatak: "HA'TAK MOTHERSHIP", glider: "DEATH GLIDER", alkesh: "AL'KESH BOMBER", f302: 'F-302 INTERCEPTOR', bc304: 'BC-304 DAEDALUS' };
+    c.fillStyle = 'rgba(125,211,252,0.85)';
+    c.font = 'bold 11px monospace';
+    c.textAlign = 'left';
+    c.fillText(NAMES[shipId] || String(shipId).toUpperCase(), 10, H - 12);
+  },
+
   renderColony(cv, planetId, col, p, now, pulse) {
     const c = cv.getContext('2d'), W = cv.width, H = cv.height;
     const bg = c.createLinearGradient(0, 0, 0, H);

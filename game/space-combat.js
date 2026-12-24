@@ -775,6 +775,7 @@ function showSpaceCommandModal() {
       </div>
       <div style="display:flex;gap:6px">
         <button class="winamp-btn" style="background:#0369a1;border-color:#38bdf8;color:#fff" onclick="startSpaceCombat('${th.id}')">🎮 Abfangen (Live RTwP)</button>
+        <button class="winamp-btn" style="background:#1e293b;border-color:#38bdf8;color:#bae6fd" onclick="showShipHangar('${th.enemyType}')">🛠 Hangar 3D</button>
         <button class="winamp-btn" style="background:#1e293b;border-color:#eab308;color:#fde047" onclick="var r=autoResolveSpaceCombat('${th.id}');if(typeof toast==='function')toast(r.msg);showSpaceCommandModal()">⚡ Auto-Gefecht</button>
       </div>
     </div>`;
@@ -797,7 +798,10 @@ function showSpaceCommandModal() {
     const dmg = sh.maxHp - sh.hp;
     return `<div style="background:#0b1320;border:1px solid #1e293b;border-radius:6px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center">
       <div><b>${sp.icon} ${sh.name}</b> <small style="color:#64748b">(${sp.name})</small><br><small style="color:#94a3b8">❤ ${sh.hp}/${sh.maxHp} · 🛡 ${sp.shield} · 🏅 Abschüsse: ${sh.kills || 0}</small></div>
-      ${dmg > 0 ? `<button class="winamp-btn" onclick="var r=repairFleetShip('${sh.id}');if(typeof toast==='function')toast(r.msg);showSpaceCommandModal()">🔧 Reparieren</button>` : `<span class="tag" style="background:#064e3b;color:#4ade80">BEREIT</span>`}
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="winamp-btn" style="background:#1e293b;border-color:#38bdf8;color:#bae6fd" onclick="showShipHangar('${sh.type}')">🛠 Hangar 3D</button>
+        ${dmg > 0 ? `<button class="winamp-btn" onclick="var r=repairFleetShip('${sh.id}');if(typeof toast==='function')toast(r.msg);showSpaceCommandModal()">🔧 Reparieren</button>` : `<span class="tag" style="background:#064e3b;color:#4ade80">BEREIT</span>`}
+      </div>
     </div>`;
   }).join('');
 
@@ -808,7 +812,10 @@ function showSpaceCommandModal() {
       <div><b>${sp.icon} ${sp.name}</b><br><small style="color:#94a3b8">${sp.desc}</small></div>
       <div style="display:flex;justify-content:space-between;align-items:center">
         <small style="color:#fbbf24">${costStr}${locked ? ` · 🔒 ${sp.req}` : ''}</small>
-        <button class="winamp-btn" ${locked ? 'disabled' : ''} onclick="var r=buildFleetShip('${sp.id}');if(typeof toast==='function')toast(r.msg);showSpaceCommandModal()">🔨 Bauen</button>
+        <span style="display:flex;gap:6px">
+          <button class="winamp-btn" style="background:#1e293b;border-color:#38bdf8;color:#bae6fd" onclick="showShipHangar('${sp.id}')">🛠 3D</button>
+          <button class="winamp-btn" ${locked ? 'disabled' : ''} onclick="var r=buildFleetShip('${sp.id}');if(typeof toast==='function')toast(r.msg);showSpaceCommandModal()">🔨 Bauen</button>
+        </span>
       </div>
     </div>`;
   }).join('');
@@ -832,6 +839,68 @@ function showSpaceCommandModal() {
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px">${buildHtml}</div>
     </div>
   </div>`;
+}
+
+// ===================== v0.61 (S2): 3D-Hangar-Betrachter (Boxel-Schiffe aus SHIP_VOX) =====================
+// Orbit-Canvas über GL3D.renderHangar: Ziehen dreht, Buttons drehen, Auto-Kreislauf an/aus.
+let _hangarState = null;
+function showShipHangar(shipId) {
+  const VOX_ID = ({ bc303: 'bc304' })[shipId] || shipId; // BC-303 Prometheus teilt den Daedalus-Rumpf
+  const sp = FLEET_TYPES[shipId] || SPACE_ENEMIES[shipId] || { name: shipId, nameEn: shipId, desc: '', icon: '🚀' };
+  const m = document.getElementById('modal');
+  if (!m) return;
+  if (_hangarState && _hangarState.raf) cancelAnimationFrame(_hangarState.raf);
+  _hangarState = { id: VOX_ID, yaw: 0.6, drag: null, raf: 0, auto: true };
+  const en = (typeof isEn === 'function' && isEn());
+  m.style.display = 'flex';
+  m.innerHTML = `<div class="mbox" style="max-width:780px;width:95vw;border:2px solid #7dd3fc">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #7dd3fc;padding-bottom:8px;gap:8px;flex-wrap:wrap">
+      <div>
+        <h3 style="margin:0;color:#7dd3fc">🛠 ${en ? 'HANGAR 3D' : 'HANGAR 3D'} · ${sp.icon || '🚀'} ${en && sp.nameEn ? sp.nameEn : sp.name}</h3>
+        <small style="color:#94a3b8">${en && sp.descEn ? sp.descEn : (sp.desc || '')} · ${en ? 'Drag to rotate' : 'Ziehen zum Drehen'}</small>
+      </div>
+      <button class="winamp-btn" onclick="closeShipHangar()">✕ ${en ? 'Close' : 'Schließen'}</button>
+    </div>
+    <div class="mbody">
+      <canvas id="ship-hangar-cv" width="720" height="420" style="width:100%;height:auto;display:block;background:#04070d;border:1px solid #1e293b;border-radius:6px;cursor:grab;touch-action:none"></canvas>
+      <div style="display:flex;gap:6px;margin-top:8px;justify-content:center;flex-wrap:wrap">
+        <button class="winamp-btn" onclick="hangarSpin(-1)">⬅ ${en ? 'Rotate' : 'Drehen'}</button>
+        <button class="winamp-btn" onclick="hangarSpin(1)">${en ? 'Rotate' : 'Drehen'} ➡</button>
+        <button class="winamp-btn" onclick="hangarSpin(0)">⟲ ${en ? 'Auto-orbit' : 'Auto-Kreis'}</button>
+      </div>
+    </div>
+  </div>`;
+  const cv = document.getElementById('ship-hangar-cv');
+  if (cv) {
+    cv.addEventListener('pointerdown', e => { if (_hangarState) { _hangarState.drag = e.clientX; _hangarState.auto = false; } if (cv.setPointerCapture) try { cv.setPointerCapture(e.pointerId); } catch (e2) {} cv.style.cursor = 'grabbing'; });
+    cv.addEventListener('pointermove', e => { if (_hangarState && _hangarState.drag != null) { _hangarState.yaw += (e.clientX - _hangarState.drag) * 0.012; _hangarState.drag = e.clientX; } });
+    cv.addEventListener('pointerup', () => { if (_hangarState) _hangarState.drag = null; cv.style.cursor = 'grab'; });
+    cv.addEventListener('pointerleave', () => { if (_hangarState) _hangarState.drag = null; });
+  }
+  const loop = () => {
+    if (!_hangarState) return;
+    if (_hangarState.auto) _hangarState.yaw += 0.004;
+    const cv2 = document.getElementById('ship-hangar-cv');
+    if (cv2 && typeof GL3D !== 'undefined' && typeof GL3D.renderHangar === 'function') {
+      try { GL3D.renderHangar(cv2, _hangarState.id, (typeof performance !== 'undefined' ? performance.now() : 0), _hangarState.yaw); } catch (e) { /* Mock-DOM: render bleibt stumm */ }
+    }
+    _hangarState.raf = requestAnimationFrame(loop);
+  };
+  loop();
+  m.onclick = e => { if (e.target === m) closeShipHangar(); };
+}
+function hangarSpin(dir) {
+  if (!_hangarState) return;
+  if (dir === 0) { _hangarState.auto = true; return; }
+  _hangarState.auto = false;
+  _hangarState.yaw += dir * 0.5;
+}
+function closeShipHangar() {
+  if (_hangarState && _hangarState.raf) cancelAnimationFrame(_hangarState.raf);
+  _hangarState = null;
+  const m = document.getElementById('modal');
+  if (m) { m.style.display = 'none'; m.onclick = null; }
+  if (typeof showSpaceCommandModal === 'function') showSpaceCommandModal();
 }
 
 function launchCrashSiteMission(idx) {
@@ -858,6 +927,9 @@ if (typeof window !== 'undefined') {
   window.stepSpaceCombat = stepSpaceCombat;
   window.finishSpaceCombat = finishSpaceCombat;
   window.autoResolveSpaceCombat = autoResolveSpaceCombat;
+  window.showShipHangar = showShipHangar;
+  window.hangarSpin = hangarSpin;
+  window.closeShipHangar = closeShipHangar;
   window.toggleSpacePause = toggleSpacePause;
   window.setSpaceStance = setSpaceStance;
   window.triggerSpaceEvasiveRoll = triggerSpaceEvasiveRoll;

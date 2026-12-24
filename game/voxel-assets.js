@@ -476,6 +476,61 @@ const VOXEL_ASSETS = {
     this.pushBiomeLandmark(gl, cx, y0, cz, theme, damaged, now);
   },};
 
+// ===== V061-SHIPS-START =====
+
+// ===================== v0.61 (S2): Flotten-Boxel-Kits (Blender-MCP-verifiziert) =====================
+// Generiert aus scratch/*_vox.json via tools/gen_ships_js.js — nicht von Hand editieren.
+const SHIP_VOX = {};
+SHIP_VOX.hatak = [[-1.6,-8,0,1.6,-4,1.4,"T1","#6b5a44",0],[-3.6,-5,0,3.6,-1,1.4,"T1","#6b5a44",0],[-5.6,-2,0,5.6,2,1.4,"T1","#6b5a44",0],[-7.4,1,0,7.4,6,1.4,"T1","#6b5a44",0],[-2.6,-4,1.4,2.6,1,2.6,"T2","#7d6a50",0],[-4.6,0,1.4,4.6,4,2.6,"T2","#7d6a50",0],[-6,3,1.4,6,6,2.6,"T2","#7d6a50",0],[-2.2,-1,2.6,2.2,3,3.4,"T3","#57493a",0],[-3.6,2,2.6,3.6,6,3.4,"T3","#57493a",0],[-0.4,3.7,4.8,0.4,5.3,5.15,"dome","#e8c040",0.5],[-6.65,6.35,0.4,-5.15,7.9,1.85,"glow","#38bdf8",1.1],[-3.45,6.35,0.4,-1.95,7.9,1.85,"glow","#38bdf8",1.1],[1.95,6.35,0.4,3.45,7.9,1.85,"glow","#38bdf8",1.1],[5.15,6.35,0.4,6.65,7.9,1.85,"glow","#38bdf8",1.1],[-7.05,5.9,0.1,-4.75,7.35,2.15,"gold","#c9a227",0],[-3.85,5.9,0.1,-1.55,7.35,2.15,"gold","#c9a227",0],[1.55,5.9,0.1,3.85,7.35,2.15,"gold","#c9a227",0],[4.75,5.9,0.1,7.05,7.35,2.15,"gold","#c9a227",0],[-0.7,-8.5,0.4,0.7,-5.6,1.3,"gold","#d4af37",0],[-2.9,-0.2,2.55,2.9,1.2,2.68,"gold","#8f7115",0],[-3.9,2.8,2.55,3.9,4.2,2.68,"gold","#8f7115",0],[-2.22,-2.5,3.4,-1.78,5.6,3.52,"gold","#c9a227",0],[1.78,-2.5,3.4,2.22,5.6,3.52,"gold","#c9a227",0],[-6.9,4.2,0.25,-4.9,7.2,2,"hull","#5f4f3c",0],[-3.7,4.2,0.25,-1.7,7.2,2,"hull","#5f4f3c",0],[1.7,4.2,0.25,3.7,7.2,2,"hull","#5f4f3c",0],[4.9,4.2,0.25,6.9,7.2,2,"hull","#5f4f3c",0],[-6.7,4.4,2,-5.1,7,2.35,"hull","#6b5a44",0],[-3.5,4.4,2,-1.9,7,2.35,"hull","#6b5a44",0],[1.9,4.4,2,3.5,7,2.35,"hull","#6b5a44",0],[5.1,4.4,2,6.7,7,2.35,"hull","#6b5a44",0],[-1.5,2.9,3.4,1.5,6.1,4.15,"hull","#8a7358",0],[-0.95,3.35,4.15,0.95,5.65,4.8,"hull","#6e5c46",0],[-4.62,-4,1.4,-4.38,5.4,1.48,"panel","#4e4234",0],[-0.12,-4,1.4,0.12,5.4,1.48,"panel","#4e4234",0],[4.38,-4,1.4,4.62,5.4,1.48,"panel","#4e4234",0]];
+SHIP_VOX.glider = [[-3.7,4.2,0.65,-2.9,5.6,1.15,"glow","#38bdf8",1.1],[2.9,4.2,0.65,3.7,5.6,1.15,"glow","#38bdf8",1.1],[-0.5,-2.6,1.1,0.5,0.3,1.55,"glow","#38bdf8",0.9],[-0.45,-6.5,0.45,0.45,-3.6,0.95,"gold","#d4af37",0],[-4.6,-1,0.72,-0.7,0.2,0.8,"gold","#8f7115",0],[0.7,-1,0.72,4.6,0.2,0.8,"gold","#8f7115",0],[-0.7,-4.5,0.3,0.7,4.4,1.1,"hull","#6b5a44",0],[-4.6,-1,0.35,-0.7,3.5,0.75,"hull","#5f4f3c",0],[0.7,-1,0.35,4.6,3.5,0.75,"hull","#5f4f3c",0],[-3.9,1.6,0.5,-2.7,5.1,1.3,"hull","#5f4f3c",0],[2.7,1.6,0.5,3.9,5.1,1.3,"hull","#5f4f3c",0],[-3.4,0.6,0.75,-0.7,3.3,1.05,"hull","#6b5a44",0],[0.7,0.6,0.75,3.4,3.3,1.05,"hull","#6b5a44",0],[-0.18,1.8,1.1,0.18,4.3,2,"hull","#5f4f3c",0]];
+SHIP_VOX.alkesh = [[-2.3,5,0.75,-1.3,5.45,1.55,"glow","#38bdf8",1.1],[1.3,5,0.75,2.3,5.45,1.55,"glow","#38bdf8",1.1],[-0.5,-0.8,2.3,0.5,0.55,2.55,"glow","#38bdf8",0.8],[-4.2,2.4,0.95,4.2,2.75,1.07,"gold","#8f7115",0],[-1.1,-3.6,1.6,1.1,-3.25,1.72,"gold","#c9a227",0],[-1.1,-4,0.4,1.1,3.75,1.6,"hull","#6b5a44",0],[-4.2,-0.5,0.5,-1.1,2.75,0.95,"hull","#5f4f3c",0],[1.1,-0.5,0.5,4.2,2.75,0.95,"hull","#5f4f3c",0],[-0.7,-5.4,0.6,0.7,-4.05,1.3,"hull","#5f4f3c",0],[-2.6,3.8,0.6,-1,4.95,1.7,"hull","#5f4f3c",0],[1,3.8,0.6,2.6,4.95,1.7,"hull","#5f4f3c",0],[-0.8,-1,1.6,0.8,0.95,2.3,"hull","#7d6a50",0]];
+SHIP_VOX.f302 = [[-0.45,3,0.5,0.45,4.2,0.95,"glow","#38bdf8",1.2],[-0.4,-1.8,1,0.4,0.8,1.4,"glow","#7dd3fc",0.9],[-0.6,-3.6,0.35,0.6,3.6,1,"hull","#94a3b8",0],[-3.2,-0.6,0.4,-0.6,2.8,0.7,"hull","#64748b",0],[0.6,-0.6,0.4,3.2,2.8,0.7,"hull","#64748b",0],[-0.35,-4.8,0.45,0.35,-3,0.85,"hull","#cbd5e1",0],[-2.6,-2.2,0.55,-2.2,1.4,0.8,"hull","#334155",0],[2.2,-2.2,0.55,2.6,1.4,0.8,"hull","#334155",0],[-1.4,2.2,0.7,-0.6,4,1.5,"hull","#64748b",0],[0.6,2.2,0.7,1.4,4,1.5,"hull","#64748b",0],[-0.6,-3,1,0.6,-2,1.1,"stripe","#1e40af",0]];
+SHIP_VOX.bc304 = [[-1.3,1,0.5,1.3,3.4,0.9,"bay","#1e293b",0],[-4.1,7,0.85,-3.1,7.7,1.85,"glow","#38bdf8",1.2],[-1.9,7,0.85,-0.9,7.7,1.85,"glow","#38bdf8",1.2],[0.9,7,0.85,1.9,7.7,1.85,"glow","#38bdf8",1.2],[3.1,7,0.85,4.1,7.7,1.85,"glow","#38bdf8",1.2],[-0.4,-1.2,3.4,0.4,-0.2,3.6,"glow","#7dd3fc",0.8],[-0.5,-7.9,0.9,0.5,-7.4,1.3,"gold","#c9a227",0],[-1.3,-6,0.5,1.3,5.7,1.9,"hull","#94a3b8",0],[-4.4,-1.5,0.6,-1.3,3.2,1.1,"hull","#64748b",0],[1.3,-1.5,0.6,4.4,3.2,1.1,"hull","#64748b",0],[-0.8,-7.6,0.7,0.8,-5.8,1.5,"hull","#cbd5e1",0],[-4.3,5.5,0.7,-2.9,7.2,2,"hull","#475569",0],[-2.1,5.5,0.7,-0.7,7.2,2,"hull","#475569",0],[0.7,5.5,0.7,2.1,7.2,2,"hull","#475569",0],[2.9,5.5,0.7,4.3,7.2,2,"hull","#475569",0],[-1,-2,1.9,1,0.7,2.9,"hull","#64748b",0],[-0.25,-5,1.9,0.25,4.7,2.25,"hull","#cbd5e1",0],[-0.6,-1.4,2.9,0.6,0,3.4,"hull","#94a3b8",0],[-4.4,-1.5,1.1,-1.3,-0.9,1.2,"stripe","#1e40af",0],[1.3,-1.5,1.1,4.4,-0.9,1.2,"stripe","#1e40af",0]];
+
+function _shd(hex, d) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) + d, g = ((n >> 8) & 255) + d, b = (n & 255) + d;
+  r = Math.max(0, Math.min(255, r)); g = Math.max(0, Math.min(255, g)); b = Math.max(0, Math.min(255, b));
+  return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+}
+function _pushShipBoxes(gl, rows, cx, y0, cz, s, damaged, now) {
+  for (let i = 0; i < rows.length; i++) {
+    const b = rows[i];
+    if (damaged && (b[6] === 'glow' || b[6] === 'dome')) continue;
+    const top = b[7];
+    let side = _shd(top, -28);
+    if (b[6] === 'glow') {
+      const pulse = 0.7 + 0.3 * Math.sin((now || 0) * 0.004 + i * 1.7);
+      side = top;
+      if (pulse < 0.85) side = _shd(top, -40);
+    }
+    gl.pushBox(cx + b[0] * s, y0 + b[2] * s, cz + b[1] * s, cx + b[3] * s, y0 + b[5] * s, cz + b[4] * s, top, side, 0.98);
+  }
+}
+
+// Ha'tak Mutterschiff — Delta-Pyramide, Brückenkuppel, 4 Naquadah-Motoren (36 Boxen)
+function pushShipHatak3D(gl, cx, y0, cz, s_, damaged, now) { _pushShipBoxes(gl, SHIP_VOX.hatak, cx, y0, cz, s_ || 0.16, damaged, now); }
+if (typeof VOXEL_ASSETS !== 'undefined') VOXEL_ASSETS.pushShipHatak3D = pushShipHatak3D;
+
+// Goa'uld Todesgleiter — Sweep-Deltaflügel, goldene Nase, Cockpit-Canopy (14 Boxen)
+function pushShipGlider3D(gl, cx, y0, cz, s_, damaged, now) { _pushShipBoxes(gl, SHIP_VOX.glider, cx, y0, cz, s_ || 0.16, damaged, now); }
+if (typeof VOXEL_ASSETS !== 'undefined') VOXEL_ASSETS.pushShipGlider3D = pushShipGlider3D;
+
+// Al'kesh Bomber — Klobiger Rumpf, Bridge-Höcker, Doppel-Heckglows (12 Boxen)
+function pushShipAlkesh3D(gl, cx, y0, cz, s_, damaged, now) { _pushShipBoxes(gl, SHIP_VOX.alkesh, cx, y0, cz, s_ || 0.16, damaged, now); }
+if (typeof VOXEL_ASSETS !== 'undefined') VOXEL_ASSETS.pushShipAlkesh3D = pushShipAlkesh3D;
+
+// F-302 Interceptor — Erd-Jäger: Railgun-Pods, Canopy, blau-weiße Streifen (11 Boxen)
+function pushShipF302_3D(gl, cx, y0, cz, s_, damaged, now) { _pushShipBoxes(gl, SHIP_VOX.f302, cx, y0, cz, s_ || 0.16, damaged, now); }
+if (typeof VOXEL_ASSETS !== 'undefined') VOXEL_ASSETS.pushShipF302_3D = pushShipF302_3D;
+
+// BC-304 Daedalus — Flaggschiff: Bridge-Turm, 4 Glows, Dorsal-Rippe (20 Boxen)
+function pushShipBC304_3D(gl, cx, y0, cz, s_, damaged, now) { _pushShipBoxes(gl, SHIP_VOX.bc304, cx, y0, cz, s_ || 0.16, damaged, now); }
+if (typeof VOXEL_ASSETS !== 'undefined') VOXEL_ASSETS.pushShipBC304_3D = pushShipBC304_3D;
+if (typeof window !== 'undefined') window.SHIP_VOX = SHIP_VOX;
+if (typeof globalThis !== 'undefined') globalThis.SHIP_VOX = SHIP_VOX;
+// ===== V061-SHIPS-END =====
+
 if (typeof window !== 'undefined') window.VOXEL_ASSETS = VOXEL_ASSETS;
 if (typeof globalThis !== 'undefined') globalThis.VOXEL_ASSETS = VOXEL_ASSETS;
 if (typeof module !== 'undefined' && module.exports) module.exports = { VOXEL_ASSETS };

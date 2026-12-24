@@ -2779,6 +2779,29 @@ assert(true,'frame-loop OK');
   assert(giHtml.includes('id="stats-btn"') && giHtml.includes('showServiceRecordModal()'), 'v0.61: Header trägt 📊 Dienstbericht-Button');
 }
 
+// ── v0.61 (S2): Schiffs-Boxel-Kits (Blender-MCP) + 3D-Hangar-Betrachter ──
+{
+  const SV = (typeof globalThis !== 'undefined' && globalThis.SHIP_VOX) || (typeof window !== 'undefined' && window.SHIP_VOX);
+  assert(SV && ['hatak', 'glider', 'alkesh', 'f302', 'bc304'].every(k => Array.isArray(SV[k]) && SV[k].length >= 10), 'v0.61: SHIP_VOX enthält alle 5 Schiffe mit Box-Zeilen');
+  assert(typeof GL3D.renderHangar === 'function', 'v0.61: GL3D.renderHangar existiert');
+  const cvH = document.createElement('canvas');
+  cvH.width = 320; cvH.height = 200;
+  let threw = null;
+  try { GL3D.renderHangar(cvH, 'hatak', 1234, 0.5); } catch (e) { threw = e; }
+  assert(!threw, "v0.61: renderHangar zeichnet die Ha'tak ohne Exception (Mock-ctx)" + (threw ? ' — ' + threw.message : ''));
+  showShipHangar('f302');
+  assert(els['modal'].style.display === 'flex' && els['modal'].innerHTML.includes('ship-hangar-cv'), 'v0.61: Hangar-Modal öffnet mit 3D-Canvas');
+  hangarSpin(1); hangarSpin(0);
+  closeShipHangar();
+  // Nach Schließung kehrt der Raum-Kommando-Modal-Inhalt zurück (bewusstes Verhalten)
+  assert(els['modal'].innerHTML.includes('ABTEILUNG 5'), 'v0.61: Hangar-Schließung kehrt zum Weltraum-Kommando zurück');
+  hangarSpin(1); // darf nach Schließung nichts kaputtmachen
+  assert(typeof _hangarState === 'undefined' || _hangarState === null, 'v0.61: Hangar-State nach Close geleert');
+  assert(typeof VOXEL_ASSETS.pushShipHatak3D === 'function' && typeof VOXEL_ASSETS.pushShipBC304_3D === 'function', 'v0.61: Voxel-Kits an VOXEL_ASSETS registriert');
+  const scSrc = fs.readFileSync(path.join(__dirname, 'game', 'space-combat.js'), 'utf8');
+  assert(scSrc.includes("showShipHangar('${sh.type}')") && scSrc.includes("showShipHangar('${th.enemyType}')"), 'v0.61: Flotte & Bedrohungen bieten Hangar-3D-Buttons');
+}
+
 if(failures>0){
   console.error(`✘ ${failures} test(s) failed.`);
   process.exit(1);
