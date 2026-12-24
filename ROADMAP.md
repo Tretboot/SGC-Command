@@ -273,7 +273,7 @@
 - [x] **Mod-Sample-Mischer & Mutieren-Integration (v0.54):** `game/mod-mixer.js` (5 Lanes, Gain/Mute, eigene Groove-Stile + Lost-Patrol-/Lotus-Hommages, Nutzer-.mod-Import), Strudel-Modal-Sektion + „MUTIEREN + MASHUP"-Button; Rechtebefund & Quellen in Captain's Log 055. **Rechtebefund (23.12.):** Die `wing_commander_*.mod` aus `G:\AgentHome\solo_wing_1990\audio\mod\` sind laut `SOLO-WING-BYOA-AND-LEGAL-FRAMEWORK.md` **Transkriptionen der Original-Musik aus Wing Commander 1 (Amiga)** — fremdes Werk, NICHT redistribution-fähig (Solo-Wing-MIT deckt nur Code & eigene Assets). Sample-Quellen für den Mischer daher nur: (a) eingebettete Original-Chiptune-MODs (`buildStargateChiptuneMod`), (b) neu komponierte Amiga-Style-Module als Code-Assets, (c) prozedurale Paula-Samples, (d) optional vom Nutzer geladene .mod via File-Dialog (keine Redistribution). Engine-Credit an Solo Wing 1990 bleibt bestehen.
 - [x] **Onboarding/Tutorial-Erweiterung (v0.58):** geführte Anfängertour durch alle Systeme (Basis, Forschung, Kolonien, Quests, Dialogue).
 - [ ] **Tagesende-Teaser:** Folge-Vorspann-Animation beim Tageswechsel + zufällige Serien-Events.
-- [ ] **MedBay Drag&Drop + Ausrüstungsbildschirm:** Xcom/Xenonauts-Inspiration, bewusst micromanagement-arm (Buttons bleiben).
+- [ ] **MedBay Drag&Drop + Ausrüstungsbildschirm:** Klassiker-Inspiration (XCOM & Co.), bewusst micromanagement-arm (Buttons bleiben).
 - [ ] **Forschungsoverhaul + kanonisches Basispersonal:** Räume mit Skills besetzen (Wissenschaftler/Verteidiger aus SG-1-Kanon), Forschungs-Zweige schärfen.
 - [ ] **Referenz-Recherche für Blender:** gute Referenzbilder zu Folgen/Objekten/Planeten sammeln und danach Mesh-Nachbauten.
 - [x] **Progressions-Pass (v0.55):** Karte startet fast leer (SGC+Chulak), keine Auto-Discovery beim Chaptersprung, Entdeckung via Missionssieg oder kostenpflichtiger MALP-Sondierung (⛏40/⚙20); Baupläne erst nach Forschung/Missionssieg in Craft- & Equip-Dropdowns (`isRecipeOpen`-Gates); Start-Inventar nur P90/Sidearm.
@@ -287,6 +287,7 @@
 - [x] **N7 Voxel-Polish via Blender-MCP** — Flotte erledigt (N14); verbleiben: Basis-/Kolonie-Voxel-Detail.
 - [ ] **Emoji→Art-Coverage-Pass:** drawRoomIcon/Colony-Icons konsequent statt Emoji-Platzhaltern.
 - [x] **N14 Slice4 v0.61 (24. Dez):** 14 Boxel-Props-Kits (Palme/Fels/Urne/Brazier/Dschungelbaum/Eis/Kristall/Säule/Fass/Jumper/Zelt…) + `pushPyramidLandingPad3D` + Biom-Dispatcher, verdrahtet in die Kampagnen-Maps; Blender-Szene „Pyramiden-Landeplattform" mit stehender F-302 (Render + Blend in der Nutzer-Bibliothek). Tests 1167 → 1181.
+- [x] **N14 Slice5 v0.61 (24. Dez):** VN-Bühne (Kulissen-Canvas + Pixel-Portraits + Namenskarte) für Raum-Szenen/VN-Arcs/NPC-Chat; `TECH_LORE` (13 Zweige, Carter/Siler/McKay/Fraiser, de+en, Lexicon-recherchiert) + 📄 Tech-Dossier-Dokument-Modal; Xenonauts-Erwähnungen aus UI/Doku entfernt (Regressionstest); Schiffspalette nach Referenz-Bildern korrigiert (`SHIP_COLOR_FIX`). Tests 1181 → 1190.
 - [ ] **Loop-Pass:** Wochendossier, sichtbare Bedrohungseskalation, Beute-Aufschlüsselung im Bericht (ROADMAP 6.6-Rest).
 ---
 

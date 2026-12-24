@@ -595,6 +595,24 @@ const TECH=[
  ['A3','ZPM-Interface','Maximale Energie-Effizienz (+25 permanente Energie)','ZPM Interface','Maximum energy efficiency (+25 permanent power)',65,'a','A2'],
 ];
 
+// v0.61 (S5): Tech-Lore — was die Wissenschaftler von jedem Projekt erwarten & wie es hilft.
+// Stil: Kanon-Feedback aus dem Stargate-Lexicon (rdanderson.com) + SGC-Labor-Dokumententon.
+const TECH_LORE = {
+ G1:{sci:'Maj. S. Carter', q:'Das Gate ist eine Quantenverschränigungs-Brücke — ohne stabilen Korridor wird jedes Dialen zum Blindflug. Der Stabilizer gibt uns Planbarkeit statt Glück.', qEn:'The gate is a quantum-entanglement bridge — without a stable corridor every dial is a blind jump. The stabilizer buys predictability instead of luck.'},
+ G2:{sci:'Maj. S. Carter', q:'Wenn wir Adressen puffern können, dialen wir die Heimat-Adresse schneller als der Feind seine Flotte zählt. Fast-Dialing ist Überlebenszeit.', qEn:'If we buffer addresses, we dial home faster than the enemy counts his fleets. Fast dialing is survival time.'},
+ G3:{sci:'Maj. S. Carter', q:'Im Subraum rauscht es — Sonden und Trupps verlieren Kontakt. Ein Puffer hält die Signatur sauber, damit Erkundung nicht mehr roulette-artig läuft.', qEn:'Subspace noises eat our signals — probes and teams lose contact. A buffer keeps the signature clean so exploration stops being roulette.'},
+ W1:{sci:'Maj. S. Siler', q:'Ein Stunner, der keine Toten hinterlässt: Wir befragen Gefangene statt sie zu beerdigen. Morale an der Truppe, Fragen am Ende.', qEn:'A stunner that leaves no corpses: we question prisoners instead of burying them. Morale for the troops, answers in the end.'},
+ W2:{sci:'Maj. S. Carter', q:'Zat\'nik\'tel: zwei Treffer, zwei Tollitäten — die Goa\'uld-Waffe verzeiht nichts und tötet trotzdem clean. Wir lernen, ihre Elektroflora zu lesen statt sie zu fürchten.', qEn:'Zat\'nik\'tel: two hits, two tollities — the Goa\'uld weapon forgives nothing yet kills clean. We learn to read their electro-flora instead of fearing it.'},
+ W3:{sci:'Maj. S. Carter', q:'Unsere Rifle-Plasma verdampft bei Schilden — shielded weapons halten der Hitzlast stand und beißen durch Goa\'uld-Deflektoren.', qEn:'Our rifle plasma boils off shields — shielded weapons hold the heat load and bite through Goa\'uld deflectors.'},
+ W4:{sci:'Maj. S. Siler', q:'Trinium hält einem Stabwaffen-Schlag stand, ohne zu splittern. Munition daraus durchschlägt Jaffa-Rüstung, wo Stahl versagt.', qEn:'Trinium withstands a staff blast without fragmenting. Munitions from it pierce Jaffa armor where steel fails.'},
+ S1:{sci:'Maj. S. Carter', q:'Hand-Shields brechen Stab-Blasts — personal shields sind der Unterschied zwischen „Verwundet“ und „Memorial-Tafel“.', qEn:'Hand shields break staff blasts — personal shields are the difference between "wounded" and "memorial plaque".'},
+ S2:{sci:'Maj. S. Carter', q:'Ein Team-Schild teilt die Last über die Gruppe: Wer getroffen wird, steht weniger kaputt aus. Formation schlägt Deckung.', qEn:'A team shield shares the load across the group: whoever gets hit stands up less broken. Formation beats cover.'},
+ S3:{sci:'Dr. R. McKay', q:'Naquadah resoniert mit fast jeder Energieform — als Legierung am Berg hält es Explosionen ab, wo Beton nur Staub wird.', qEn:'Naquadah resonates with almost every energy form — as an alloy it stops blasts in the mountain where concrete turns to dust.'},
+ A1:{sci:'Dr. R. McKay', q:'Die Antikeren kristallisieren Information selbst — eine Kristall-Datenbank komprimiert Generationen von Wissen in Regalmeter. Ich will nur wissen, was da drin steht.', qEn:'The Ancients crystallize information itself — a crystal database compresses generations of knowledge into shelf meters. I just want to know what is written in it.'},
+ A2:{sci:'Dr. J. Fraiser', q:'Die Heilmatrix regeneriert Gewebe in Minuten statt Wochen — für Feldwunden ist das ein Segen, für die Truppe ein Argument mehr für Riskantes.', qEn:'The healing matrix regenerates tissue in minutes instead of weeks — for field wounds that is a blessing, for the troops one more argument for risk-taking.'},
+ A3:{sci:'Dr. R. McKay', q:'Zero Point Module: Energie aus dem Nichts-Nullpunkt. Ein einziges ZPM versorgt eine Stadt — unser Interface lernt, es anzufassen, ohne es zu verlieren.', qEn:'Zero Point Module: energy from the null point of nothing. A single ZPM powers a city — our interface learns to handle it without losing it.'},
+};
+
 // Basis-Events (Bürokratie-Humor)
 const EVENTS=[
  'Formular 27B/6 wurde in dreifacher Ausführung abgelehnt. Niemand weiß, warum.',

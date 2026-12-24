@@ -1542,7 +1542,7 @@ for(const fn of loadFns){
   MUSIC_PROGRESS.setStage(3);
   assert(STRUDEL.dynamicStage === 3 && STRUDEL.tension >= 0.9, 'v0.41: Dynamik-Engine eskaliert sauber auf Stage 3 (Climax)');
 
-  // Tactical Space Combat (Xenonauts-2 RTwP) & Earth Fleet Hangar
+  // Tactical Space Combat (RTwP) & Earth Fleet Hangar
   ensureFleetState();
   assert(S.fleet.length >= 2 && S.fleet[0].type === 'f302', 'v0.41: Startflotte besitzt 2× F-302 Abfangjaeger im Hangar');
   const bShip = buildFleetShip('f302');
@@ -2824,6 +2824,35 @@ assert(true,'frame-loop OK');
   });
   const gl3 = fs.readFileSync(path.join(__dirname, 'game', 'gl3d.js'), 'utf8');
   assert(gl3.includes('pushPyramidLandingPad3D(this, cx, yTop, cz, 0.34, now)') && gl3.includes('pushThemeProp3D(this, cx, yTop, cz, C.theme, now, (x + y) % 3)'), 'v0.61: Kampagnen-Map verdrahtet Props & Landeplattform pro Biom');
+}
+
+// ── v0.61 (S5): VN-Bühne (Portraits & Kulissen), Tech-Dossier, Lore, Xenonauts-Cleanup ──
+{
+  newGame();
+  showRoomScene('lab');
+  const vnHtml = els['modal'].innerHTML;
+  assert(vnHtml.includes('vn-bg-cv'), 'v0.61: Raum-Szene rendert VN-Bühne mit Kulissen-Canvas');
+  assert(vnHtml.includes('<img') && vnHtml.includes('Dr. Carter'), 'v0.61: Raum-Szene zeigt Sprecher-Portrait + Namenskarte');
+  roomSceneNext();
+  assert(els['modal'].innerHTML.includes('vn-bg-cv'), 'v0.61: VN-Bühne bleibt zeilenstabil');
+  closeSceneModal();
+  if (typeof VN_ARCS !== 'undefined' && VN_ARCS.length) {
+    showVNScene(VN_ARCS[0].id, 0);
+    assert(els['modal'].innerHTML.includes('vn-bg-cv'), 'v0.61: VN-Story-Szene rendert die Bühne');
+    closeVN();
+  }
+  showTechDossier('G1');
+  const dHtml = els['modal'].innerHTML;
+  assert(dHtml.includes('TECH-DOSSIER') && dHtml.includes('Carter'), 'v0.61: Tech-Dossier zeigt Dokument + Wissenschaftler-Zitat');
+  assert(dHtml.includes('ENTWURF') || dHtml.includes('FREIGEGEBEN'), 'v0.61: Dossier trägt Klassifizierungs-Stempel');
+  closeTechDossier();
+  assert(typeof TECH_LORE === 'object' && TECH.every(t => { const id = Array.isArray(t) ? t[0] : t.id; const L = TECH_LORE[id]; return !!(L && L.q && L.qEn && L.sci); }), 'v0.61: Jede Tech hat Wissenschaftler-Lore (de+en)');
+  const depSrc = fs.readFileSync(path.join(__dirname, 'game', 'departments.js'), 'utf8');
+  const scSrc = fs.readFileSync(path.join(__dirname, 'game', 'space-combat.js'), 'utf8');
+  assert(!depSrc.includes('Xenonauts') && !scSrc.includes('Xenonauts'), 'v0.61: keine offene Xenonauts-Erwähnung in UI-Quellen');
+  showNPCChat('tannen');
+  assert(els['modal'].innerHTML.includes('<img'), 'v0.61: NPC-Plaudern zeigt Portrait');
+  closeNPCChat();
 }
 
 if(failures>0){

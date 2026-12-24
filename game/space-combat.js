@@ -1,9 +1,9 @@
 'use strict';
-// ===================== SGC COMMAND v0.41 – Tactical Space Combat (Xenonauts 2 Style) =====================
+// ===================== SGC COMMAND v0.41 – Tactical Space Combat (RTwP-Taktik im Indie-Stil) =====================
 // Echtzeit-mit-Pause (RTwP) Raumkampf- & Abfangjäger-Engine:
 // - Erdflotte: F-302 Abfangjäger, BC-303 Prometheus, BC-304 Daedalus (Hangar & Reparatur)
 // - Goa'uld-Kontakte: Todesgleiter-Staffel, Al'kesh Bomber, Ha'tak Mutterschiff
-// - Xenonauts-2 Mechaniken: Leertaste = Pause, Wegpunkte per Klick, Ausweichrolle [R] mit Cooldown,
+// - RTwP-Mechaniken: Leertaste = Pause, Wegpunkte per Klick, Ausweichrolle [R] mit Cooldown,
 //   Treibstoff/Reaktor-Budget, Energie-Verteilung (Antrieb/Waffen/Schilde), 90°-Raketen-Aufschaltung,
 //   Auto-Gefecht Option & Absturzstellen-Bodenmission bei Abschuss!
 
@@ -436,7 +436,7 @@ function stepSpaceCombat(dt) {
       if (u.dead) continue;
       if (Math.hypot(u.x - pr.x, u.y - pr.y) < 18) {
         if (u.rollTimer && u.rollTimer > 0) {
-          // Dodged by Xenonauts-2 barrel roll!
+          // Barrel-Roll-Ausweichrolle erfolgreich!
           SPACE_COMBAT.explosions.push({ x: pr.x, y: pr.y, t: 0, maxT: 0.35, color: '#38bdf8', text: 'DODGE!' });
           hit = true;
           break;

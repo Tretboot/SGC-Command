@@ -5,9 +5,9 @@
 
 ---
 
-## Lehren aus *Stargate: Timekeepers* & XCOM/Xenonauts UI-Best-Practices
+## Lehren aus *Stargate: Timekeepers* & XCOM & Indie-Taktik-Best-Practices
 
-Nach Auswertung der negativen Reviews von *Stargate: Timekeepers* (unzuverlässige Klicks, steife Animationen, Softlocks/Blockaden, unübersichtliche Menüs) und XCOM/Xenonauts-Designregeln wurde das gesamte Spiel gezielt gehärtet und aufpoliert:
+Nach Auswertung der negativen Reviews von *Stargate: Timekeepers* (unzuverlässige Klicks, steife Animationen, Softlocks/Blockaden, unübersichtliche Menüs) und XCOM- & Indie-Taktik-Designregeln wurde das gesamte Spiel gezielt gehärtet und aufpoliert:
 
 ### 1. 🖱️ Null verlorene Klicks & Reaktionsschnelle UI (`game/ui.js`, `game/space-combat.js`, `game/window-manager.js`)
 - **Ursache 1 (3D-Canvas Drag-Jitter):** Die Drag-Schwelle lag bei nur 6 px Manhattan-Distanz und setzte sofort `setPointerCapture`, wodurch leichte Mausbewegungen beim Klicken Klicks schluckten (`C.justPanned`). Neu: **14 px euklidische Drag-Schwelle**, `setPointerCapture` erst nach echtem Drag-Start und zeitbegrenztes `C._justPannedAt`.

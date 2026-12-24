@@ -15,7 +15,7 @@
 - **Mod-Sample-Mischer & Mutieren-Button:** Solo-Wing-1990-Mods liegen lokal unter `G:\AgentHome\solo_wing_1990\audio\mod\` (wing_commander_*.mod) — Lizenz-/Rechte-Check über `G:\AgentHome\docs\SOLO-WING-WC-MOD-FEASIBILITY.md`; Ziel: Samples als Strudel-Mashup-Quelle, Mischer in den Mutieren-Button integrieren.
 - **Onboarding:** geführte Tour durch alle Systeme (kolonie-/forschungs-/basis-logik bewusst erklärt).
 - **Tagesende-Teaser:** kleine Folge-Vorspann-Animation + zufällige Serien-Events beim Tageswechsel.
-- **MedBay:** Drag&Drop-Bettzuweisung + Ausrüstungsbildschirm (Xcom/Xenonauts-Inspiration, bewusst micromanagement-arm).
+- **MedBay:** Drag&Drop-Bettzuweisung + Ausrüstungsbildschirm (Klassiker-Inspiration (XCOM & Co.), bewusst micromanagement-arm).
 - **Forschung + Basispersonal:** Overhaul mit SG-1-Kanon — kanonisches Basispersonal mit Skills (Wissenschaft/Verteidigung) für Raum-Zuweisungen.
 - **Referenz-Recherche:** gute Referenzbilder (Folgen/Objekte/Planeten) fürs Nachbauen in Blender.
 

@@ -337,7 +337,7 @@ const SGC_TUTORIAL_STEPS = [
     actionJs: "closeDeskModal();setTab('map')"
   },
   {
-    title: '5/5 · Raumkämpfe & Erdflotte (Xenonauts-Modus)',
+    title: '5/5 · Raumkämpfe & Erdflotte (RTwP-Taktik-Modus)',
     speaker: 'Col. Pendergast (Weltraum-Kommando)',
     icon: '🚀',
     text: 'Goa\'uld-Todesgleiter, Al\'kesh und Ha\'tak bedrohen den Orbit! Im Weltraum-Kommando (🚀) starten Sie F-302 Abfangjäger, die BC-303 Prometheus oder BC-304 Daedalus. Im Live-Raumkampf pausieren Sie jederzeit mit [Leertaste], setzen Wegpunkte per Klick und zünden mit [R] die Ausweichrolle. Abgeschossene Schiffe erzeugen Boden-Bergungsmissionen!',

@@ -526,6 +526,7 @@ function showResearchModal(){
        <div style="background:linear-gradient(90deg,#0284c7,#38bdf8);height:100%;width:${Math.min(100,Math.floor(rp/qTech.cost*100))}%;transition:width .3s"></div>
       </div>
       <div style="font-size:12px;color:#cbd5e1;margin-top:4px">${qTech.desc}</div>
+      ${(typeof TECH_LORE!=='undefined'&&TECH_LORE[qTech.id])?`<div style="margin-top:6px;display:flex;gap:8px;align-items:flex-start;background:#0b111c;border:1px solid #1e293b;border-radius:6px;padding:6px 8px"><img src="${vnPortraitData(TECH_LORE[qTech.id].sci,2)}" style="width:44px;height:44px;image-rendering:pixelated;border:1px solid #334155;border-radius:4px" alt=""><span style="font-size:11px;color:#94a3b8">„${en?TECH_LORE[qTech.id].qEn:TECH_LORE[qTech.id].q}" — <b style="color:#facc15">${TECH_LORE[qTech.id].sci}</b></span></div>`:''}
      </div>
     `:`<div style="color:#fde68a;font-size:13px;margin-top:4px">${I18N.T('game.dyn.research.none')} ${en?'Select a project below!':'Wähle unten ein Projekt aus dem Forschungsbaum!'}</div>`}
    </div>
@@ -555,7 +556,7 @@ function showResearchModal(){
             <div class="tech-card ${done?'done':''} ${isQueue?'active':''} ${(!av&&!done)?'locked':''}" ${clickAttr}>
              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:4px">
               <b style="font-size:12px;color:${done?'#4ade80':isQueue?'#38bdf8':av?'#f1f5f9':'#64748b'}">${t.id} ${t.name}</b>
-              ${statusBadge}
+              <span style="display:flex;gap:4px;align-items:center">${statusBadge}<button class="small" style="padding:1px 5px;font-size:10px" title="📄 Dossier" onclick="event.stopPropagation();showTechDossier('${t.id}')">📄</button></span>
              </div>
              <p style="font-size:11px;color:#94a3b8;margin:4px 0 6px">${t.desc}</p>
              ${done?'':`
@@ -3760,6 +3761,99 @@ function sciNames(type){
   const n=SCIENTISTS.filter(s=>s.room===type).map(s=>"<button class=\"small\" style=\"background:#1e1b4b;border-color:#a78bfa;color:#e9d5ff;padding:1px 6px\" onclick=\"showVN('"+s.id+"')\">"+s.name+"</button>");
   return n.length?n.join(' '):'—';
 }
+// ===================== v0.61 (S5): VN-Bühne — Portraits & Raum-Kulissen =====================
+// Adventure-/Visual-Novel-Style: Klick auf einen Raum zeigt eine gezeichnete Kulisse
+// plus Portrait des Sprechers (prozedurales Pixel-Gesicht aus art.js) im Dialog-Fenster.
+const VN_SPEAKER_ALIAS = {
+  'Dr. Carter': 'Samantha Carter', 'Carter': 'Samantha Carter',
+  'Dr. Fraiser': 'Dr. Fraiser', 'Fraiser': 'Dr. Fraiser',
+  'General Hammond': 'General Hammond', 'Hammond': 'General Hammond',
+  'Dr. McKay': 'Dr. McKay', 'McKay': 'Dr. McKay',
+  'Dr. Zelenka': 'Dr. Zelenka', 'Zelenka': 'Dr. Zelenka',
+  'Dr. Beckett': 'Dr. Beckett', 'Beckett': 'Dr. Beckett',
+  'Eli Wallace': 'Eli Wallace', 'Wallace': 'Eli Wallace',
+  "Teal'c": "Teal'c", "O'Neill": "Jack O'Neill", 'Daniel': 'Daniel Jackson',
+  'Vala': 'Vala Mal Doran', 'Cameron': 'Cameron Mitchell', 'Sheppard': 'John Sheppard',
+  'Teyla': 'Teyla Emmagan', 'Ronon': 'Ronon Dex',
+};
+function vnMemberFor(name) {
+  const n = String(name || '');
+  const alias = VN_SPEAKER_ALIAS[n] || n;
+  let m = (typeof S !== 'undefined' && S.roster) ? S.roster.find(r => r.name === alias) : null;
+  if (!m && typeof LOOKS !== 'undefined' && LOOKS[alias]) m = { name: alias, cls: 'scientist' };
+  return m || { name: alias, cls: 'scientist' };
+}
+function vnPortraitData(name, px) {
+  const sc = px || 3;
+  const m = vnMemberFor(name);
+  const size = 32 * sc;
+  const cv = document.createElement('canvas');
+  cv.width = size; cv.height = size;
+  const c = cv.getContext('2d');
+  if (c) {
+    c.imageSmoothingEnabled = false;
+    c.save(); c.scale(sc, sc);
+    if (typeof drawFace === 'function' && typeof lookOf === 'function') { try { drawFace(c, m, lookOf(m)); } catch (e) {} }
+    c.restore();
+  }
+  try { return cv.toDataURL(); } catch (e) { return ''; }
+}
+function drawVnBackdrop(cv, type) {
+  const c = cv && cv.getContext ? cv.getContext('2d') : null;
+  if (!c) return;
+  const W = cv.width, H = cv.height;
+  const g = c.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#101a2c'); g.addColorStop(0.62, '#0b1322'); g.addColorStop(0.63, '#141d2e'); g.addColorStop(1, '#0a111d');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const px = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  px(0, Math.floor(H * 0.62), W, 2, '#1e293b');
+  if (type === 'lab') {
+    for (let i = 0; i < 4; i++) { px(30 + i * 150, 26, 96, 54, '#071019'); px(36 + i * 150, 32, 84, 42, i % 2 ? '#0e7490' : '#155e75'); px(36 + i * 150, 32, 84, 6, '#67e8f9'); }
+    px(20, H - 46, W - 40, 10, '#334155'); px(40, H - 36, 12, 36, '#1e293b'); px(W - 52, H - 36, 12, 36, '#1e293b');
+  } else if (type === 'medbay') {
+    for (let i = 0; i < 3; i++) { px(40 + i * 190, H - 60, 130, 16, '#cbd5e1'); px(40 + i * 190, H - 44, 130, 8, '#64748b'); px(40 + i * 190, H - 78, 26, 18, '#e2e8f0'); }
+    px(W - 90, 30, 46, 46, '#0f172a'); px(W - 78, 40, 22, 6, '#ef4444'); px(W - 70, 34, 6, 22, '#ef4444');
+  } else if (type === 'gate') {
+    c.strokeStyle = '#64748b'; c.lineWidth = 14; c.beginPath(); c.arc(W / 2, H * 0.44, 74, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = '#334155'; c.lineWidth = 6; c.beginPath(); c.arc(W / 2, H * 0.44, 84, 0, Math.PI * 2); c.stroke();
+    for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 - Math.PI / 2; px(W / 2 + Math.cos(a) * 74 - 5, H * 0.44 + Math.sin(a) * 74 - 5, 10, 10, '#eab308'); }
+    px(W / 2 - 60, H - 34, 120, 10, '#475569');
+  } else if (type === 'barracks') {
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { px(40 + i * 260, 40 + j * 60, 150, 14, '#3f4a5a'); px(40 + i * 260, 40 + j * 60, 30, 14, '#94a3b8'); }
+  } else if (type === 'workshop') {
+    px(30, H - 52, W - 60, 12, '#57534e'); for (let i = 0; i < 6; i++) px(50 + i * 90, H - 78, 10, 26, '#78716c');
+  } else if (type === 'canteen') {
+    for (let i = 0; i < 3; i++) { px(60 + i * 180, H - 48, 110, 10, '#8a6a44'); px(60 + i * 180, H - 38, 12, 38, '#5c4028'); px(60 + i * 180 + 98, H - 38, 12, 38, '#5c4028'); }
+  } else {
+    for (let i = 0; i < 6; i++) px(30 + i * 100, 30, 40, 8, '#1e293b');
+    px(W / 2 - 40, H - 40, 80, 8, '#243044');
+  }
+  px(0, 0, W, 6, '#0a0f1a'); px(W * 0.2, 6, W * 0.12, 4, '#38bdf8'); px(W * 0.68, 6, W * 0.12, 4, '#38bdf8');
+}
+function renderVNStage(cfg) {
+  const m = $('modal'); if (!m) return;
+  m.innerHTML = `<div class="mbox" style="max-width:660px;width:95vw;border:1px solid #a78bfa;background:#0d1522;padding:0;overflow:hidden">
+    <div style="position:relative">
+      <canvas id="vn-bg-cv" width="658" height="210" style="width:100%;height:auto;display:block"></canvas>
+      <div style="position:absolute;left:12px;bottom:8px;display:flex;align-items:flex-end;gap:8px">
+        <img src="${cfg.portrait}" alt="" style="width:92px;height:92px;image-rendering:pixelated;border:2px solid #a78bfa;border-radius:6px;background:#0d1522;box-shadow:0 4px 14px rgba(0,0,0,.5)">
+        <span style="background:#0d1522ee;border:1px solid #a78bfa;color:#ddd6fe;font-size:12px;font-weight:bold;padding:3px 10px;border-radius:4px 4px 0 0">💬 ${cfg.speaker}</span>
+      </div>
+      ${cfg.roomLabel ? `<span style="position:absolute;right:10px;top:8px;background:#0d1522cc;border:1px solid #334155;color:#94a3b8;font-size:10px;padding:2px 8px;border-radius:4px">${cfg.roomLabel}</span>` : ''}
+    </div>
+    <div style="padding:12px 16px 14px;font-family:monospace;color:#e2e8f0">
+      <div style="font-size:13px;line-height:1.65;margin-bottom:10px">„${cfg.lineText}"</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span style="color:#64748b;font-size:11px">${cfg.progress}</span>
+        <button class="small" onclick="${cfg.nextFn}">${cfg.nextLabel}</button>
+      </div>
+    </div>
+  </div>`;
+  m.style.display = 'flex';
+  m.onclick = e => { if (e.target === m) cfg.closeFn(); };
+  const bc = document.getElementById('vn-bg-cv');
+  if (bc) drawVnBackdrop(bc, cfg.backdrop);
+}
 function showRoomScene(type){
   const pool=scenePool(type);
   if(!pool.length)return;
@@ -3771,13 +3865,18 @@ function renderRoomScene(){
   const sc=scenePool(st.type)[st.pi];
   const en=isEn();
   const line=sc.lines[st.idx];
-  const m=$('modal');
-  m.innerHTML='<div style="max-width:560px;margin:10vh auto;background:#0d1522;border:1px solid #a78bfa;border-radius:10px;padding:18px;font-family:monospace;color:#e2e8f0">'+
-    '<div style="color:#a78bfa;font-size:12px;margin-bottom:8px">💬 '+sc.speaker+' · '+I18N.T('game.dyn.event.scene')+' '+(st.idx+1)+'/'+sc.lines.length+'</div>'+
-    '<div style="font-size:13px;line-height:1.6;margin-bottom:12px">„'+(line.id&&typeof ctext==='function'?ctext(line.id,line.t,line.tEn):(en&&line.tEn?line.tEn:line.t))+'“</div>'+
-    '<div style="text-align:right"><button class="small" onclick="roomSceneNext()">'+(st.idx<sc.lines.length-1?I18N.T('game.dyn.room.next'):I18N.T('game.dyn.event.close'))+'</button></div></div>';
-  m.style.display='flex';
-  m.onclick=e=>{if(e.target===m)closeSceneModal();};
+  const roomName=(typeof ROOMS!=='undefined'&&ROOMS[st.type])?L_(ROOMS[st.type],'name'):st.type;
+  renderVNStage({
+    speaker: sc.speaker,
+    lineText: (line.id&&typeof ctext==='function'?ctext(line.id,line.t,line.tEn):(en&&line.tEn?line.tEn:line.t)),
+    progress: (st.idx+1)+'/'+sc.lines.length,
+    nextFn: 'roomSceneNext()',
+    nextLabel: (st.idx<sc.lines.length-1?I18N.T('game.dyn.room.next'):I18N.T('game.dyn.event.close')),
+    portrait: vnPortraitData(sc.speaker,3),
+    backdrop: st.type,
+    roomLabel: roomName,
+    closeFn: 'closeSceneModal()'
+  });
 }
 function roomSceneNext(){
   const st=_roomSceneState; if(!st)return;
@@ -3878,12 +3977,18 @@ function renderVNScene(){
   const sc=arc.scenes[st.idx];
   const en=isEn();
   const line=sc.lines[st.line];
-  const m=$('modal');
-  m.innerHTML='<div style="max-width:560px;margin:10vh auto;background:#0d1522;border:1px solid #a78bfa;border-radius:10px;padding:18px;font-family:monospace;color:#e2e8f0">'+
-    '<div style="color:#a78bfa;font-size:11px;margin-bottom:6px">💬 '+(en&&sc.tEn?sc.tEn:sc.t)+' · '+(st.line+1)+'/'+sc.lines.length+'</div>'+
-    '<div style="font-size:13px;line-height:1.6;margin-bottom:10px"><b style="color:#facc15">'+(en&&line.sEn?line.sEn:line.s)+':</b> „'+(line.id&&typeof ctext==='function'?ctext(line.id,line.t,line.tEn):(en&&line.tEn?line.tEn:line.t))+'“</div>'+
-    '<div style="text-align:right"><button class="small" onclick="vnNext()">'+(st.line<sc.lines.length-1?I18N.T('game.dyn.room.next'):I18N.T('game.dyn.vn.done'))+'</button></div></div>';
-  m.style.display='flex';
+  const speaker=(line.s&&line.sEn&&!en?line.s:(line.sEn&&en?line.sEn:line.s))||arc.name;
+  renderVNStage({
+    speaker: speaker,
+    lineText: (line.id&&typeof ctext==='function'?ctext(line.id,line.t,line.tEn):(en&&line.tEn?line.tEn:line.t)),
+    progress: (st.line+1)+'/'+sc.lines.length+' · '+(en&&sc.tEn?sc.tEn:sc.t),
+    nextFn: 'vnNext()',
+    nextLabel: (st.line<sc.lines.length-1?I18N.T('game.dyn.room.next'):I18N.T('game.dyn.vn.done')),
+    portrait: vnPortraitData(speaker,3),
+    backdrop: arc.backdrop||(arc.charId==='beckett'?'medbay':(arc.charId==='mckay'||arc.charId==='wallace'?'lab':'gate')),
+    roomLabel: arc.name,
+    closeFn: 'closeVN()'
+  });
 }
 function vnNext(){
   const st=_vnState;if(!st)return;
@@ -3900,6 +4005,56 @@ function vnNext(){
 function closeVN(){_vnState=null;const m=$('modal');m.style.display='none';m.onclick=null;}
 if(typeof window!=='undefined'){window.showVN=showVN;window.showVNScene=showVNScene;window.vnNext=vnNext;window.closeVN=closeVN;}
 if(typeof globalThis!=='undefined'){globalThis.showVN=showVN;globalThis.showVNScene=showVNScene;globalThis.vnNext=vnNext;globalThis.closeVN=closeVN;}
+// ===================== v0.61 (S5): 📄 Tech-Dossier — Dokumentensicht je Forschung =====================
+// Dokumenten-Look inspiriert von Terminal-/Enzyklopädie-Dokumenten: Stempel,
+// Abschnitte, Wissenschaftler-Portrait & Feldnotiz.
+function dossierNoteFor(t, en) {
+  const pool = [
+    { d: 'Labor-Notizbuch, Ecke umgeknickt: Das Prototyp brummt in B. Niemand hat das bestellt.', e: 'Lab notebook, corner folded: the prototype hums in B-flat. Nobody scheduled that.' },
+    { d: 'Feldtest nur mit Sandsäcken — das Ergebnis überzeugt, die blaue Flecke auch.', e: 'Field test with sandbags only — the results convince, the bruises too.' },
+    { d: 'Aktenvermerk 27B/6: freigegeben von drei Kommandeuren, jedem davon die Augenbraue zugegangen.', e: 'Log entry 27B/6: approved by three commanders, each rubbing an eyebrow.' },
+    { d: 'Eine Kopie wurde für das Geschichtsarchiv angefordert. Das Original bleibt im Berg.', e: 'A copy was requested for the history archive. The original stays in the mountain.' },
+    { d: 'Warnung: Nicht in Nähe der Kaffeemaschine betreiben. Die Störung ist real.', e: 'Warning: do not operate near the coffee machine. The interference is real.' },
+    { d: 'Nachtrag von Hand: Es funktioniert. Meistens. Fragen Sie Carter, was „meistens“ heißt.', e: 'Handwritten postscript: it works. Mostly. Ask Carter what "mostly" means.' },
+  ];
+  let h = 0; for (const ch of String(t.id)) h = (h * 31 + ch.charCodeAt(0)) % 997;
+  const p = pool[h % pool.length];
+  return en ? p.e : p.d;
+}
+function showTechDossier(id) {
+  const t = (typeof getTech === 'function') ? getTech(id) : null;
+  if (!t) return;
+  const lore = (typeof TECH_LORE !== 'undefined' && TECH_LORE[id]) || null;
+  const done = S.research && S.research.done && S.research.done.includes(id);
+  const en = isEn();
+  const m = $('modal'); if (!m) return;
+  m.innerHTML = `<div class="mbox" style="max-width:680px;width:95vw;background:#0e1420;border:1px solid #334155;padding:0;font-family:monospace;color:#cbd5e1">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:2px solid #38bdf8;background:#0b111c">
+      <b style="color:#38bdf8">📄 SGC TECH-DOSSIER · ${t.id}</b>
+      <span style="border:1px solid ${done ? '#4ade80' : '#facc15'};color:${done ? '#4ade80' : '#facc15'};font-size:10px;padding:2px 8px;border-radius:3px">${done ? (en ? 'APPROVED' : 'FREIGEGEBEN') : (en ? 'DRAFT' : 'ENTWURF')}</span>
+    </div>
+    <div style="padding:14px 16px;font-size:12.5px;line-height:1.6">
+      <div style="font-size:16px;color:#f1f5f9;margin-bottom:2px">${en && t.nameEn ? t.nameEn : t.name}</div>
+      <div style="color:#64748b;font-size:11px;margin-bottom:10px">${en ? 'CLASSIFICATION: RESTRICTED // EYES ONLY' : 'KLASSIFIKATION: RESTRICTED // NUR FÜR DIENSTZWECKE'} · LEVEL-19-LABOR · TAG ${S.day}</div>
+      <div style="margin-bottom:10px"><b style="color:#7dd3fc">${en ? 'PRINCIPLE' : 'PRINZIP'}</b><br>${t.desc}</div>
+      ${lore ? `<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;background:#0b111c;border:1px solid #1e293b;border-radius:6px;padding:8px">
+        <img src="${vnPortraitData(lore.sci, 2)}" style="width:64px;height:64px;image-rendering:pixelated;border:1px solid #334155;border-radius:4px" alt="">
+        <div><b style="color:#facc15">${en ? 'EXPECTATION' : 'ERWARTUNG'} — ${lore.sci}</b><br>„${en ? lore.qEn : lore.q}"</div>
+      </div>` : ''}
+      <div style="margin-bottom:10px"><b style="color:#4ade80">${en ? 'FIELD UTILITY' : 'FELD-NUTZEN'}</b><br>${en && t.descEn ? t.descEn : t.desc}</div>
+      <div><b style="color:#a78bfa">${en ? 'FIELD NOTE' : 'FELDNOTIZ'}</b><br>${dossierNoteFor(t, en)}</div>
+    </div>
+    <div style="padding:8px 14px;border-top:1px solid #1e293b;display:flex;justify-content:space-between;align-items:center">
+      <span style="color:#475569;font-size:10px">SGC-CHEYENNE · FORM 27B/6-D</span>
+      <button class="small" onclick="closeTechDossier()">✕ ${I18N.T('game.dyn.event.close')}</button>
+    </div>
+  </div>`;
+  m.style.display = 'flex';
+  m.onclick = e => { if (e.target === m) closeTechDossier(); };
+}
+function closeTechDossier() { const m = $('modal'); if (m) { m.style.display = 'none'; m.onclick = null; } }
+if (typeof window !== 'undefined') { window.showTechDossier = showTechDossier; window.closeTechDossier = closeTechDossier; }
+if (typeof globalThis !== 'undefined') { globalThis.showTechDossier = showTechDossier; globalThis.closeTechDossier = closeTechDossier; }
 // ===================== v0.60/N10: NPC-Plauder-Modal =====================
 function showNPCChat(id){
   const n=(typeof NPCS!=='undefined'?NPCS:[]).find(x=>x.id===id);
@@ -3907,7 +4062,7 @@ function showNPCChat(id){
   const en=isEn();
   const m=$('modal');
   m.innerHTML='<div style="max-width:520px;margin:10vh auto;background:#0d1522;border:1px solid #facc15;border-radius:10px;padding:18px;font-family:monospace;color:#e2e8f0">'+
-    '<div style="color:#facc15;font-size:12px;margin-bottom:8px">💬 '+n.name+' · '+(en&&n.roleEn?n.roleEn:n.role)+'</div>'+
+    '<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><img src="'+vnPortraitData(n.name,2)+'" style="width:56px;height:56px;image-rendering:pixelated;border:1px solid #facc15;border-radius:6px;background:#0d1522" alt=""><div style="color:#facc15;font-size:12px">💬 '+n.name+' · '+(en&&n.roleEn?n.roleEn:n.role)+'</div></div>'+
     n.lines.map(l=>'<div style="font-size:13px;line-height:1.6;margin-bottom:8px">„'+(l.id&&typeof ctext==='function'?ctext(l.id,l.t,l.tEn):(en&&l.tEn?l.tEn:l.t))+'“</div>').join('')+
     '<div style="text-align:right"><button class="small" onclick="closeNPCChat()">'+I18N.T('game.dyn.event.close')+'</button></div></div>';
   m.style.display='flex';

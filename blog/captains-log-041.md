@@ -13,7 +13,7 @@
 - **Voxel-Pixel „Happy Medium“:** Alle 11 Planeten-Biome erzeugen jetzt echte **terrassierte Voxel-Höhenstufen (`baseZ`)** (Dünen, Vulkankalderen, nordische Fjord-Hügel, Dakara-Zikkuratstufen, Tollaner-Terrassen) mit feiner Pixel-Bevel-Kante, Kontaktschatten & erhöhten Einheiten-Projektionen.
 - **Neues 3D-WebGL Stargate Opening Intro (`GL3D.renderIntroFrame`):** Kamerafahrt über die SGC-Rampe auf ein extrudiertes 3D-Stargate mit 7 einrastenden Chevrons, dramatischem **Kawoosh-Plasma-Flash** und anschließendem Flug durch einen **3D-Voxel-Wurmlochtunnel** (im ASCII-Modus bleibt das klassische ASCII-3D-Intro als Hommage erhalten).
 
-### 2. Taktische Raumkämpfe im Xenonauts-2-Stil & Erdflotten-Hangar (`game/space-combat.js`)
+### 2. Taktische Raumkämpfe im RTwP-Taktikstil & Erdflotten-Hangar (`game/space-combat.js`)
 - **Erdflotte (`S.fleet`) & Area-51-Hangar:** Start mit **2× F-302 Abfangjägern**, erweiterbar um **BC-303 Prometheus** (Asgard-Schilde) und **BC-304 Daedalus** (Asgard-Plasmastrahlen). Schiffe lassen sich bauen und reparieren.
 - **Echtzeit-mit-Pause (RTwP):** Mit **`Leertaste`** jederzeit pausieren, per Klick taktische Wegpunkte setzen, Energie-Modus umschalten (*Balance / Antrieb / Waffen / Schilde*), mit **`R`** die **Ausweichrolle** (1,4 s Ausweich-Frames auf Cooldown, Treibstoffkosten) zünden und mit **`M`** oder Auto-Lock **Naquadah-Raketen** im 90°-Vorwärtskegel abfeuern!
 - **Auto-Gefecht & Absturzstellen-Loop:** Routine-Kontakte (Todesgleiter, Al'kesh, Ha'tak) lassen sich per **Auto-Gefecht** abwickeln. Jedes abgeschossene Goa'uld-Schiff erzeugt eine **Absturzstellen-Bodenmission (`S.crashSites`)**, zu der SG-1 per Stargate ausrücken kann!
