@@ -1101,3 +1101,10 @@
   I18N.add('de', { 'game.dyn.op.day': 'Tag {0}', 'game.dyn.op.tick': '▶ Tag bauen', 'game.dyn.op.title': 'Outpost (Demo)' });
   I18N.add('en', { 'game.dyn.op.day': 'Day {0}', 'game.dyn.op.tick': '▶ Build day', 'game.dyn.op.title': 'Outpost (demo)' });
 })();
+
+// v0.60 (N10): NPC-Sektion & Plaudern
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('de', { 'game.dyn.npc.title': 'Basis-Personal', 'game.dyn.npc.chat': '💬 Plaudern' });
+  I18N.add('en', { 'game.dyn.npc.title': 'Base personnel', 'game.dyn.npc.chat': '💬 Chat' });
+})();

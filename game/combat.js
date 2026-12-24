@@ -1615,6 +1615,7 @@ function applyCombatResult(){
   failQuests();
   // Extraktion schließt normale Missionen ab; der Pilotauftrag braucht den Sieg, damit Teal’c mitkommt.
   if(result==='victory'||result==='extracted'){
+    S.qCount=S.qCount||{};S.qCount.mission_wins=(S.qCount.mission_wins||0)+1;
     if(m.tutorial&&result!=='victory'){
       logNote(I18N.T('game.dyn.combat.tealc_stays'));
     } else {

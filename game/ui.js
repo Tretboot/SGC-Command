@@ -2566,6 +2566,11 @@ function renderRoster(){
     return `<div class="item" style="border-color:${col}"><b style="color:${col}">${ico} ${qT(q,'title')}</b> <small>${q.char} · ${I18N.T('game.dyn.roster.chapter')} ${q.chapter}</small><br><small>${statusTxt}</small>${chain}${decision}</div>`;
    }).join('')+`</div>`;
  }
+  const npcsL=(typeof NPCS!=='undefined'?NPCS:[]);
+  if(npcsL.length){
+    topHtml+=`<div style="grid-column:1/-1;background:#0f1622;border:1px solid #243248;border-radius:6px;padding:8px;margin-bottom:4px"><h3 style="margin:0 0 6px">${I18N.T('game.dyn.npc.title')}</h3>`+
+      npcsL.map(n=>`<div class="item" style="display:flex;gap:6px;align-items:center"><b>${n.name}</b><small style="color:#94a3b8;flex:1">${isEn()&&n.roleEn?n.roleEn:n.role}</small><button class="small" onclick="showNPCChat('${n.id}')">${I18N.T('game.dyn.npc.chat')}</button></div>`).join('')+`</div>`;
+  }
  // Inventar-Übersicht & Schnell-Werkbank
  if(S.inventory){
   const invW=Object.entries(S.inventory.weapons||{}).filter(([,v])=>v>0).map(([k,v])=>`🔫 ${WEAPONS[k]?L_(WEAPONS[k],'name'):k}: <b>${v}</b>`).join(' · ')||I18N.T('game.dyn.roster.inv_unlim_w');
@@ -3829,3 +3834,19 @@ function vnNext(){
 function closeVN(){_vnState=null;const m=$('modal');m.style.display='none';m.onclick=null;}
 if(typeof window!=='undefined'){window.showVN=showVN;window.showVNScene=showVNScene;window.vnNext=vnNext;window.closeVN=closeVN;}
 if(typeof globalThis!=='undefined'){globalThis.showVN=showVN;globalThis.showVNScene=showVNScene;globalThis.vnNext=vnNext;globalThis.closeVN=closeVN;}
+// ===================== v0.60/N10: NPC-Plauder-Modal =====================
+function showNPCChat(id){
+  const n=(typeof NPCS!=='undefined'?NPCS:[]).find(x=>x.id===id);
+  if(!n)return;
+  const en=isEn();
+  const m=$('modal');
+  m.innerHTML='<div style="max-width:520px;margin:10vh auto;background:#0d1522;border:1px solid #facc15;border-radius:10px;padding:18px;font-family:monospace;color:#e2e8f0">'+
+    '<div style="color:#facc15;font-size:12px;margin-bottom:8px">💬 '+n.name+' · '+(en&&n.roleEn?n.roleEn:n.role)+'</div>'+
+    n.lines.map(l=>'<div style="font-size:13px;line-height:1.6;margin-bottom:8px">„'+(en&&l.tEn?l.tEn:l.t)+'“</div>').join('')+
+    '<div style="text-align:right"><button class="small" onclick="closeNPCChat()">'+I18N.T('game.dyn.event.close')+'</button></div></div>';
+  m.style.display='flex';
+  m.onclick=e=>{if(e.target===m)closeNPCChat();};
+}
+function closeNPCChat(){const m=$('modal');m.style.display='none';m.onclick=null;}
+if(typeof window!=='undefined'){window.showNPCChat=showNPCChat;window.closeNPCChat=closeNPCChat;}
+if(typeof globalThis!=='undefined'){globalThis.showNPCChat=showNPCChat;globalThis.closeNPCChat=closeNPCChat;}

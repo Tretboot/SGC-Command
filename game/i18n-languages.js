@@ -717,3 +717,15 @@ if (typeof globalThis !== 'undefined') {
   I18N.add('pt', { 'game.dyn.vn.done': '✓ Concluir história' });
   I18N.add('ar', { 'game.dyn.vn.done': '✓ إنهاء القصة' });
 })();
+
+// v0.60 (N10): NPC-Strings in 7 weiteren Sprachen
+(function(){
+  if (typeof I18N === 'undefined' || typeof I18N.add !== 'function') return;
+  I18N.add('es', { 'game.dyn.npc.title': 'Personal de la base', 'game.dyn.npc.chat': '💬 Charlar' });
+  I18N.add('fr', { 'game.dyn.npc.title': 'Personnel de la base', 'game.dyn.npc.chat': '💬 Bavarder' });
+  I18N.add('zh', { 'game.dyn.npc.title': '基地人员', 'game.dyn.npc.chat': '💬 闲聊' });
+  I18N.add('ja', { 'game.dyn.npc.title': '基地人員', 'game.dyn.npc.chat': '💬 おしゃべり' });
+  I18N.add('ru', { 'game.dyn.npc.title': 'Персонал базы', 'game.dyn.npc.chat': '💬 Поболтать' });
+  I18N.add('pt', { 'game.dyn.npc.title': 'Pessoal da base', 'game.dyn.npc.chat': '💬 Conversar' });
+  I18N.add('ar', { 'game.dyn.npc.title': 'أفراد القاعدة', 'game.dyn.npc.chat': '💬 دردشة' });
+})();

@@ -1182,6 +1182,20 @@ function activateQuestTemplate(q){
   S.quests.push(Object.assign({},q,{stepIndex:0,status:'active'}));
   note(`📋 Neue Quest: ${q.title} (${q.char})`);S.rlog.push(`📋 Neue Quest: ${q.title} (${q.char})`);
 }
+function npcDaily(force){
+  if(typeof NPCS==='undefined')return;
+  if(force===undefined&&typeof window!=='undefined'&&window.__SGC_NO_EVENTS)return;
+  S.qCount=S.qCount||{};
+  NPCS.forEach(n=>{
+    const q1=questById(n.chain[0]);
+    if(!q1)return;
+    const rec=(S.quests||[]).find(x=>x.id===q1.id);
+    if(rec)return;
+    const roll=(force!==undefined)?force:Math.random();
+    if(roll<0.2){activateQuestTemplate(q1);if(typeof gameNote==='function')gameNote('👥 '+n.name+' hat eine Aufgabe für dich.');}
+  });
+}
+
 function advanceRoomQuests(){
   S.qCount=S.qCount||{};
   (S.quests||[]).forEach(q=>{
@@ -1199,10 +1213,11 @@ function checkQuests(){
   if(typeof QUESTS==='undefined')return;
   S.quests=S.quests||[];
   QUESTS.forEach(q=>{
-    if(q.cond&&(q.chapter||0)<=(S.chapter||0)&&!(S.quests||[]).some(x=>x.id===q.id))activateQuestTemplate(q);
+    if(q.cond&&!q.npc&&(q.chapter||0)<=(S.chapter||0)&&!(S.quests||[]).some(x=>x.id===q.id))activateQuestTemplate(q);
   });
   QUESTS.forEach(q=>{
     if(S.quests.some(s=>s.id===q.id))return;      // schon bekannt
+    if(q.cond)return;                            // cond-Quests laufen über npcDaily/advanceRoomQuests
     if(q.requires&&!S.quests.some(s=>s.id===q.requires&&s.status==='done'))return; // Kette: Vorgänger-Quest noch nicht abgeschlossen
     if(S.chapter<q.chapter)return;                 // noch zu früh
     const m=S.roster[q.charId];
@@ -1384,6 +1399,7 @@ function endDay(){
   S.rlog.push(I18N.T('game.dyn.log.msg_consume',[pop,colN]));
   if(heal>0){S.qCount=S.qCount||{};S.qCount.medbay_heals=(S.qCount.medbay_heals||0)+1;}
   advanceRoomQuests();
+  npcDaily();
   const qId=S.research.queue;
   const qTech=qId&&getTech(qId);
   if(qTech&&S.research.rp>=qTech.cost){
@@ -1932,6 +1948,7 @@ function craftItem(catOrKey,maybeKey){
   for(const k in spec.cost)S.res[k]-=spec.cost[k];
   S.inventory[cat][key]=(S.inventory[cat][key]||0)+1;
   note(`🔫 Armory hergestellt: ${spec.name} (Bestand: ${S.inventory[cat][key]})`);
+  S.qCount=S.qCount||{};S.qCount.crafts=(S.qCount.crafts||0)+1;
   return R(true,`${spec.name} hergestellt!`);
 }
 

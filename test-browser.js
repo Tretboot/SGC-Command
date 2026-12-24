@@ -121,6 +121,7 @@ const files=[
   '../content/room-scenes.js',
   '../content/scientists.js',
   '../content/vn-arcs.js',
+  '../content/npcs.js',
   'engine.js',
   'iso.js',
   'voxel-assets.js',
@@ -2660,6 +2661,31 @@ assert(true,'frame-loop OK');
   assert(PLANETS.kheb && PLANETS.kheb.descEn && PLANETS.orilla && PLANETS.orilla.descEn, 'v0.60: Neue Planeten Kheb & Orilla mit EN-Descri');
   const pUrl = portrait({ name: 'Dr. Rodney McKay', cls: 'scientist' });
   assert(typeof pUrl === 'string' && pUrl.startsWith('data:'), 'v0.60: Charakter-Portrait rendert (Look-Override)');
+}
+
+// ── v0.60 (N10): NPC-System — Ketten, Trigger, Zähler, Plaudern ──
+{
+  assert(typeof NPCS === 'object' && NPCS.length >= 3 && NPCS.every(n => n.chain && n.chain.length === 2 && n.lines.length >= 2), 'v0.60: NPC-Pool mit Ketten & Plauder-Zeilen');
+  assert(QUESTS.some(q => q.id === 'q-npc-tan-1') && QUESTS.some(q => q.id === 'q-npc-vos-2'), 'v0.60: NPC-Quests im globalen QUESTS-Pool');
+  newGame();
+  checkQuests();
+  assert(!S.quests.some(q => q.id === 'q-npc-tan-1'), 'v0.60: NPC-Quests starten NICHT automatisch');
+  npcDaily(0.0);
+  assert(S.quests.some(q => q.id === 'q-npc-tan-1'), 'v0.60: npcDaily triggt die Kette aus');
+  S.qCount.crafts = 3;
+  advanceRoomQuests();
+  const t1 = S.quests.find(q => q.id === 'q-npc-tan-1');
+  const t2 = S.quests.find(q => q.id === 'q-npc-tan-2');
+  assert(t1 && t1.status === 'done' && t2 && t2.status === 'active', 'v0.60: Kette schließt Stufe 1 & aktiviert Stufe 2');
+  showNPCChat('tannen');
+  assert(els['modal'].innerHTML.includes('Tannen') && els['modal'].innerHTML.includes('💬'), 'v0.60: Plauder-Modal zeigt NPC');
+  closeNPCChat();
+  assert(els['modal'].style.display === 'none', 'v0.60: Plauder-Modal schließt');
+  const cbSrc = fs.readFileSync(path.join(__dirname, 'game', 'combat.js'), 'utf8');
+  assert(cbSrc.includes('qCount.mission_wins'), 'v0.60: Missionssieg zählt für NPC-Kette');
+  for (const l of ['de', 'en', 'es', 'fr', 'zh', 'ja', 'ru', 'pt', 'ar']) {
+    assert(typeof I18N.tables[l]['game.dyn.npc.title'] === 'string' && typeof I18N.tables[l]['game.dyn.npc.chat'] === 'string', 'npc keys in ' + l);
+  }
 }
 
 if(failures>0){
