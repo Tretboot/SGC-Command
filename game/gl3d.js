@@ -684,6 +684,10 @@ const GL3D = {
             const propSeed = (x * 7 + y * 13) % 11;
             if (propSeed === 0 && typeof VOXEL_ASSETS.pushCargoCrates === 'function') VOXEL_ASSETS.pushCargoCrates(this, cx, yTop, cz, now);
             else if (propSeed === 5 && typeof VOXEL_ASSETS.pushAntennaMast === 'function') VOXEL_ASSETS.pushAntennaMast(this, cx, yTop, cz, now);
+            // v0.61 (S4): Pyramiden-Landeplattform als Wüsten-/Antik-Landmark + biom-spezifische Welt-Items
+            else if (propSeed === 9 && (C.theme === 'desert' || C.theme === 'ancient') && typeof VOXEL_ASSETS.pushPyramidLandingPad3D === 'function') VOXEL_ASSETS.pushPyramidLandingPad3D(this, cx, yTop, cz, 0.34, now);
+            else if ((propSeed === 2 || propSeed === 7) && typeof VOXEL_ASSETS.pushThemeProp3D === 'function') VOXEL_ASSETS.pushThemeProp3D(this, cx, yTop, cz, C.theme, now, (x + y) % 3);
+            else if (propSeed === 4 && (C.theme === 'desert' || C.theme === 'jungle') && typeof VOXEL_ASSETS.pushPropJumper3D === 'function') VOXEL_ASSETS.pushPropJumper3D(this, cx, yTop, cz, now);
           } else if (t === 11) {
             this.pushCylinder(cx, yTop, cz, 0.24, 0.18, 0.62, 8, '#bae6fd', '#0284c7', 0.96);
           } else if (t === 12) {

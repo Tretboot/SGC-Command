@@ -2802,6 +2802,30 @@ assert(true,'frame-loop OK');
   assert(scSrc.includes("showShipHangar('${sh.type}')") && scSrc.includes("showShipHangar('${th.enemyType}')"), 'v0.61: Flotte & Bedrohungen bieten Hangar-3D-Buttons');
 }
 
+// ── v0.61 (S4): Welt- & Level-Items (Boxel-Props) + Pyramiden-Landeplattform ──
+{
+  const calls = { boxes: 0, cyls: 0, pyr: 0 };
+  const fakeGl = {
+    pushBox() { calls.boxes++; },
+    pushCylinder() { calls.cyls++; },
+    pushPyramid() { calls.pyr++; },
+  };
+  const VA = VOXEL_ASSETS;
+  const kits = ['pushPyramidLandingPad3D', 'pushThemeProp3D', 'pushPropPalm3D', 'pushPropRock3D', 'pushPropUrn3D', 'pushPropBrazier3D', 'pushPropJungleTree3D', 'pushPropBush3D', 'pushPropIceSpire3D', 'pushPropCrystal3D', 'pushPropPillar3D', 'pushPropBarrel3D', 'pushPropJumper3D', 'pushPropTent3D'];
+  assert(kits.every(k => typeof VA[k] === 'function'), 'v0.61: Alle 14 Props-Kits an VOXEL_ASSETS registriert');
+  calls.boxes = 0; calls.cyls = 0; calls.pyr = 0;
+  VA.pushPyramidLandingPad3D(fakeGl, 0, 0, 0, 0.4, 1000);
+  assert(calls.boxes >= 14 && calls.cyls >= 2, 'v0.61: Pyramiden-Landeplattform baut Terrassen+Deckel+Ansteuerfeuer (≥14 Boxen, ≥2 Zylinder)');
+  const themes = ['desert', 'ancient', 'jungle', 'nordic', 'mystic', 'tollan', 'volcanic', 'city', 'sgc', 'hatak', 'desert'];
+  themes.forEach((t, i) => {
+    const before = calls.boxes + calls.cyls + calls.pyr;
+    VA.pushThemeProp3D(fakeGl, 0, 0, 0, t, 1000, i % 3);
+    assert(calls.boxes + calls.cyls + calls.pyr > before, 'v0.61: pushThemeProp3D erzeugt Geometrie für Theme ' + t);
+  });
+  const gl3 = fs.readFileSync(path.join(__dirname, 'game', 'gl3d.js'), 'utf8');
+  assert(gl3.includes('pushPyramidLandingPad3D(this, cx, yTop, cz, 0.34, now)') && gl3.includes('pushThemeProp3D(this, cx, yTop, cz, C.theme, now, (x + y) % 3)'), 'v0.61: Kampagnen-Map verdrahtet Props & Landeplattform pro Biom');
+}
+
 if(failures>0){
   console.error(`✘ ${failures} test(s) failed.`);
   process.exit(1);

@@ -286,6 +286,7 @@
 - [x] **N14 v0.61 „Chevron 15" (24. Dez):** 📊 Dienstbericht (awardXp/xpLog, Ränge, Medaillen, 9 Sprachen), Tag-Ende-Button zurück im Report, Boxel-Flotte (Ha'tak/Glider/Al'kesh/F-302/BC-304) via Blender-MCP + `GL3D.renderHangar` + Hangar-3D-Modal, Promo-/Hangar-/Lineup-Renders für README & Portal, Blender-Nutzer-Bibliothek (`G:/AgentHome/blender-scenes/`). Tests 1145 → 1167.
 - [x] **N7 Voxel-Polish via Blender-MCP** — Flotte erledigt (N14); verbleiben: Basis-/Kolonie-Voxel-Detail.
 - [ ] **Emoji→Art-Coverage-Pass:** drawRoomIcon/Colony-Icons konsequent statt Emoji-Platzhaltern.
+- [x] **N14 Slice4 v0.61 (24. Dez):** 14 Boxel-Props-Kits (Palme/Fels/Urne/Brazier/Dschungelbaum/Eis/Kristall/Säule/Fass/Jumper/Zelt…) + `pushPyramidLandingPad3D` + Biom-Dispatcher, verdrahtet in die Kampagnen-Maps; Blender-Szene „Pyramiden-Landeplattform" mit stehender F-302 (Render + Blend in der Nutzer-Bibliothek). Tests 1167 → 1181.
 - [ ] **Loop-Pass:** Wochendossier, sichtbare Bedrohungseskalation, Beute-Aufschlüsselung im Bericht (ROADMAP 6.6-Rest).
 ---
 

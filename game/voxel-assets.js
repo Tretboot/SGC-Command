@@ -531,6 +531,168 @@ if (typeof window !== 'undefined') window.SHIP_VOX = SHIP_VOX;
 if (typeof globalThis !== 'undefined') globalThis.SHIP_VOX = SHIP_VOX;
 // ===== V061-SHIPS-END =====
 
+// ===== V061-PROPS-START =====
+// v0.61 (S4): Welt- & Level-Items im Boxel-Stil — detailsatter, farbiger.
+// Handgeschriebene Kits (gleiche Sprache wie die Flotten-Kits: nur pushBox/
+// pushCylinder/pushPyramid), plus pushPyramidLandingPad3D (gestufte Pyramide
+// mit Landeplatz oben & Ansteuerfeuern) und pushThemeProp3D als Biom-Dispatcher.
+const PROP_FA = {
+  sandTop: '#d9b98a', sandSide: '#a8815a',
+  stoneTop: '#c8b68e', stoneSide: '#8a7657',
+};
+function _propShade(hex, d) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) + d, g = ((n >> 8) & 255) + d, b = (n & 255) + d;
+  r = Math.max(0, Math.min(255, r)); g = Math.max(0, Math.min(255, g)); b = Math.max(0, Math.min(255, b));
+  return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+}
+
+function pushPyramidLandingPad3D(gl, cx, y0, cz, s, now) {
+  s = s || 0.42;
+  const pulse = 0.6 + 0.4 * Math.sin((now || 0) * 0.005);
+  // Vier gestufte Sandstein-Terrassen
+  const tiers = [[1.10, 0.30, PROP_FA.sandSide], [0.86, 0.26, '#c2a071'], [0.64, 0.24, '#b08d5f'], [0.46, 0.22, '#9a7a4e']];
+  let y = y0;
+  for (const [hw, h, col] of tiers) {
+    gl.pushBox(cx - hw * s, y, cz - hw * s, cx + hw * s, y + h * s, cz + hw * s, _propShade(col, 18), col, 0.98);
+    y += h * s;
+  }
+  // Landeplatz-Deckel: dunkle Platte + goldener Zielkreis
+  gl.pushBox(cx - 0.40 * s, y, cz - 0.40 * s, cx + 0.40 * s, y + 0.06 * s, cz + 0.40 * s, '#6b5a44', '#4e4234', 0.98);
+  gl.pushCylinder(cx, y + 0.06 * s, cz, 0.26 * s, 0.26 * s, 0.03 * s, 10, '#facc15', '#a16207', 0.98);
+  gl.pushCylinder(cx, y + 0.09 * s, cz, 0.10 * s, 0.10 * s, 0.03 * s, 8, pulse > 0.8 ? '#fde68a' : '#facc15', '#ca8a04', 0.98);
+  // Ansteuerfeuer: 4 Eckpföhlchen mit cyan-glühenden Tops
+  for (const [ex, ez] of [[-0.40, -0.40], [0.40, -0.40], [-0.40, 0.40], [0.40, 0.40]]) {
+    gl.pushBox(cx + ex * s - 0.04 * s, y, cz + ez * s - 0.04 * s, cx + ex * s + 0.04 * s, y + 0.20 * s, cz + ez * s + 0.04 * s, '#4e4234', '#37302a', 0.98);
+    gl.pushBox(cx + ex * s - 0.06 * s, y + 0.20 * s, cz + ez * s - 0.06 * s, cx + ex * s + 0.06 * s, y + 0.28 * s, cz + ez * s + 0.06 * s, pulse > 0.8 ? '#a5f3fc' : '#22d3ee', '#0891b2', 0.96);
+  }
+  // Glühende Führungslinien auf den Terrassen-Stufen
+  for (const ty of [[0.86, 0.30], [0.64, 0.56], [0.46, 0.80]]) {
+    gl.pushBox(cx - ty[0] * s, y0 + ty[1] * s, cz - ty[0] * s - 0.02 * s, cx + ty[0] * s, y0 + ty[1] * s + 0.03 * s, cz - ty[0] * s + 0.02 * s, '#22d3ee', '#0e7490', 0.9);
+  }
+}
+
+function pushPropPalm3D(gl, cx, y0, cz, now) {
+  gl.pushBox(cx - 0.06, y0, cz - 0.06, cx + 0.06, y0 + 0.85, cz + 0.06, '#7c5a3a', '#5c4028', 0.98);
+  gl.pushBox(cx - 0.05, y0 + 0.85, cz - 0.05, cx + 0.05, y0 + 1.05, cz + 0.05, '#8a6a44', '#6a4e30', 0.98);
+  for (const [dx, dz, h] of [[-0.34, 0, 0.95], [0.34, 0, 0.95], [0, -0.34, 0.95], [0, 0.34, 0.95], [-0.24, -0.24, 1.05], [0.24, 0.24, 1.05]]) {
+    gl.pushBox(cx + dx - 0.10, y0 + h - 0.10, cz + dz - 0.10, cx + dx + 0.10, y0 + h + 0.06, cz + dz + 0.10, '#3f8f4f', '#2f6e3c', 0.97);
+  }
+  gl.pushBox(cx - 0.12, y0 + 1.05, cz - 0.12, cx + 0.12, y0 + 1.18, cz + 0.12, '#4aa05a', '#357a42', 0.97);
+}
+function pushPropRock3D(gl, cx, y0, cz, now, desert) {
+  const top = desert ? '#c2a678' : '#9aa3ad', side = desert ? '#96794e' : '#6b7480';
+  gl.pushBox(cx - 0.26, y0, cz - 0.20, cx + 0.10, y0 + 0.30, cz + 0.22, top, side, 0.98);
+  gl.pushBox(cx + 0.02, y0, cz - 0.06, cx + 0.26, y0 + 0.20, cz + 0.18, _propShade(top, -14), _propShade(side, -14), 0.98);
+  gl.pushBox(cx - 0.10, y0 + 0.24, cz - 0.12, cx + 0.08, y0 + 0.40, cz + 0.10, _propShade(top, 10), side, 0.98);
+}
+function pushPropUrn3D(gl, cx, y0, cz, now) {
+  gl.pushBox(cx - 0.14, y0, cz - 0.14, cx + 0.14, y0 + 0.10, cz + 0.14, '#8a4a24', '#6b3418', 0.98);
+  gl.pushBox(cx - 0.20, y0 + 0.10, cz - 0.20, cx + 0.20, y0 + 0.42, cz + 0.20, '#c2703d', '#8a4a24', 0.98);
+  gl.pushBox(cx - 0.22, y0 + 0.42, cz - 0.22, cx + 0.22, y0 + 0.48, cz + 0.22, '#eab308', '#a16207', 0.98);
+  gl.pushBox(cx - 0.10, y0 + 0.48, cz - 0.10, cx + 0.10, y0 + 0.62, cz + 0.10, '#c2703d', '#8a4a24', 0.98);
+  gl.pushBox(cx - 0.05, y0 + 0.62, cz - 0.05, cx + 0.05, y0 + 0.70, cz + 0.05, '#eab308', '#a16207', 0.98);
+}
+function pushPropBrazier3D(gl, cx, y0, cz, now) {
+  const fl = 0.5 + 0.5 * Math.sin((now || 0) * 0.013);
+  gl.pushBox(cx - 0.16, y0, cz - 0.16, cx + 0.16, y0 + 0.34, cz + 0.16, '#57534e', '#3b3835', 0.98);
+  gl.pushBox(cx - 0.24, y0 + 0.34, cz - 0.24, cx + 0.24, y0 + 0.46, cz + 0.24, '#78716c', '#57534e', 0.98);
+  gl.pushBox(cx - 0.14, y0 + 0.46, cz - 0.14, cx + 0.14, y0 + 0.62 + fl * 0.20, cz + 0.14, '#fb923c', '#ef4444', 0.95);
+  gl.pushBox(cx - 0.07, y0 + 0.60 + fl * 0.20, cz - 0.07, cx + 0.07, y0 + 0.74 + fl * 0.24, cz + 0.07, '#fde047', '#f59e0b', 0.95);
+}
+// ===== V061-PROPS-PART1-END =====
+
+function pushPropJungleTree3D(gl, cx, y0, cz, now) {
+  gl.pushBox(cx - 0.09, y0, cz - 0.09, cx + 0.09, y0 + 0.70, cz + 0.09, '#5c4033', '#4a3225', 0.98);
+  gl.pushPyramid(cx, y0 + 0.66, cz, 0.42, 0.62, '#2d6a36', '#1d4724', 0.97);
+  gl.pushPyramid(cx, y0 + 1.10, cz, 0.30, 0.50, '#3a7d44', '#28582f', 0.97);
+  gl.pushBox(cx + 0.10, y0 + 0.80, cz + 0.10, cx + 0.18, y0 + 0.90, cz + 0.18, '#ef4444', '#b91c1c', 0.97);
+}
+function pushPropBush3D(gl, cx, y0, cz, now) {
+  gl.pushBox(cx - 0.24, y0, cz - 0.20, cx + 0.24, y0 + 0.26, cz + 0.20, '#3a7d44', '#28582f', 0.97);
+  gl.pushBox(cx - 0.14, y0 + 0.24, cz - 0.12, cx + 0.16, y0 + 0.40, cz + 0.14, '#4aa05a', '#357a42', 0.97);
+}
+function pushPropIceSpire3D(gl, cx, y0, cz, now) {
+  gl.pushPyramid(cx, y0, cz, 0.26, 0.95, '#bae6fd', '#38bdf8', 0.90);
+  gl.pushPyramid(cx + 0.16, y0, cz + 0.10, 0.14, 0.52, '#e0f2fe', '#7dd3fc', 0.90);
+  gl.pushBox(cx - 0.28, y0, cz - 0.24, cx + 0.28, y0 + 0.10, cz + 0.24, '#e2e8f0', '#94a3b8', 0.98);
+}
+function pushPropCrystal3D(gl, cx, y0, cz, now) {
+  const pulse = 0.6 + 0.4 * Math.sin((now || 0) * 0.006);
+  gl.pushBox(cx - 0.22, y0, cz - 0.22, cx + 0.22, y0 + 0.14, cz + 0.22, '#3f3f46', '#27272a', 0.98);
+  gl.pushPyramid(cx, y0 + 0.12, cz, 0.16, 0.62, pulse > 0.8 ? '#86efac' : '#4ade80', '#16a34a', 0.94);
+  gl.pushPyramid(cx + 0.12, y0 + 0.12, cz - 0.08, 0.09, 0.34, '#4ade80', '#15803d', 0.94);
+}
+function pushPropPillar3D(gl, cx, y0, cz, now) {
+  gl.pushBox(cx - 0.20, y0, cz - 0.20, cx + 0.20, y0 + 0.12, cz + 0.20, PROP_FA.stoneSide, '#6b5a44', 0.98);
+  gl.pushBox(cx - 0.13, y0 + 0.12, cz - 0.13, cx + 0.13, y0 + 0.86, cz + 0.13, PROP_FA.stoneTop, PROP_FA.stoneSide, 0.98);
+  gl.pushBox(cx - 0.18, y0 + 0.86, cz - 0.18, cx + 0.18, y0 + 0.96, cz + 0.18, '#e5d4a8', '#9e8e6e', 0.98);
+}
+function pushPropBarrel3D(gl, cx, y0, cz, now) {
+  gl.pushCylinder(cx, y0, cz, 0.18, 0.18, 0.44, 8, '#4d7c0f', '#3f6212', 0.98);
+  gl.pushCylinder(cx, y0 + 0.16, cz, 0.19, 0.19, 0.06, 8, '#facc15', '#a16207', 0.98);
+  gl.pushCylinder(cx, y0 + 0.44, cz, 0.16, 0.16, 0.04, 8, '#65a30d', '#4d7c0f', 0.98);
+}
+function pushPropJumper3D(gl, cx, y0, cz, now) {
+  // SG-Jumper: klobiger Rumpf, Cockpit-Glow, Skids, Heckflosse
+  gl.pushBox(cx - 0.16, y0 + 0.16, cz - 0.42, cx + 0.16, y0 + 0.46, cz + 0.30, '#64748b', '#475569', 0.98);
+  gl.pushBox(cx - 0.12, y0 + 0.46, cz - 0.34, cx + 0.12, y0 + 0.58, cz - 0.06, '#7dd3fc', '#0284c7', 0.95);
+  gl.pushBox(cx - 0.20, y0 + 0.30, cz - 0.30, cx - 0.16, y0 + 0.40, cz + 0.10, '#334155', '#1e293b', 0.98);
+  gl.pushBox(cx + 0.16, y0 + 0.30, cz - 0.30, cx + 0.20, y0 + 0.40, cz + 0.10, '#334155', '#1e293b', 0.98);
+  gl.pushBox(cx - 0.22, y0, cz - 0.36, cx + 0.22, y0 + 0.10, cz - 0.28, '#1e293b', '#0f172a', 0.98);
+  gl.pushBox(cx - 0.22, y0, cz + 0.16, cx + 0.22, y0 + 0.10, cz + 0.24, '#1e293b', '#0f172a', 0.98);
+  gl.pushBox(cx - 0.04, y0 + 0.46, cz + 0.18, cx + 0.04, y0 + 0.72, cz + 0.34, '#475569', '#334155', 0.98);
+}
+function pushPropTent3D(gl, cx, y0, cz, now) {
+  gl.pushBox(cx - 0.34, y0, cz - 0.26, cx + 0.34, y0 + 0.10, cz + 0.26, '#a89468', '#8a7648', 0.98);
+  gl.pushPyramid(cx, y0 + 0.08, cz, 0.34, 0.42, '#d6c7a1', '#a89468', 0.97);
+  gl.pushBox(cx - 0.08, y0 + 0.10, cz - 0.27, cx + 0.08, y0 + 0.34, cz - 0.20, '#37302a', '#1c1917', 0.98);
+}
+// Biom-Dispatcher: pro Theme passende Items (variant 0|1|2 für Abwechslung)
+function pushThemeProp3D(gl, cx, y0, cz, theme, now, variant) {
+  const v = variant || 0;
+  if (theme === 'desert' || theme === 'ancient') {
+    if (v === 0) pushPropPalm3D(gl, cx, y0, cz, now);
+    else if (v === 1) pushPropRock3D(gl, cx, y0, cz, now, true);
+    else pushPropTent3D(gl, cx, y0, cz, now);
+  } else if (theme === 'jungle') {
+    if (v === 0) pushPropJungleTree3D(gl, cx, y0, cz, now);
+    else pushPropBush3D(gl, cx, y0, cz, now);
+  } else if (theme === 'nordic') {
+    if (v === 0) pushPropIceSpire3D(gl, cx, y0, cz, now);
+    else pushPropRock3D(gl, cx, y0, cz, now, false);
+  } else if (theme === 'mystic' || theme === 'tollan' || theme === 'volcanic') {
+    if (v === 0) pushPropCrystal3D(gl, cx, y0, cz, now);
+    else pushPropIceSpire3D(gl, cx, y0, cz, now);
+  } else if (theme === 'city' || theme === 'sgc') {
+    if (v === 0) pushPropBarrel3D(gl, cx, y0, cz, now);
+    else pushPropPillar3D(gl, cx, y0, cz, now);
+  } else if (theme === 'hatak') {
+    if (v === 0) pushPropBarrel3D(gl, cx, y0, cz, now);
+    else pushPropUrn3D(gl, cx, y0, cz, now);
+  } else {
+    if (v === 0) pushPropUrn3D(gl, cx, y0, cz, now);
+    else pushPropBrazier3D(gl, cx, y0, cz, now);
+  }
+}
+VOXEL_ASSETS.pushPyramidLandingPad3D = pushPyramidLandingPad3D;
+VOXEL_ASSETS.pushThemeProp3D = pushThemeProp3D;
+VOXEL_ASSETS.pushPropPalm3D = pushPropPalm3D;
+VOXEL_ASSETS.pushPropRock3D = pushPropRock3D;
+VOXEL_ASSETS.pushPropUrn3D = pushPropUrn3D;
+VOXEL_ASSETS.pushPropBrazier3D = pushPropBrazier3D;
+VOXEL_ASSETS.pushPropJungleTree3D = pushPropJungleTree3D;
+VOXEL_ASSETS.pushPropBush3D = pushPropBush3D;
+VOXEL_ASSETS.pushPropIceSpire3D = pushPropIceSpire3D;
+VOXEL_ASSETS.pushPropCrystal3D = pushPropCrystal3D;
+VOXEL_ASSETS.pushPropPillar3D = pushPropPillar3D;
+VOXEL_ASSETS.pushPropBarrel3D = pushPropBarrel3D;
+VOXEL_ASSETS.pushPropJumper3D = pushPropJumper3D;
+VOXEL_ASSETS.pushPropTent3D = pushPropTent3D;
+if (typeof window !== 'undefined') { window.pushPyramidLandingPad3D = pushPyramidLandingPad3D; window.pushThemeProp3D = pushThemeProp3D; }
+if (typeof globalThis !== 'undefined') { globalThis.pushPyramidLandingPad3D = pushPyramidLandingPad3D; globalThis.pushThemeProp3D = pushThemeProp3D; }
+// ===== V061-PROPS-END =====
+
 if (typeof window !== 'undefined') window.VOXEL_ASSETS = VOXEL_ASSETS;
 if (typeof globalThis !== 'undefined') globalThis.VOXEL_ASSETS = VOXEL_ASSETS;
 if (typeof module !== 'undefined' && module.exports) module.exports = { VOXEL_ASSETS };
