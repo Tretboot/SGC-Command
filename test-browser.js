@@ -2688,6 +2688,24 @@ assert(true,'frame-loop OK');
   }
 }
 
+// ── v0.60 (N11): Langara + planetenspezifische Voxel-Landmarks ──
+{
+  assert(PLANETS.langara && PLANETS.langara.descEn && typeof PLANET_PROFILES !== 'undefined' && PLANET_PROFILES.langara, 'v0.60: Langara mit Profil');
+  let boxes = 0;
+  const g = { pushBox: () => boxes++, pushPyramid: () => boxes++, pushCylinder: () => boxes++, pushCone: () => boxes++ };
+  const before = boxes;
+  ['abydos', 'chulak', 'kheb', 'orilla', 'langara'].forEach(pid => VOXEL_ASSETS.pushPlanetLandmark(g, pid, 0, 0, 0, 'desert', false, 0));
+  assert(boxes > before, 'v0.60: Planeten-Landmarks erzeugen Geometrie');
+  const orig = VOXEL_ASSETS.pushBiomeLandmark;
+  let fb = 0;
+  VOXEL_ASSETS.pushBiomeLandmark = function () { fb++; };
+  VOXEL_ASSETS.pushPlanetLandmark(g, 'nowhere', 0, 0, 0, 'desert', false, 0);
+  VOXEL_ASSETS.pushBiomeLandmark = orig;
+  assert(fb === 1, 'v0.60: Unbekannte Planeten fallen auf Biome-Landmark zurück');
+  const gl3 = fs.readFileSync(path.join(__dirname, 'game', 'gl3d.js'), 'utf8');
+  assert(gl3.includes('pushPlanetLandmark(this, (C.mission && C.mission.planet)'), 'v0.60: gl3d planet-bewusst verdrahtet');
+}
+
 if(failures>0){
   console.error(`✘ ${failures} test(s) failed.`);
   process.exit(1);

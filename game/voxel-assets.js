@@ -439,7 +439,42 @@ const VOXEL_ASSETS = {
       gl.pushBox(cx + o[0] - 0.04, y0 + 0.06, cz + o[1] - 0.04, cx + o[0] + 0.04, y0 + 0.16, cz + o[1] + 0.04, '#38bdf8', '#0369a1', 0.95);
     });
   },
-};
+  // v0.60/N11: planetenspezifische Landmarks — Serifennähe auf der taktischen Map
+  pushPlanetLandmark(gl, planetId, cx, y0, cz, theme, damaged, now) {
+    if (planetId === 'abydos') {
+      gl.pushBox(cx - 0.06, y0, cz - 0.06, cx + 0.06, y0 + 1.5, cz + 0.06, '#c9b280', '#8a7a52', 0.98);
+      gl.pushBox(cx - 0.10, y0 + 1.5, cz - 0.10, cx + 0.10, y0 + 1.66, cz + 0.10, '#e8d5a0', '#b0a070', 0.98);
+      gl.pushBox(cx - 0.34, y0, cz + 0.10, cx + 0.34, y0 + 0.22, cz + 0.42, '#b8a070', '#7a6a44', 0.98);
+      if (!damaged) gl.pushBox(cx + 0.16, y0 + 0.22, cz + 0.16, cx + 0.40, y0 + 0.34, cz + 0.40, '#8a7a52', '#5a4a2a', 0.98);
+      return;
+    }
+    if (planetId === 'chulak') {
+      gl.pushBox(cx - 0.30, y0, cz - 0.20, cx - 0.10, y0 + 0.9, cz + 0.10, '#7a3a2a', '#4a2018', 0.98);
+      gl.pushBox(cx + 0.05, y0, cz - 0.30, cx + 0.28, y0 + 1.2, cz - 0.05, '#8a4a30', '#5a2a18', 0.98);
+      gl.pushBox(cx - 0.05, y0, cz + 0.15, cx + 0.30, y0 + 0.5, cz + 0.40, '#6a3a2a', '#3a1a10', 0.98);
+      if (!damaged) gl.pushBox(cx + 0.10, y0 + 0.5, cz + 0.20, cx + 0.24, y0 + 0.62, cz + 0.34, '#b91c1c', '#7a1010', 0.95);
+      return;
+    }
+    if (planetId === 'kheb') {
+      [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3], [0, 0]].forEach(function (o) {
+        gl.pushBox(cx + o[0] - 0.06, y0, cz + o[1] - 0.06, cx + o[0] + 0.06, y0 + 0.7 + Math.abs(o[0]) * 0.4, cz + o[1] + 0.06, '#9aa8b8', '#5a6a7a', 0.98);
+      });
+      return;
+    }
+    if (planetId === 'orilla') {
+      gl.pushBox(cx - 0.40, y0 + 0.9, cz - 0.05, cx - 0.20, y0 + 1.10, cz + 0.05, '#c8d4e0', '#8a9aa8', 0.9);
+      gl.pushBox(cx + 0.20, y0 + 0.7, cz - 0.05, cx + 0.42, y0 + 0.95, cz + 0.05, '#c8d4e0', '#8a9aa8', 0.9);
+      gl.pushBox(cx - 0.05, y0, cz - 0.05, cx + 0.05, y0 + 0.5, cz + 0.05, '#7a8a9a', '#4a5a6a', 0.98);
+      return;
+    }
+    if (planetId === 'langara') {
+      gl.pushBox(cx - 0.25, y0, cz - 0.10, cx - 0.12, y0 + 1.0, cz + 0.10, '#a8d8e8', '#68a8c0', 0.75);
+      gl.pushBox(cx + 0.10, y0, cz - 0.25, cx + 0.24, y0 + 1.3, cz - 0.10, '#a8d8e8', '#68a8c0', 0.75);
+      gl.pushBox(cx - 0.05, y0, cz + 0.15, cx + 0.08, y0 + 0.7, cz + 0.30, '#c8e8f0', '#88c0d0', 0.7);
+      return;
+    }
+    this.pushBiomeLandmark(gl, cx, y0, cz, theme, damaged, now);
+  },};
 
 if (typeof window !== 'undefined') window.VOXEL_ASSETS = VOXEL_ASSETS;
 if (typeof globalThis !== 'undefined') globalThis.VOXEL_ASSETS = VOXEL_ASSETS;

@@ -219,7 +219,7 @@ const PLANETS={
   p3x984:{name:'Alpha-Standort (P3X-984)',x:610,y:190,type:'neutral',ch:1,address:'3-28-9-19-24-18',desc:'Geheimer Rückzugsort des SGC für Notfall-Evakuierungen.',descEn:'Secret SGC fallback site for emergency evacuations.'},
   p3x584:{name:'P3X-584',x:720,y:330,type:'hostile',ch:2,desc:'Anubis\' genetisches Klonlabor (Prototyp Khalek).',descEn:'Anubis\' genetic cloning lab (Prototype Khalek).'},
   hebridan:{name:'Hebridan',x:680,y:110,type:'neutral',ch:2,address:'12-8-21-14-19-3',desc:'Fortschrittliche Welt der Serrakin & Tech Con Group.',descEn:'Advanced world of the Serrakin & Tech Con Group.'},  kheb:{name:'Kheb',x:520,y:420,type:'neutral',ch:2,address:'5-14-22-8-31-2',desc:'Der friedliche Heimatplanet der Oma Desala — Hüterin-Geduld trifft SGC-Taktik.',descEn:'Homeworld of Oma Desala — guardian patience meets SGC tactics.'},
-  orilla:{name:'Orilla',x:740,y:300,type:'empty',ch:3,address:'19-6-27-11-3-24',desc:'Antiker Mondposten mit stillen Ringsystemen — idealer Outpost-Standort.',descEn:'Ancient moon outpost with quiet ring systems — ideal outpost site.'},
+  orilla:{name:'Orilla',x:740,y:300,type:'empty',ch:3,address:'19-6-27-11-3-24',desc:'Antiker Mondposten mit stillen Ringsystemen — idealer Outpost-Standort.',descEn:'Ancient moon outpost with quiet ring systems — ideal outpost site.'},  langara:{name:'Langara',x:600,y:250,type:'hostile',ch:2,address:'7-16-25-4-30-11',desc:'Wüstenwelt der Ta_el’das: Glassplitter-Regen, Adlons Thronanspruch und eine brutale Sonne.',descEn:'Desert world of the Ta’el’das: glass-shard rain, Adlon’s throne claim and a brutal sun.'},
   tagrea:{name:'Tagrea (P4X-351)',x:520,y:130,type:'neutral',ch:1,address:'22-7-18-29-3-14',desc:'Vergrabene Tor-Adresse und Landeplatz der Prometheus.',descEn:'Buried gate address and landing site of the Prometheus.'},
   vis_uban:{name:'Vis Uban (P4X-650)',x:640,y:250,type:'empty',ch:2,address:'18-22-7-14-29-3',desc:'Unvollendete Stadt der Antiker („Große Seuche“).',descEn:'Unfinished city of the Ancients ("Great Plague").'},
   argos:{name:'Argos (P3X-8596)',x:230,y:340,type:'neutral',ch:0,desc:'Pelops\' Testgelände für beschleunigtes Altern.',descEn:'Pelops\' test ground for accelerated aging.'},
@@ -430,7 +430,7 @@ const PLANET_PROFILES={
   p3x584:{biome:'tollan',map:'city',faction:'kull',canonDrop:'kullDisruptor'},
   hebridan:{biome:'tollan',map:'tollan',faction:'replicator',canonDrop:'emp'},  kheb:{biome:'mystic',map:'jungle',faction:'nox',canonDrop:'guardian'}
   ,
-  orilla:{biome:'ancient',map:'city',faction:'ancients',canonDrop:'beacon'},
+  orilla:{biome:'ancient',map:'city',faction:'ancients',canonDrop:'beacon'},  langara:{biome:'desert',map:'desert',faction:'jaffa',canonDrop:'glass'},
   vis_uban:{biome:'ancient',map:'temple',faction:'jaffa',canonDrop:'gdo'},
   revanna:{biome:'volcanic',map:'volcanic',faction:'jaffa',canonDrop:'tretonin'},
   erebus:{biome:'volcanic',map:'volcanic',faction:'jaffa',canonDrop:'c4'},

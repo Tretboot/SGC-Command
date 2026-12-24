@@ -678,7 +678,7 @@ const GL3D = {
               this.pushBox(cx - 0.42, yTop, cz - 0.42, cx + 0.42, yTop + 1.15, cz + 0.42, '#4a332d', '#2a1612', 0.98);
               this.pushPyramid(cx, yTop + 1.15, cz, 0.42, 0.95, '#7c4a34', '#2a1612', 0.98);
             } else {
-              VOXEL_ASSETS.pushBiomeLandmark(this, cx, yTop, cz, C.theme, isDamaged, now);
+              VOXEL_ASSETS.pushPlanetLandmark ? VOXEL_ASSETS.pushPlanetLandmark(this, (C.mission && C.mission.planet) || null, cx, yTop, cz, C.theme, isDamaged, now) : VOXEL_ASSETS.pushBiomeLandmark(this, cx, yTop, cz, C.theme, isDamaged, now);
             }
             // v0.60/N7: environment props — crates & antenna masts give maps more life
             const propSeed = (x * 7 + y * 13) % 11;
