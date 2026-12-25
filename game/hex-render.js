@@ -188,6 +188,37 @@
     c.strokeStyle = 'rgba(255,255,255,0.08)';
     c.lineWidth = 0.8;
     c.stroke();
+    // v0.62 (N19): Planetendeko — biome-spezifische, deterministische Kachel-Markierungen
+    if (k !== 'wall' && k !== 'heavy' && k !== 'light' && k !== 'water') {
+      var nA = hash(x, y), nB = hash(x + 7, y + 3), thN19 = (C && C.theme) || 'desert';
+      var DEC19 = { desert: 'dune', jungle: 'trees', grass: 'trees', ice: 'crack', nordic: 'crack', volcanic: 'ember', ancient: 'rune', city: 'rune', mystic: 'rune', nox: 'rune', asgard: 'rune', tollan: 'rune', sgc: 'rune' };
+      var RUN19 = { ancient: 'ᚦ', city: '◫', mystic: '✧', nox: '⌫', asgard: '⌁', tollan: '▤', sgc: '✦' };
+      var dType = DEC19[thN19] || 'speck';
+      var ox = p.x + (nA - 0.5) * S_ * 0.5, oy = p.y + (nB - 0.5) * S_ * 0.5;
+      c.save();
+      c.globalAlpha = 0.3;
+      if (dType === 'dune') {
+        c.strokeStyle = P[1]; c.lineWidth = 1.2;
+        c.beginPath(); c.moveTo(ox - S_ * 0.3, oy + S_ * 0.1); c.quadraticCurveTo(ox, oy - S_ * 0.16, ox + S_ * 0.3, oy + S_ * 0.1); c.stroke();
+      } else if (dType === 'trees') {
+        c.fillStyle = P[1];
+        for (var iT19 = 0; iT19 < 3; iT19++) { c.beginPath(); c.arc(ox + (iT19 - 1) * S_ * 0.18, oy + (iT19 % 2 ? S_ * 0.1 : -S_ * 0.08), S_ * 0.08, 0, 6.283); c.fill(); }
+      } else if (dType === 'crack') {
+        c.strokeStyle = '#bae6fd'; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(ox - S_ * 0.26, oy - S_ * 0.12); c.lineTo(ox + S_ * 0.05, oy + S_ * 0.06); c.lineTo(ox + S_ * 0.28, oy - S_ * 0.05); c.stroke();
+      } else if (dType === 'ember') {
+        c.fillStyle = '#fb923c'; c.beginPath(); c.arc(ox, oy, S_ * 0.09, 0, 6.283); c.fill();
+        c.fillStyle = '#facc15'; c.beginPath(); c.arc(ox + S_ * 0.16, oy - S_ * 0.12, S_ * 0.05, 0, 6.283); c.fill();
+      } else if (dType === 'rune') {
+        c.fillStyle = P[1]; c.font = Math.max(8, Math.round(S_ * 0.5)) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(RUN19[thN19] || 'ᚱ', ox, oy);
+      } else {
+        c.fillStyle = P[1];
+        c.beginPath(); c.arc(ox, oy, S_ * 0.06, 0, 6.283); c.fill();
+        c.beginPath(); c.arc(ox + S_ * 0.18, oy + S_ * 0.14, S_ * 0.04, 0, 6.283); c.fill();
+      }
+      c.restore();
+    }
     if (k === 'light' || k === 'heavy') {
       c.fillStyle = 'rgba(255,255,255,0.75)';
       c.font = 'bold ' + Math.max(8, Math.round(S_ * 0.65)) + 'px sans-serif';

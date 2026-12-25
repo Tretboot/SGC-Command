@@ -3076,6 +3076,13 @@ assert(true,'frame-loop OK');
   assert(typeof I18N.T('game.dyn.dec.title') === 'string' && I18N.T('game.dyn.dec.title').length > 3, 'v0.62/N19b: Decoder-i18n-Keys vorhanden');
 }
 
+// --- N19c: Top-Down-Planeten-Deko ---
+{
+  const hrN19 = fs.readFileSync(path.join(__dirname, 'game', 'hex-render.js'), 'utf8');
+  assert(hrN19.includes('N19') && hrN19.includes("desert: 'dune'") && hrN19.includes("volcanic: 'ember'"), 'v0.62/N19c: Biom-Deko-Tabelle in hex-render.js');
+  assert(hrN19.includes('Planetendeko'), 'v0.62/N19c: Deko-Code verdrahtet (drawTileFlat)');
+}
+
 if(failures>0){
   console.error(`✘ ${failures} test(s) failed.`);
   process.exit(1);
