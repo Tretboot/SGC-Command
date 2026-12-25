@@ -127,6 +127,10 @@ const ENEMIES={
   repl:{name:'Replikant',nameEn:'Replicator',hp:50,move:7,weapon:'staff',melee:'melee',color:'#909090'},
   drone:{name:'Drone',nameEn:'Drone',hp:25,move:7,weapon:'staff',melee:null,color:'#c0c0c0'},
     queen:{name:'Königin',nameEn:'Queen',hp:320,move:4,weapon:'staffLong',melee:'melee',color:'#606060'},
+    // v0.67 (N27): Fraktionenvielfalt — mehr als nur Jaffa
+    unas:{name:'Unas',nameEn:'Unas',hp:70,move:4,weapon:'staff',melee:'melee',color:'#8a5a3a'},
+    kull:{name:'Kull-Krieger',nameEn:'Kull Warrior',hp:95,move:4,weapon:'staffLong',melee:'melee',color:'#7a8a99'},
+    replblock:{name:'Replikatoren-Block',nameEn:'Replicator Block',hp:80,move:5,weapon:'staff',melee:'melee',color:'#a8a8b0'},
  };
 
  // ===================== Schwierigkeit =====================
@@ -220,7 +224,7 @@ const POOL=[
  // Cannon Fodder: 24 generierte Rekruten (deterministisch via art2.js, Seed 100+i).
  // registerRecruit() trägt Name+Look+Akte in LOOKS/DOSSIERS ein – portrait() und
  // drawSoldier() funktionieren damit sofort. Klassen rotiert, Waffen nach Klasse.
- const RECRUIT_SEEDS=[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123];
+ const RECRUIT_SEEDS=[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129];
  const _RC=['fighter','fighter','medic','engineer','scientist','leader'];
  const _RW={fighter:'rifle',medic:'pistol',engineer:'rifle',scientist:'pistol',leader:'rifle'};
  RECRUIT_SEEDS.forEach((seed,i)=>{
@@ -473,7 +477,7 @@ const PLANET_PROFILES={
   tollana:{biome:'tollan',map:'tollan',faction:'jaffa',canonDrop:'shield'},
   vorash:{biome:'volcanic',map:'volcanic',faction:'jaffa',canonDrop:'tretonin'},
   hadante:{biome:'city',map:'sgc',faction:'jaffa',canonDrop:'smoke'},
-  p3x888:{biome:'jungle',map:'jungle',faction:'jaffa',canonDrop:'medkit'},
+  p3x888:{biome:'jungle',map:'jungle',faction:'unas',canonDrop:'medkit'},
   onas:{biome:'desert',map:'desert',faction:'jaffa',canonDrop:'c4'},
   mobius:{biome:'ancient',map:'temple',faction:'jaffa',canonDrop:'emp'},
   newground:{biome:'city',map:'city',faction:'jaffa',canonDrop:'smoke'},
@@ -568,12 +572,13 @@ const CHAPTERS=[
   {id:'3-6',name:'Die Helden von P3X-666',nameEn:'The Heroes of P3X-666',planet:'p3x666',goal:'Bedrängtes SG-13 Team evakuieren',goalEn:'Evacuate pinned-down SG-13 team',map:'jungle',theme:'jungle',type:'defense',enemies:{jaffa:8,veteran:6,elite:4},timer:30,reward:{medicine:45,tech:35},text:'SG-13 gerettet',textEn:'SG-13 saved'},
   {id:'3-5',name:'Apophis',nameEn:'Apophis',planet:'flag',goal:'Apophis besiegen',goalEn:'Defeat Apophis',map:'hatak',theme:'hatak',type:'assault',enemies:{elite:8,veteran:12,goauld:1},timer:32,reward:{tech:30,ore:25},text:'Apophis tot',textEn:'Apophis dead'},
   {id:'3-7',name:'Festung von Delmak',nameEn:'Fortress of Delmak',planet:'delmak',goal:'Sokars Kommandozentrale auf Delmak infiltrieren',goalEn:'Infiltrate Sokar\'s command center on Delmak',map:'delmak',theme:'volcanic',type:'assault',enemies:{veteran:8,elite:6},timer:30,reward:{ore:70,tech:45},text:'Delmak-Flottenpläne erbeutet',textEn:'Delmak fleet plans captured'},
-  {id:'3-8',name:'Brutstätte auf Tartarus',nameEn:'Breeding Ground on Tartarus',planet:'tartarus',goal:'Anubis\' Schildgenerator auf Tartarus sprengen',goalEn:'Blow up Anubis\' shield generator on Tartarus',map:'volcanic',theme:'volcanic',type:'assault',enemies:{elite:10,veteran:4},timer:30,reward:{tech:55,ore:45},text:'Kull-Rüstungsdaten gesichert',textEn:'Kull armor data secured'},
+  {id:'3-8',name:'Brutstätte auf Tartarus',nameEn:'Breeding Ground on Tartarus',planet:'tartarus',goal:'Anubis\' Schildgenerator auf Tartarus sprengen',goalEn:'Blow up Anubis\' shield generator on Tartarus',map:'volcanic',theme:'volcanic',type:'assault',enemies:{kull:3,elite:8,veteran:4},timer:30,reward:{tech:55,ore:45},text:'Kull-Rüstungsdaten gesichert',textEn:'Kull armor data secured'},
   {id:'3-9',name:'Der Tempel von Kheb',nameEn:'The Temple of Kheb',planet:'kheb',goal:'Heiligen Zen-Tempel auf Kheb vor Jaffa-Sturmtruppen schützen',goalEn:'Protect the sacred temple on Kheb from Jaffa assault troops',map:'temple',theme:'mystic',type:'defense',enemies:{veteran:8,elite:5},timer:28,reward:{medicine:40,tech:40},text:'Oma Desalas Segen',textEn:'Oma Desala\'s blessing'},
   {id:'3-10',name:'Befreiung von Erebus',nameEn:'Liberation of Erebus',planet:'erebus',goal:'Gefangene Jaffa-Rebellen aus Ba\'als Minenwerft befreien',goalEn:'Free captured Jaffa rebels from Ba\'al\'s shipyard mines',map:'volcanic',theme:'volcanic',type:'assault',enemies:{jaffa:8,veteran:6,elite:4},timer:30,reward:{ore:90,tech:35},text:'Freie Jaffa-Brigade schließt sich an',textEn:'Free Jaffa brigade joins'},
   {id:'3-11',name:'Apophis\' Außenposten',nameEn:'Apophis\' Outpost',planet:'chulak',goal:'Den Goa\'uld-Außenposten sprengen und Teal\'c\'s Heimat bergen',goalEn:'Destroy the Goa\'uld outpost and recover Teal\'c\'s homestead keepsakes',map:'p1_chulak',theme:'jungle',type:'assault',enemies:{jaffa:8,veteran:5},timer:28,reward:{ore:100,tech:40,medicine:15},text:'Chulak-Außenposten zerstört',textEn:'Chulak outpost destroyed'},
   {id:'3-12',name:'Gezeiten aus Salz',nameEn:'Tides of Salt',planet:'pelagos',goal:'Versenkten Symbionten-Kreuzer plündern, bevor die Flut ihn deckt',goalEn:'Loot the sunken symbiote cruiser before the tide covers it',map:'pelagos',theme:'ocean',type:'assault',enemies:{jaffa:8,repl:2},timer:22,reward:{ore:70,tech:65},text:'Der Kreuzer liegt still im Riff',textEn:'The cruiser lies still in the reef'},
   {id:'3-13',name:'Omas Garten',nameEn:'Oma\'s Garden',planet:'kheb',goal:'Suche die Aufgestiegenen auf Kheb auf — ohne Waffen, mit offenen Fragen',goalEn:'Seek the Ascended on Kheb — without weapons, with open questions',map:'jungle',theme:'mystic',type:'contact',peaceful:true,contact:{id:'kheb-sage',name:'Wächterin von Kheb',nameEn:'Guardian of Kheb',x:22,y:13},enemies:{},reward:{tech:40,medicine:30},text:'Kheb lehrt: Die Antwort ist immer eine Frage',textEn:'Kheb teaches: the answer is always a question'},
+  {id:'3-14',name:'Die Wilden von P3X-888',nameEn:'The Wild Ones of P3X-888',planet:'p3x888',goal:'Sichere das Unas-Jagdgebiet und bring die primitiven Krieger zur Strecke',goalEn:'Secure the Unas hunting grounds and bring the primal warriors to heel',map:'jungle',theme:'jungle',type:'assault',enemies:{unas:5,veteran:4},timer:30,reward:{ore:75,tech:40,medicine:15},text:'Das Jagdgebiet ist still — vorerst',textEn:'The hunting grounds are silent — for now'},
  ]},
  {title:'Kapitel 4 – Replikatoren',titleEn:'Chapter 4 – Replicators',sub:'Strand, Sand, Drohnen, das Geräusch.',subEn:'Beach, sand, drones, the sound.',missions:[
   {id:'4-1',recon:true,journey:true,name:'B-612',nameEn:'B-612',planet:'p5u666',goal:'Scan + Exfil',goalEn:'Scan + exfil',map:'desert',type:'assault',enemies:{drone:6,repl:4},timer:30,reward:{tech:15},text:'Replikat-Studie',textEn:'Replicate study'},
@@ -585,8 +590,8 @@ const CHAPTERS=[
   {id:'4-7',name:'Hilferuf aus Othala',nameEn:'Distress Call from Othala',planet:'othala',goal:'Asgard-Forschungsstation gegen Replikatoren-Schwarm halten',goalEn:'Hold Asgard research station against Replicator swarm',map:'city',theme:'asgard',type:'defense',enemies:{drone:10,repl:6},timer:28,reward:{tech:65,ore:45},text:'Asgard-Disruptor-Blaupause',textEn:'Asgard disruptor blueprint'},
   {id:'4-8',name:'Stadt der Verlorenen (Vis Uban)',nameEn:'Fallen City (Vis Uban)',planet:'vis_uban',goal:'Antiker-Ruinen von Vis Uban sichern',goalEn:'Secure the Ancient ruins of Vis Uban',map:'temple',theme:'ancient',type:'assault',enemies:{elite:8,veteran:6},timer:28,reward:{tech:50,ore:50},text:'Koordinaten der Verlorenen Stadt',textEn:'Coordinates of the Lost City'},
   {id:'4-9',name:'Allianz von Hebridan',nameEn:'Alliance of Hebridan',planet:'hebridan',goal:'Serrakin-Raumhafen gegen Invasoren verteidigen',goalEn:'Defend Serrakin spaceport against invaders',map:'tollan',theme:'hebridan',type:'defense',enemies:{drone:8,repl:5},timer:28,reward:{tech:55,ore:40,food:30},text:'Serrakin-Ionentriebwerk geliefert',textEn:'Serrakin ion drive delivered'},
-  {id:'4-10',name:'Nemesis-Schwarm',nameEn:'Nemesis Swarm',planet:'newground',goal:'Treibe den Replikator-Schwarm aus dem Optricianer-Territorium',goalEn:'Drive the replicator swarm out of Optrician territory',map:'city',theme:'city',type:'assault',enemies:{repl:12,drone:6},timer:26,reward:{ore:110,tech:80},text:'New Ground steht — für heute',textEn:'New Ground stands — for today'},
-  {id:'4-11',journey:true,name:'Das Kristallgewölbe',nameEn:'The Crystal Vault',planet:'vyra',goal:'Sichere das antike Kristallgewölbe, bevor der Replikator-Schwarm es verschlingt',goalEn:'Secure the Ancient crystal vault before the Replicator swarm devours it',map:'vyra',theme:'crystal',type:'assault',enemies:{drone:9,repl:6},timer:28,reward:{tech:85,ore:60},text:'Das Gewölbe bleibt unverschlungen',textEn:'The vault remains unconsumed'},
+  {id:'4-10',name:'Nemesis-Schwarm',nameEn:'Nemesis Swarm',planet:'newground',goal:'Treibe den Replikator-Schwarm aus dem Optricianer-Territorium',goalEn:'Drive the replicator swarm out of Optrician territory',map:'city',theme:'city',type:'assault',enemies:{replblock:3,repl:10,drone:6},timer:26,reward:{ore:110,tech:80},text:'New Ground steht — für heute',textEn:'New Ground stands — for today'},
+  {id:'4-11',journey:true,name:'Das Kristallgewölbe',nameEn:'The Crystal Vault',planet:'vyra',goal:'Sichere das antike Kristallgewölbe, bevor der Replikator-Schwarm es verschlingt',goalEn:'Secure the Ancient crystal vault before the Replicator swarm devours it',map:'vyra',theme:'crystal',type:'assault',enemies:{drone:9,repl:6,replblock:2},timer:28,reward:{tech:85,ore:60},text:'Das Gewölbe bleibt unverschlungen',textEn:'The vault remains unconsumed'},
  ]},
  {title:'Kapitel 5 – Das Ende',titleEn:'Chapter 5 – The End',sub:'Neue Götter mit Marketingplan.',subEn:'New gods with a marketing plan.',missions:[
   {id:'5-1',name:'Die Sitzung',nameEn:'The Board Meeting',planet:'ori',goal:'3 Lords besiegen',goalEn:'Defeat 3 Lords',map:'hatak',theme:'hatak',type:'assault',enemies:{elite:8,goauld:3},timer:32,reward:{tech:30},text:'Lords besiegt',textEn:'Lords defeated'},
@@ -1994,6 +1999,10 @@ function getPlanetPatrolMission(planetId){
   if(prof.faction==='replicator'){
     enemies.drone=4+(seed%4);
     enemies.repl=2+(seed%3);
+  }else if(prof.faction==='unas'){
+    // v0.67 (N27): Unas-Heimatwelt P3X-888 — primitiv, zäh, Nahkämpfer
+    enemies.unas=3+(seed%3);
+    enemies.veteran=2+(seed%2);
   }else if(prof.faction==='kull'||chap>=3){
     enemies.elite=2+(seed%3);
     enemies.veteran=3+(seed%3);

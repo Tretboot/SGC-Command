@@ -762,6 +762,86 @@ $ACID2: n("<0 3 7 10 12 10 7 3>").s("sawtooth").lpf(1600).acidenv(0.8).decay(0.1
 $HATRUN: s("hh:3*16").lpf(9000).decay(0.02).gain(0.1).pan(0.4)
 $FINAL: chord("<e2 b2 e3>").s("swpad").lpf(900).attack(0.3).decay(2.2).sustain(0.8).gain(0.4).room(0.8)`
     ]
+  },
+  // v0.67 (N27): Fraktions-Showcases — Kull-Marsch & Unas-Riten (Strudel-Recherche: goabd-Kick, euclidish, Tremolo)
+  sgc_kull_march: {
+    id: 'sgc_kull_march',
+    title: "Children of Anubis · Kull March (Faction Showcase)",
+    role: 'planet',
+    bpm: 112,
+    biomes: ['kull', 'tartarus'],
+    style: 'Euclid-Kriegstrommel · Goa-Trance-Kick · Tremolo-Metall (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// Kull-Marsch · Stage 0: Ferne Kriegstrommel (B phrygisch)
+setCpm(96/4)
+setScale("b:phrygian")
+$DRONE: note("<b1 f#2 b1 g1>").s("sine").attack(0.7).decay(1.8).sustain(0.55).lpf(280).trem(0.5,0.4).gain(0.66)
+$WAR: s("gtk ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~").euclid(3,16).gain(0.4).room(0.5)
+$SHIMMER: n("<7 4 2 4 7 9 7 4>*2").s("triangle").lpf(3600).decay(0.22).delay(0.6).room(0.7).gain(0.26)`,
+      `// Kull-Marsch · Stage 1: Panzerkolonne im Anmarsch
+setCpm(104/4)
+setScale("b:phrygian")
+$DRONE: note("<b1 b1 d2 g1>").s("sine").attack(0.3).decay(1.0).sustain(0.5).lpf(320).trem(0.6,0.35).gain(0.6)
+$KICK: s("gtk ~ ~ ~ ~ ~ ~ ~").euclid(3,8).gain(0.5)
+$BASS: note("<b1 b1 d2 e2 b1 f#2 ~ g1>").s("sawtooth").lpf(520).decay(0.2).gain(0.5)
+$METAL: note("<b3 d4 e4 f#4>").s("square").lpf(2400).decay(0.16).trem(6,0.5).gain(0.24).room(0.4)`,
+      `// Kull-Marsch · Stage 2: Angriff auf den Schildgenerator — Kampf-Groove
+setCpm(112/4)
+setScale("b:phrygian")
+$KICK: s("gtk ~ ~ ~ ~ ~ ~ ~").euclid(5,8).gain(0.62)
+$BASS: note("<b1 b1 d2 e2 f#2 e2 d2 b1>").s("sawtooth").lpf(700).decay(0.12).gain(0.58)
+$STAB: note("<b3 f#4 b4 d5>").s("square").lpf(2800).decay(0.14).gain(0.3)
+$HAT: s("white*8").lpf(6400).decay(0.04).gain(0.1)
+$TREM: n("<0 3 4 7 9 7 4 3>*2").s("triangle").lpf(4000).decay(0.1).trem(8,0.45).gain(0.3).delay(0.35)`,
+      `// Kull-Marsch · Stage 3: Kull-Overdrive — unaufhaltsam
+setCpm(120/4)
+setScale("b:phrygian")
+$KICK: s("gtk ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~").euclid(7,16).gain(0.72)
+$BASS: note("<b1 b2 d2 e2 f#2 f#2 e2 d2>").s("sawtooth").lpf(840).decay(0.1).gain(0.64)
+$STAB: note("<b4 d5 f#5 b5>").s("square").lpf(3200).decay(0.1).gain(0.36)
+$TREM: n("<7 9 12 9 7 4 2 0>*2").s("triangle").lpf(4600).decay(0.07).trem(10,0.5).gain(0.38).delay(0.3).room(0.5)
+$DRONE: note("<b1 f#2>").s("sine").attack(0.2).decay(0.8).sustain(0.6).lpf(300).trem(1.2,0.5).gain(0.5)`
+    ]
+  },
+  sgc_unas_rites: {
+    id: 'sgc_unas_rites',
+    title: 'Primal Rhythms · Unas Rites (Faction Showcase)',
+    role: 'planet',
+    bpm: 88,
+    biomes: ['unas', 'p3x888'],
+    style: 'Euclid-Stammestrommel · Knochenflöte · Goa-Kick-Puls (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// Unas-Riten · Stage 0: Herzschlag des Jagdgrunds (e-Moll)
+setCpm(76/4)
+setScale("e:minor")
+$HEART: s("gtk ~ ~ ~ lt ~ ~ ~ gtk:3 ~ ~ ~").euclid(4,12).gain(0.42).room(0.55)
+$WIND: note("<e2 b1 e2 d2>").s("sine").attack(0.9).decay(2.0).sustain(0.5).lpf(260).trem(0.4,0.45).gain(0.6)
+$FLUTE: n("<0 4 3 2 0 2 3 4>*2").s("triangle").lpf(3200).decay(0.3).delay(0.5).room(0.7).gain(0.24)`,
+      `// Unas-Riten · Stage 1: Die Jagd beginnt
+setCpm(84/4)
+setScale("e:minor")
+$HEART: s("gtk ~ ~ ~ lt ~ ~ ~ gtk:3 ~ ~ ~").euclid(5,12).gain(0.48)
+$BASS: note("<e1 e1 g1 a1 e1 b1 ~ d2>").s("sawtooth").lpf(480).decay(0.22).gain(0.46)
+$FLUTE: n("<0 3 4 7 4 3 2 0>").s("triangle").lpf(3400).decay(0.24).delay(0.45).gain(0.28)
+$SHAKER: s("white*12").lpf(7000).decay(0.03).gain(0.07)`,
+      `// Unas-Riten · Stage 2: Die Verfolgungsjagd — zwei Euclid-Ebenen
+setCpm(88/4)
+setScale("e:minor")
+$HEART: s("gtk ~ ~ ~ lt ~ ~ ~ gtk:3 ~ ~ ~").euclid(5,12).gain(0.52)
+$RUN: s("lt ~ ~ gtk ~ ~ lt:3 ~ ~ gtk ~ ~").euclid(7,12).gain(0.3).room(0.4)
+$BASS: note("<e1 e1 g1 g1 a1 a1 b1 b1>").s("sawtooth").lpf(620).decay(0.14).gain(0.54)
+$STAB: note("<e3 g3 b3 e4>").s("square").lpf(2200).decay(0.14).trem(7,0.4).gain(0.24)`,
+      `// Unas-Riten · Stage 3: Kriegstanz-Frenzy — Overdrive
+setCpm(96/4)
+setScale("e:minor")
+$HEART: s("gtk ~ ~ ~ lt ~ ~ ~ gtk:3 ~ ~ ~").euclid(7,12).gain(0.62)
+$RUN: s("lt ~ ~ gtk ~ ~ lt:3 ~ ~ gtk ~ ~").euclid(5,12).gain(0.4).fast(2)
+$BASS: note("<e1 e2 g1 g2 a1 a2 b1 b2>").s("sawtooth").lpf(780).decay(0.1).gain(0.6)
+$STAB: note("<e4 g4 b4 e5>").s("square").lpf(3000).decay(0.1).trem(9,0.5).gain(0.3).delay(0.3)
+$FLUTE: n("<0 4 7 9 12 9 7 4>*2").s("triangle").lpf(4200).decay(0.08).trem(11,0.4).gain(0.3)`
+    ]
   }
 };
 

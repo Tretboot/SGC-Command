@@ -909,7 +909,7 @@ for(const fn of loadFns){
   assert(portalHtml.includes('id="lang-toggle"'),'portal header contains language toggle button');
   assert(/id="lang-toggle"[^>]*onclick="I18N\.setLang/.test(portalHtml),'language toggle wired to I18N.setLang');
   assert(portalHtml.includes('<script src="game/i18n.js">')&&portalHtml.includes('<script src="game/i18n-portal.js">'),'portal loads i18n.js + i18n-portal.js');
-  assert(portalHtml.includes('Chevron 15: Ehrennadel')&&portalHtml.includes('0.62'),'v0.62/N20: Portal-Branding auf 0.62 / Chevron 15');
+  assert(portalHtml.includes('Chevron 16: Wachwechsel')&&portalHtml.includes('0.67'),'v0.67/N27: Portal-Branding auf 0.67 / Chevron 16');
   // v0.62/N18: Hub ist Redirector zur Doku — Hub-Branding-Test entfällt (N18 prüft den Redirect)
 
   // --- 31c. DOM-Abdeckung: kein hartes Deutsch mehr im Portal-HTML ---
@@ -1541,7 +1541,7 @@ for(const fn of loadFns){
   const saKeys = Object.keys(SWITCH_ANGEL_TRACKS);
   assert(saKeys.length === 4 && saKeys.includes('sa_in_the_beginning'), 'v0.41: Switch Angel auf 4 kuratierte Tracks reduziert (inkl. In The Beginning)');
   const plKeys = Object.keys(PLANET_THEMES);
-  assert(plKeys.length === 19, 'v0.41/N24: 19 dynamische Planeten-Themes registriert (+SGC-Anthem-Showcase, +N26 solenne/vyra)');
+  assert(plKeys.length === 21, 'v0.41/N24: 21 dynamische Planeten-Themes registriert (+SGC-Anthem-Showcase, +N26 solenne/vyra, +N27 kull/unas)');
   let allStagesOk = true;
   for (const pk of plKeys) {
     const pt = PLANET_THEMES[pk];
@@ -1551,7 +1551,7 @@ for(const fn of loadFns){
       if (!voices || voices.length === 0) { allStagesOk = false; break; }
     }
   }
-  assert(allStagesOk, 'v0.41/N24: Alle Planeten-Themes × 4 Dynamikstufen (76 Arrangements) kompilieren fehlerfrei');
+  assert(allStagesOk, 'v0.41/N24: Alle Planeten-Themes × 4 Dynamikstufen (84 Arrangements) kompilieren fehlerfrei');
   const activeKey = MUSIC_PROGRESS.startBiomeTheme('volcanic', 0);
   assert(activeKey === 'planet_proclarush' && STRUDEL.dynamicStage === 0, 'v0.41: MUSIC_PROGRESS.startBiomeTheme("volcanic") startet Proclarush Stage 0');
   MUSIC_PROGRESS.setStage(3);
@@ -2884,10 +2884,12 @@ assert(true,'frame-loop OK');
   startCombat(CHAPTERS[0].missions[0], [0, 1, 2]);
   assert(C.cine && C.cine.kind === 'gate', 'v0.61: Gate-Einzug setzt Cine-Intro (Banner + Punch)');
   C.active = false; C.cine = null;
-  // Beobachtungs-Szene: launchMission zeigt Vignette, Beobachten gibt Intel-Bonus
+  // Beobachtungs-Szene: launchMission zeigt erst das Gate (N27), dann Vignette — Beobachten gibt Intel-Bonus
   newGame();
   launchMission(m21, [0, 1, 2]);
-  assert(els['modal'].innerHTML.includes('journey-cv'), 'v0.62/N16: Journey-Mission öffnet zuerst die Zwischenkarte');
+  assert(els['gate-overlay'].style.display === 'flex', 'v0.67/N27: Journey-Mission öffnet zuerst die Gate-Animation (N27-Reihenfolge: Gate vor Reise)');
+  skipGate();
+  assert(els['modal'].innerHTML.includes('journey-cv'), 'v0.62/N16: Nach dem Wurmloch öffnet die Zwischenkarte (N27-Reihenfolge)');
   journeyForceArrive();
   assert(els['modal'].innerHTML.includes('recon-cv'), 'v0.61: Recon-Mission öffnet nach Anreise die Beobachtungs-Vignette');
   applyReconChoice('observe');
@@ -3588,6 +3590,65 @@ assert(true,'frame-loop OK');
   assert(C.active && C.theme === 'ocean', 'v0.66/N26.2: 3-12 mit ocean-Theme');
   GL3D.renderCombat(els['combat-cv']);
   C.active = false;
+}
+
+// --- N27: Sequenz-Fix (Gate vor Journey), Basis-Wuselfaktor, Fraktionsvielfalt, Strudel-Learnings ---
+{
+  // A. Sequenz-Logik: Journey-Missionen spielen das Gate VOR der Reise — danach kein zweites Gate
+  const uiN27 = fs.readFileSync(path.join(__dirname, 'game', 'ui.js'), 'utf8');
+  assert(/playGate\(\[mission\.planet\],\[\{planet:mission\.planet,members:teamIds\}\],function\(\)\{startJourney/.test(uiN27), 'v0.67/N27: launchMission — Gate-Animation vor startJourney (journey:true)');
+  assert(uiN27.includes('if(skipGateN27){ enterCombatN22(); return; }'), 'v0.67/N27: activateMission überspringt das zweite Gate nach der Journey');
+  assert(typeof launchMission === 'function' && launchMission.length === 5, 'v0.67/N27: launchMission mit skipGate-Parameter (5 Argumente)');
+  const jrN27 = fs.readFileSync(path.join(__dirname, 'game', 'journey.js'), 'utf8');
+  assert((jrN27.match(/launchMission\(m, t, sa, true, true\)/g) || []).length === 2, 'v0.67/N27: journeyBeginMission + Hinterhalts-Abort mit skipGate=true');
+  newGame();
+  S.roster[0].recruited = true; S.roster[1].recruited = true; S.roster[2].recruited = true;
+  const m216N27 = CHAPTERS.flatMap(c => c.missions).find(m => m.id === '2-16');
+  startCombat(m216N27, [0, 1, 2]);
+  assert(C.active && C.theme === 'aurora', 'v0.67/N27: 2-16 startet headless direkt ins Gefecht');
+  C.active = false;
+  // B. Basis-Wuselfaktor: unbenannte Garnison-Wanderer + größeres Roster
+  const baseN27 = fs.readFileSync(path.join(__dirname, 'game', 'base.js'), 'utf8');
+  assert(baseN27.includes('BASE_NPC_POOLS') && baseN27.includes('Unbenannte Garnison'), 'v0.67/N27: Garnison-NPCs in drawBasePeople (Pixel- + 3D-Pfad)');
+  assert((baseN27.match(/floor:\d+/g) || []).length >= 8, 'v0.67/N27: NPC-Pool mit ≥8 Ebenen-Variationen');
+  assert(S.roster.length >= 44, 'v0.67/N27: Roster wächst auf ≥44 (15 Namhafte + 30 Rekruten) — got ' + S.roster.length);
+  // C. Fraktionsvielfalt: Unas / Kull / Replikatoren-Block
+  assert(ENEMIES.unas && ENEMIES.kull && ENEMIES.replblock && ENEMIES.kull.hp === 95, 'v0.67/N27: ENEMIES + Unas/Kull/Replikatoren-Block');
+  const allMN27 = CHAPTERS.flatMap(c => c.missions);
+  const m38N27 = allMN27.find(m => m.id === '3-8'), m314N27 = allMN27.find(m => m.id === '3-14'), m410N27 = allMN27.find(m => m.id === '4-10');
+  assert(m38N27 && m38N27.enemies.kull === 3, 'v0.67/N27: 3-8 Tartarus mit Kull-Wächtern');
+  assert(m314N27 && m314N27.planet === 'p3x888' && m314N27.enemies.unas === 5, 'v0.67/N27: Mission 3-14 Die Wilden von P3X-888');
+  assert(m410N27 && m410N27.enemies.replblock === 3, 'v0.67/N27: 4-10 Nemesis-Schwarm mit Replikatoren-Blöcken');
+  const p888N27 = getPlanetPatrolMission('p3x888');
+  assert(p888N27 && p888N27.enemies.unas > 0, 'v0.67/N27: P3X-888-Patrouille spawnnt Unas (Fraktion unas)');
+  startCombat(m314N27, [0, 1, 2]);
+  const foesN27 = Object.values(C.units).filter(u => u.side === 'enemy');
+  assert(foesN27.some(u => u.type === 'unas'), 'v0.67/N27: 3-14 spawnnt Unas-Einheiten');
+  const unasN27 = foesN27.find(u => u.type === 'unas');
+  assert(unasN27 && unasN27.morale === 85 && unasN27.hp > 0, 'v0.67/N27: Unas-Statuse (HP/Moral 85)');
+  C.active = false;
+  // D. Strudel-Learnings: Euclid-Maske, Trem-/Euclid-Voice-Methoden, neue Tracks, Hooks
+  assert(typeof _euclidMask === 'function', 'v0.67/N27: _euclidMask global (Compiler-Learning, Native Eigenimplementierung)');
+  const em38N27 = _euclidMask(3, 8);
+  assert(em38N27.length === 8 && em38N27.filter(Boolean).length === 3, 'v0.67/N27: _euclidMask(3,8) verteilt exakt 3 Onsets');
+  assert(_euclidMask(0, 8).filter(Boolean).length === 0 && _euclidMask(8, 8).filter(Boolean).length === 8, 'v0.67/N27: _euclidMask Randfälle (k=0 / k=n)');
+  const vTremN27 = STRUDEL.compile('$X: note("<e3>").s("sine").trem(6,0.4).gain(0.3)');
+  assert(vTremN27.length > 0 && vTremN27[0]._tremRate === 6 && vTremN27[0]._tremDepth === 0.4, 'v0.67/N27: trem(rate,depth)-Voice-Methode (LFO-Felder)');
+  const vEucN27 = STRUDEL.compile('$K: s("gtk ~ ~ ~ ~ ~ ~ ~ ~").euclid(3,8).gain(0.4)');
+  assert(vEucN27.length > 0 && vEucN27[0]._euclid && vEucN27[0]._euclid[0] === 3 && vEucN27[0]._euclid[1] === 8, 'v0.67/N27: euclid(k,n)-Voice-Methode');
+  assert(PLANET_THEMES.sgc_kull_march && PLANET_THEMES.sgc_unas_rites && PLANET_THEMES.sgc_kull_march.stages.length === 4, 'v0.67/N27: Tracks sgc_kull_march + sgc_unas_rites (je 4 Stages)');
+  for (const tk of ['sgc_kull_march', 'sgc_unas_rites']) {
+    PLANET_THEMES[tk].stages.forEach((st, i) => {
+      const v = STRUDEL.compile(st);
+      assert(v.length > 0, 'v0.67/N27: ' + tk + ' Stage ' + i + ' kompiliert (' + v.length + ' Voices)');
+    });
+  }
+  const sndN27 = fs.readFileSync(path.join(__dirname, 'game', 'sound.js'), 'utf8');
+  assert(sndN27.includes("k==='gtk'") && sndN27.includes("'sgc_unas_rites'") && sndN27.includes("'sgc_kull_march'"), 'v0.67/N27: Goa-Kick-Voice + Playlist-Pools (combat/boss)');
+  assert(uiN27.includes("playTrackKey('sgc_kull_march',1)") && uiN27.includes("playTrackKey('sgc_unas_rites',1)"), 'v0.67/N27: Situations-Musik-Hooks (Kull/Unas)');
+  // E. Gegner-Gesichter (art2) für alle neuen Fraktionen
+  const a2N27 = fs.readFileSync(path.join(__dirname, 'game', 'art2.js'), 'utf8');
+  assert(a2N27.includes("case 'unas'") && a2N27.includes("case 'kull'") && a2N27.includes("case 'replblock'"), 'v0.67/N27: Gegner-Gesichter Unas/Kull/Replikatoren-Block');
 }
 
 if(failures>0){

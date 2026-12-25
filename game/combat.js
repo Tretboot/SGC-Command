@@ -434,7 +434,7 @@ function progressSecondaryObjective(kind,amount=1){
 }
 function applyMoraleShock(deadUnit){
   if(!deadUnit||deadUnit.side!=='enemy')return;
-  const shock=deadUnit.type==='goauld'?40:(deadUnit.type==='elite'||deadUnit.type==='veteran')?28:18;
+  const shock=deadUnit.type==='goauld'?40:deadUnit.type==='kull'?32:(deadUnit.type==='elite'||deadUnit.type==='veteran')?28:18;
   Object.values(C.units||{}).forEach(e=>{
     if(e.side==='enemy'&&!e.dead&&e.id!==deadUnit.id&&C.distance(deadUnit.x,deadUnit.y,e.x,e.y)<=7){
       e.morale=Math.max(0,(e.morale===undefined?80:e.morale)-shock);
@@ -843,7 +843,7 @@ function startCombat(mission,teamIds){
       let pos=scriptedSpawns[spawnIndex++];
       if(!pos||!isWalkable(pos.x,pos.y)||unitAt(pos.x,pos.y))pos=edges.find(p=>!unitAt(p.x,p.y))||{x:gatePos.x,y:gatePos.y};
       const hp=Math.round(E.hp*D.enemyHp*chapterScale);
-      const baseMorale=type==='goauld'?110:(type==='elite'||type==='veteran')?95:(type==='repl'||type==='queen')?120:75;
+      const baseMorale=type==='goauld'?110:type==='kull'?105:(type==='elite'||type==='veteran')?95:(type==='repl'||type==='replblock'||type==='queen')?120:type==='unas'?85:75;
       C.units[uid]={id:uid,side:'enemy',type,name:E.name,
         x:pos.x,y:pos.y,hp:hp,maxHp:hp,move:E.move,ap:2,
         morale:baseMorale,panickedTurns:0,aiState:'patrol',
@@ -1952,6 +1952,10 @@ function drawEnemyBody(c,x,y,sc,type,alpha){
     repl:{skin:'#909090',robe:'#606060',accent:'#c0c0c0',weapon:'#404040'},
     drone:{skin:'#c0c0c0',robe:'#808080',accent:'#e0e0e0',weapon:'#505050'},
     queen:{skin:'#606060',robe:'#404040',accent:'#808080',weapon:'#303030'},
+    // v0.67 (N27): Fraktionenvielfalt — Unas (Bemalung), Kull (Metallpanzer), Replikatoren-Block
+    unas:{skin:'#a87850',robe:'#6a4a2a',accent:'#c85a28',weapon:'#5a4020'},
+    kull:{skin:'#8a9aa8',robe:'#5a6a78',accent:'#9aa8b5',weapon:'#4a5a68'},
+    replblock:{skin:'#a8a8b0',robe:'#787880',accent:'#d0d0d8',weapon:'#606068'},
   };
   const col=colors[type]||colors.jaffa;
   c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(x,y,8*sc,3*sc,0,0,7);c.fill();
@@ -1959,6 +1963,8 @@ function drawEnemyBody(c,x,y,sc,type,alpha){
   c.fillStyle=col.robe;c.fillRect(x-6*sc,y-22*sc,12*sc,13*sc);
   c.fillStyle=col.accent;c.fillRect(x-6*sc,y-22*sc,12*sc,2*sc);
   if(type==='goauld')c.fillRect(x-2*sc,y-20*sc,4*sc,8*sc);
+  if(type==='kull')c.fillRect(x-5*sc,y-31*sc,10*sc,3*sc); // v0.67 (N27): Kull-Helmplatte
+  if(type==='unas'){c.fillStyle='#c85a28';c.fillRect(x-4*sc,y-29*sc,8*sc,1.5*sc);} // v0.67 (N27): Unas-Kriegsbemalung
   c.fillStyle=shade(col.robe,-20);c.fillRect(x-9*sc,y-21*sc,3*sc,9*sc);c.fillRect(x+6*sc,y-21*sc,3*sc,9*sc);
   c.fillStyle=col.weapon;c.fillRect(x+7*sc,y-24*sc,2*sc,14*sc);
   c.fillStyle=col.accent;c.fillRect(x+7*sc,y-25*sc,2*sc,2*sc);

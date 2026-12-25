@@ -531,6 +531,18 @@ function baseNpcFloor(member,index){
  if(member.id===3)return 25;
  return [16,21,24,11][index%4];
 }
+// v0.67 (N27): Basis-Wuselfaktor — 8 unbenannte Garnison-Soldaten laufen deterministisch
+// über eigene Ebenen (andere Ebenen/Tempiert/Richtung als die namhafte Crew).
+const BASE_NPC_POOLS=[
+ {skin:'#e0b088',color:'#3f4d34',floor:12,speed:11000,phase:0.00},
+ {skin:'#c69068',color:'#4a5568',floor:17,speed:13500,phase:0.13},
+ {skin:'#f1c27d',color:'#3b5a6f',floor:22,speed:9500,phase:0.27},
+ {skin:'#d8b18d',color:'#5c4033',floor:26,speed:12500,phase:0.41},
+ {skin:'#8d5524',color:'#3f4d34',floor:14,speed:14500,phase:0.55},
+ {skin:'#ffdbac',color:'#4a5568',floor:19,speed:10500,phase:0.68},
+ {skin:'#e0ac69',color:'#3b5a6f',floor:24,speed:15500,phase:0.81},
+ {skin:'#c68642',color:'#5c4033',floor:28,speed:11500,phase:0.94}
+];
 function drawBasePeople(c,now){
  const crew=S.roster.filter(m=>m.recruited&&!m.dead);
  crew.forEach((m,index)=>{
@@ -541,6 +553,17 @@ function drawBasePeople(c,now){
   const feet=rowY+CH-2;
   drawSoldier(c,Math.max(10,Math.min(BW-10,x)),feet,0.47,m,now/110+index,1);
  });
+ // v0.67 (N27): Unbenannte Garnison — die normale Mannschaft unter der namhaften Crew
+ if(typeof drawSoldier==='function'){
+  BASE_NPC_POOLS.forEach((npc,i)=>{
+   const cycle=((now/npc.speed+npc.phase)%1),reverse=i%2===1;
+   const progress=reverse?1-cycle:cycle;
+   const x=GRID_X+40+progress*(GRID_W-80);
+   const rowY=GRID_Y+(npc.floor-1)*CH;
+   const feet=rowY+CH-2;
+   drawSoldier(c,Math.max(10,Math.min(BW-10,x)),feet,0.40,{skin:npc.skin,color:npc.color,cls:'soldier',name:''},now/125+i*2.7,0.85);
+  });
+ }
 }
 function renderBase(cv){
  const gm=typeof getGfxMode==='function'?getGfxMode():'pixel';

@@ -2143,9 +2143,20 @@ function renderMapSide(){
 // die konditionierte Choices (condition:'flag:x') freischalten. Nach Dialog-Ende (oder
 // Skip) läuft der klassische Briefing-/Gate-Flow unverändert weiter.
 const DLG_UI={sceneId:null,nodeId:null,path:[],onDone:null};
-function launchMission(mission,teamIds,startWithAuto,skipJourney){
+let _skipGateN27=false; // v0.67 (N27): Flag — Journey-Missionen haben das Gate schon VOR der Reise abgespielt
+function launchMission(mission,teamIds,startWithAuto,skipJourney,skipGate){
+  if(skipGate)_skipGateN27=true;
   // v0.62 (N16): Planeten-Reiseebene — markierte Missionen laufen erst über die Zwischenkarte (einmalig pro Mission)
-  if(mission&&mission.journey&&!skipJourney&&typeof startJourney==='function'&&!(S.journeyDone&&S.journeyDone[mission.id])){startJourney(mission,teamIds,startWithAuto);return;}
+  // v0.67 (N27): Gate-Animation ZUERST (Dialing → Wurmloch → Landung), dann Reiseebene — narrativ richtige Reihenfolge
+  if(mission&&mission.journey&&!skipJourney&&typeof startJourney==='function'&&!(S.journeyDone&&S.journeyDone[mission.id])){
+   if(typeof playGate==='function'&&$('gate-overlay')){
+    $('gate-overlay').style.display='flex';
+    if(typeof sfx==='function')sfx('gate');
+    if(typeof SFX!=='undefined')SFX.music('gate');
+    playGate([mission.planet],[{planet:mission.planet,members:teamIds}],function(){startJourney(mission,teamIds,startWithAuto);},false);
+   }else{startJourney(mission,teamIds,startWithAuto);}
+   return;
+  }
   // v0.61 (S6): Beobachtungs-Vignette vor markierten Missionen (einmalig pro Mission)
   if(mission&&mission.recon&&!(S.reconSeen&&S.reconSeen[mission.id])){showReconScene(mission,teamIds,startWithAuto);return;}
  const proceed=()=>{
@@ -2225,7 +2236,8 @@ function dlgFinish(){
  if(m)m.style.display='none';
  if(done)done();
 }
-function activateMission(mission,teamIds,startWithAuto){
+function activateMission(mission,teamIds,startWithAuto,skipGate){
+ const skipGateN27=!!skipGate||_skipGateN27;_skipGateN27=false;
  // v0.62 (N16 Slice-C): Planeten-GfxLock — Sensor-/Anomalie-Feed erzwingt den Render-Modus (Toast mit Begründung)
  try{
   if(mission&&typeof S!=='undefined'&&S&&!S.gfxLockActive){
@@ -2272,6 +2284,12 @@ function activateMission(mission,teamIds,startWithAuto){
     else if(mission.enemies&&mission.enemies.repl&&typeof MUSIC_PROGRESS!=='undefined'&&MUSIC_PROGRESS.playTrackKey){
      MUSIC_PROGRESS.playTrackKey('planet_abyss',1); // v0.62 (N22): Replikator-Schwarm
     }
+    else if(mission.enemies&&mission.enemies.kull&&typeof MUSIC_PROGRESS!=='undefined'&&MUSIC_PROGRESS.playTrackKey){
+     MUSIC_PROGRESS.playTrackKey('sgc_kull_march',1); // v0.67 (N27): Anubis' Kull-Krieger
+    }
+    else if(mission.enemies&&mission.enemies.unas&&typeof MUSIC_PROGRESS!=='undefined'&&MUSIC_PROGRESS.playTrackKey){
+     MUSIC_PROGRESS.playTrackKey('sgc_unas_rites',1); // v0.67 (N27): Urzeitliche Krieger von P3X-888
+    }
     else if(typeof MUSIC_PROGRESS!=='undefined'&&MUSIC_PROGRESS.startBiomeTheme){
      // v0.41: Dynamisches 4-Stufen-Planeten-Theme passend zum Biom starten (Stage 0 -> eskaliert im Gefecht!)
      MUSIC_PROGRESS.startBiomeTheme(C.theme,0);
@@ -2294,6 +2312,7 @@ function activateMission(mission,teamIds,startWithAuto){
  // v0.64 (N24): Kontext-Cutscenes — Basenverteidigung: Cheyenne-Korridor-Run (aus den Räumen
  // durch die Gänge); Boarding/Staationen: Raumschiff-Umgebung; alles andere: alter Gate-Stil.
  const introEnvN24=(mission.type==='defense'&&(mission.map==='sgc'||mission.planet==='sgc'))?'sgc':((mission.map==='hatak'||mission.map==='asgard'||mission.planet==='flag')?'ship':null);
+ if(skipGateN27){ enterCombatN22(); return; } // v0.67 (N27): Journey lief bereits — Gate-Sequenz war vorn (N27), hier nicht doppeln
  if(introEnvN24&&typeof playCorridorRunIntro==='function'){
   $('gate-overlay').style.display='none';
   if(typeof SFX!=='undefined')SFX.music(introEnvN24==='ship'?'gate':'base');
@@ -4122,9 +4141,10 @@ function applyReconChoice(choice) {
     if (typeof toast === 'function') toast((isEn() ? '🔭 Intel logged: +10% hit chance this mission.' : '🔭 Aufklärung gesichert: +10% Trefferchance in diesem Einsatz.'));
   }
   const m = $('modal'); if (m) { m.style.display = 'none'; m.onclick = null; }
+  _skipGateN27 = false; // v0.67 (N27): Recon-Pfad startet direkt ins Gefecht — Flag verletzen nicht lassen
   if (typeof startCombat === 'function') startCombat(st.mission, st.teamIds);
 }
-function closeRecon() { _reconState = null; const m = $('modal'); if (m) { m.style.display = 'none'; m.onclick = null; } }
+function closeRecon() { _skipGateN27 = false; _reconState = null; const m = $('modal'); if (m) { m.style.display = 'none'; m.onclick = null; } }
 // ===== V061-DECISIONS-ANCHOR =====
 // ===================== v0.61 (S6): 🗂 Entscheidung des Kommandeurs (Zwischendurch-Dialoge) =====================
 // Wing-Commander-artige Intermezzi: zwischen den Einsätzen entscheidet der Spieler

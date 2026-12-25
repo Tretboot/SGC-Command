@@ -316,7 +316,7 @@
     const m = J.mission, t = J.teamIds, sa = J.startWithAuto;
     J = null; syncState();
     JNote(JT('journey.amb.launch', '⚔ Einsatz lokalisiert — das Team bricht direkt ins Gefechts.', '⚔ Mission localized — the team breaks directly into combat.'));
-    if (typeof launchMission === 'function') launchMission(m, t, sa, true);
+    if (typeof launchMission === 'function') launchMission(m, t, sa, true, true); // v0.67 (N27): Gate lief schon vor der Reise
   }
   function arrive() {
     if (!J || J.arrived) return;
@@ -340,7 +340,7 @@
     const m = J.mission, t = J.teamIds, sa = J.startWithAuto;
     const hintN20 = J.gfxLockHint;
     J = null; syncState();
-    if (typeof launchMission === 'function') launchMission(m, t, sa, true);
+    if (typeof launchMission === 'function') launchMission(m, t, sa, true, true); // v0.67 (N27): Gate lief schon vor der Reise — skipGate
     applyGfxHintN20(hintN20);
   }
   /* Test-/Skip-Hooks (headless: rAF läuft nicht) */

@@ -349,6 +349,17 @@ function parseMiniNotation(expr,cycleIndex){
   return events;
 }
 
+// v0.67 (N27): Euclid-Maske — k Onsets bresenham-artig maximal gleichmäßig über n Schritte verteilt
+// (Learning aus Strudels 'euclidish'; eigeneImplementierung, keine AGPL-Codeübernahme)
+function _euclidMask(k,n){
+  const mask=new Array(n).fill(false);
+  if(k<=0)return mask;
+  if(k>=n)return mask.fill(true);
+  let bucket=0;
+  for(let i=0;i<n;i++){bucket+=k;if(bucket>=n){bucket-=n;mask[i]=true;}}
+  return mask;
+}
+
 class StrudelVoice{
   constructor(kind,pattern){
     this.kind=kind;
@@ -362,6 +373,7 @@ class StrudelVoice{
     this._lpf=1800;this._hpf=0;this._gain=0.14;
     this._attack=0.01;this._decay=0.18;this._sustain=0.2;this._release=0.06;
     this._delay=0;this._room=0;this._pan=0;this._fast=1;this._slow=1;this._slide=0;
+    this._tremRate=0;this._tremDepth=0;this._euclid=null; // v0.67 (N27): Strudel-Learnings
   }
   s(v){this.synth=String(v||'triangle').split(',')[0].split(':')[0].trim();return this;}
   sound(v){return this.s(v);}
@@ -404,6 +416,10 @@ class StrudelVoice{
   fast(v){const n=typeof v==='number'?v:1;this._fast=Math.max(0.25,Math.min(8,n));return this;}
   slow(v){const n=typeof v==='number'?v:1;this._slow=Math.max(0.25,Math.min(8,n));return this;}
   slide(v){this._slide=Number(v)||0;return this;}
+  // v0.67 (N27): Strudel-Learnings — Tremolo-LFO & Euclid-Rhythmus (native Eigenimplementierung)
+  trem(rate,depth){const r=Number(rate)||0,d=Number(depth)||0;this._tremRate=Math.max(0,Math.min(20,r));this._tremDepth=Math.max(0,Math.min(0.9,d));return this;}
+  tremolo(rate,depth){return this.trem(rate,depth);}
+  euclid(k,n){const kk=Math.max(0,Math.min(32,Number(k)||0)),nn=Math.max(1,Math.min(64,Number(n)||1));this._euclid=[kk,nn];return this;}
   glide(){return this;}
   seg(){return this;}rib(){return this;}ribbon(){return this;}
   duck(){return this;}duckdepth(){return this;}duckattack(){return this;}
@@ -1102,7 +1118,8 @@ const STRUDEL={
         });
         return;
       }
-      const evs=parseMiniNotation(v.pattern,cycleIdx);
+      let evs=parseMiniNotation(v.pattern,cycleIdx);
+      if(v._euclid){const em=_euclidMask(v._euclid[0],v._euclid[1]);evs=evs.filter((e,i)=>em[i%em.length]);} // v0.67 (N27): Euclid-Rhythmus
       evs.forEach(ev=>{
         const startT=now+ev.offset*cycleDur;
         const dur=Math.max(0.03,ev.dur*cycleDur/Math.max(0.25,v._fast)*v._slow);
@@ -1189,14 +1206,26 @@ const STRUDEL={
     osc.connect(filt);
     filt.connect(g);
 
+    // v0.67 (N27): Tremolo-LFO (Strudel-Learning) — Amplituden-Modulation hinter dem Envelope-Gain
+    let outNode=g;
+    if(v._tremRate>0&&v._tremDepth>0){
+      const tg=ctx.createGain(),lfo=ctx.createOscillator(),lg=ctx.createGain();
+      tg.gain.value=1-v._tremDepth*0.5;
+      lfo.type='sine';lfo.frequency.value=v._tremRate;
+      lg.gain.value=v._tremDepth*0.5;
+      lfo.connect(lg);lg.connect(tg.gain);
+      g.connect(tg);outNode=tg;
+      lfo.start(startT);lfo.stop(startT+dur+(v._release||0.05)+0.02);
+    }
+
     if(isBass&&SFX.distortionNode){
-      g.connect(SFX.distortionNode);
+      outNode.connect(SFX.distortionNode);
     }else{
-      g.connect(SFX.musicGain);
+      outNode.connect(SFX.musicGain);
     }
 
     if(v._delay>0&&SFX.delayNode){
-      g.connect(SFX.delayNode);
+      outNode.connect(SFX.delayNode);
     }
     osc.start(startT);
     osc.stop(startT+dur+(v._release||0.05)+0.02);
@@ -1483,9 +1512,9 @@ const SFX={
         map:['theme_remix_2','xcom_geoscape','tftd_geoscape','hit_sweet_dreams','hit_confusion_v3'],  // Sternenkarte
         planet:['planet_abydos','planet_cimmeria','planet_tollana','planet_vesta','planet_pelagos','theme_atlantis','planet','theme_remix_atlantis_dnb','hit_billie_jean'],
         gate:['theme_fanfare','gate','theme_midi','sa_in_the_beginning','hit_blue_monday'],
-        combat:['xcom_battlescape','tftd_deep_terror','planet_chulak','planet_dakara','theme_remix_cnc','combat','theme_remix_foothold','theme_remix_1','theme_remix_3','sa_autotomatone','sa_extra_slippy','sa_amen_infinity','hit_confusion','hit_take_on_me'],
+        combat:['xcom_battlescape','tftd_deep_terror','planet_chulak','planet_dakara','theme_remix_cnc','combat','theme_remix_foothold','theme_remix_1','theme_remix_3','sa_autotomatone','sa_extra_slippy','sa_amen_infinity','hit_confusion','hit_take_on_me','sgc_unas_rites'],
         peaceful:['planet_kheb','theme_asgard','peaceful','theme_funeral','theme_remix_lofi','theme_remix_melancholy'],
-        boss:['xcom_alien_base','planet_proclarush','planet_space_combat','theme_remix_cnc','boss','theme_remix_apophis','hit_confusion_pump'],
+        boss:['xcom_alien_base','planet_proclarush','planet_space_combat','theme_remix_cnc','boss','theme_remix_apophis','hit_confusion_pump','sgc_kull_march'],
         space:['xcom_interceptor','planet_space_combat','theme_remix_cnc','boss'],
         victory:['theme_outro','theme_promotion']
       };
@@ -1527,6 +1556,29 @@ const SFX={
       return;
     }
     const rb=this.rebirth||{kickBank:'tr909',hatBank:'tr909',bdTune:115,bdDecay:0.24,hatDecay:0.08};
+
+    // --- GOA-TRANCE-KICK (v0.67/N27 — Strudel-Learning aus dem 'goabd'-Synth: langer Pitch-Sweep + Click) ---
+    if(k==='gtk'){
+      STRUDEL.onVoiceTrigger('kick',36);
+      const o=this.ctx.createOscillator();
+      const g=this.ctx.createGain();
+      o.type='sine';
+      o.frequency.setValueAtTime(210,startT);
+      o.frequency.exponentialRampToValueAtTime(44,startT+0.30);
+      g.gain.setValueAtTime(Math.min(0.5,(vol||0.25)*2.6),startT);
+      g.gain.exponentialRampToValueAtTime(0.001,startT+0.34);
+      o.connect(g);
+      if(this.distortionNode){g.connect(this.distortionNode);}else{g.connect(this.musicGain);}
+      o.start(startT);o.stop(startT+0.36);
+      const cn=Math.max(8,Math.floor(this.ctx.sampleRate*0.006));
+      const cb=this.ctx.createBuffer(1,cn,this.ctx.sampleRate),cd=cb.getChannelData(0);
+      for(let i=0;i<cn;i++)cd[i]=(Math.random()*2-1)*(1-i/cn);
+      const cs=this.ctx.createBufferSource();cs.buffer=cb;
+      const cf=this.ctx.createBiquadFilter();cf.type='highpass';cf.frequency.value=2500;
+      const cg=this.ctx.createGain();cg.gain.setValueAtTime(Math.min(0.2,(vol||0.25)*0.8),startT);cg.gain.exponentialRampToValueAtTime(0.001,startT+0.01);
+      cs.connect(cf);cf.connect(cg);cg.connect(this.musicGain);cs.start(startT);
+      return;
+    }
 
     // --- KICK DRUM ENGINE (TR-909 / TR-808 / TR-707 / Linn / 8-Bit / Acoustic / Acid) ---
     if(k==='bd'||k==='sbd'||k==='lt'||k.includes('kick')){
@@ -1862,7 +1914,8 @@ if(typeof global!=='undefined'){
   global.STRUDEL=STRUDEL;
   global.SFX=SFX;
   global.STRUDEL_TRACKS=STRUDEL_TRACKS;
+  global._euclidMask=_euclidMask; // v0.67 (N27): Euclid-Maske für Tests/Tools exponiert
 }
 if(typeof module!=='undefined'&&module.exports){
-  module.exports={STRUDEL,SFX,STRUDEL_TRACKS,preprocessSwitchAngelCode};
+  module.exports={STRUDEL,SFX,STRUDEL_TRACKS,preprocessSwitchAngelCode,_euclidMask};
 }

@@ -111,6 +111,35 @@ function drawEnemyFace(c,type,x,y,sc){
    _a2disc(c,o,16,14,5,'#1a1a1a');_a2disc(c,o,16,14,3,'#ef4444');_a2p(c,o,15,12,2,1,'#ffffff');}
   _a2p(c,o,12,19,8,2,'#1a1a1a');_a2p(c,o,13,19,1,2,m);_a2p(c,o,15,19,1,2,m);_a2p(c,o,17,19,1,2,m);_a2p(c,o,19,19,1,2,m);
   break;}
+ case 'unas':{ // v0.67 (N27): Primitiver Krieger — Wildheit, Kriegsbemalung, Knochenpanzer
+  sk='#a87850';d=shade(sk,-30);
+  _a2p(c,o,4,24,24,8,'#5a3a1a');_a2p(c,o,4,24,24,1,'#8a5a2a');_a2p(c,o,11,22,10,3,'#6a4a2a');_a2p(c,o,13,20,6,5,d);
+  _a2head(c,o,sk);
+  _a2p(c,o,11,5,10,3,'#3a2a1a');_a2p(c,o,9,6,3,4,'#3a2a1a');_a2p(c,o,20,6,3,4,'#3a2a1a'); // wildes Haar
+  _a2eyes(c,o,13,'#e8e8e8','#c85a28');
+  _a2p(c,o,10,13,4,1,'#c85a28');_a2p(c,o,18,13,4,1,'#c85a28');_a2p(c,o,13,17,6,1,'#c85a28'); // Bemalung
+  _a2p(c,o,12,11,3,1,'#3a2a1a');_a2p(c,o,18,11,3,1,'#3a2a1a');
+  _a2p(c,o,15,16,2,3,shade(sk,-18));_a2p(c,o,13,19,6,1,shade(sk,-60));
+  _a2p(c,o,5,25,5,2,'#d8c8a8');_a2p(c,o,22,25,5,2,'#d8c8a8'); // Knochen-Schultern
+  break;}
+ case 'kull':{ // v0.67 (N27): Anubis' unstoppbare Krieger — Schwerpanzer mit Visor-Glut
+  sk='#8a9aa8';d=shade(sk,-30);
+  _a2p(c,o,4,24,24,8,'#4a5a68');_a2p(c,o,4,24,24,1,'#9aa8b5');_a2p(c,o,10,22,12,3,'#5a6a78');_a2p(c,o,13,20,6,5,d);
+  _a2p(c,o,11,24,10,4,'#5a6a78');_a2p(c,o,12,25,8,1,'#9aa8b5'); // Brustplatte
+  _a2head(c,o,sk);
+  _a2p(c,o,9,4,14,6,'#6a7a88');_a2p(c,o,9,4,14,1,'#9aa8b5');_a2p(c,o,10,10,12,2,'#4a5a68'); // Helm
+  _a2p(c,o,11,12,10,2,'#1a2a3a');_a2p(c,o,12,12,3,1,'#7dd3fc');_a2p(c,o,17,12,3,1,'#7dd3fc'); // Visor
+  _a2p(c,o,15,7,2,4,'#4a5a68');
+  break;}
+ case 'replblock':{ // v0.67 (N27): Geometrischer Silber-Block — paneelartiver Replicator-Riese
+  var m='#a8a8b0',dk=shade(m,-45),lt=shade(m,30);
+  _a2p(c,o,3,24,26,8,dk);_a2p(c,o,3,24,26,2,m);_a2p(c,o,8,27,2,2,lt);_a2p(c,o,22,27,2,2,lt);
+  _a2p(c,o,8,6,16,16,m);_a2p(c,o,8,6,16,1,lt);_a2p(c,o,8,6,1,16,lt);_a2p(c,o,23,6,1,16,dk);
+  _a2p(c,o,8,13,16,1,dk);_a2p(c,o,15,6,1,16,dk); // Paneele
+  _a2p(c,o,10,8,4,4,'#1a1a1a');_a2p(c,o,18,8,4,4,'#1a1a1a');
+  _a2p(c,o,11,9,2,2,'#ef4444');_a2p(c,o,19,9,2,2,'#ef4444'); // Sensoren
+  _a2p(c,o,10,16,12,2,dk);_a2p(c,o,12,19,8,2,m);
+  break;}
  default: // unbekannt: Fragezeichen
   _a2p(c,o,12,8,8,3,'#5a6a80');_a2p(c,o,18,11,3,4,'#5a6a80');_a2p(c,o,15,15,3,3,'#5a6a80');_a2p(c,o,15,20,3,3,'#5a6a80');}
 }
@@ -481,7 +510,7 @@ function art2SelfTest(c){
  ok('name deterministisch',genRecruitName(7)===genRecruitName(7));
  ok('dossier deterministisch',genDossier(42).relatives[0].name===genDossier(42).relatives[0].name);
  ok('LOOKS>=25',Object.keys(LOOKS).length>=25);ok('DOSSIERS O\'Neill',DOSSIERS["Jack O'Neill"].relatives.length>=1);
- ['jaffa','veteran','elite','goauld','repl','drone','queen'].forEach(function(t){drawEnemyFace(c,t,0,0,1);});
+ ['jaffa','veteran','elite','goauld','repl','drone','queen','unas','kull','replblock'].forEach(function(t){drawEnemyFace(c,t,0,0,1);});
  ['rifle','shotgun','pistol','zat','staff','staffLong','chakram','hammer'].forEach(function(t){drawWeapon(c,t,0,0,1);drawWeaponIcon(c,t,0,0);});
  ['gate','generator','lab','workshop','barracks','medbay','training','armory','water','storage','canteen'].forEach(function(t){drawRoomIcon(c,t,0,0,1);});
  ['desert','jungle','city','sgc'].forEach(function(th){for(var t=0;t<6;t++)drawTile(c,th,t,0,0);});
