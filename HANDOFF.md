@@ -1,8 +1,9 @@
-# 📦 HANDOFF – SGC COMMAND (0.37 final – "Chevron 8: Die dritte Dimension")
+# 📦 HANDOFF – SGC COMMAND (v0.65 — Audit-Stand, „Chevron 15")
 
 **Projekt:** SGC Command (`g:\AgentHome\SGC-Command`)  
 **Forschungsrahmen:** Universität Osnabrück (Kognitionswissenschaft / Informatik) – KI-Pair-Programming-Studie  
-**Aktueller Modell-Status:** Übergabe an die **Qwen-Schicht (Uni-gehostet)**. Der 0.37-Evolutions-Pass („Chevron 8: Die dritte Dimension" – 3D-WebGL, 9 Sprachen, 55 Planeten) wurde von **Gemini 4 Argon** mit **Claude Opus 5.5** abgeschlossen; die Finalisierungs- und Release-Prüfung (26.10.2026, siehe `blog/captains-log-038.md`) lief im Modell-Wechsel zur Qwen-Schicht.  
+**Aktueller Modell-Status:** Der aktuelle Entwicklungszweig ist **v0.63 → v0.65** (N1–N24, lokale Commits ohne Release/Tag/Push). Der 0.37-Evolutions-Pass („Chevron 8" – 3D-WebGL, 9 Sprachen, 55 Planeten) wurde von **Gemini 4 Argon** mit **Claude Opus 5.5** abgeschlossen; die Finalisierungs- und Release-Prüfung (26.10.2026, siehe `blog/captains-log-038.md`) lief im Modell-Wechsel zur Qwen-Schicht.
+**Nächster Agent (Qwen4):** Am Ende dieser Datei steht die **Offene Punkte / Next-Steps-Liste** — dort ist dokumentiert, was offen ist und in welcher Reihenfolge weitergebaut werden kann.  
 **Nacht-Durchmarsch 23./24. Dez (lokal gecookt, ohne Release/Tag/Push):** Passes N1–N6 mit lokalen Commits — Klick-Zuverlässigkeit, End-Turn-Sequenz + Balance, Rekruten SG-2..5, Raum-Skills/Upgrades, Sprach-Panel + Engine-i18n, Raumszenen + Zufalls-Events; Test-Gate 1057/0 (3× Stabilitätslauf). Details: blog/captains-log-061…066.md; Vision/Phasen: references/BASE-BUILDING-VISION.md. Blender-MCP war offline (N7 vertagt).
 **Pass N14 v0.61 „Chevron 15" (24. Dez):** 📊 Dienstbericht (XP-Log/Ränge/Medaillen/9 Sprachen) + Tag-Ende-Button zurück im Report; Boxel-Flotte via Blender-MCP (Ha'tak/Glider/Al'kesh/F-302/BC-304) + `GL3D.renderHangar` + Hangar-3D-Modal; Promo-/Hangar-/Lineup-Renders (blog/screenshots/) für README & Portal; Blender-Nutzer-Bibliothek unter `G:/AgentHome/blender-scenes/` (blends + Skripte + README). Test-Gate 1167/0. Details: blog/captains-log-075.md.
 **Pass N15 v0.61 „Release & Politur" (25. Dez):** Qualitäts-Pass nach fehlgeschlagenem Groß-Modell-Editier-Versuch (drei Content-Dateien aus HEAD `63194b5` wiederhergestellt, Gate wieder grün); Portal-/Hub-Branding von 0.40/0.42/0.44 auf **0.61 „Chevron 15"** in 9 Sprachen (Titel/Brand/Footer/Game-Karte + DE/EN-Engine-Text auf Vierfach-Engine) + 5 neue Splash-Slogans; +6 Funksprüche (26 total: McKay/Carter/Daniel/Hammond/Teal'c), +2 Kommandeur-Entscheidungen (10 total: Tok'ra-Asyl, Antik-Prototyp), 3 Briefing-Intros politur; 4 Regressionstests (Branding/Funksprüche/Entscheidungen). Test-Gate **1205/0**. Details: blog/captains-log-079.md.
@@ -127,8 +128,8 @@ Die vollständige Beschreibung steht in `blog/captains-log-037.md`; hier die Ker
 node test-browser.js
 ```
 
-Ergebnis: **976 Prüfungen bestanden (0 Fehler)** (v0.59-Stand; ältere Angaben sind historische Verifikations-Stände).  
-Verifiziert u. a.: Voxel-Projektion, 3D-Hex-Zoom & Picking, GL3D-Basis-/Kolonie-Rendering, Orbit-Kamera & Gate-Intro, MIDI-Parsing, Strudel-Instrumente, Jukebox-Lock/Unlock (Codevault `sa_*` + `hit_*` inkl. 80s/90s-Hit-Compilation), SONGGEN-Exklusion für „Stand Orders", SGC-Core-Playlists, 9-Sprachen-Key-Coverage, lokalisierte Krankenstation, 55-Planeten-Katalog, Patrol-Mission-Fallback, Single-Click-`doDay`, Combat-UI, ReBirth-338 DSP, Intro-Audio und Kolonie-Berechnungen.
+Ergebnis: **1505 Prüfungen bestanden (0 Fehler)** (v0.59-Stand; ältere Angaben sind historische Verifikations-Stände).  
+Verifiziert u. a.: Voxel-Projektion, 3D-Hex-Zoom & Picking, GL3D-Basis-/Kolonie-Rendering, Orbit-Kamera & Gate-Intro, MIDI-Parsing, Strudel-Instrumente, Jukebox-Lock/Unlock (Codevault `sa_*` + `hit_*` inkl. 80s/90s-Hit-Compilation), SONGGEN-Exklusion für „Stand Orders", SGC-Core-Playlists, 9-Sprachen-Key-Coverage, lokalisierte Krankenstation, 55-Planeten-Katalog, Patrol-Mission-Fallback, Single-Click-`doDay`, Combat-UI, ReBirth-338 DSP, Intro-Audio und Kolonie-Berechnungen; historische Verifikations-Stände (976 = v0.59, 1205 = v0.61, 1508 = v0.64); i18n-Bugfix `game.dyn.vn.done` und Audit-Reinigung (v0.65).
 
 ---
 
@@ -138,5 +139,26 @@ Verifiziert u. a.: Voxel-Projektion, 3D-Hex-Zoom & Picking, GL3D-Basis-/Kolonie-
 > **Postmortem zu Token-Limits & Modell-Wechseln (v0.24):** Im Verlauf des vorherigen Entwicklungsabschnitts wurden die Token-Kontingente der großen Flaggschiff-Modelle erschöpft. In der Folge wurde temporär mit kleineren, schnelleren Modellen weitergearbeitet. Durch diesen Schichtwechsel schlichen sich subtile Regressionen und Instabilitäten ein (z. B. globale Namensraum-Kollision von `window.note`, Syntaxfehler in Strudel-Chains, doppelte Variablen-Deklarationen, unvollständige Setter). Mit dem damaligen Stabilisierungsdurchgang (v0.24) wurden sämtliche Altlasten systematisch aufgedeckt, durch automatisierte Browsertests abgesichert und bereinigt.
 >
 > **Aktueller Wechsel (0.37 → Qwen, 26.10.2026):** Der 0.37-Pass lief mit erschöpften Flaggschiff-Kontingenten in die Übergabe zur Qwen-Schicht. Der Finalisierungs-Audit (siehe `blog/captains-log-038.md`) deckte die dann offenen Punkte auf (untracked `gl3d.js`, veraltetes ZIP, CRLF-Warnungen, veraltete Test-Zahlen, Ordner-Naming) und hat sie vor dem Push bereinigt.
+
+---
+
+## 5. Stand N24/N25 & Next Steps für den nächsten Agenten (Qwen4)
+
+**Aktueller Commit:** `7c3ced8` — „N25 Audit v0.65-dev". Der Entwicklungszweig **v0.63 → v0.65** (N1–N24, Passes N22–N24) liegt als **lokale Commits** vor — **kein Release, kein Git-Tag, kein Push**. Die folgenden Offene-Punkte sind bewusst priorisiert:
+
+### Offen (Priorität)
+1. **Release/Tag-Entscheidung (v0.65):** Soll dieses Audit-Niveau in ein Release-Ritual münden (ZIP + SHA-256 + GitHub-Release) oder als reiner Entwicklungsstand im Repo verbleiben? Der aktuelle Branch ist der Referenzstand für alle folgenden Passes.
+2. **ROADMAP.md eingefroren (Top/Title auf 0.40 „Chevron 9"):** Der Body listet schon N19–N24 auf, aber Metadaten/Headline nicht mitgezogen. Entweder die Top-Metadaten auf **v0.65** setzen oder die Datei in den Archiv-Bereich verschieben. **Empfehlung:** Top-Headline auf v0.65 korrigieren, Abschnitt „Phase 13 (current)" auf N24/N25 ergänzen — sie ist der beste grobe Fahrplan.
+3. **`scratch/` (340 Artefakte):** Blender-Scripts, `.log`/`.txt`-Dumps, throwaway-Helpers. Kein Ship-Pfad, aber Aufräumkandidat. Gern in einen eigenen „Cleanup"-Durchgang auslagern.
+4. **`HANDOFF.md` Section 1** listet die Detail-Passes (N1–N24) nur bis ~N16; die vollständige Historie steht in `blog/captains-log-061…080.md` und im neuen CHANGELOG. Für eine präzise Aufstellung in Section 1 eine Index-Zeile ergänzen.
+
+### Bewährt & nicht anfassen (Richtlinien der Vor-Generationen)
+- **Test-Gate vor jedem Durchgang:** `node test-browser.js` (aktuell **1505/0**) und `node --check` über alle `game/*.js` + `test-browser.js` (aktuell **52/52 syntax-clean**).
+- **i18n-Parität:** Die erweiterte Prüf-Logik (`test-browser.js`) verlangt, dass **alle 8 Nicht-EN-Sprachen** denselben EN-Keyspace tragen. Neue i18n-Keys in **mindestens DE + EN** registrieren; Minor-Sprachen über `i18n-languages.js` (oder fehlende Keys sofort nachziehen).
+- **Kein pro-Frame-Allokation** in den Hot-Pfaden (Combat/Animation) — die Audit-Verifikation ist sauber, daran nichts „optimieren".
+- **Dokumentations-Pflicht pro Pass:** `CHANGELOG.md`, `HANDOFF.md` (Section 5 + Test-Zahl) und ein `blog/captains-log-*.md` mitziehen.
+
+### Versions-Historie (für den Kontext)
+`v0.63` (N22–N23) → `v0.64` (N24, Korridor-Cutscene + `sgc_anthem`) → `v0.65` (N25, Audit-Pass). Vollständig: `CHANGELOG.md` + `blog/captains-log-079.md` / `blog/captains-log-080.md`.
 
 

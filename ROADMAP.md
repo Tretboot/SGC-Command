@@ -1,7 +1,8 @@
-<!-- 0.40 "Chevron 9: 3D-Kanon & Planeten-Biome": siehe blog/captains-log-040.md, HANDOFF.md -->
-# 🗺 ROADMAP – SGC COMMAND 0.40 ("Chevron 9: 3D-Kanon & Planeten-Biome")
+<!-- 0.40 "Chevron 9: 3D-Kanon & Planeten-Biome": siehe blog/captains-log-040.md, HANDOFF.md.
+Aktueller Roadmap-Stand weiter unten (N19+ in Section 13). Metadaten/Headline hier nur auf v0.65 aktualisiert 2026-12-25 (Audit-Stand); vollständige Detail-Passes N1-N24 in CHANGELOG.md, HANDOFF.md §5 und blog/captains-log-061…080.md. -->
+# 🗺 ROADMAP – SGC COMMAND v0.65 (Audit-Stand, „Chevron 15")
 
-**Stand:** 0.40 „Chevron 9" · 80s/90s Hit Jukebox (7 Vault-Tracks) · Zero-Dependency 3D-WebGL Engine (`PIXEL ⇄ ASCII ⇄ 3D-GL ⇄ 2D`) · Cheyenne Mountain Doppeltunnel & 2×2 Torraum · 9 Sprachen (DE, EN, ES, FR, ZH, JA, RU, PT, AR) · Jukebox-Progression · 55 Planeten / 51 Missionen · 391 Prüfungen grün
+**Stand:** v0.65 „Chevron 15" · 80s/90s Hit Jukebox (7 Vault-Tracks) · Zero-Dependency 3D-WebGL Engine (`PIXEL ⇄ ASCII ⇄ 3D-GL ⇄ 2D`) · Cheyenne Mountain Doppeltunnel & 2×2 Torraum · 9 Sprachen (DE, EN, ES, FR, ZH, JA, RU, PT, AR) · Jukebox-Progression · 55 Planeten / 51 Missionen · **1505 Prüfungen grün**.
 **Zweck:** Klare Prioritäten und technischer Fahrplan für die Weiterentwicklung von SGC Command.
 
 ---
@@ -346,5 +347,9 @@
 | 0.38 | Vollständige Planetenkarte & alle SG-1 Welten | Geplant (Backlog) 🟡 |
 | 0.59 | Feedback-Pass: Onboarding-Klick-Fix (One-Shot-Reposition, modales Backdrop, ESC), Sternenkarte verbirgt Unbekanntes + Signale-Sektion, README ohne Version (+15 Tests → 976) | 24. Dez 2026 ✅ |
 | 0.61 | „Chevron 15: Ehrennadel & Stahlrack" — Dienstbericht (XP/Ränge/Medaillen), Boxel-Flotte + Hangar-3D-Modal, 14 Props-Kits + Pyramiden-Landeplattform, VN-Bühne + Tech-Dossiers, Cine-Direktor (Gate-Einzug/Bullet-Time/Slow-Mo), Beobachtungs-Szene am Hang, 10 Kommandeur-Entscheidungen, 26 Funksprüche, Portal-Branding-Fix (0.40–0.44 → 0.61 in 9 Sprachen), Release-ZIP + Tag `v0.61` (+4 Tests → 1205) | 25. Dez 2026 ✅ |
+| 0.62 | Sprach-Pass v0.61 „Chevron 15": Portal-/Hub-Branding (0.40–0.44 → 0.61, 9 Sprachen), 5 Splash-Slogans, DE/EN-Engine-Text auf Vierfach-Engine; +6 Funksprüche (26), +2 Kommandeur-Entscheidungen (10); 4 Regressionstests (+4 → 1205) | 25. Dez 2026 ✅ |
+| 0.63 | N22/N23 (v0.63-dev): Sound-Qualitäts-Pass (`SFX.roomMotif`), Barracks-Intro (`playBarracksIntro`) + Situations-Musik, Terrain-Flecktarn/Schrägen, **Level-Konnektivität** (`validateConnectivity`, BFS; Vesta-Kontrollraum + MAPS.sgc-Door), 5 Serien-Hommage-Missionen (Babel/Zeitschleife/Omas Garten/Nemesis/Urgo), N23-Qualitäts-Pass (alter Gate-Stil + ENTSATZ-Zeile, Walker echte Chars, Iso-Slope, Sound-Fetter, MinSpiel-Stings) (+46 Tests → 1500) | 24./25. Dez 2026 ✅ |
+| 0.64 | N24 (v0.64-dev): **Korridor-Run-Cutscene** (`playCorridorRunIntro`) Cheyenne/Ha'tak; **`drawSoldier`-Sprite-Upgrade**; Showcase-Track `sgc_anthem · The Works` (4 Stages, 68 Arrangements compile-verifiziert) (+8 Tests → 1508) | 25. Dez 2026 ✅ |
+| 0.65 | N25 (v0.65-dev): **Audit-Pass** (Ornith 1.5 35B-A3B): i18n-Bugfix `game.dyn.vn.done` (DE/EN) + Parität auf alle 8 Nicht-EN-Sprachen; 5 reine Kommentar-Grep-Tests aus test-browser.js entfernt (echter Render-Code-Marker statt '//'-Prüfung); Performance-Hot-Pfade geprüft (sauber) (−3 Tests → 1505/0) | 25. Dez 2026 ✅ |
 **Regel:** Nach jedem Durchgang → `Captain's Log` + `HANDOFF.md` + `node test-browser.js` grün.
 ---
