@@ -3389,6 +3389,26 @@ assert(true,'frame-loop OK');
   });
 }
 
+// --- N22e: Missions-Vielfalt (Serien-Vorbilder) ---
+{
+  const allN22 = CHAPTERS.reduce((acc, ch) => acc.concat(ch.missions), []);
+  ['1-12', '2-15', '3-13', '4-10', '5-12'].forEach(mid => {
+    const m = allN22.find(x => x.id === mid);
+    assert(m && m.goal && m.goalEn && m.nameEn, 'v0.62/N22e: Mission ' + mid + ' vollständig');
+  });
+  allN22.forEach(m => {
+    assert(PLANETS[m.planet], 'v0.62/N22e: Planet ' + m.planet + ' existiert (Mission ' + m.id + ')');
+  });
+  const mLoopN22 = allN22.find(m => m.id === '2-15');
+  assert(mLoopN22.type === 'defense' && mLoopN22.planet === 'p4x639', 'v0.62/N22e: 2-15 Zeitschleifen-Defense (Barracks-Intro + Bastion-Musik)');
+  const mOmaN22 = allN22.find(m => m.id === '3-13');
+  assert(mOmaN22.peaceful === true && mOmaN22.contact && mOmaN22.contact.id, 'v0.62/N22e: 3-13 Peaceful-Contact (Omas Garten)');
+  const mNemN22 = allN22.find(m => m.id === '4-10');
+  assert(mNemN22.enemies && mNemN22.enemies.repl >= 10, 'v0.62/N22e: 4-10 Replikator-Schwarm (Abyss-Musik)');
+  const qMissN22 = (typeof QUESTS !== 'undefined' ? QUESTS : []).filter(q => q.missionId && !allN22.some(m => m.id === q.missionId));
+  assert(qMissN22.length === 0, 'v0.62/N22e: Quest-MissionRefs intakt');
+}
+
 if(failures>0){
   console.error(`✘ ${failures} test(s) failed.`);
   process.exit(1);
