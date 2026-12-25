@@ -170,6 +170,20 @@ function expandBattleMap(rows,mapName){
    else if((x%8===3&&y%8===3)&&n>.3)t=3;
    else if((x%8===6&&y%8===3)&&n>.5)t=2;
    else if(n>.88)t=1;
+  }else if(theme==='ash'){
+   // v0.62 (N22): Vesta Prime — Aschefelder, Glutriffe & Obsidiannadeln
+   const crack=(Math.sin(x*.31+seed)*Math.cos(y*.27-seed)+1)/2;
+   if(crack>.92&&n>.5)t=4;
+   else if(n>.945)t=3;
+   else if(n>.875)t=1;
+   else if(n>.82)t=6;
+  }else if(theme==='ocean'){
+   // v0.62 (N22): Pelagos — Riffe, Lagunen & Sandbänke
+   const reef=(Math.sin(x*.33+seed*1.3)*Math.cos(y*.29-seed)+1)/2;
+   const lagoon=(Math.hypot(x-worldWidth*.45,y-worldHeight*.5)<6.5||Math.hypot(x-worldWidth*.8,y-worldHeight*.82)<4.5);
+   if(lagoon)t=7;
+   else if(reef>.8)t=n>.62?2:1;
+   else if(n>.965)t=6;
   }else if(theme==='desert'){
    const ridge=(Math.sin(x*.48+seed)*Math.cos(y*.52-seed)+1)/2;
    if(ridge>.88&&n>.44)t=n>.81?2:1;

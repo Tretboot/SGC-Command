@@ -3330,6 +3330,17 @@ assert(true,'frame-loop OK');
   assert(PLANET_THEMES.planet_bastion && PLANET_THEMES.planet_abyss && PLANET_THEMES.planet_bastion.stages.length === 4 && PLANET_THEMES.planet_abyss.code, 'v0.62/N22b: Tracks planet_bastion/planet_abyss');
 }
 
+// --- N22c: Terrain-Naturalismus (Flecktarn, Schrägen, Landschaften) ---
+{
+  const isoN22 = fs.readFileSync(path.join(__dirname, 'game', 'iso.js'), 'utf8');
+  assert(isoN22.includes('natürlichere Schrägen') && isoN22.includes('sanftere Abstufung'), 'v0.62/N22c: Iso-Höhenstaffelung verfeinert');
+  assert(isoN22.includes('pal.cover1:(h>0.78?pal.ground:pal.groundAlt)'), 'v0.62/N22c: Iso-Flecktarn (Dreifarb-Tönung)');
+  const hrN22 = fs.readFileSync(path.join(__dirname, 'game', 'hex-render.js'), 'utf8');
+  assert(hrN22.includes('Flecktarn-Patches'), 'v0.62/N22c: Top-Down-Flecktarn-Patches');
+  const cbN22 = fs.readFileSync(path.join(__dirname, 'game', 'combat.js'), 'utf8');
+  assert(cbN22.includes("theme==='ash'") && cbN22.includes("theme==='ocean'"), 'v0.62/N22c: ash/ocean Landschaftsgenerierung');
+}
+
 if(failures>0){
   console.error(`✘ ${failures} test(s) failed.`);
   process.exit(1);

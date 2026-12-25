@@ -148,13 +148,22 @@ function getVoxelInfo(x,y){
       const w1=Math.sin(x*0.26+(C.mapVersion||1)*0.4)*Math.cos(y*0.24);
       const w2=Math.sin((x+y)*0.19)*0.5;
       const elev=w1+w2;
-      if(C.theme==='volcanic'||C.theme==='nordic'){
-        if(elev>0.55)baseZ=1.82;
-        else if(elev>0.18)baseZ=1.42;
-        else if(elev<-0.45)baseZ=0.82;
+      if(C.theme==='volcanic'||C.theme==='nordic'||C.theme==='ash'){
+        // v0.62 (N22): mehr Höhen-Stufen — natürlichere Schrägen
+        if(elev>0.55)baseZ=1.78;
+        else if(elev>0.36)baseZ=1.62;
+        else if(elev>0.18)baseZ=1.44;
+        else if(elev>0.0)baseZ=1.26;
+        else if(elev>-0.25)baseZ=1.08;
+        else if(elev>-0.45)baseZ=0.92;
+        else baseZ=0.82;
       }else if(C.theme==='desert'||C.theme==='jungle'||C.theme==='mystic'){
-        if(elev>0.48)baseZ=1.62;
-        else if(elev>0.12)baseZ=1.28;
+        // v0.62 (N22): sanftere Abstufung für bewachsenes Gelände
+        if(elev>0.48)baseZ=1.58;
+        else if(elev>0.34)baseZ=1.46;
+        else if(elev>0.22)baseZ=1.34;
+        else if(elev>0.12)baseZ=1.22;
+        else if(elev>0.0)baseZ=1.10;
       }else if(C.theme==='ancient'||C.theme==='tollan'){
         // Terrassierte Antiker-/Tollaner-Stufenplätze
         if(distGate>9)baseZ=1.55;
@@ -364,7 +373,7 @@ function drawIsoVoxelDetails(c,x,y,v,sx,syGround,tw,th,tz,pal,now){
   if(t===0){
     // Boden-Mikrodetails (Grasbüschel, Wüsten-Sandwellen, SGC-Stahlplatten-Nieten)
     if(h>0.52){
-      c.fillStyle=shade(pal.ground,h>0.78?16:-14);
+      c.fillStyle=shade(h>0.86?pal.cover1:(h>0.78?pal.ground:pal.groundAlt),h>0.5?12:-12); // v0.62 (N22): Flecktarn — Dreifarb-Tönung
       c.fillRect(sx-3*z,syGround-2*z,4*z,2*z);
       if(C.theme==='jungle'&&h>0.68){
         c.fillStyle='#4ade80';

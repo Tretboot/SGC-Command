@@ -224,6 +224,13 @@
           var hyN21 = p.y + (((hN21 * (iN21 + 7) * 6271) % 1) - 0.5) * S_ * 0.9;
           c.fillRect(hxN21, hyN21, 2, 2);
         }
+        // v0.62 (N22): Flecktarn-Patches — prozedurale Dreifarb-Tarnung für natürlicheres Gelände
+        c.save();
+        c.fillStyle = P[1]; c.globalAlpha = 0.08;
+        c.beginPath(); c.ellipse(p.x + (hN21 - 0.5) * S_ * 0.7, p.y + (hN21 - 0.3) * S_ * 0.5, S_ * 0.42, S_ * 0.24, hN21 * 3.1, 0, 7); c.fill();
+        c.fillStyle = P[3]; c.globalAlpha = 0.06;
+        c.beginPath(); c.ellipse(p.x - (hN21 - 0.4) * S_ * 0.6, p.y - (hN21 - 0.6) * S_ * 0.5, S_ * 0.3, S_ * 0.2, hN21 * 2.3, 0, 7); c.fill();
+        c.restore();
       }
     }
     // v0.62 (N19): Planetendeko — biome-spezifische, deterministische Kachel-Markierungen
