@@ -54,6 +54,68 @@ const PLANET_LEVELS = (function () {
     for (var y = lo; y <= hi; y++) g[y] = g[y].slice(0, x) + ch + g[y].slice(x + 1);
   }
   function stampR(g, x, y, ch) { if (g[y]) g[y] = g[y].slice(0, x) + ch + g[y].slice(x + 1); }
+  // v0.62 (N22): Konnektivitäts-Validierung — keine versperrten Wege.
+  // LEVELS (numeric): BFS vom Spawn → alle Objectives/Hazards erreichbar.
+  // Zeilen (Sections/MAPS): BFS ab erster Link-Kachel → alle Links erreichbar;
+  // dazu Pocket-Check: ≥90% der begehbaren Zellen in einer Komponente.
+  function validateConnectivity(src) {
+    var errors = [];
+    var dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+    try {
+      var isLink = function (ch) { return ch === 'D' || ch === 'C' || ch === 'R'; };
+      var walkCh = function (ch) { return ch === '.' || ch === 'l' || ch === 'H' || ch === 'b' || ch === '=' || ch === 'p' || isLink(ch); };
+      if (src && src.tiles && src.spawns) {
+        var w = src.size.w, h = src.size.h, g = src.tiles;
+        var s0 = src.spawns[0];
+        if (!s0 || !isWalk(g[s0.y][s0.x])) { errors.push('Spawn not walkable'); return { ok: false, errors: errors }; }
+        var vis = [], q = [[s0.x, s0.y]];
+        for (var i = 0; i < h; i++) vis[i] = new Uint8Array(w);
+        vis[s0.y][s0.x] = 1;
+        while (q.length) {
+          var c = q.shift();
+          for (var d = 0; d < 4; d++) {
+            var nx = c[0] + dirs[d][0], ny = c[1] + dirs[d][1];
+            if (nx >= 0 && ny >= 0 && nx < w && ny < h && !vis[ny][nx] && isWalk(g[ny][nx])) { vis[ny][nx] = 1; q.push([nx, ny]); }
+          }
+        }
+        (src.objectives || []).forEach(function (o) { if (!vis[o.y] || !vis[o.y][o.x]) errors.push('Objective ' + o.x + ',' + o.y + ' unreachable'); });
+        (src.hazards || []).forEach(function (hz) { if (isWalk(g[hz.y][hz.x]) && (!vis[hz.y] || !vis[hz.y][hz.x])) errors.push('Hazard ' + hz.x + ',' + hz.y + ' unreachable'); });
+        return { ok: errors.length === 0, errors: errors };
+      }
+      if (Array.isArray(src) && src.length) {
+        var W2 = Math.max.apply(null, src.map(function (r) { return r.length; })), H2 = src.length;
+        var starts = [], links = [];
+        for (var y2 = 0; y2 < H2; y2++) for (var x2 = 0; x2 < src[y2].length; x2++) {
+          var ch2 = src[y2][x2];
+          if (isLink(ch2)) { starts.push([x2, y2]); links.push([x2, y2]); }
+        }
+        var start = starts.length ? starts[0] : null;
+        if (!start) {
+          for (var y3 = 0; y3 < H2 && !start; y3++) for (var x3 = 0; x3 < src[y3].length && !start; x3++) if (walkCh(src[y3][x3])) start = [x3, y3];
+        }
+        if (!start) { errors.push('No walkable cell'); return { ok: false, errors: errors }; }
+        var vis2 = [], q2 = [start];
+        for (var j = 0; j < H2; j++) vis2[j] = new Uint8Array(W2);
+        vis2[start[1]][start[0]] = 1;
+        while (q2.length) {
+          var c2 = q2.shift();
+          for (var d2 = 0; d2 < 4; d2++) {
+            var mx = c2[0] + dirs[d2][0], my = c2[1] + dirs[d2][1];
+            if (mx >= 0 && my >= 0 && mx < W2 && my < H2 && mx < src[my].length && !vis2[my][mx] && walkCh(src[my][mx])) { vis2[my][mx] = 1; q2.push([mx, my]); }
+          }
+        }
+        links.forEach(function (lk) { if (!vis2[lk[1]][lk[0]]) errors.push('Link ' + lk[0] + ',' + lk[1] + ' unreachable'); });
+        var tot = 0, reach = 0;
+        for (var y4 = 0; y4 < H2; y4++) for (var x4 = 0; x4 < src[y4].length; x4++) {
+          if (walkCh(src[y4][x4])) { tot++; if (vis2[y4][x4]) reach++; }
+        }
+        if (tot > 0 && reach / tot < 0.9) errors.push('Disconnected pockets: ' + reach + '/' + tot);
+        return { ok: errors.length === 0, errors: errors };
+      }
+    } catch (e) { errors.push('Exception: ' + e.message); }
+    return { ok: errors.length === 0, errors: errors };
+  }
+
   function shipCorridorRows() {
     var g = mkRows(24, 16, '#');
     carveHr(g, 1, 22, 7, '.'); carveHr(g, 1, 22, 8, '.'); carveHr(g, 1, 22, 9, '.');
@@ -86,12 +148,12 @@ const PLANET_LEVELS = (function () {
   }
   function vestaPlantRows() {
     var g = mkRows(24, 16, '#');
-    carveHr(g, 2, 21, 3, '.'); carveHr(g, 2, 21, 4, '.');
-    carveVr(g, 3, 14, 12, '.');
-    carveHr(g, 4, 9, 8, '.'); carveHr(g, 14, 20, 8, '.');
-    carveHr(g, 4, 9, 12, '.'); carveHr(g, 14, 20, 12, '.');
-    stampR(g, 5, 5, 'H'); stampR(g, 8, 5, 'H'); stampR(g, 15, 5, 'H'); stampR(g, 18, 5, 'H');
-    stampR(g, 6, 10, 'l'); stampR(g, 17, 10, 'l');
+    carveHr(g, 2, 21, 3, '.'); carveHr(g, 2, 21, 4, '.');   // Upper-Korridor
+    carveVr(g, 3, 14, 12, '.');                              // Hauptachse
+    carveHr(g, 4, 20, 8, '.'); carveHr(g, 4, 20, 12, '.');   // Säle (über Achse verbunden)
+    // Konsolen auf begehbaren Zellen (blockieren nie)
+    stampR(g, 6, 8, 'H'); stampR(g, 9, 8, 'H'); stampR(g, 15, 8, 'H'); stampR(g, 18, 8, 'H');
+    stampR(g, 7, 12, 'l'); stampR(g, 16, 12, 'l');
     stampR(g, 12, 14, 'D'); stampR(g, 2, 4, 'D');
     return g;
   }
@@ -101,6 +163,7 @@ const PLANET_LEVELS = (function () {
     carveHr(g, 4, 11, 6, '.'); carveHr(g, 13, 20, 6, '.');
     carveHr(g, 4, 11, 11, '.'); carveHr(g, 13, 20, 11, '.');
     carveHr(g, 16, 20, 3, '.');
+    carveVr(g, 3, 6, 18, '.'); // v0.62 (N22): Nische an den Korridor anschließen (Konnektivität)
     carveHr(g, 5, 8, 3, '~'); carveHr(g, 17, 19, 8, '~'); carveHr(g, 6, 8, 13, '~');
     stampR(g, 9, 6, 'H'); stampR(g, 15, 11, 'H'); stampR(g, 10, 11, 'l'); stampR(g, 14, 6, 'l');
     stampR(g, 12, 14, 'D');
@@ -440,7 +503,8 @@ const PLANET_LEVELS = (function () {
     validateLevel: validateLevel,
     getLevelForPlanet: getLevelForPlanet,
     levelToMapRows: levelToMapRows,
-    mapRowsForPlanet: mapRowsForPlanet
+    mapRowsForPlanet: mapRowsForPlanet,
+    validateConnectivity: validateConnectivity
   };
 })();
 

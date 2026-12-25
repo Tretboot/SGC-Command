@@ -3341,6 +3341,54 @@ assert(true,'frame-loop OK');
   assert(cbN22.includes("theme==='ash'") && cbN22.includes("theme==='ocean'"), 'v0.62/N22c: ash/ocean Landschaftsgenerierung');
 }
 
+// --- N22d: Level-Konnektivität (keine versperrten Wege) ---
+{
+  const plN22 = PLANET_LEVELS;
+  ['abydos', 'chulak', 'cimmeria', 'vesta', 'pelagos'].forEach(pid => {
+    const res = plN22.validateConnectivity(plN22.getLevelForPlanet(pid));
+    assert(res.ok, 'v0.62/N22d: Level ' + pid + ' konnektiv' + (res.ok ? '' : ' — ' + res.errors.join('; ')));
+  });
+  const flagN22 = plN22.getLevelForPlanet('flag');
+  Object.keys(flagN22.sections).forEach(sk => {
+    const r = plN22.validateConnectivity(flagN22.sections[sk].rows);
+    assert(r.ok, 'v0.62/N22d: Schiff-Section ' + sk + ' konnektiv' + (r.ok ? '' : ' — ' + r.errors.join('; ')));
+  });
+  ['vesta', 'pelagos'].forEach(pid => {
+    const lv = plN22.getLevelForPlanet(pid);
+    Object.keys(lv.sections).forEach(sk => {
+      const r = plN22.validateConnectivity(lv.sections[sk].rows);
+      assert(r.ok, 'v0.62/N22d: Section ' + pid + '/' + sk + ' konnektiv' + (r.ok ? '' : ' — ' + r.errors.join('; ')));
+    });
+  });
+  Object.keys(MAPS).forEach(mk => {
+    const r = plN22.validateConnectivity(MAPS[mk]);
+    assert(r.ok, 'v0.62/N22d: MAPS ' + mk + ' konnektiv' + (r.ok ? '' : ' — ' + r.errors.join('; ')));
+  });
+  // Kampagnen-World: Gate ↔ Spawn-Kanten (Torverteidigung darf nie blockiert sein)
+  newGame();
+  S.roster[0].recruited = true; S.roster[1].recruited = true; S.roster[2].recruited = true;
+  ['1-3', '1-1'].forEach(mid => {
+    const mN22 = CHAPTERS.reduce((acc, ch) => acc.concat(ch.missions), []).find(m => m.id === mid);
+    startCombat(mN22, [0, 1, 2]);
+    const gw = C.gatePos;
+    const seen = new Set();
+    const q = [[gw.x, gw.y]];
+    while (q.length) {
+      const cur = q.pop();
+      const kk = idx(cur[0], cur[1]);
+      if (seen.has(kk)) continue;
+      seen.add(kk);
+      [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(d => {
+        const nx = cur[0] + d[0], ny = cur[1] + d[1];
+        if (nx >= 0 && ny >= 0 && nx < GW && ny < GH && isWalkable(nx, ny) && !seen.has(idx(nx, ny))) q.push([nx, ny]);
+      });
+    }
+    const edges = (typeof getSpawnEdges === 'function' ? getSpawnEdges() : []).filter(p => isWalkable(p.x, p.y));
+    const unreach = edges.filter(p => !seen.has(idx(p.x, p.y)));
+    assert(unreach.length === 0, 'v0.62/N22d: Mission ' + mid + ' — Spawn-Kanten vom Gate erreichbar (' + unreach.length + ' versperrt)');
+  });
+}
+
 if(failures>0){
   console.error(`✘ ${failures} test(s) failed.`);
   process.exit(1);
