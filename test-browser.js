@@ -2568,7 +2568,7 @@ assert(true,'frame-loop OK');
 
 // ── v0.60 (N6): Raumszenen (VN-Stil) + Zufalls-Events mit Entscheidungen ──
 {
-  assert(typeof ROOM_SCENES === 'object' && ['lab', 'medbay', 'gate'].every(k => ROOM_SCENES[k] && ROOM_SCENES[k].lines.length === 3 && ROOM_SCENES[k].lines.every(l => l.t && l.tEn)), 'v0.60: 3 Raumszenen mit je 3 zweisprachigen Zeilen');
+  assert(typeof ROOM_SCENES === 'object' && ['lab', 'medbay', 'gate'].every(k => ROOM_SCENES[k] && ROOM_SCENES[k].lines.length === 4 && ROOM_SCENES[k].lines.every(l => l.t && l.tEn)), 'v0.62/N20: 3 Raumszenen mit je 4 zweisprachigen Zeilen');
   assert(Array.isArray(EVENT_POOL) && EVENT_POOL.length >= 3 && EVENT_POOL.every(e => e.choices.length === 2 && e.choices.every(c => c.fx && c.res && c.resEn)), 'v0.60: Event-Pool mit Entscheidungen & Folgen');
   newGame();
   S.res.ore = 100; S.res.food = 100;
@@ -2582,9 +2582,9 @@ assert(true,'frame-loop OK');
   assert(ev && els['modal'].innerHTML.includes(ev.tit) && els['modal'].style.display === 'flex', 'v0.60: Event-Modal öffnet mit Titel & choices');
   closeSceneModal();
   showRoomScene('lab');
-  assert(els['modal'].innerHTML.includes('Carter') && els['modal'].innerHTML.includes('1/3'), 'v0.60: Raumszene zeigt Sprecher & Fortschritt');
+  assert(els['modal'].innerHTML.includes('Carter') && els['modal'].innerHTML.includes('1/4'), 'v0.62/N20: Raumszene zeigt Sprecher & Fortschritt (4 Zeilen)');
   roomSceneNext();
-  assert(els['modal'].innerHTML.includes('2/3'), 'v0.60: Raumszene blättert weiter');
+  assert(els['modal'].innerHTML.includes('2/4'), 'v0.62/N20: Raumszene blättert weiter');
   closeSceneModal();
   const uiSrc = fs.readFileSync(path.join(__dirname, 'game', 'ui.js'), 'utf8');
   assert(uiSrc.includes('rollRandomEvent()') && uiSrc.includes("showRoomScene('${r.type}')"), 'v0.60: doDay- und Raum-Hooks verdrahtet');
@@ -2638,8 +2638,11 @@ assert(true,'frame-loop OK');
   const ore0 = OP.st.res.ore;
   const r = OP.build('mine', 0, 0);
   assert(r.ok && OP.at(0, 0) === 'mine' && OP.st.res.ore === ore0 - 30, 'v0.60: Bau zieht Ressourcen ab');
+  // v0.62 (N20/P2): Reactor gegen den Brownout — sonst drosselt die Power-Bilanz die Produktion
+  const rrN20 = OP.build('reactor', 1, 0);
+  assert(rrN20.ok, 'v0.62/N20f: Reactor für volle Produktion gebaut');
   const prod = OP.tick();
-  assert(prod.ore === 8 && OP.st.day === 2 && OP.st.res.ore === ore0 - 30 + 8, 'v0.60: Tag-Tick produziert & zählt Tag');
+  assert(prod.ore === 8 && OP.st.day === 2 && OP.st.res.ore === ore0 - 30 - 45 + 8, 'v0.60: Tag-Tick produziert & zählt Tag');
   OP.st.res.ore = 5;
   assert(!OP.canBuild('lab', 1, 1), 'v0.60: Kosten-Gate bei zu wenigen Ressourcen');
   const dayB = OP.st.day;
@@ -3199,6 +3202,46 @@ assert(true,'frame-loop OK');
   const glN20 = fs.readFileSync(path.join(__dirname, 'game', 'gl3d.js'), 'utf8');
   assert(glN20.includes('rimPulseN20') && glN20.includes('Naquadah-Energie'), 'v0.62/N20e: Rim-Puls im Fragment-Shader');
   assert(glN20.includes('emisN20') && glN20.includes('smoothstep(0.72, 1.0'), 'v0.62/N20e: Emissions-Schimmer im Fragment-Shader');
+}
+
+// --- N20f: Outpost P2–P4 (Ökonomie-Ketten, Defense-Wellen, Kampagne-Brücke) ---
+{
+  const OP = SGC_OUTPOST;
+  OP.newOutpost('vesta');
+  const stN20 = OP.st;
+  assert(stN20.pops === 2 && stN20.threat === 1 && stN20.wave === 0, 'v0.62/N20f: P2 — Start-State pops/threat/wave');
+  stN20.res.ore = 500; stN20.res.food = 200;
+  const spotsN20 = [[2, 2, 'reactor'], [3, 2, 'mine'], [4, 2, 'farm'], [5, 2, 'lab'], [2, 3, 'barracks'], [3, 3, 'turret']];
+  let builtN20 = 0;
+  spotsN20.forEach(s => { if (OP.build(s[2], s[0], s[1]).ok) builtN20++; });
+  assert(builtN20 === 6, 'v0.62/N20f: P2 — alle neuen Typen baubar (reactor/barracks/turret)');
+  const r1N20 = OP.tick();
+  assert(r1N20 && r1N20.power === -1, 'v0.62/N20f: P2 — Power-Bilanz (Brownout bei Use>Supply)');
+  assert(r1N20.ore === 4 && r1N20.food === 3, 'v0.62/N20f: P2 — Brownout halbiert Produktion (8→4, 6→3)');
+  let waveN20 = null;
+  for (let i = 0; i < 4; i++) { const r = OP.tick(); if (r.wave) waveN20 = r.wave; }
+  assert(waveN20 === 'win' || waveN20 === 'loss', 'v0.62/N20f: P3 — Welle-Event resolved (win/loss)');
+  const defN20 = OP.defenseMap();
+  assert(defN20 && defN20.rows.length === 8 && defN20.rows[0].length === 12 && defN20.rows.some(r => r.indexOf('H') >= 0), 'v0.62/N20f: P3 — defenseMap aus Layout (8×12, H=Deckung)');
+  const bridgeN20 = OP.campaignBridge();
+  assert(bridgeN20 && typeof bridgeN20.ore === 'number' && typeof bridgeN20.rp === 'number', 'v0.62/N20f: P4 — campaignBridge liefert Bonus-Zahlen');
+  const rpBeforeN20 = S.research.rp || 0;
+  const appliedN20 = OP.applyCampaignBonus();
+  assert((S.research.rp || 0) === rpBeforeN20 + appliedN20.rp, 'v0.62/N20f: P4 — applyCampaignBonus schreibt in die Kampagne');
+}
+
+// --- N20g: Raum-Narrativ-Inkrement (4. Zeile) + Minispiel-Notes i18n ---
+{
+  const rsN20 = ROOM_SCENES.lab.lines[3];
+  assert(rsN20 && rsN20.id === 'rs.lab.4' && rsN20.t && rsN20.tEn, 'v0.62/N20g: rs.lab.4 als 4. Zeile vorhanden');
+  const saveN20 = I18N.lang;
+  I18N.lang = 'zh';
+  assert(ctext('rs.gate.4', 'x', 'y') !== 'y' && ctext('rs.gate.4', 'x', 'y').length > 3, 'v0.62/N20g: rs.gate.4 ZH-Übersetzung via ctext');
+  I18N.lang = 'ru';
+  assert(ctext('rs.medbay.4', 'x', 'y') !== 'y', 'v0.62/N20g: rs.medbay.4 RU-Übersetzung');
+  I18N.lang = 'fr';
+  assert(I18N.T('game.dyn.dial.win_note', [6, 1]).indexOf('1') >= 0, 'v0.62/N20g: Dial win_note FR mit Parametern');
+  I18N.lang = saveN20;
 }
 
 if(failures>0){

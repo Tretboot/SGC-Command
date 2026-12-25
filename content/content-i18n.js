@@ -259,6 +259,42 @@ CONTENT_I18N.ar = Object.assign(CONTENT_I18N.ar, {
   "je.swap.b": "ملاحظة وتدوين (+7 معنويات)",
   "je.swap.br": "دانييل يملي ثلاث صفحات — المقصف يطلب عرضًا."
 });
+// ===== v0.62 (N20): Raum-Szenen — 4. Zeile (Narrativ-Inkrement) =====
+CONTENT_I18N.es = Object.assign(CONTENT_I18N.es, {
+  "rs.lab.4": "La forma de onda se volvió súbitamente simétrica anoche. Sospechoso — y aun así hermoso.",
+  "rs.medbay.4": "Teal'c reporta \"sin molestias\": de él, eso significa — no me cargues por la puerta.",
+  "rs.gate.4": "Landry dice que la base \"rebosa de salud\". Yo digo: por favor, manténganla en silencio."
+});
+CONTENT_I18N.fr = Object.assign(CONTENT_I18N.fr, {
+  "rs.lab.4": "La forme d'onde est soudainement devenue symétrique hier soir. Suspect — et pourtant beau.",
+  "rs.medbay.4": "Teal'c signale \"aucun symptôme\" — venant de lui, cela veut dire : ne me porte pas par la porte.",
+  "rs.gate.4": "Landry dit que la base « déborde de santé ». Je dis : merci de la garder silencieuse."
+});
+CONTENT_I18N.zh = Object.assign(CONTENT_I18N.zh, {
+  "rs.lab.4": "波形昨晚突然变得对称。可疑——但依然很美。",
+  "rs.medbay.4": "提尔卡报告\"毫无不适\"——从他嘴里说出来意思是：别抬我出门。",
+  "rs.gate.4": "兰利说基地\"充满健康活力\"。我说：请保持安静。"
+});
+CONTENT_I18N.ja = Object.assign(CONTENT_I18N.ja, {
+  "rs.lab.4": "波形が昨晩突然対称になった。怪しい——それでも美しい。",
+  "rs.medbay.4": "ティアルクは「異常なし」と報告——彼流会の意味は「扉まで運ぶな」だ。",
+  "rs.gate.4": "ランドリーは基地が「健康で溢れている」と言う。私は言う：静かにしておけと。"
+});
+CONTENT_I18N.ru = Object.assign(CONTENT_I18N.ru, {
+  "rs.lab.4": "Вчера вечером форма волны внезапно стала симметричной. Подозрительно — и всё же красиво.",
+  "rs.medbay.4": "Тэл'к сообщает «без жалоб» — от него это значит: не относите меня через дверь.",
+  "rs.gate.4": "Лендри говорит, что база «кипит здоровьем». Я говорю: держите её в тишине."
+});
+CONTENT_I18N.pt = Object.assign(CONTENT_I18N.pt, {
+  "rs.lab.4": "A forma de onda ficou subitamente simétrica ontem à noite. Suspeito — e ainda assim bonito.",
+  "rs.medbay.4": "Teal'c reporta \"sem queixas\" — dele, isso significa: não me carregue pela porta.",
+  "rs.gate.4": "Landry diz que a base \"transborda de saúde\". Eu digo: por favor, mantenham-na em silêncio."
+});
+CONTENT_I18N.ar = Object.assign(CONTENT_I18N.ar, {
+  "rs.lab.4": "أصبح شكل الموجة متماثلًا فجأة الأمس. مشبوه — ومع ذلك جميل.",
+  "rs.medbay.4": "يبلغ تيل'ك \"لا شكاوى\" — منه يعني: لا تحملوني عبر الباب.",
+  "rs.gate.4": "يقول لاندري إن القاعدة \"تفوح بالصحة\". أقول: أرجو إبقاءها هادئة."
+});
 function ctext(id, de, en) {
   const lang = (typeof I18N !== 'undefined' && I18N.lang) || 'de';
   if (lang === 'de') return de;

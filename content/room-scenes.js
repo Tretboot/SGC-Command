@@ -10,7 +10,8 @@ const ROOM_SCENES = {
     lines: [
       { id: 'rs.lab.1', t: 'Die Antikertools-Chip-Simulation läuft wieder — dritter Anlauf heute.', tEn: 'The Ancient tool-chip simulation is running again — third attempt today.' },
       { id: 'rs.lab.2', t: 'Weißt du, Daniel immer sagt: Die Antwort ist immer eine Frage.', tEn: 'You know, Daniel always says: the answer is always a question.' },
-      { id: 'rs.lab.3', t: 'Wenn wir das Gate stabilisieren, brauche ich zwei Ruhe-Schichten…', tEn: 'If we stabilize the gate, I need two quiet shifts…' }
+      { id: 'rs.lab.3', t: 'Wenn wir das Gate stabilisieren, brauche ich zwei Ruhe-Schichten…', tEn: 'If we stabilize the gate, I need two quiet shifts…' },
+      { id: 'rs.lab.4', t: 'Die Wellenform war gestern Abend plötzlich symmetrisch. Verdächtig — und trotzdem schön.', tEn: 'The waveform suddenly went symmetric last night. Suspicious — and beautiful anyway.' }
     ]
   },
   medbay: {
@@ -18,7 +19,8 @@ const ROOM_SCENES = {
     lines: [
       { id: 'rs.medbay.1', t: 'Noch eine Verletzung mit Stabwaffen-Spuren? Leg dich hin, bevor du umfällst.', tEn: 'Another injury with staff-weapon traces? Lie down before you fall over.' },
       { id: 'rs.medbay.2', t: 'Und du, Major: Mentally bin ich immer erreichbar — physisch bin ich es nicht.', tEn: 'And you, Major: mentally I am always available — physically I am not.' },
-      { id: 'rs.medbay.3', t: 'Tretonin-Studie: vielversprechend, aber noch nicht für die Truppe.', tEn: 'Tretonin study: promising, but not for the troops yet.' }
+      { id: 'rs.medbay.3', t: 'Tretonin-Studie: vielversprechend, aber noch nicht für die Truppe.', tEn: 'Tretonin study: promising, but not for the troops yet.' },
+      { id: 'rs.medbay.4', t: 'Teal\'c meldet "keine Beschwerden" — bei ihm heißt das: Trag mich nicht durch die Tür.', tEn: 'Teal\'c reports "no complaints" — from him that means: don\'t carry me through the door.' }
     ]
   },
   gate: {
@@ -26,7 +28,8 @@ const ROOM_SCENES = {
     lines: [
       { id: 'rs.gate.1', t: 'Erst die Sonde, dann der Trupp — und danach Kaffee. Immer in dieser Reihenfolge.', tEn: 'First the probe, then the team — and after that coffee. Always in that order.' },
       { id: 'rs.gate.2', t: 'Cheyenne Mountain hält, solange wir zusammenhalten.', tEn: 'Cheyenne Mountain holds as long as we stick together.' },
-      { id: 'rs.gate.3', t: 'Schicken Sie mir die Berichte vor 0800 — ich liebe Überraschungen nicht.', tEn: 'Send me the reports before 0800 — I do not love surprises.' }
+      { id: 'rs.gate.3', t: 'Schicken Sie mir die Berichte vor 0800 — ich liebe Überraschungen nicht.', tEn: 'Send me the reports before 0800 — I do not love surprises.' },
+      { id: 'rs.gate.4', t: 'Landry sagt, die Basis "summt vor Gesundheit". Ich sage: haltet sie bitte leise.', tEn: 'Landry says the base is "buzzing with health". I say: please keep it quiet.' }
     ]
   }
 };

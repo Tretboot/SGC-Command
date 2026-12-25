@@ -3940,10 +3940,10 @@ function showOutpostModal(){
 function renderOutpost(){
   const st=SGC_OUTPOST.st; const m=$('modal'); if(!st||!m)return;
   let h='<div style="max-width:640px;margin:6vh auto;background:#0d1522;border:1px solid #4ade80;border-radius:10px;padding:16px;font-family:monospace;color:#e2e8f0">';
-  h+='<div style="display:flex;justify-content:space-between"><b style="color:#4ade80">🏕 Outpost · '+st.planet+' · '+I18N.T('game.dyn.op.day',[st.day])+'</b><span>⛏'+st.res.ore+' 🍞'+st.res.food+' 🔬'+st.res.rp+'</span></div>';
+  h+='<div style="display:flex;justify-content:space-between"><b style="color:#4ade80">🏕 Outpost · '+st.planet+' · '+I18N.T('game.dyn.op.day',[st.day])+' · 👥'+(st.pops||0)+' ⚠'+(st.threat||0)+'</b><span>⛏'+st.res.ore+' 🍞'+st.res.food+' 🔬'+st.res.rp+'</span></div>';
   h+='<canvas id="op-cv" width="480" height="320" style="display:block;margin:10px auto;border:1px solid #1e3a5f;background:#060c18;cursor:pointer"></canvas>';
   h+='<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">';
-  ['mine','farm','lab'].forEach(t=>{ h+='<button class="small" style="border-color:'+(_opSel===t?'#4ade80':'#475569')+';color:'+(_opSel===t?'#4ade80':'#cbd5e1')+'" onclick="opSel(\''+t+'\')">'+SGC_OUTPOST.TYPES[t].icon+' '+t+' ⛏'+(SGC_OUTPOST.TYPES[t].cost.ore||0)+'</button>'; });
+  Object.keys(SGC_OUTPOST.TYPES).forEach(t=>{ h+='<button class="small" style="border-color:'+(_opSel===t?'#4ade80':'#475569')+';color:'+(_opSel===t?'#4ade80':'#cbd5e1')+'" onclick="opSel(\''+t+'\')">'+SGC_OUTPOST.TYPES[t].icon+' '+t+' ⛏'+(SGC_OUTPOST.TYPES[t].cost.ore||0)+'</button>'; });
   h+='<button class="small" style="background:#14532d;border-color:#4ade80;color:#bbf7d0" onclick="opTick()">'+I18N.T('game.dyn.op.tick')+'</button>';
   h+='<button class="small" onclick="closeOutpost()">'+I18N.T('game.dyn.event.close')+'</button></div>';
   h+='<div style="margin-top:8px;font-size:11px;color:#94a3b8;min-height:48px">'+(st.log.slice(-4).join('<br>')||'—')+'</div></div>';
@@ -3954,7 +3954,7 @@ function renderOutpost(){
     c.clearRect(0,0,480,320);
     for(let y=0;y<SGC_OUTPOST.H;y++)for(let x=0;x<SGC_OUTPOST.W;x++){
       const t=st.grid[y*SGC_OUTPOST.W+x];
-      c.fillStyle=t==='pad'?'#334155':t==='mine'?'#b45309':t==='farm'?'#166534':t==='lab'?'#0e7490':'#0b1220';
+      c.fillStyle=t==='pad'?'#334155':t==='mine'?'#b45309':t==='farm'?'#166534':t==='lab'?'#0e7490':t==='reactor'?'#a16207':t==='barracks'?'#3f6212':t==='turret'?'#7f1d1d':'#0b1220';
       c.fillRect(x*40+1,y*40+1,38,38);
       c.strokeStyle='#1e293b';c.strokeRect(x*40+1,y*40+1,38,38);
       if(t&&c.fillText)c.fillText(SGC_OUTPOST.TYPES[t].icon,x*40+12,y*40+26);
@@ -3970,7 +3970,7 @@ function renderOutpost(){
   }
 }
 function opSel(t){_opSel=t;renderOutpost();}
-function opTick(){if(typeof SGC_OUTPOST!=='undefined'&&SGC_OUTPOST.st){SGC_OUTPOST.tick();renderOutpost();}}
+function opTick(){if(typeof SGC_OUTPOST!=='undefined'&&SGC_OUTPOST.st){SGC_OUTPOST.tick();if(typeof SGC_OUTPOST.applyCampaignBonus==='function')SGC_OUTPOST.applyCampaignBonus();renderOutpost();}}
 function closeOutpost(){const m=$('modal');m.style.display='none';m.onclick=null;}
 if(typeof window!=='undefined'){window.showOutpostModal=showOutpostModal;window.renderOutpost=renderOutpost;window.opSel=opSel;window.opTick=opTick;window.closeOutpost=closeOutpost;}
 if(typeof globalThis!=='undefined'){globalThis.showOutpostModal=showOutpostModal;globalThis.opSel=opSel;globalThis.opTick=opTick;globalThis.closeOutpost=closeOutpost;}
