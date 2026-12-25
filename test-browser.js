@@ -135,6 +135,7 @@ const files=[
   'journey.js',
   'credits.js',
   'dialing.js',
+  'decoder.js',
   'space-combat.js',
   'departments.js',
   'onboarding.js',
@@ -3049,6 +3050,30 @@ assert(true,'frame-loop OK');
   assert(JOURNEY_EVENTS.length >= 6, 'v0.62/N19: Journey-Events erweitert (≥6)');
   assert(BRIEFING_DECISIONS.length >= 12, 'v0.62/N19: Kommandeur-Entscheidungen erweitert (≥12)');
   assert(typeof I18N.T('game.dyn.dial.title') === 'string' && I18N.T('game.dyn.dial.title').length > 3, 'v0.62/N19: Dialing-i18n-Keys vorhanden');
+}
+
+// --- N19b: Glyphen-Dekoder-Minispiel ---
+{
+  const giN19b = fs.readFileSync(path.join(__dirname, 'game', 'index.html'), 'utf8');
+  assert(giN19b.includes('showDecoder()') && giN19b.includes('decoder.js'), 'v0.62/N19b: Decoder-Menübutton + Skript geladen');
+  newGame();
+  assert(typeof showDecoder === 'function' && typeof decoderPick === 'function', 'v0.62/N19b: decoder.js exponiert API');
+  showDecoder();
+  assert(els['modal'].innerHTML.includes('⌬'), 'v0.62/N19b: Decoder-Modal öffnet');
+  const gstN19b = decoderTestState();
+  assert(gstN19b && gstN19b.opts && gstN19b.opts.length === 4 && gstN19b.target, 'v0.62/N19b: Runde mit Ziel + 4 Optionen');
+  const rpN19b = S.research.rp || 0;
+  decoderPick(gstN19b.opts.indexOf(gstN19b.target));
+  assert((S.research.rp || 0) === rpN19b + 4 && decoderTestState().round === 2, 'v0.62/N19b: Richtig = +4 RP & Runde 2');
+  decoderPick(decoderTestState().opts.indexOf(decoderTestState().target));
+  decoderPick(decoderTestState().opts.indexOf(decoderTestState().target));
+  assert(S.decStreak === 1 && decoderTestState().phase === 'won', 'v0.62/N19b: 3/3 = Sieg, Serie 1');
+  showDecoder();
+  const st2N19b = decoderTestState();
+  decoderPick(st2N19b.opts.findIndex(p => p !== st2N19b.target));
+  assert(S.decStreak === 0 && decoderTestState().phase === 'lost', 'v0.62/N19b: Falsche Wahl = Serie null & verloren');
+  closeDecoder();
+  assert(typeof I18N.T('game.dyn.dec.title') === 'string' && I18N.T('game.dyn.dec.title').length > 3, 'v0.62/N19b: Decoder-i18n-Keys vorhanden');
 }
 
 if(failures>0){
