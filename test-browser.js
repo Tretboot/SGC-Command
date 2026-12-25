@@ -3083,6 +3083,20 @@ assert(true,'frame-loop OK');
   assert(hrN19.includes('Planetendeko'), 'v0.62/N19c: Deko-Code verdrahtet (drawTileFlat)');
 }
 
+// --- N19d: Journey-Backfill (ctext/CONTENT_I18N, 7 Sprachen) ---
+{
+  const ciN19 = fs.readFileSync(path.join(__dirname, 'content', 'content-i18n.js'), 'utf8');
+  assert(ciN19.includes('journey.title') && ciN19.includes('je.echo.t') && ciN19.includes('je.swap.br'), 'v0.62/N19d: Journey-IDs im Backfill-Layer');
+  const saveLangN19 = I18N.lang;
+  I18N.lang = 'es';
+  assert(ctext('journey.title', 'PLANETEN-ANREISE', 'PLANET JOURNEY') === 'VIAJE AL PLANETA', 'v0.62/N19d: ctext liefert ES-Übersetzung');
+  I18N.lang = 'ja';
+  assert(ctext('je.swap.a', 'x', 'y') !== 'y' && ctext('je.swap.a', 'x', 'y').length > 3, 'v0.62/N19d: ctext liefert JA-Übersetzung');
+  I18N.lang = 'ar';
+  assert(ctext('journey.begin', 'x', 'y') !== 'y', 'v0.62/N19d: ctext liefert AR-Übersetzung');
+  I18N.lang = saveLangN19;
+}
+
 if(failures>0){
   console.error(`✘ ${failures} test(s) failed.`);
   process.exit(1);

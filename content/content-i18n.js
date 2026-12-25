@@ -132,6 +132,133 @@ const CONTENT_I18N = {
   
   }
 };
+// ===== v0.62 (N19): Journey-Backfill via ctext-Layer (journey.chrome + je.echo.* + je.swap.*) =====
+CONTENT_I18N.es = Object.assign(CONTENT_I18N.es, {
+  "journey.title": "VIAJE AL PLANETA",
+  "journey.begin": "Iniciar la misión",
+  "journey.arrived": "🎯 ¡Objetivo alcanzado! El equipo explora el lugar — el rayo del gate espera la orden.",
+  "journey.amb.info": "⚠ ¡EMBUSCADA! Señales hostiles surgen del terreno — ahora o nunca.",
+  "je.echo.t": "Un eco río arriba",
+  "je.echo.i": "Tu propia voz te llama desde el río — de ayer. O de mañana. El tiempo en P4X-639 saluda.",
+  "je.echo.a": "Gritar una respuesta (+12 RP)",
+  "je.echo.ar": "El eco responde con una coordenada. Sin fin a la vista — pero con buen humor.",
+  "je.echo.b": "Taparse los oídos y seguir (+5 moral)",
+  "je.echo.br": "A algunas espirales es mejor no entrar. La marcha es más tranquila.",
+  "je.swap.t": "Miradas intercambiadas en el desayuno",
+  "je.swap.i": "McKay y Teal'c se miran desde el desayuno. ¿Quién lleva las gafas — y quién habla como Teal'c?",
+  "je.swap.a": "Que Fraiser examine (−8 medicinas, +10 RP)",
+  "je.swap.ar": "Sin simbionte. Solo dos narcisos orgullosos a la vez — el equipo ríe por primera vez en semanas.",
+  "je.swap.b": "Observar y tomar notas (+7 moral)",
+  "je.swap.br": "Daniel dicta tres páginas — la cantina exige una presentación."
+});
+CONTENT_I18N.fr = Object.assign(CONTENT_I18N.fr, {
+  "journey.title": "VOYAGE PLANÉTAIRE",
+  "journey.begin": "Commencer la mission",
+  "journey.arrived": "🎯 Objectif atteint ! L'équipe repère le site — le faisceau du gate attend l'ordre.",
+  "journey.amb.info": "⚠ EMBUSCADE ! Des signaux hostiles surgissent du terrain — maintenant ou jamais.",
+  "je.echo.t": "Un écho en amont",
+  "je.echo.i": "Ta propre voix t'appelle depuis la rivière — d'hier. Ou de demain. Le temps à P4X-639 salue.",
+  "je.echo.a": "Crier une réponse (+12 RP)",
+  "je.echo.ar": "L'écho répond par une coordonnée. Pas de fin en vue — mais de la bonne humeur.",
+  "je.echo.b": "Boucher les oreilles & continuer (+5 moral)",
+  "je.echo.br": "Certaines boucles valent mieux sans y entrer. La marche est plus calme.",
+  "je.swap.t": "Regards échangés au petit-déjeuner",
+  "je.swap.i": "McKay et Teal'c se fixent depuis le petit-déjeuner. Qui porte les lunettes — et qui parle comme Teal'c ?",
+  "je.swap.a": "Faire examiner par Fraiser (−8 médecine, +10 RP)",
+  "je.swap.ar": "Pas de symbiote. Juste deux narcisses fiers en même temps — l'équipe rit pour la première fois depuis des semaines.",
+  "je.swap.b": "Observer & prendre des notes (+7 moral)",
+  "je.swap.br": "Daniel dicte trois pages — la cantine réclame une présentation."
+});
+CONTENT_I18N.zh = Object.assign(CONTENT_I18N.zh, {
+  "journey.title": "前往行星",
+  "journey.begin": "开始任务",
+  "journey.arrived": "🎯 目标抵达！小队侦察场地——星门光束等待出发命令。",
+  "journey.amb.info": "⚠ 伏击！敌方信号从地形中涌出——现在或永远。",
+  "je.echo.t": "上游的回声",
+  "je.echo.i": "你自己的声音从河中传来——来自昨天，或许来自明天。P4X-639 的时间在打招呼。",
+  "je.echo.a": "大声回应（+12 RP）",
+  "je.echo.ar": "回声用一组坐标回答。看不到尽头——但心情不错。",
+  "je.echo.b": "捂住耳朵继续行军（+5 士气）",
+  "je.echo.br": "有些循环最好别进入。行军更平静。",
+  "je.swap.t": "早餐时的对视",
+  "je.swap.i": "麦凯和提尔卡从早餐起就一直盯着对方。谁戴着眼镜——谁说话像提尔卡？",
+  "je.swap.a": "让弗雷泽检查（−8 医疗，+10 RP）",
+  "je.swap.ar": "没有共生体。只是两个同样自恋的家伙——小队数周来第一次笑了。",
+  "je.swap.b": "观察并做笔记（+7 士气）",
+  "je.swap.br": "丹尼尔口述了三页——食堂要求做个报告。"
+});
+CONTENT_I18N.ja = Object.assign(CONTENT_I18N.ja, {
+  "journey.title": "惑星旅行",
+  "journey.begin": "ミッション開始",
+  "journey.arrived": "🎯 目的地到達！チームが現場を確認中——ゲートのビームが指令を待つ。",
+  "journey.amb.info": "⚠ 奇襲！地形から敵のシグナルが現れる——今がチャンス。",
+  "je.echo.t": "上流のエコー",
+  "je.echo.i": "川から自分の声が呼ぶ——昨日から、あるいは明日から。P4X-639の時が挨拶している。",
+  "je.echo.a": "答えを叫ぶ（+12 RP）",
+  "je.echo.ar": "エコーは座標で答える。終わりが見えない——でも気持ちはいい。",
+  "je.echo.b": "耳を塞いで行軍を続ける（モラル+5）",
+  "je.echo.br": "一部のループは踏み込むなものではない。行軍は静かだ。",
+  "je.swap.t": "朝食時の交換視線",
+  "je.swap.i": "マケイとティアルクは朝食から睨み合っている。誰がメガネを掛けていて、誰がティアルクのように話している？",
+  "je.swap.a": "フレイザーに検査させる（医療−8、RP+10）",
+  "je.swap.ar": "シンビオートはいない。ただのナルシストが二人同時に——チームは数週間ぶりに笑った。",
+  "je.swap.b": "観察してメモを取る（モラル+7）",
+  "je.swap.br": "ダニエルが三ページ録音——食堂は発表を要求した。"
+});
+CONTENT_I18N.ru = Object.assign(CONTENT_I18N.ru, {
+  "journey.title": "ПУТЕШЕСТВИЕ К ПЛАНЕТЕ",
+  "journey.begin": "Начать миссию",
+  "journey.arrived": "🎯 Цель достигнут! Отряд осматривает место — луч ворот ждёт приказа.",
+  "journey.amb.info": "⚠ ЗАСАДА! Враждебные сигналы выходят из местности — сейчас или никогда.",
+  "je.echo.t": "Эхо выше по течению",
+  "je.echo.i": "Твой собственный голос зовёт с реки — из вчера. Или из завтра. Время на P4X-639 приветствует.",
+  "je.echo.a": "Крикнуть в ответ (+12 RP)",
+  "je.echo.ar": "Эхо отвечает координатами. Конца не видно — но настроение хорошее.",
+  "je.echo.b": "Закрыть уши и идти дальше (+5 морали)",
+  "je.echo.br": "Некоторые петли лучше не входить. Поход спокойнее.",
+  "je.swap.t": "Обменявшиеся взгляды за завтраком",
+  "je.swap.i": "Маккэй и Тэл'к смотрят друг на друга с завтрака. Кто из них в очках — и кто говорит как Тэл'к?",
+  "je.swap.a": "Отправить к Фрейзер (−8 медицины, +10 RP)",
+  "je.swap.ar": "Никакого симбиота. Просто два гордых нарцисса сразу — отряд впервые за недели смеётся.",
+  "je.swap.b": "Наблюдать и делать заметки (+7 морали)",
+  "je.swap.br": "Дэниел диктует три страницы — столовая требует презентацию."
+});
+CONTENT_I18N.pt = Object.assign(CONTENT_I18N.pt, {
+  "journey.title": "VIAGEM AO PLANETA",
+  "journey.begin": "Iniciar a missão",
+  "journey.arrived": "🎯 Objetivo alcançado! A equipe observa o local — o feixe do gate espera a ordem.",
+  "journey.amb.info": "⚠ EMBOSCADA! Sinais hostis surgem do terreno — agora ou nunca.",
+  "je.echo.t": "Um eco rio acima",
+  "je.echo.i": "Sua própria voz o chama do rio — de ontem. Ou de amanhã. O tempo em P4X-639 saúda.",
+  "je.echo.a": "Gritar uma resposta (+12 RP)",
+  "je.echo.ar": "O eco responde com uma coordenada. Sem fim à vista — mas com bom humor.",
+  "je.echo.b": "Tapar os ouvidos e seguir (+5 moral)",
+  "je.echo.br": "Algumas loops é melhor não entrar. A marcha fica mais calma.",
+  "je.swap.t": "Olhares trocados no café da manhã",
+  "je.swap.i": "McKay e Teal'c se encaram desde o café da manhã. Quem está com os óculos — e quem fala como Teal'c?",
+  "je.swap.a": "Deixar Fraiser examinar (−8 medicina, +10 RP)",
+  "je.swap.ar": "Sem simbionte. Apenas dois narcisos orgulhosos ao mesmo tempo — a equipe ri pela primeira vez em semanas.",
+  "je.swap.b": "Observar e anotar (+7 moral)",
+  "je.swap.br": "Daniel dita três páginas — a cantina exige uma apresentação."
+});
+CONTENT_I18N.ar = Object.assign(CONTENT_I18N.ar, {
+  "journey.title": "رحلة إلى الكوكب",
+  "journey.begin": "ابدأ المهمة",
+  "journey.arrived": "🎯 تم الوصول! يتفحص الفريق الموقع — شعاع البوابة ينتظر الأمر.",
+  "journey.amb.info": "⚠ كمين! إشارات معادية تنبثق من الأرض — الآن أو الأبدا.",
+  "je.echo.t": "صدى أعلى النهر",
+  "je.echo.i": "صوتك نفسه يناديك من النهر — من الأمس. أو من الغد. زمن P4X-639 يحيي.",
+  "je.echo.a": "هتجواب بصوت عالٍ (+12 RP)",
+  "je.echo.ar": "الصدى يرد بإحداثيات. لا نهاية في الأفق — لكن المزاج جيد.",
+  "je.echo.b": "سدّ الأذنين ومواصلة المسير (+5 معنويات)",
+  "je.echo.br": "بعض الحلقات من الأفضل عدم دخولها. المسير أهدأ.",
+  "je.swap.t": "نظرات متبادلة عند الإفطار",
+  "je.swap.i": "ماكاي وتيل'ك يتبادلان النظران منذ الإفطار. من يرتدي النظارات — ومن يتحدث كتيل'ك؟",
+  "je.swap.a": "فريزر تفحص الحالة (−8 طب، +10 RP)",
+  "je.swap.ar": "لا تكافُل. مجرد نرجسيين فخورين في آن — يضحك الفريق لأول مرة في أسابيع.",
+  "je.swap.b": "ملاحظة وتدوين (+7 معنويات)",
+  "je.swap.br": "دانييل يملي ثلاث صفحات — المقصف يطلب عرضًا."
+});
 function ctext(id, de, en) {
   const lang = (typeof I18N !== 'undefined' && I18N.lang) || 'de';
   if (lang === 'de') return de;
