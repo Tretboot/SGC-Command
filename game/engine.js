@@ -136,11 +136,11 @@ const ENEMIES={
  // unabhängig von der gewählten Stufe. Werte hier tunen = Balance anpassen.
  const DIFFICULTY={
   easy:{name:'Leicht',nameEn:'Easy',color:'#4ade80',desc:'Zum Reinkommen. Weniger & schwächere Gegner, mehr Zeit.',descEn:'For getting started. Fewer & weaker enemies, more time.',
-    enemyHp:0.7,enemyDmg:0.7,enemyCount:0.7,playerDmg:1.25},
+    enemyHp:0.65,enemyDmg:0.65,enemyCount:0.6,playerDmg:1.25,integrityLoss:5},
   normal:{name:'Normal',nameEn:'Normal',color:'#facc15',desc:'Wie in der Serie.',descEn:'Just like in the series.',
-    enemyHp:1.0,enemyDmg:1.0,enemyCount:1.0,playerDmg:1.0},
+    enemyHp:1.0,enemyDmg:1.0,enemyCount:1.0,playerDmg:1.0,integrityLoss:10},
   hard:{name:'Hart',nameEn:'Hard',color:'#ef4444',desc:'Die Jaffa meinen es ernst. Mehr Gegner, weniger Zeit.',descEn:'The Jaffa mean business. More enemies, less time.',
-    enemyHp:1.3,enemyDmg:1.3,enemyCount:1.25,playerDmg:1.0},
+    enemyHp:1.3,enemyDmg:1.3,enemyCount:1.15,playerDmg:1.0,integrityLoss:15},
  };
 
 // Charaktere (SG-1 + Rekruten)
@@ -515,15 +515,15 @@ const CHAPTERS=[
  {title:'Kapitel 1 – Erste Schritte',titleEn:'Chapter 1 – First Steps',sub:'Ein Tor, eine Basis, ein Gott mit schlechtem Lebenslauf.',subEn:'One gate, one base, one god with a bad resume.',missions:[
    {id:'1-1',name:'Der erste Schritt',nameEn:'The First Step',planet:'chulak',goal:'SG-1 durch Chulak führen und Teal’cs Seitenwechsel ermöglichen',goalEn:'Lead SG-1 through Chulak and enable Teal’c’s switch of sides',map:'chulak',theme:'jungle',type:'assault',enemies:{jaffa:3},enemySpawns:[{x:4,y:6},{x:15,y:6},{x:4,y:9}],tutorial:true,timer:30,reward:{ore:80,tech:20},recruit:3,text:'Teal’c schließt sich SG-1 an',textEn:'Teal’c joins SG-1'},
    {id:'1-2',name:'Das Dorf am Fluss',nameEn:'The Village by the River',planet:'abydos',goal:'Friedlichen Erstkontakt herstellen und Vertrauen gewinnen',goalEn:'Establish peaceful first contact and win trust',map:'village',theme:'jungle',type:'contact',peaceful:true,contact:{id:'village-elder',name:'Siedlungssprecher',nameEn:'Settlement Speaker',x:22,y:13},enemies:{},reward:{ore:60,medicine:15,food:20},text:'Ein neuer Verbündeter auf Abydos',textEn:'A new ally on Abydos'},
-   {id:'1-3',name:'Stand Orders',nameEn:'Stand Orders',planet:'p2x416',goal:'Halte-Mission 10 Runden',goalEn:'Hold mission for 10 rounds',map:'desert',theme:'desert',type:'defense',enemies:{jaffa:12},timer:28,reward:{ore:75,tech:25},recruit:12,text:'Jaffa-Anatomie I',textEn:'Jaffa Anatomy I'},
-   {id:'1-4',name:'Steuern beim Schatzamt',nameEn:'Taxes at the Treasury',planet:'abydos',goal:'Steuereintreiber fassen',goalEn:'Catch the tax collector',map:'city',theme:'city',type:'assault',enemies:{jaffa:8,elite:1},timer:28,reward:{ore:70,tech:30},recruit:9,text:'Trelak befreit',textEn:'Trelak freed'},
+   {id:'1-3',name:'Stand Orders',nameEn:'Stand Orders',planet:'p2x416',goal:'Halte-Mission 10 Runden',goalEn:'Hold mission for 10 rounds',map:'desert',theme:'desert',type:'defense',enemies:{jaffa:9},timer:28,reward:{ore:75,tech:25},recruit:12,text:'Jaffa-Anatomie I',textEn:'Jaffa Anatomy I'},
+   {id:'1-4',name:'Steuern beim Schatzamt',nameEn:'Taxes at the Treasury',planet:'abydos',goal:'Steuereintreiber fassen',goalEn:'Catch the tax collector',map:'city',theme:'city',type:'assault',enemies:{jaffa:6,elite:1},timer:28,reward:{ore:70,tech:30},recruit:9,text:'Trelak befreit',textEn:'Trelak freed'},
    {id:'1-6',name:'Ebene 28: Infiltrationsalarm',nameEn:'Level 28: Foothold Infiltration',planet:'sgc',goal:'Verteidige Ebene 28 gegen Infiltratoren',goalEn:'Defend Level 28 against alien infiltrators',map:'sgc',theme:'sgc',type:'defense',enemies:{jaffa:4,veteran:3},timer:26,reward:{ore:85,tech:40},text:'Ebene 28 gesichert',textEn:'Level 28 secured'},
-   {id:'1-5',name:'38 Minuten',nameEn:'38 Minutes',planet:'orbit1',goal:'Thor reparieren, Raid abwehren',goalEn:'Repair Thor, repel the raid',map:'asgard',theme:'asgard',type:'defense',enemies:{jaffa:12,veteran:2,elite:1},timer:17,reward:{tech:40,ore:60},recruit:5,text:'Dock Thor, Asgard-Deckung',textEn:'Dock Thor, Asgard cover'},
+   {id:'1-5',name:'38 Minuten',nameEn:'38 Minutes',planet:'orbit1',goal:'Thor reparieren, Raid abwehren',goalEn:'Repair Thor, repel the raid',map:'asgard',theme:'asgard',type:'defense',enemies:{jaffa:8,veteran:1,elite:1},timer:17,reward:{tech:40,ore:60},recruit:5,text:'Dock Thor, Asgard-Deckung',textEn:'Dock Thor, Asgard cover'},
    {id:'1-7',name:'Thors Hammer',nameEn:'Thor\'s Hammer',planet:'cimmeria',goal:'Labyrinth von Cimmeria sichern und Jaffa-Spähtrupp besiegen',goalEn:'Secure the labyrinth of Cimmeria and defeat the Jaffa scout force',map:'temple',theme:'nordic',type:'assault',enemies:{jaffa:6,veteran:2},timer:28,reward:{ore:65,tech:35},text:'Asgard-Runenstein gesichert',textEn:'Asgard runestone secured'},
    {id:'1-8',name:'Die Unsichtbaren',nameEn:'The Nox',planet:'nox',goal:'Apophis\' Jagdtrupp im Wald der Nox abwehren',goalEn:'Repel Apophis\' hunting party in the Nox forest',map:'jungle',theme:'mystic',type:'defense',enemies:{jaffa:6,elite:1},timer:26,reward:{medicine:30,tech:30,food:25},text:'Vertrauen der Nox gewonnen',textEn:'Won the trust of the Nox'},
-   {id:'1-9',name:'Singularity (Cassandra)',nameEn:'Singularity (Cassandra)',planet:'hanka',goal:'Observatorium auf Hanka vor Nirrtis Wachen sichern',goalEn:'Secure the Hanka observatory from Nirrti\'s guards',map:'desert',theme:'desert',type:'assault',enemies:{jaffa:7,veteran:2},timer:28,reward:{medicine:35,ore:50},text:'Überlebende gerettet',textEn:'Survivor rescued'},
-   {id:'1-10',name:'Hundert Tage (Feuerregen)',nameEn:'A Hundred Days (Fire Rain)',planet:'edora',goal:'Edora-Siedler vor dem Meteoritenschauer & Jaffa-Plünderern schützen',goalEn:'Protect Edora settlers from meteor shower & Jaffa raiders',map:'desert',theme:'desert',type:'defense',enemies:{jaffa:8,veteran:2},timer:26,reward:{ore:95,food:30},text:'Naquadah-Meteorit geborgen',textEn:'Naquadah meteorite recovered'},
-   {id:'1-11',name:'Ras Jaffa am Nil-Fluss',nameEn:'Ra\'s Jaffa by the Nile',planet:'abydos',goal:'Tempel und Dorf am Fluss sichern und Kasufs Leute schützen',goalEn:'Secure temple and village by the river and protect Kasuf\'s people',map:'p1_abydos',theme:'desert',type:'assault',enemies:{jaffa:8,veteran:3},timer:28,reward:{ore:90,tech:35,medicine:10},text:'Abydos-Fluss gesichert',textEn:'Abydos river secured'},
+   {id:'1-9',name:'Singularity (Cassandra)',nameEn:'Singularity (Cassandra)',planet:'hanka',goal:'Observatorium auf Hanka vor Nirrtis Wachen sichern',goalEn:'Secure the Hanka observatory from Nirrti\'s guards',map:'desert',theme:'desert',type:'assault',enemies:{jaffa:6,veteran:1},timer:28,reward:{medicine:35,ore:50},text:'Überlebende gerettet',textEn:'Survivor rescued'},
+   {id:'1-10',name:'Hundert Tage (Feuerregen)',nameEn:'A Hundred Days (Fire Rain)',planet:'edora',goal:'Edora-Siedler vor dem Meteoritenschauer & Jaffa-Plünderern schützen',goalEn:'Protect Edora settlers from meteor shower & Jaffa raiders',map:'desert',theme:'desert',type:'defense',enemies:{jaffa:7,veteran:1},timer:26,reward:{ore:95,food:30},text:'Naquadah-Meteorit geborgen',textEn:'Naquadah meteorite recovered'},
+   {id:'1-11',name:'Ras Jaffa am Nil-Fluss',nameEn:'Ra\'s Jaffa by the Nile',planet:'abydos',goal:'Tempel und Dorf am Fluss sichern und Kasufs Leute schützen',goalEn:'Secure temple and village by the river and protect Kasuf\'s people',map:'p1_abydos',theme:'desert',type:'assault',enemies:{jaffa:7,veteran:2},timer:28,reward:{ore:90,tech:35,medicine:10},text:'Abydos-Fluss gesichert',textEn:'Abydos river secured'},
  ]},
  {title:'Kapitel 2 – Das Netz wächst',titleEn:'Chapter 2 – The Network Grows',sub:'Das Telefon hat jetzt mehrere Leitungen.',subEn:'The phone now has several lines.',missions:[
   {id:'2-1',recon:true,name:'Netz',nameEn:'The Network',planet:'p2u744',goal:'Jaffa-Nachbasis sabotieren',goalEn:'Sabotage the Jaffa backup base',map:'jungle',theme:'jungle',type:'assault',enemies:{jaffa:8,veteran:4},timer:28,reward:{tech:15,ore:10},recruit:6,text:'Antiquitäten-Lizenz',textEn:'Antiques license'},
@@ -1567,6 +1567,7 @@ function endDay(){
   // Kapitel-Check
   checkChapterAdvance();
   if(S.integrity<=0&&!S.over)S.over='loss';
+  if(!S.over)S.integrity=Math.min(100,(S.integrity||0)+1); // v0.61/N15: Der Berg erholt sich (+1/Tag) — Erholung über Sieg (+2) & Ruhephasen
   checkQuests();
   if(typeof tickOrbitThreats==='function')tickOrbitThreats();
   // v0.47: Tages-Zusammenfassung dauerhaft ins Log-Tab (bisher verschwand S.rlog beim

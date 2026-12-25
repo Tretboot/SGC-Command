@@ -2896,6 +2896,27 @@ assert(true,'frame-loop OK');
   assert(gi.includes('briefing-decisions.js'), 'v0.61: Portal lädt briefing-decisions.js');
 }
 
+// --- N15: Balancing — Schwierigkeit skaliert Schnellkampf & Integrität-Ökonomie ---
+{
+  newGame();
+  const teamN15 = S.roster.filter(m => m.recruited).map(m => m.id).slice(0, 4);
+  const mmN15 = openMissions().find(x => getAutoResolveForecast(x, teamN15).eligible);
+  if (mmN15) {
+    S.difficulty = 'easy'; const fe = getAutoResolveForecast(mmN15, teamN15).winChance;
+    S.difficulty = 'normal'; const fn = getAutoResolveForecast(mmN15, teamN15).winChance;
+    S.difficulty = 'hard'; const fh = getAutoResolveForecast(mmN15, teamN15).winChance;
+    assert(fe > fn && fn > fh, 'v0.61/N15: Schnellkampf-Prognose skaliert mit Schwierigkeit (easy>normal>hard: ' + fe + '>' + fn + '>' + fh + ')');
+  } else { assert(false, 'v0.61/N15: eligible Testmission für Prognose-Scaling gefunden'); }
+  assert(DIFFICULTY.easy.integrityLoss === 5 && DIFFICULTY.normal.integrityLoss === 10 && DIFFICULTY.hard.integrityLoss === 15, 'v0.61/N15: DIFFICULTY hat integrityLoss (5/10/15)');
+  const cbSrcN15 = fs.readFileSync(path.join(__dirname, 'game', 'combat.js'), 'utf8');
+  assert(cbSrcN15.includes('integrityLoss') && cbSrcN15.includes('+2); // v0.61/N15'), 'v0.61/N15: combat.js — Niederlagen skalieren, Sieg gibt +2 Integrität');
+  const scSrcN15 = fs.readFileSync(path.join(__dirname, 'game', 'space-combat.js'), 'utf8');
+  assert(scSrcN15.includes('Math.max(0, (S.integrity || 100) - dmg)'), 'v0.61/N15: Orbit-Angriffe mit Untergrenze 0 (Niederlage möglich)');
+  newGame(); S.integrity = 5; S.orbitThreats = [{ enemyType: 'glider', etaDays: 1 }];
+  endDay();
+  assert(S.integrity < 5 && (!S.orbitThreats || S.orbitThreats.length === 0), 'v0.61/N15: Orbit-Raid trifft unter alter Untergrenze & Bedrohung verfällt');
+}
+
 if(failures>0){
   console.error(`✘ ${failures} test(s) failed.`);
   process.exit(1);

@@ -1937,7 +1937,7 @@ function getAutoResolveForecast(mission, teamIds){
  squad.forEach(m=>{
   const w=WEAPONS[m.weapon]||WEAPONS.rifle;
   const avgDmg=((w.min||10)+(w.max||15))/2;
-  const hpRatio=Math.max(0.2,m.hp/(m.maxHp||1));
+  const hpRatio=Math.max(0.35,m.hp/(m.maxHp||1)); // v0.61/N15: sanftere Verwundungs-Strafe in der Prognose
   const lvlBonus=1+((m.lvl||1)-1)*0.1;
   squadPower+=(avgDmg*2.5+m.hp*0.5)*lvlBonus*hpRatio;
  });
@@ -1951,8 +1951,12 @@ function getAutoResolveForecast(mission, teamIds){
   });
  }
  if(enemyPower<10)enemyPower=10;
+ // v0.61/N15: Schwierigkeit fließt in den Schnellkampf — vorher war easy==hard
+ const D=diff();
+ squadPower*=(D.playerDmg||1);
+ enemyPower*=(D.enemyCount||1)*(((D.enemyHp||1)+(D.enemyDmg||1))/2);
  const ratio=squadPower/enemyPower;
- let winChance=Math.round((ratio/(ratio+1))*100);
+ let winChance=Math.round((ratio/(ratio+0.8))*100); // v0.61/N15: mildere Kurve — Normal-Kap.0 lag bei 24–40%
  winChance=Math.max(10,Math.min(95,winChance));
  let injuryRisk='niedrig';
  if(winChance<55)injuryRisk='hoch';
@@ -1988,6 +1992,7 @@ function autoResolveMission(mission, teamIds){
   if(S.research){
    const rpGain=Math.round(15*0.75);
    S.research.rp=(S.research.rp||0)+rpGain;
+   S.integrity=Math.min(100,(S.integrity||100)+2); // v0.61/N15: Sieg stabilisiert den Berg (+2)
   }
   squad.forEach(m=>{
    m.xp=(m.xp||0)+Math.max(1,Math.round(15*0.75));

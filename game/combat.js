@@ -1693,6 +1693,7 @@ function applyCombatResult(){
       }
       // v0.55: Wer dort war & gewonnen hat, kennt die Adresse — Discovery via Einsatzbesieg.
       if(m&&m.planet&&typeof discover==='function')discover(m.planet);
+      S.integrity=Math.min(100,(S.integrity||100)+2); // v0.61/N15: Sieg stabilisiert den Berg
       // Baupläne, deren unlockMission diese Mission war: einmalig notieren.
       Object.entries(RECIPES).forEach(([rk,rc])=>{
         if(rc.unlockMission===m.id&&!(S.unlockedNoted||[]).includes(rk)){
@@ -1736,7 +1737,7 @@ function applyCombatResult(){
       }
     }
   }
-  else if(result==='defeat'){S.integrity=Math.max(0,S.integrity-10);logNote(I18N.T('game.dyn.combat.defeat_note',[m.name]));}
+  else if(result==='defeat'){S.integrity=Math.max(0,S.integrity-((typeof diff==='function')?(diff().integrityLoss||10):10));logNote(I18N.T('game.dyn.combat.defeat_note',[m.name]));}
   C.active=false;save();
 }
 

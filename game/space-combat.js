@@ -126,8 +126,10 @@ function tickOrbitThreats() {
     th.etaDays = (th.etaDays || 1) - 1;
     if (th.etaDays <= 0) {
       const sp = SPACE_ENEMIES[th.enemyType] || SPACE_ENEMIES.glider;
-      const dmg = th.enemyType === 'hatak' ? 12 : th.enemyType === 'alkesh' ? 7 : 4;
-      S.integrity = Math.max(10, (S.integrity || 100) - dmg);
+      const dmgRaw = th.enemyType === 'hatak' ? 12 : th.enemyType === 'alkesh' ? 7 : 4;
+      // v0.61/N15: Schwierigkeit skaliert Orbit-Schaden; Untergrenze 0 — Niederlage ist wieder möglich, Erholung über Siege
+      const dmg = Math.max(1, Math.round(dmgRaw * (typeof diff === 'function' ? (diff().enemyDmg || 1) : 1)));
+      S.integrity = Math.max(0, (S.integrity || 100) - dmg);
       if (typeof note === 'function') note(`🚨 Orbital-Bombardement: ${sp.name} griff aus dem Orbit an (-${dmg}% Integrität)!`);
       if (S.rlog) S.rlog.push(`🚨 Orbit-Angriff: ${sp.name} (-${dmg}% Integrität)`);
     } else {
