@@ -3538,6 +3538,58 @@ assert(true,'frame-loop OK');
   C.active = false;
 }
 
+// --- N26.2: Feinschliff — Palette-/Sky-/Wetter-Lücken der N18/N20/N26-Biome geschlossen ---
+{
+  // A. Iso-Paletten: ash/ocean/aurora/crystal/temple existieren — kein Desert-Fallback mehr
+  const palDesN262 = _isoBiomePalette('desert').groundTop[0];
+  for (const th of ['ash', 'ocean', 'aurora', 'crystal', 'temple']) {
+    const pN262 = _isoBiomePalette(th);
+    assert(pN262.groundTop.length === 2 && pN262.groundTop[0] !== palDesN262, 'v0.66/N26.2: Iso-Palette ' + th + ' (kein Desert-Fallback)');
+  }
+  // B. Top-Down-PAL (hex-render.js): alle fünf Themes mit 8-Kanal-Arrays registriert
+  const hrN262 = fs.readFileSync(path.join(__dirname, 'game', 'hex-render.js'), 'utf8');
+  for (const th of ['ash', 'ocean', 'aurora', 'crystal', 'temple']) {
+    assert(new RegExp(th + ":\\s*\\['#").test(hrN262), 'v0.66/N26.2: Top-Down-PAL ' + th + ' registriert');
+  }
+  // C. Journey-Wetter-Partikel auf dem Schlachtfeld + Aurora-Slope-Geometrie
+  const isoN262 = fs.readFileSync(path.join(__dirname, 'game', 'iso.js'), 'utf8');
+  for (const w of ["wx === 'ashfall'", "wx === 'squall'", "wx === 'aurorawind'", "wx === 'shardfall'"]) {
+    assert(isoN262.includes(w), 'v0.66/N26.2: Wetter-Partikel ' + w + ' im Kampf-Atmo');
+  }
+  assert(/slopeThemesN23=\{[^}]*aurora:1/.test(isoN262), 'v0.66/N26.2: Slope-Rampen für aurora (Gletscher)');
+  // D. 3D-SkyMap + Partikel-Zweige
+  const glN262 = fs.readFileSync(path.join(__dirname, 'game', 'gl3d.js'), 'utf8');
+  for (const th of ['ash', 'ocean', 'langara', 'hebridan', 'temple']) {
+    assert(new RegExp(th + ":\\s*\\['#").test(glN262), 'v0.66/N26.2: 3D-SkyMap ' + th);
+  }
+  assert(glN262.includes("C.theme === 'ash'") && glN262.includes("C.theme === 'desert' || C.theme === 'langara'"), 'v0.66/N26.2: Ash-Ember-Partikel + Langara-Sand-Motes');
+  // E. Cine-Titelzeilen für die nachgereichten Themes
+  const cbN262 = fs.readFileSync(path.join(__dirname, 'game', 'combat.js'), 'utf8');
+  assert(cbN262.includes('Aschegrau') && cbN262.includes('Salz, Riffe') && cbN262.includes('Glassplitter') && cbN262.includes('Serrakin-Stahl'), 'v0.66/N26.2: Cine-Zeilen ash/ocean/langara/hebridan');
+  // F. Biom→Track-Kette für alle nachgereichten Themes
+  assert(MUSIC_PROGRESS.startBiomeTheme('ash', 0) === 'planet_vesta', 'v0.66/N26.2: ash → planet_vesta');
+  assert(MUSIC_PROGRESS.startBiomeTheme('ocean', 0) === 'planet_pelagos', 'v0.66/N26.2: ocean → planet_pelagos');
+  assert(MUSIC_PROGRESS.startBiomeTheme('aurora', 0) === 'planet_solenne', 'v0.66/N26.2: aurora → planet_solenne');
+  assert(MUSIC_PROGRESS.startBiomeTheme('crystal', 0) === 'planet_vyra', 'v0.66/N26.2: crystal → planet_vyra');
+  assert(MUSIC_PROGRESS.startBiomeTheme('langara', 0) === 'planet_langara', 'v0.66/N26.2: langara → planet_langara');
+  assert(MUSIC_PROGRESS.startBiomeTheme('hebridan', 0) === 'planet_hebridan', 'v0.66/N26.2: hebridan → planet_hebridan');
+  // G. Render-Regression mit neuen Paletten (Vesta=ash, Pelagos=ocean)
+  newGame();
+  S.roster[0].recruited = true; S.roster[1].recruited = true; S.roster[2].recruited = true;
+  const allMN262 = CHAPTERS.flatMap(c => c.missions);
+  const m214N262 = allMN262.find(m => m.id === '2-14');
+  startCombat(m214N262, [0, 1, 2]);
+  assert(C.active && C.theme === 'ash', 'v0.66/N26.2: 2-14 mit ash-Theme');
+  GL3D.renderCombat(els['combat-cv']);
+  assert(ISO.lastHitMap.length > 0, 'v0.66/N26.2: 3D-Render auf ash-Karte (neue Palette) fehlerfrei');
+  C.active = false;
+  const m312N262 = allMN262.find(m => m.id === '3-12');
+  startCombat(m312N262, [0, 1, 2]);
+  assert(C.active && C.theme === 'ocean', 'v0.66/N26.2: 3-12 mit ocean-Theme');
+  GL3D.renderCombat(els['combat-cv']);
+  C.active = false;
+}
+
 if(failures>0){
   console.error(`✘ ${failures} test(s) failed.`);
   process.exit(1);

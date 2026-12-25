@@ -1462,6 +1462,11 @@ const CINE_THEME_LINES = {
   temple:   { de: 'Steine, die älter sind als unser Sternenhimmel.', en: 'Stones older than our sky.' },
   aurora:   { de: 'Grünes Licht über Eis — hier singt sogar das Vakuum.', en: 'Green light over ice — even the vacuum sings here.' },
   crystal:  { de: 'Jeder Schritt zwischen schimmernden Klingen — der Planet lauscht.', en: 'Every step between shimmering blades — the planet is listening.' },
+  // v0.66 (N26.2 Feinschliff): ash/ocean/langara/hebridan — kein Desert-Fallback in der Cine-Zeile
+  ash:      { de: 'Aschegrau und Glut — hier beißt sich die Sonne durch den Schleier.', en: 'Ash-gray and ember — here the sun bites through the veil.' },
+  ocean:    { de: 'Salz, Riffe und steigende Flut — irgendetwas unter der Oberfläche wartet.', en: 'Salt, reef and rising tide — something beneath the surface is waiting.' },
+  langara:  { de: 'Glassplitter unter den Stiefeln — Jonas Welt, instabil wie unser Bündnis.', en: 'Glass shards underfoot — Jonas’s world, as unstable as our alliance.' },
+  hebridan: { de: 'Serrakin-Stahl und Ionen-Restglühen — die Werft hält die Luft an.', en: 'Serrakin steel and ion afterglow — the shipyard holds its breath.' },
 };
 function cineQuote(scene) {
   const Q = (typeof SGC_QUOTES !== 'undefined' && SGC_QUOTES) ? SGC_QUOTES : null;

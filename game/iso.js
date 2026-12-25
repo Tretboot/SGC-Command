@@ -279,6 +279,10 @@ const _ISO_PAL={
   // v0.66 (N26): Neue Welten — Solenne (Polarlicht-Gletscher) & Vyra (Amethyst-Kristalle)
   aurora:  {ground:'#31435e',groundAlt:'#2a3a52',cliffL:'#41597a',cliffR:'#2e4059',cover1:'#4f7d94',cover2:'#5eead4',wall:'#3b4f6b',wallRoof:'#6fa3c9',water:'#1d4ed8',waterHi:'#7dd3fc',road:'#3a4a61'},
   crystal: {ground:'#3d2f57',groundAlt:'#35294c',cliffL:'#4c3a6b',cliffR:'#382b52',cover1:'#7c5cad',cover2:'#a78bfa',wall:'#4a3a68',wallRoof:'#8b6fc9',water:'#7c3aed',waterHi:'#c4b5fd',road:'#453660'},
+  // v0.66 (N26.2 Feinschliff): Lücken geschlossen — ash/ocean (N20) & temple fielen bisher auf Desert zurück
+  ash:    {ground:'#453a30',groundAlt:'#3c3228',cliffL:'#544437',cliffR:'#3f332a',cover1:'#63503f',cover2:'#78716c',wall:'#4a3b2e',wallRoof:'#6f5844',water:'#7c2d12',waterHi:'#fb923c',road:'#4a3e33'},
+  ocean:  {ground:'#4a7a8a',groundAlt:'#41707f',cliffL:'#5a8a9a',cliffR:'#456e7d',cover1:'#5f93a3',cover2:'#8ad8ee',wall:'#3f6a7d',wallRoof:'#6aa3b8',water:'#1d6fa8',waterHi:'#7dd3fc',road:'#3a6275'},
+  temple: {ground:'#9a8a68',groundAlt:'#8c7d5c',cliffL:'#7a6a4a',cliffR:'#5f5138',cover1:'#b0a080',cover2:'#8a7a5a',wall:'#a89878',wallRoof:'#d4c398',water:'#0284c7',waterHi:'#7dd3fc',road:'#8a7a5a'},
 };
 
 function _isoBiomePalette(theme){
@@ -695,6 +699,48 @@ function drawCombatAtmosphere(c, W, H, now) {
       const y = (0.25 + p.y * 0.6) * H;
       c.beginPath(); c.ellipse(x, y, 90 + p.s * 70, 18, 0, 0, 7); c.fill();
     }
+  } else if (wx === 'ashfall') {
+    // v0.66 (N26.2): Vesta — sinkende Ascheflocken & aufsteigende Glut
+    c.fillStyle = 'rgba(156,163,175,0.5)';
+    for (const p of _ATM_PARTS) {
+      const x = ((p.x + t * 0.01 + Math.sin(t * 0.8 + p.o * 8) * 0.02) % 1) * W;
+      const y = ((p.y + t * (0.06 + p.s * 0.05)) % 1) * H;
+      c.fillRect(x, y, 2, 2);
+    }
+    for (let i = 0; i < 10; i++) {
+      const p = _ATM_PARTS[i];
+      const x = ((p.x + t * 0.02) % 1) * W;
+      const y = H - ((p.y + t * (0.1 + p.s * 0.08)) % (H * 0.8));
+      c.fillStyle = i % 2 ? 'rgba(251,146,60,0.6)' : 'rgba(232,120,50,0.5)';
+      c.fillRect(x, y, 2, 2);
+    }
+  } else if (wx === 'squall') {
+    // v0.66 (N26.2): Pelagos — windgetriebener Regen in Schräglage
+    c.strokeStyle = 'rgba(125,211,252,0.55)';
+    for (const p of _ATM_PARTS) {
+      const x = ((((p.x - t * 0.05 * p.s) % 1) + 1) % 1) * W;
+      const y = ((p.y + t * (0.5 + p.s * 0.4)) % 1) * H;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x - 7, y + 9); c.stroke();
+    }
+  } else if (wx === 'aurorawind') {
+    // v0.66 (N26.2): Solenne — ruhiges Polarlicht-Flimmern (teal/violett)
+    for (let i = 0; i < 34; i++) {
+      const p = _ATM_PARTS[i];
+      const x = ((p.x + t * 0.014 * (0.5 + p.s) + Math.sin(t * 0.7 + p.o * 6) * 0.015) % 1) * W;
+      const y = ((p.y + Math.cos(t * 0.5 + p.o * 5) * 0.02) % 1) * H;
+      c.fillStyle = i % 3 === 0 ? 'rgba(167,139,250,0.4)' : 'rgba(94,234,212,0.4)';
+      c.globalAlpha = 0.25 + 0.3 * Math.abs(Math.sin(t * 1.4 + p.o * 9));
+      c.fillRect(x, y, 2, 2);
+    }
+    c.globalAlpha = 1;
+  } else if (wx === 'shardfall') {
+    // v0.66 (N26.2): Vyra — fallende Kristallplitter (Amethyst)
+    c.strokeStyle = 'rgba(196,181,253,0.55)';
+    for (const p of _ATM_PARTS) {
+      const x = ((p.x + Math.sin(t * 1.1 + p.o * 7) * 0.01) % 1) * W;
+      const y = ((p.y + t * (0.16 + p.s * 0.12)) % 1) * H;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x - 2, y + 7); c.stroke();
+    }
   }
   c.restore();
 }
@@ -789,7 +835,7 @@ function renderCombatIsoPixel(cv){
     else if(v.t===9)topCol='#8c6e46';
     drawIsoPrism(c,sx,syZero,tw,th,groundPx,topCol,pal.cliffL,pal.cliffR,'rgba(255,255,255,0.05)');
     // v0.63 (N23): Slope-Rampen zu tieferen Nachbarn (natürliche themes, nur wo Höhen differieren)
-    const slopeThemesN23={volcanic:1,nordic:1,ash:1,desert:1,jungle:1,mystic:1,ancient:1};
+    const slopeThemesN23={volcanic:1,nordic:1,ash:1,aurora:1,desert:1,jungle:1,mystic:1,ancient:1};
     if(slopeThemesN23[C.theme]&&v.baseZ>0.3&&inB(x+1,y)&&inB(x,y+1)){
       const nbE=getVoxelInfo(x+1,y),nbS=getVoxelInfo(x,y+1);
       if(nbE&&nbE.baseZ<v.baseZ-0.02)drawIsoSlopeN23(c,sx,syZero,tw,th,groundPx,nbE.baseZ*tz,'e',topCol);

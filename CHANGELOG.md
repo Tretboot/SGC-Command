@@ -13,6 +13,16 @@
 ### Tests
 - **+60 Headless-Assertions (1505 → 1565/0):** N26-Block A–H — Planeten/Profile/Journey-Biome, Level-Struktur (16×24) + Validierung + Konnektivität + MAPS-Wiring, Missions-Wiring (2-16/4-11/3-7), Track-Existenz + 8 Stage-Compiles, Iso/3D/Kampf-Verdrahtung, Combat-Smoke (startCombat + Section-Wechsel + 3D-Render), Journey-Smoke (aurora/crystal-Deko), Patrouillen auf beiden neuen Welten. Theme-Zähltest 17 → 19 (68 → 76 Arrangements).
 
+### Feinschliff (N26.2) — Quality-Pass nach der Level-Expansion
+- **Palette-Lücken geschlossen (bestehend seit N18/N20):** `_ISO_PAL` kannte kein `ash`/`ocean` → Vesta (2-14) & Pelagos (3-12) wurden im Iso-Renderer mit der *Wüsten*-Palette gezeichnet; die Top-Down-`PAL` (hex-render.js) kannte `ash`/`ocean`/`aurora`/`crystal` ebenso wenig → gleicher Desert-Fallback in der Top-Down-Ansicht. Alle fünf Themes (inkl. `temple` als Future-Proofing für `theme:'temple'`) haben jetzt eigene Paletten — kein Desert-Fallback mehr.
+- **Journey-Wetter lebt jetzt auch auf dem Schlachtfeld:** `drawCombatAtmosphere` bekam Zweige für `ashfall` (sinkende Ascheflocken + aufsteigende Glut), `squall` (windgetriebener Regen), `aurorawind` (ruhiges Polarlicht-Flimmern teal/violett) & `shardfall` (fallende Kristallplitter) — bisher hatten nur sandstorm/rain/blizzard/mist Partikel.
+- **3D-Sky + Partikel:** skyMap-Einträge für `ash`/`ocean`/`langara`/`hebridan`/`temple` (fielen bisher auf Desert-Sky), Ash-Ember-Partikel (pCount 48), `langara` teilt sich die Desert-Sand-Motes.
+- **Geometrie & Kino:** `slopeThemesN23` enthält jetzt `aurora` (Gletscher-Slopes); **Cine-Titelzeilen** für `ash`/`ocean`/`langara`/`hebridan` (DE/EN).
+- **Audit-Befund:** Journey-Wetter wird pro Einsatz verbraucht (`combat.js:1910`) — keine Modifier-Lecks; `ch`-Feld informativ; gl3d hat keine separate Terrain-Palette (nur Sky/Fog) — alle Paletten-Karten sind damit komplett.
+
+### Tests (N26.2)
+- **+31 Headless-Assertions (1565 → 1596/0):** Palette-Fallback-Checks (verhaltensbasiert via `_isoBiomePalette`), Top-Down-PAL- & skyMap-Registrierung, Wetter-Partikel-Zweige, Slope-Theme, Biom→Track-Kette für alle sechs nachgereichten Themes (`startBiomeTheme` verhaltenstest), Render-Regression ash (2-14) & ocean (3-12) mit neuen Paletten. Lehrstunde: Palette-Regex toleriert Alignments-Whitespace (`\s*`) — Whitespace ist Konvention, kein Vertrag.
+
 ---
 
 ## v0.65 (25. Dezember 2026)

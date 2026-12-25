@@ -508,6 +508,12 @@ const GL3D = {
       // v0.66 (N26): Solenne (Polarlicht-Nacht) & Vyra (Amethyst-Gründämmerung)
       aurora:   ['#081120', '#14435c', '#0a1524', '#155e63', 0.016],
       crystal:  ['#120c1f', '#3b2a63', '#160f26', '#4c3a78', 0.018],
+      // v0.66 (N26.2 Feinschliff): ash/ocean (N20), langara/hebridan (N18) & temple — kein Desert-Sky mehr
+      ash:      ['#171009', '#4a2a14', '#120c07', '#452010', 0.021],
+      ocean:    ['#0a2233', '#2a6a8a', '#0d1a26', '#2a6a7a', 0.014],
+      langara:  ['#141008', '#5a4520', '#17110b', '#503a18', 0.017],
+      hebridan: ['#0a1016', '#24455a', '#0c1218', '#234454', 0.016],
+      temple:   ['#12100a', '#4a3d24', '#14110c', '#453a20', 0.016],
     };
     const [sky0, sky1, sky2, fogHex, fogDens] = skyMap[C.theme] || skyMap.desert;
     const bg = c.createLinearGradient(0, 0, 0, H);
@@ -516,7 +522,7 @@ const GL3D = {
     c.fillRect(0, 0, W, H);
 
     // Biome-specific Sky Particles (Stars / Rising Lava Embers / Sand Motes / Mystic Fireflies / Snow / Aurora Motes / Crystal Sparkle)
-    const pCount = C.theme === 'volcanic' || C.theme === 'mystic' || C.theme === 'aurora' ? 48 : 36;
+    const pCount = C.theme === 'volcanic' || C.theme === 'mystic' || C.theme === 'aurora' || C.theme === 'ash' ? 48 : 36;
     for (let i = 0; i < pCount; i++) {
       let sx, sy, col, sz;
       if (C.theme === 'volcanic') {
@@ -541,12 +547,19 @@ const GL3D = {
         sy = (H - ((i * 83 + Math.floor(now * 0.025)) % Math.floor(H * 0.66)));
         col = i % 2 === 0 ? 'rgba(196, 181, 253, 0.5)' : 'rgba(233, 213, 255, 0.4)';
         sz = i % 3 === 0 ? 2.2 : 1.2;
+      } else if (C.theme === 'ash') {
+        // v0.66 (N26.2): Vesta — aufsteigende Glut & Ascheflocken
+        sx = (i * 167 + Math.sin(now * 0.0009 + i * 1.1) * 20 + W) % W;
+        sy = (H - ((i * 97 + Math.floor(now * 0.04)) % Math.floor(H * 0.7)));
+        col = i % 4 === 0 ? 'rgba(251, 146, 60, 0.6)' : 'rgba(156, 163, 175, 0.4)';
+        sz = i % 3 === 0 ? 2.2 : 1.4;
       } else if (C.theme === 'nordic') {
         sx = (i * 163 + Math.floor(now * 0.02)) % W;
         sy = (i * 73 + Math.floor(now * 0.03)) % Math.floor(H * 0.6);
         col = 'rgba(226, 232, 240, 0.45)';
         sz = i % 3 === 0 ? 2 : 1.2;
-      } else if (C.theme === 'desert') {
+      } else if (C.theme === 'desert' || C.theme === 'langara') {
+        // v0.66 (N26.2): Langara teilt sich die warmen Sand-Motes mit der Wüste (Glassplitter-Wehe)
         sx = (i * 191 + Math.floor(now * 0.04)) % W;
         sy = (i * 61) % Math.floor(H * 0.52);
         col = 'rgba(253, 224, 171, 0.35)';
