@@ -405,6 +405,87 @@ $BASS: note("<a1 c2 e2 g2 a2 g2 e2 c2>").s("sawtooth").lpf(850).decay(0.12).gain
 $ARP: n("<0 3 7 10 12 10 7 3>").s("triangle").lpf(3600).decay(0.1).delay(0.3).gain(0.4)
 $STAB: note("<a3 c4 e4 a4>").s("square").lpf(2100).decay(0.22).gain(0.32)`
     ]
+  },
+  // v0.62 (N20): Neue Planeten-Tracks — Vesta Prime & Pelagos
+  planet_vesta: {
+    id: 'planet_vesta',
+    title: 'Vesta Prime · Ashfall Canticle',
+    role: 'planet',
+    bpm: 104,
+    biomes: ['ash'],
+    style: 'Ashfall-Orgel & Ember-Drums (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// Vesta · Stage 0: Ascheregen & tiefe Orgel (D phrygisch)
+setCpm(88/4)
+setScale("d:phrygian")
+$DRONE: note("<d2 a1 d2 c2>").s("sine").attack(0.4).decay(1.2).sustain(0.6).lpf(300).gain(0.72)
+$ASH: s("pink*2").lpf(520).decay(0.3).gain(0.12)
+$EMBER: n("<12 ~ 15 ~ ~ 10 ~>").s("triangle").lpf(2400).decay(0.2).delay(0.55).room(0.6).gain(0.3)`,
+      `// Vesta · Stage 1: Jaffa-Marsch im Aschegrau
+setCpm(96/4)
+setScale("d:phrygian")
+$DRONE: note("<d2 d2 a1 c2>").s("sine").attack(0.2).decay(0.8).sustain(0.5).lpf(340).gain(0.66)
+$KICK: s("bd:3 ~ ~ bd:3").gain(0.5)
+$BASS: note("<d1 d1 f1 e1 d1 a1 ~ c2>").s("sawtooth").lpf(480).decay(0.24).gain(0.5)
+$EMBER: n("<12 15 12 10 ~ 15 17 ~>").s("triangle").lpf(2600).decay(0.14).delay(0.45).gain(0.36)`,
+      `// Vesta · Stage 2: Vulkanausbruch — Kampf-Groove
+setCpm(104/4)
+setScale("d:phrygian")
+$KICK: s("bd ~ bd:3 ~ bd ~ bd:3 ~").gain(0.72)
+$BASS: note("<d1 d1 d2 c2 d1 a1 d1 f1>").s("sawtooth").lpf(620).decay(0.16).gain(0.6)
+$STAB: note("<d3 f3 a3 d4>").s("square").lpf(1800).decay(0.2).gain(0.3)
+$ASH: s("pink*4").lpf(900).decay(0.12).gain(0.14)
+$EMBER: n("<12 10 7 10 12 ~ 15 17>").s("triangle").lpf(3000).decay(0.1).delay(0.4).gain(0.4)`,
+      `// Vesta · Stage 3: Kaldera-Ausbruch — Overdrive
+setCpm(112/4)
+setScale("d:phrygian")
+$KICK: s("bd bd:3 ~ bd ~ bd bd:3 ~").gain(0.8)
+$BASS: note("<d1 d2 d1 a1 c2 d2 d1 f1>").s("sawtooth").lpf(780).decay(0.12).gain(0.66)
+$STAB: note("<d4 a3 d4 f4>").s("square").lpf(2400).decay(0.14).gain(0.36)
+$EMBER: n("<12 15 17 15 12 10 7 10>").s("triangle").lpf(3400).decay(0.08).delay(0.3).gain(0.46)
+$ASH: s("pink*8").lpf(1100).decay(0.08).gain(0.16)`
+    ]
+  },
+  planet_pelagos: {
+    id: 'planet_pelagos',
+    title: 'Pelagos · Tides of Salt',
+    role: 'planet',
+    bpm: 92,
+    biomes: ['ocean'],
+    style: 'Gezeiten-Arpeggios & Sonar-Glocken (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// Pelagos · Stage 0: Ebbe & Sonar (A dorisch)
+setCpm(80/4)
+setScale("a:dorian")
+$WAVE: s("pink*2").lpf(820).decay(0.4).gain(0.14)
+$ARP: n("<0 7 12 7 3 10 7 3>").s("triangle").lpf(3200).decay(0.16).delay(0.5).room(0.7).gain(0.38)
+$BELL: note("<a4 ~ ~ e5 ~ ~ c5 ~>").s("sine").lpf(4200).decay(0.6).gain(0.2)`,
+      `// Pelagos · Stage 1: Symbionten-Patrouille im Riff
+setCpm(86/4)
+setScale("a:dorian")
+$WAVE: s("pink*2").lpf(880).decay(0.35).gain(0.15)
+$KICK: s("bd ~ ~ bd:3 ~ ~").gain(0.42)
+$BASS: note("<a1 e2 a1 g1 d2 e2 ~ c2>").s("sawtooth").lpf(560).decay(0.2).gain(0.48)
+$ARP: n("<0 3 7 10 12 10 7 3>").s("triangle").lpf(3400).decay(0.12).delay(0.4).gain(0.4)`,
+      `// Pelagos · Stage 2: Gezeiten-Sturm — Kampf-Groove
+setCpm(92/4)
+setScale("a:dorian")
+$KICK: s("bd ~ bd:3 ~ bd ~ bd:3 ~").gain(0.6)
+$BASS: note("<a1 a1 c2 e2 g2 e2 c2 a1>").s("sawtooth").lpf(700).decay(0.14).gain(0.56)
+$HAT: s("white*8").lpf(6000).decay(0.04).gain(0.1)
+$ARP: n("<12 10 7 3 0 3 7 10>").s("triangle").lpf(3800).decay(0.09).delay(0.35).gain(0.44)
+$BELL: note("<e5 ~ a4 ~ c5 ~ ~ ~>").s("sine").lpf(4400).decay(0.5).gain(0.22)`,
+      `// Pelagos · Stage 3: Zyklonbrüche — Overdrive
+setCpm(100/4)
+setScale("a:dorian")
+$KICK: s("bd ~ bd:3 bd ~ bd ~ bd:3 ~").gain(0.66)
+$BASS: note("<a1 a2 g1 g2 e2 e2 d2 d2>").s("sawtooth").lpf(820).decay(0.11).gain(0.6)
+$ARP: n("<0 3 7 12 10 7 3 0>").s("triangle").lpf(4200).decay(0.07).delay(0.28).gain(0.48)
+$BELL: note("<e5 a4 c5 e5 ~ a4 ~ e5>").s("sine").lpf(4600).decay(0.4).gain(0.26)
+$HAT: s("white*8").lpf(6800).decay(0.03).gain(0.12)`
+    ]
   }
 };
 

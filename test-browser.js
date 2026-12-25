@@ -1534,7 +1534,7 @@ for(const fn of loadFns){
   const saKeys = Object.keys(SWITCH_ANGEL_TRACKS);
   assert(saKeys.length === 4 && saKeys.includes('sa_in_the_beginning'), 'v0.41: Switch Angel auf 4 kuratierte Tracks reduziert (inkl. In The Beginning)');
   const plKeys = Object.keys(PLANET_THEMES);
-  assert(plKeys.length === 10, 'v0.41/N18: 10 dynamische Planeten-Themes registriert (+Langara/+Hebridan)');
+  assert(plKeys.length === 12, 'v0.41/N20: 12 dynamische Planeten-Themes registriert (+Langara/+Hebridan/+Vesta/+Pelagos)');
   let allStagesOk = true;
   for (const pk of plKeys) {
     const pt = PLANET_THEMES[pk];
@@ -1544,7 +1544,7 @@ for(const fn of loadFns){
       if (!voices || voices.length === 0) { allStagesOk = false; break; }
     }
   }
-  assert(allStagesOk, 'v0.41: Alle 8 Planeten-Themes × 4 Dynamikstufen (32 Arrangements) kompilieren fehlerfrei');
+  assert(allStagesOk, 'v0.41/N20: Alle Planeten-Themes × 4 Dynamikstufen (48 Arrangements) kompilieren fehlerfrei');
   const activeKey = MUSIC_PROGRESS.startBiomeTheme('volcanic', 0);
   assert(activeKey === 'planet_proclarush' && STRUDEL.dynamicStage === 0, 'v0.41: MUSIC_PROGRESS.startBiomeTheme("volcanic") startet Proclarush Stage 0');
   MUSIC_PROGRESS.setStage(3);
@@ -3111,6 +3111,36 @@ assert(true,'frame-loop OK');
   I18N.lang = 'fr';
   assert(I18N.T('game.dyn.dial.title') === 'DIALING DES CHEVRONS · ENTRAÎNEMENT ADRESSE', 'v0.62/N19e: FR-Titel aus i18n-n19.js');
   I18N.lang = saveLangN19e;
+}
+
+// --- N20a: Neue Planeten, Biome, Level, Missionen, Tracks ---
+{
+  assert(PLANETS.vesta && PLANETS.pelagos, 'v0.62/N20a: PLANETS vesta+pelagos');
+  assert(PLANET_PROFILES.vesta && PLANET_PROFILES.vesta.biome === 'ash' && PLANET_PROFILES.pelagos.biome === 'ocean', 'v0.62/N20a: Profile ash/ocean');
+  assert(JOURNEY_BIOMES.ash && JOURNEY_BIOMES.ocean, 'v0.62/N20a: Journey-Biome ash+ocean');
+  const lvV = PLANET_LEVELS.getLevelForPlanet('vesta'), lvP = PLANET_LEVELS.getLevelForPlanet('pelagos');
+  assert(lvV && lvV.tiles.length === 16 && lvV.tiles[0].length === 24 && lvV.biome === 'ash', 'v0.62/N20a: Level vesta 24×16 valide Struktur');
+  assert(lvP && lvP.tiles.length === 16 && lvP.tiles[0].length === 24 && lvP.biome === 'ocean', 'v0.62/N20a: Level pelagos 24×16 valide Struktur');
+  const rowsV = PLANET_LEVELS.mapRowsForPlanet('vesta');
+  assert(rowsV && rowsV.length === 16 && rowsV[0].length === 24, 'v0.62/N20a: mapRowsForPlanet(vesta) 16×24');
+  let idsN20 = [];
+  CHAPTERS.forEach(ch => ch.missions.forEach(m => idsN20.push(m.id)));
+  assert(idsN20.includes('2-14') && idsN20.includes('3-12'), 'v0.62/N20a: Missionen 2-14 & 3-12 in CHAPTERS');
+  const mVN20 = CHAPTERS.reduce((acc, ch) => acc.concat(ch.missions), []).find(m => m.id === '2-14');
+  assert(mVN20 && mVN20.planet === 'vesta' && mVN20.theme === 'ash' && mVN20.map === 'vesta', 'v0.62/N20a: 2-14 verdrahtet (planet/theme/map)');
+  const mPN20 = CHAPTERS.reduce((acc, ch) => acc.concat(ch.missions), []).find(m => m.id === '3-12');
+  assert(mPN20 && mPN20.planet === 'pelagos' && mPN20.theme === 'ocean', 'v0.62/N20a: 3-12 verdrahtet');
+  assert(PLANET_THEMES.planet_vesta && PLANET_THEMES.planet_pelagos && PLANET_THEMES.planet_vesta.stages.length === 4 && PLANET_THEMES.planet_vesta.code, 'v0.62/N20a: Tracks planet_vesta/pelagos mit 4 Stages + code-Default');
+  const mpN20 = fs.readFileSync(path.join(__dirname, 'game', 'music-progress.js'), 'utf8');
+  assert(mpN20.includes("ash: 'planet_vesta'") && mpN20.includes("ocean: 'planet_pelagos'"), 'v0.62/N20a: BIOME_TO_THEME-Mapping');
+  const jrN20 = fs.readFileSync(path.join(__dirname, 'game', 'journey.js'), 'utf8');
+  assert(jrN20.includes("'ashfall'") && jrN20.includes("'squall'") && jrN20.includes("deco === 'ember'") && jrN20.includes("deco === 'waves'"), 'v0.62/N20a: Wetter+Deko-Zweige in journey.js');
+  const cbN20 = fs.readFileSync(path.join(__dirname, 'game', 'combat.js'), 'utf8');
+  assert(cbN20.includes("JW==='ashfall'"), 'v0.62/N20a: Kampf-Wetter-Modifier erweitert');
+  const enN20 = fs.readFileSync(path.join(__dirname, 'game', 'engine.js'), 'utf8');
+  const khebCount = (enN20.match(/\bkheb:\{biome:/g) || []).length;
+  const langaraCount = (enN20.match(/\blangara:\{biome:/g) || []).length;
+  assert(khebCount === 1 && langaraCount === 1, 'v0.62/N20a: PLANET_PROFILES dedupe (kheb/langara je 1×)');
 }
 
 if(failures>0){

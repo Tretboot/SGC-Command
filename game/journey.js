@@ -18,7 +18,10 @@
     asgard:  { speed: 1.20, encRate: 0.10, weather: 'clear',     sky: '#3a5a8a', ground: '#2a4a7a', accent: '#7aa0d0', deco: 'stars',  label: 'Asgard',    labelEn: 'Asgard' },
     sgc:     { speed: 1.20, encRate: 0.05, weather: 'clear',     sky: '#4a5568', ground: '#2d3748', accent: '#a0aec0', deco: 'rock',   label: 'Berg',      labelEn: 'Mountain' },
     chulak:  { speed: 0.60, encRate: 0.40, weather: 'rain',      sky: '#3a5a3a', ground: '#2a4a2a', accent: '#4a7d4a', deco: 'canopy', label: 'Chulak-Dschungel', labelEn: 'Chulak Jungle' },
-    temple:  { speed: 0.90, encRate: 0.30, weather: 'dust',      sky: '#7a6a4a', ground: '#5d5138', accent: '#9a8a60', deco: 'ruins',  label: 'Tempel',    labelEn: 'Temple' }
+    temple:  { speed: 0.90, encRate: 0.30, weather: 'dust',      sky: '#7a6a4a', ground: '#5d5138', accent: '#9a8a60', deco: 'ruins',  label: 'Tempel',    labelEn: 'Temple' },
+    // v0.62 (N20): Neue Biome — Aschewelt & Archipel
+    ash:     { speed: 0.85, encRate: 0.35, weather: 'ashfall',   sky: '#4a3a30', ground: '#33261e', accent: '#8a5a3a', deco: 'ember',  label: 'Aschewelt',  labelEn: 'Ash World' },
+    ocean:   { speed: 0.70, encRate: 0.30, weather: 'squall',    sky: '#3a6a8a', ground: '#2a5a7a', accent: '#6aa0c0', deco: 'waves',  label: 'Archipel',   labelEn: 'Archipelago' }
   };
   function biomeKeyFor(mission) {
     const cand = [mission.theme, mission.map];
@@ -212,7 +215,7 @@
   function rollEncounter() {
     if (!J) return;
     let rate = J.cfg.encRate;
-    if (J.weather === 'sandstorm' || J.weather === 'blizzard') rate *= 1.5;
+    if (J.weather === 'sandstorm' || J.weather === 'blizzard' || J.weather === 'ashfall') rate *= 1.5;
     if (Math.random() >= rate) {
       JToast(JT('journey.quiet', '🌲 Der Marsch war still — nur Wind und Fuchsspuren.', '🌲 The march was quiet — only wind and fox tracks.'));
       return;
@@ -363,6 +366,31 @@
       c.globalAlpha = 0.25; c.fillStyle = cfg.accent;
       for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse(rr() * W, H * (0.5 + rr() * 0.4), 80 + rr() * 60, 16, 0, 0, 7); c.fill(); }
       c.globalAlpha = 1;
+    } else if (cfg.deco === 'ember') {
+      // v0.62 (N20): Aschewelt — Glut-Funk & Ascheflocken
+      for (let i = 0; i < 26; i++) {
+        const x = rr() * W, y = H * 0.4 + rr() * H * 0.5;
+        c.fillStyle = i % 5 === 0 ? '#fb923c' : '#6b7280';
+        c.globalAlpha = i % 5 === 0 ? 0.8 : 0.4;
+        c.fillRect(x, y, 2 + (i % 3), 2 + (i % 2));
+      }
+      c.globalAlpha = 1;
+      for (let i = 0; i < 3; i++) {
+        const x = rr() * W, y = H * 0.6 + rr() * H * 0.25, r = 10 + rr() * 14;
+        c.fillStyle = '#7c2d12'; c.globalAlpha = 0.5;
+        c.beginPath(); c.ellipse(x, y, r, r * 0.3, 0, 0, 7); c.fill();
+      }
+      c.globalAlpha = 1;
+    } else if (cfg.deco === 'waves') {
+      // v0.62 (N20): Archipel — Wellenlinien
+      c.strokeStyle = cfg.accent; c.globalAlpha = 0.5;
+      for (let i = 0; i < 5; i++) {
+        const y = H * 0.55 + i * H * 0.09;
+        c.beginPath();
+        for (let x = 0; x <= W; x += 8) c.lineTo(x, y + Math.sin((x + i * 40) / 22) * 3);
+        c.stroke();
+      }
+      c.globalAlpha = 1;
     } else {
       for (let i = 0; i < 10; i++) {
         const x = rr() * W, y = H * 0.55 + rr() * H * 0.3, r = 8 + rr() * 18;
@@ -398,6 +426,15 @@
       c.globalAlpha = 1;
     } else if (J.weather === 'mist') {
       c.fillStyle = '#cbb8e8'; c.globalAlpha = 0.18; c.fillRect(0, 0, W, H); c.globalAlpha = 1;
+    } else if (J.weather === 'ashfall') {
+      // v0.62 (N20): Aschefall — graue Flocken, gelegentliche Glut
+      for (let i = 0; i < 70; i++) { const x = rr() * W, y = rr() * H; c.fillStyle = i % 7 === 0 ? '#fb923c' : '#9ca3af'; c.globalAlpha = i % 7 === 0 ? 0.8 : 0.5; c.fillRect(x, y, 2, 2); }
+      c.globalAlpha = 1;
+    } else if (J.weather === 'squall') {
+      // v0.62 (N20): See-Böe — schräge Regenspuren in Teal
+      c.strokeStyle = '#7dd3fc'; c.globalAlpha = 0.5;
+      for (let i = 0; i < 60; i++) { const x = rr() * W, y = rr() * H; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 10, y + 6); c.stroke(); }
+      c.globalAlpha = 1;
     }
     // v0.62 (N17): weiche Vignette + dezente Terminal-Scanlines
     const vKeyJ = W + 'x' + H;
@@ -422,6 +459,7 @@
   globalThis.journeyBeginMission = journeyBeginMission;
   globalThis.journeyForceArrive = journeyForceArrive;
   globalThis.journeySetWeather = journeySetWeather;
+  globalThis.JOURNEY_BIOMES = JOURNEY_BIOMES;
   if (typeof window !== 'undefined') {
     window.JOURNEY_BIOMES = JOURNEY_BIOMES;
     window.startJourney = startJourney;
@@ -430,5 +468,6 @@
     window.journeyBeginMission = journeyBeginMission;
     window.journeyForceArrive = journeyForceArrive;
     window.journeySetWeather = journeySetWeather;
+    window.JOURNEY_BIOMES = JOURNEY_BIOMES;
   }
 })();

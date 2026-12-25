@@ -289,6 +289,9 @@ const PLANETS={
   pegasus_relay:{name:'Pegasus-Relais (M7G-677)',x:835,y:185,type:'space',ch:3,address:'35-12-8-26-19-4',desc:'Intergalaktischer Antiker-Außenposten mit aktivem EM-Schutzschild.',descEn:'Intergalactic Ancient outpost with an active EM defensive shield.'},
   sodan:{name:'P9G-844 (Sodan-Enklave)',x:815,y:450,type:'neutral',ch:3,address:'21-6-14-30-9-17',desc:'Verborgene Waldwelt der freien Sodan-Krieger und des Obelisken.',descEn:'Hidden forest world of the free Sodan warriors and the obelisk.'},
   orilla:{name:'Orilla (Asgard-Kern)',x:915,y:165,type:'space',ch:4,address:'7-14-33-19-28-2',desc:'Neue Heimatwelt der Asgard und Vermächtnis des gesamten Asgard-Wissens.',descEn:'New homeworld of the Asgard and legacy of the entire Asgard Computer Core.'},
+  // v0.62 (N20): Neue Planeten — Vesta Prime (Aschewelt) & Pelagos (Archipel)
+  vesta:{name:'Vesta Prime (P6X-221)',x:170,y:395,type:'hostile',ch:1,address:'6-14-22-3-11-27',desc:'Aschewelt mit geothermaler Anlage — die Jaffa wollen sie zur Waffenbasis umbauen.',descEn:'Ash world with a geothermal plant — the Jaffa want to convert it into a weapons base.'},
+  pelagos:{name:'Pelagos (P7X-410)',x:610,y:465,type:'neutral',ch:2,address:'12-19-7-26-3-15',desc:'Archipel-Welt; versunkene Symbionten-Kreuzer liegen im Rifffeld.',descEn:'Archipelago world; sunken symbiote cruisers lie in the reef field.'}
 };
 
 // Kompakte Startsektoren, die der Combat-Renderer um Landschaft und Wege erweitert.
@@ -461,7 +464,6 @@ const PLANET_PROFILES={
   p3x984:{biome:'jungle',map:'jungle',faction:'jaffa',canonDrop:'gdo'},
   tollana:{biome:'tollan',map:'tollan',faction:'jaffa',canonDrop:'shield'},
   vorash:{biome:'volcanic',map:'volcanic',faction:'jaffa',canonDrop:'tretonin'},
-  langara:{biome:'tollan',map:'tollan',faction:'jaffa',canonDrop:'c4'},
   hadante:{biome:'city',map:'sgc',faction:'jaffa',canonDrop:'smoke'},
   p3x888:{biome:'jungle',map:'jungle',faction:'jaffa',canonDrop:'medkit'},
   onas:{biome:'desert',map:'desert',faction:'jaffa',canonDrop:'c4'},
@@ -476,15 +478,15 @@ const PLANET_PROFILES={
   p3w451:{biome:'asgard',map:'asgard',faction:'jaffa',canonDrop:'gdo'},
   delmak:{biome:'volcanic',map:'volcanic',faction:'jaffa',canonDrop:'c4'},
   tartarus:{biome:'volcanic',map:'volcanic',faction:'kull',canonDrop:'kullDisruptor'},
-  kheb:{biome:'mystic',map:'temple',faction:'jaffa',canonDrop:'tretonin'},
   othala:{biome:'asgard',map:'asgard',faction:'replicator',canonDrop:'asgardPulse'},
   p5u666:{biome:'ancient',map:'temple',faction:'jaffa',canonDrop:'karaKesh'},
   ennui:{biome:'jungle',map:'jungle',faction:'jaffa',canonDrop:'zat'},
   p3x666:{biome:'jungle',map:'jungle',faction:'jaffa',canonDrop:'medkit'},
   p3x584:{biome:'tollan',map:'city',faction:'kull',canonDrop:'kullDisruptor'},
-  hebridan:{biome:'tollan',map:'tollan',faction:'replicator',canonDrop:'emp'},  kheb:{biome:'mystic',map:'jungle',faction:'nox',canonDrop:'guardian'}
-  ,
-  orilla:{biome:'ancient',map:'city',faction:'ancients',canonDrop:'beacon'},  langara:{biome:'desert',map:'desert',faction:'jaffa',canonDrop:'glass'},
+  hebridan:{biome:'tollan',map:'tollan',faction:'replicator',canonDrop:'emp'},
+  kheb:{biome:'mystic',map:'jungle',faction:'nox',canonDrop:'guardian'},
+  orilla:{biome:'ancient',map:'city',faction:'ancients',canonDrop:'beacon'},
+  langara:{biome:'desert',map:'desert',faction:'jaffa',canonDrop:'glass'},
   vis_uban:{biome:'ancient',map:'temple',faction:'jaffa',canonDrop:'gdo'},
   revanna:{biome:'volcanic',map:'volcanic',faction:'jaffa',canonDrop:'tretonin'},
   erebus:{biome:'volcanic',map:'volcanic',faction:'jaffa',canonDrop:'c4'},
@@ -499,6 +501,9 @@ const PLANET_PROFILES={
   ori:{biome:'hatak',map:'hatak',faction:'kull',canonDrop:'karaKesh'},
   flag:{biome:'hatak',map:'hatak',faction:'jaffa',canonDrop:'karaKesh'},
   orilla:{biome:'asgard',map:'asgard',faction:'replicator',canonDrop:'asgardPulse'},
+  // v0.62 (N20): Neue Planeten — Vesta Prime & Pelagos
+  vesta:{biome:'ash',map:'vesta',faction:'jaffa',canonDrop:'emp'},
+  pelagos:{biome:'ocean',map:'pelagos',faction:'jaffa',canonDrop:'smoke'},
 };
 
 function getPlanetProfile(planetId){
@@ -539,6 +544,7 @@ const CHAPTERS=[
   {id:'2-11',name:'Gefangene auf Hadante',nameEn:'Prisoners of Hadante',planet:'hadante',goal:'Ausbruch durch das unterirdische Tor von Hadante',goalEn:'Break out through the underground gate of Hadante',map:'sgc',theme:'city',type:'assault',enemies:{jaffa:6,veteran:4},timer:26,reward:{ore:50,medicine:25},text:'Kaltfusion-Katalysator analysiert',textEn:'Cold-fusion catalyst analyzed'},
   {id:'2-12',name:'Feindliche Mine (P3X-403)',nameEn:'Enemy Mine (P3X-403)',planet:'onas',goal:'Naquadah-Tagebau sichern und Unas-Krieger abwehren',goalEn:'Secure the naquadah open-pit mine',map:'desert',theme:'desert',type:'defense',enemies:{jaffa:6,veteran:5},timer:28,reward:{ore:110,tech:20},text:'Große Naquadah-Ader erschlossen',textEn:'Major naquadah vein tapped'},
   {id:'2-13',name:'Die Asgard-Basis im Eis',nameEn:'The Asgard Base in Ice',planet:'cimmeria',goal:'Asgard-Datenkristall bergen und Thors Waffensystem ausschalten',goalEn:'Recover the Asgard data crystal and shut down Thor\'s weapon system',map:'p1_cimmeria',theme:'nordic',type:'assault',enemies:{jaffa:6,veteran:4,elite:2},timer:30,reward:{ore:80,tech:60},text:'Asgard-Resonanzdaten gesichert',textEn:'Asgard resonance data secured'},
+  {id:'2-14',name:'Aschestille (Vesta Prime)',nameEn:'Ashen Silence (Vesta Prime)',planet:'vesta',goal:'Geothermale Anlage sabotieren, bevor die Jaffa sie zur Waffenbasis umbauen',goalEn:'Sabotage the geothermal plant before the Jaffa convert it into a weapons base',map:'vesta',theme:'ash',type:'assault',enemies:{jaffa:9,veteran:2},timer:24,reward:{ore:95,tech:40},text:'Die Anlage steht still — Vesta atmet auf',textEn:'The plant falls silent — Vesta breathes'},
  ]},
  {title:'Kapitel 3 – Bedrohungen',titleEn:'Chapter 3 – Threats',sub:'Jetzt hat jeder die Telefonnummer.',subEn:'Now everyone has the phone number.',missions:[
   {id:'3-1',recon:true,journey:true,name:'Gärten des Pharao',nameEn:'Gardens of the Pharaoh',planet:'p5u666',goal:'Kalender beschaffen',goalEn:'Obtain the calendar',map:'city',type:'assault',enemies:{veteran:10,elite:4},timer:28,reward:{tech:20},recruit:7,text:'Asgard-Karte',textEn:'Asgard map'},
@@ -552,6 +558,7 @@ const CHAPTERS=[
   {id:'3-9',name:'Der Tempel von Kheb',nameEn:'The Temple of Kheb',planet:'kheb',goal:'Heiligen Zen-Tempel auf Kheb vor Jaffa-Sturmtruppen schützen',goalEn:'Protect the sacred temple on Kheb from Jaffa assault troops',map:'temple',theme:'mystic',type:'defense',enemies:{veteran:8,elite:5},timer:28,reward:{medicine:40,tech:40},text:'Oma Desalas Segen',textEn:'Oma Desala\'s blessing'},
   {id:'3-10',name:'Befreiung von Erebus',nameEn:'Liberation of Erebus',planet:'erebus',goal:'Gefangene Jaffa-Rebellen aus Ba\'als Minenwerft befreien',goalEn:'Free captured Jaffa rebels from Ba\'al\'s shipyard mines',map:'volcanic',theme:'volcanic',type:'assault',enemies:{jaffa:8,veteran:6,elite:4},timer:30,reward:{ore:90,tech:35},text:'Freie Jaffa-Brigade schließt sich an',textEn:'Free Jaffa brigade joins'},
   {id:'3-11',name:'Apophis\' Außenposten',nameEn:'Apophis\' Outpost',planet:'chulak',goal:'Den Goa\'uld-Außenposten sprengen und Teal\'c\'s Heimat bergen',goalEn:'Destroy the Goa\'uld outpost and recover Teal\'c\'s homestead keepsakes',map:'p1_chulak',theme:'jungle',type:'assault',enemies:{jaffa:8,veteran:5},timer:28,reward:{ore:100,tech:40,medicine:15},text:'Chulak-Außenposten zerstört',textEn:'Chulak outpost destroyed'},
+  {id:'3-12',name:'Gezeiten aus Salz',nameEn:'Tides of Salt',planet:'pelagos',goal:'Versenkten Symbionten-Kreuzer plündern, bevor die Flut ihn deckt',goalEn:'Loot the sunken symbiote cruiser before the tide covers it',map:'pelagos',theme:'ocean',type:'assault',enemies:{jaffa:8,repl:2},timer:22,reward:{ore:70,tech:65},text:'Der Kreuzer liegt still im Riff',textEn:'The cruiser lies still in the reef'},
  ]},
  {title:'Kapitel 4 – Replikatoren',titleEn:'Chapter 4 – Replicators',sub:'Strand, Sand, Drohnen, das Geräusch.',subEn:'Beach, sand, drones, the sound.',missions:[
   {id:'4-1',recon:true,journey:true,name:'B-612',nameEn:'B-612',planet:'p5u666',goal:'Scan + Exfil',goalEn:'Scan + exfil',map:'desert',type:'assault',enemies:{drone:6,repl:4},timer:30,reward:{tech:15},text:'Replikat-Studie',textEn:'Replicate study'},

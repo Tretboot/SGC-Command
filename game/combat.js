@@ -848,7 +848,7 @@ function doAttack(attacker,target){
   // v0.62 (N16): Journey-Wetter — Sandsturm/Blizzard senken die Genauigkeit (Sturm als Deckung), Nebel begünstigt den Spieler
   if(typeof S!=='undefined'&&S.journeyWeather){
     const JW=S.journeyWeather;
-    if(JW==='sandstorm'||JW==='blizzard'){hit-=5;if(target.side==='player')hit-=8;}
+    if(JW==='sandstorm'||JW==='blizzard'||JW==='ashfall'||JW==='squall'){hit-=5;if(target.side==='player')hit-=8;}
     else if(JW==='rain')hit-=3;
     else if(JW==='mist'&&attacker.side==='player')hit+=5;
     hit=clamp(hit,10,95);

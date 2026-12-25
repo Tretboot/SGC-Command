@@ -26,6 +26,9 @@
     ancient: 'planet_dakara',
     langara: 'planet_langara',
     hebridan: 'planet_hebridan',
+    // v0.62 (N20): Neue Biome → neue Tracks
+    ash: 'planet_vesta',
+    ocean: 'planet_pelagos',
     space: 'planet_space_combat',
     orbit: 'planet_space_combat'
   };
