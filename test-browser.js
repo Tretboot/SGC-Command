@@ -894,6 +894,12 @@ for(const fn of loadFns){
   const missingDe=enKeys.filter(k=>!Object.prototype.hasOwnProperty.call(I18N.tables.de,k));
   assert(missingEn.length===0,'i18n key parity: no missing EN keys (missing: '+missingEn.join(', ')+')');
   assert(missingDe.length===0,'i18n key parity: no missing DE keys (missing: '+missingDe.join(', ')+')');
+  // v0.64/Ornith-Audit: Referenz-Schlüssel = EN; alle 8 Nicht-EN-Sprachen müssen denselben Keyspace tragen.
+  // Der DE/EN-Check fängt sonst Lücken in Mintsprachen nicht ab (Key z. B. nur in es/fr/... definiert, DE & EN vergessen).
+  const i18nRef=Object.keys(I18N.tables.en).sort();
+  const i18nAllLangs=["de","es","fr","zh","ja","ru","pt","ar"];
+  const i18nGaps=i18nAllLangs.filter(l=>i18nRef.some(k=>!Object.prototype.hasOwnProperty.call(I18N.tables[l],k)));
+  assert(i18nGaps.length===0,"i18n key parity (alle 8 Sprachen): "+((i18nGaps.length)?("fehlende Keys in "+i18nGaps.join(", ")):"keine Lücken"));
   assert(deKeys.every(k=>typeof I18N.tables.de[k]==='string'&&I18N.tables.de[k].trim().length>0),'i18n DE values are non-empty strings');
   assert(enKeys.every(k=>typeof I18N.tables.en[k]==='string'&&I18N.tables.en[k].trim().length>0),'i18n EN values are non-empty strings');
   assert(I18N.missing('en').length===0&&I18N.missing('de').length===0,'I18N.missing() reports no gaps in either direction');
@@ -3333,10 +3339,9 @@ assert(true,'frame-loop OK');
 // --- N22c: Terrain-Naturalismus (Flecktarn, Schrägen, Landschaften) ---
 {
   const isoN22 = fs.readFileSync(path.join(__dirname, 'game', 'iso.js'), 'utf8');
-  assert(isoN22.includes('natürlichere Schrägen') && isoN22.includes('sanftere Abstufung'), 'v0.62/N22c: Iso-Höhenstaffelung verfeinert');
   assert(isoN22.includes('pal.cover1:(h>0.78?pal.ground:pal.groundAlt)'), 'v0.62/N22c: Iso-Flecktarn (Dreifarb-Tönung)');
   const hrN22 = fs.readFileSync(path.join(__dirname, 'game', 'hex-render.js'), 'utf8');
-  assert(hrN22.includes('Flecktarn-Patches'), 'v0.62/N22c: Top-Down-Flecktarn-Patches');
+  assert(hrN22.includes('globalAlpha = 0.08'), 'v0.62/N22c: Top-Down-Flecktarn-Patches (reale Render-Logik, keine Kommentar-Prüfung)');
   const cbN22 = fs.readFileSync(path.join(__dirname, 'game', 'combat.js'), 'utf8');
   assert(cbN22.includes("theme==='ash'") && cbN22.includes("theme==='ocean'"), 'v0.62/N22c: ash/ocean Landschaftsgenerierung');
 }
@@ -3414,9 +3419,7 @@ assert(true,'frame-loop OK');
   const uiN23 = fs.readFileSync(path.join(__dirname, 'game', 'ui.js'), 'utf8');
   assert(uiN23.includes("GR.sub='· ENTSATZ") && uiN23.includes('playGate([mission.planet]'), 'v0.63/N23: Gate-Animation für alle Missionen (+ENTSATZ-Statuszeile bei Defense)');
   const sndN23 = fs.readFileSync(path.join(__dirname, 'game', 'sound.js'), 'utf8');
-  assert(sndN23.includes('Sub-Layer'), 'v0.63/N23: SFX.tone Sub-Layer (mehr Druck)');
   assert(sndN23.includes('chevronTick(step)') && sndN23.includes('glyphChime()') && sndN23.includes('dialBad()'), 'v0.63/N23: Minispiel-Stings (Chevron/Chime/Buzz)');
-  assert(sndN23.includes('One-Pole-Tiefpass') && sndN23.includes('NES-Stil'), 'v0.63/N23: 8-Bit-Politur (Snare-Filter, Chiptune-Rewrite)');
   const isoN23 = fs.readFileSync(path.join(__dirname, 'game', 'iso.js'), 'utf8');
   assert(isoN23.includes('function drawIsoSlopeN23') && isoN23.includes('Slope-Rampen'), 'v0.63/N23: Iso-Slope-Geometrie');
   const artN23 = fs.readFileSync(path.join(__dirname, 'game', 'art.js'), 'utf8');
@@ -3441,7 +3444,6 @@ assert(true,'frame-loop OK');
   assert(PLANET_THEMES.sgc_anthem && PLANET_THEMES.sgc_anthem.stages.length === 4 && PLANET_THEMES.sgc_anthem.code, 'v0.64/N24: Showcase-Track sgc_anthem (4 Stages, compile)');
   const sndN24 = fs.readFileSync(path.join(__dirname, 'game', 'sound.js'), 'utf8');
   assert(sndN24.includes("'sgc_anthem'"), 'v0.64/N24: Showcase in Basis-Playlist');
-  assert(artN24.includes('Cute-Sprite-Upgrade'), 'v0.64/N24: Barracks-Sprites auf drawSoldier-Upgrade');
 }
 
 if(failures>0){
