@@ -1808,10 +1808,18 @@ const SFX={
     active.osc.stop(now + 0.07);
     this._liveOscs.delete(midiNote);
   },
-  click(){ this.tone(1200,0.04,'square',0.1); },
-  build(){ this.tone(400,0.1,'square',0.15,600); this.noise(0.1,0.1,1000); },
-  victory(){ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>this.tone(f,0.25,'square',0.2),i*120)); },
-  defeat(){ [400,350,300,200].forEach((f,i)=>setTimeout(()=>this.tone(f,0.3,'sawtooth',0.2),i*150)); },
+  // v0.62 (N22): Sound-Qualitäts-Pass — weiche Triangle/Sine-Timbres statt harter Square-Bips
+  click(){ this.tone(760,0.05,'triangle',0.06,1180); },
+  // v0.62 (N22): Raum-Motive (iMuse-style) — jedes Department klingt anders
+  roomMotif(type){
+    var M={lab:[523,659,784],medbay:[440,554,659],gate:[392,523,659],workshop:[330,415,494],barracks:[294,392,494],canteen:[349,440,523],storage:[262,330,392],training:[392,523,392],water:[494,587,659],armory:[220,277,330],generator:[196,247,294]};
+    var seq=M[type]||[392,494,587];
+    var self=this;
+    seq.forEach(function(f,i){ setTimeout(function(){ self.tone(f,0.11,'triangle',0.055); }, i*85); });
+  },
+  build(){ this.tone(330,0.12,'triangle',0.1,560); this.noise(0.09,0.08,900); },
+  victory(){ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>this.tone(f,0.28,'triangle',0.16),i*130)); },
+  defeat(){ [392,330,262,196].forEach((f,i)=>setTimeout(()=>this.tone(f,0.34,'sine',0.16),i*160)); },
 };
 
 // Vorab-Kompilieren des Standard-Patterns

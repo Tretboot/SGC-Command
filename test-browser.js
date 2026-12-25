@@ -3301,6 +3301,20 @@ assert(true,'frame-loop OK');
   assert(isoN21b.includes('Transporter zurück'), 'v0.62/N21: HUD-Section-Badge');
 }
 
+// --- N22a: Sound-Qualitäts-Pass (SFX) + Boot-Härtung ---
+{
+  const sndN22 = fs.readFileSync(path.join(__dirname, 'game', 'sound.js'), 'utf8');
+  assert(sndN22.includes('roomMotif(type)') && sndN22.includes('Raum-Motive'), 'v0.62/N22a: SFX.roomMotif (iMuse-RaumMotive)');
+  assert(sndN22.includes("click(){ this.tone(760,0.05,'triangle'"), 'v0.62/N22a: SFX.click verfeinert (Triangle-Glide)');
+  assert(typeof SFX.roomMotif === 'function', 'v0.62/N22a: roomMotif global verfügbar');
+  SFX.roomMotif('lab');
+  assert(true, 'v0.62/N22a: roomMotif läuft headless ohne Exception');
+  const uiN22 = fs.readFileSync(path.join(__dirname, 'game', 'ui.js'), 'utf8');
+  assert(uiN22.includes('roomMotifN22('), 'v0.62/N22a: Raum-Klick verdrahtet (Motiv pro Department)');
+  const idxN22 = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  assert(idxN22.includes('<noscript><meta http-equiv="refresh"') && !idxN22.includes('\n<meta http-equiv="refresh"'), 'v0.62/N22a: Doppel-Navigation entfernt (nur noch noscript-Fallback)');
+}
+
 if(failures>0){
   console.error(`✘ ${failures} test(s) failed.`);
   process.exit(1);

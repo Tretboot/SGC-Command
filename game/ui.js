@@ -48,6 +48,8 @@ function toast(msg){if(!msg)return;const t=$('toast');if(!t)return;t.textContent
 function act(r){if(r&&r.msg)toast(r.msg);save();renderAll();}
 function bar(v,col){return `<span class="bar"><i style="width:${Math.max(0,Math.min(100,v))}%;background:${col}"></i></span>`;}
 function pic(m,cls){return `<img class="${cls||'pt'}" src="${portrait(m)}" title="${m.name}">`;}
+// v0.62 (N22): Raum-Klick-Motiv (SFX.roomMotif) — weicher Department-Sound statt Standard-Click
+function roomMotifN22(t){try{if(typeof SFX!=='undefined'&&SFX.roomMotif)SFX.roomMotif(t);}catch(e){/* noop */}}
 function setTab(t){UI.tab=t;sfx('click');
  document.querySelectorAll('.pane').forEach(p=>p.style.display=p.id==='pane-'+t?'block':'none');
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
@@ -1833,7 +1835,7 @@ function renderBaseSide(){
   const staff=r.staff.map(id=>S.roster[id]).filter(m=>m&&m.recruited&&!m.dead);
   const canAdd=R.staff>0 && staff.length<R.staff;
   const assignable=canAdd?allRec.filter(m=>m.room!==r.id):[];
-  return `<div class="item ${B.selRoom===r.id?'warnbox':''}" style="cursor:pointer" onclick="B.selRoom=${r.id};renderAll()">
+  return `<div class="item ${B.selRoom===r.id?'warnbox':''}" style="cursor:pointer" onclick="B.selRoom=${r.id};roomMotifN22('${r.type}');renderAll()">
    <b>${R.icon} ${L_(R,'name')}</b> ${r.type!=='gate'?`<button class="small" style="float:right" onclick="event.stopPropagation();act(demolishRoom(${r.id}))">✕</button>`:''}
    <br><small>${r.type==='medbay'?`🛏 ${staff.length}/${R.staff} Betten`:I18N.T('game.dyn.room.staff',[staff.length,R.staff])} ${out?`· Output ${out}`:''}</small>
    ${staff.length?`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">${staff.map(m=>`<span class="tag" style="background:#16263a;border:1px solid #38bdf8;color:#e0f2fe;display:inline-flex;align-items:center;gap:4px">👤 ${m.name.split(' ')[0]} <button style="background:none;border:none;color:#f87171;padding:0 2px;font-size:10px;cursor:pointer" title="Abziehen" onclick="event.stopPropagation();act(assignRoom(${m.id},-1))">✕</button></span>`).join('')}</div>`:''}
