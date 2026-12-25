@@ -137,6 +137,7 @@ const files=[
   'credits.js',
   'dialing.js',
   'decoder.js',
+  'icons.js',
   'space-combat.js',
   'departments.js',
   'onboarding.js',
@@ -3178,6 +3179,26 @@ assert(true,'frame-loop OK');
   assert(S.gfxLockActive === 'webgl3d' && S.gfxMode === 'webgl3d', 'v0.62/N20c: applyGfxHint verriegelt den Feed');
   const gatedN20 = JOURNEY_EVENTS.filter(e => !e.req || jN20.flags[e.req]);
   assert(!gatedN20.includes(echo2N20), 'v0.62/N20c: req-Filter schließt geflagte Events aus');
+}
+
+// --- N20d: Eigene Icon-Assets (icons.js) ---
+{
+  const giN20d = fs.readFileSync(path.join(__dirname, 'game', 'index.html'), 'utf8');
+  assert(giN20d.includes('icons.js'), 'v0.62/N20d: icons.js ins Spiel geladen');
+  assert(typeof iconImg === 'function', 'v0.62/N20d: iconImg exponiert');
+  assert(typeof iconImg('obelisk') === 'string' && typeof iconImg('nicht_ausgekannt') === 'string', 'v0.62/N20d: iconImg robust (kein Throw, immer String)');
+  const uiN20d = fs.readFileSync(path.join(__dirname, 'game', 'ui.js'), 'utf8');
+  assert(uiN20d.includes("iconImg(bk))||bdef.icon") && uiN20d.includes("iconImg(bk))||b.icon"), 'v0.62/N20d: Beide Build-Menüs nutzen iconImg mit Emoji-Fallback');
+  const icN20d = fs.readFileSync(path.join(__dirname, 'game', 'icons.js'), 'utf8');
+  ['gate:', 'mine:', 'obelisk:', 'zat_battery:', 'turret:', 'aegis:', 'obs_tower:'].forEach(n => assert(icN20d.includes(n), 'v0.62/N20d: Icon-Definition ' + n));
+  assert(Array.isArray(SGC_ICON_NAMES) && SGC_ICON_NAMES.length === 16, 'v0.62/N20d: 16 Icon-Namen exportiert');
+}
+
+// --- N20e: WebGL-Shader-Polish (Rim-Puls + Naquadah-Emissions-Schimmer) ---
+{
+  const glN20 = fs.readFileSync(path.join(__dirname, 'game', 'gl3d.js'), 'utf8');
+  assert(glN20.includes('rimPulseN20') && glN20.includes('Naquadah-Energie'), 'v0.62/N20e: Rim-Puls im Fragment-Shader');
+  assert(glN20.includes('emisN20') && glN20.includes('smoothstep(0.72, 1.0'), 'v0.62/N20e: Emissions-Schimmer im Fragment-Shader');
 }
 
 if(failures>0){

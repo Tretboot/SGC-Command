@@ -132,10 +132,14 @@ const GL3D = {
             vec3 sunDir = normalize(vec3(0.48, 0.84, 0.52));
             vec3 rimDir = normalize(vec3(-0.65, 0.35, -0.55));
             float diff = max(dot(n, sunDir), 0.0);
-            float rim = max(dot(n, rimDir), 0.0) * 0.24;
+            float rimPulseN20 = 0.75 + 0.25 * sin(uTime * 2.2 + vPos.x * 1.7 + vPos.z * 1.3);
+            float rim = max(dot(n, rimDir), 0.0) * 0.24 * rimPulseN20; // v0.62 (N20): Rim-Puls — Naquadah-Energie
             float hemi = 0.36 + 0.14 * max(n.y, 0.0);
             float scan = 0.96 + 0.04 * sin(vPos.y * 7.0 + uTime * 2.6);
             vec3 lit = vCol.rgb * (hemi + 0.66 * diff + rim) * scan;
+            // v0.62 (N20): Naquadah-Emissions-Schimmer auf hellen Pixels (Gate-Ring, Energie)
+            float emisN20 = smoothstep(0.72, 1.0, max(max(vCol.r, vCol.g), vCol.b));
+            lit += emisN20 * vec3(0.10, 0.16, 0.26) * (0.55 + 0.45 * sin(uTime * 3.1 + vPos.y * 4.0));
             float dist = length(vPos.xz);
             float fogF = clamp(1.0 - exp(-dist * uFogDensity), 0.0, 0.58);
             vec3 finalCol = mix(lit, uFogColor, fogF);

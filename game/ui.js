@@ -2550,7 +2550,7 @@ function renderCombatUI(force=false){
   Object.entries(OFFWORLD_BUILDINGS).forEach(([bk,bdef])=>{
    const on=C.buildType===bk;
    const costStr=Object.entries(bdef.cost).map(([rk,rv])=>RES_ICON[rk]+rv).join(' ');
-   h+=`<button class="cui-btn ${on?'on':''}" style="padding:3px 8px;font-size:11px" onclick="C.buildType=C.buildType==='${bk}'?null:'${bk}';renderCombatUI(true)" title="${bdef.desc}">${bdef.icon} ${bdef.name} <small style="color:#fbbf24">${costStr}</small></button>`;
+   h+=`<button class="cui-btn ${on?'on':''}" style="padding:3px 8px;font-size:11px" onclick="C.buildType=C.buildType==='${bk}'?null:'${bk}';renderCombatUI(true)" title="${bdef.desc}">${(typeof iconImg==='function'&&iconImg(bk))||bdef.icon} ${bdef.name} <small style="color:#fbbf24">${costStr}</small></button>`;
   });
   h+=`</div>`;
  }
@@ -2995,7 +2995,7 @@ function renderColoniesView(){
         const costStr=Object.entries(b.cost).map(([rk,rv])=>RES_ICON[rk]+rv).join(' ');
         const canAfford=Object.entries(b.cost).every(([rk,rv])=>(S.res[rk]||0)>=rv);
         return `<button class="small" style="text-align:left;display:flex;justify-content:space-between;padding:5px 8px;${canAfford?'':'opacity:0.6'}" onclick="act(buildColonySector('${COLONY_UI.planet}',${COLONY_UI.selX},${COLONY_UI.selY},'${bk}'));renderColoniesView()" title="${L_(b,'desc')}">
-          <span>${b.icon} ${L_(b,'name')}</span>
+          <span>${(typeof iconImg==='function'&&iconImg(bk))||b.icon} ${L_(b,'name')}</span>
           <span style="color:#e8b040">${costStr}</span>
         </button>`;
       }).join('')}
