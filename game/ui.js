@@ -1774,7 +1774,7 @@ function renderBaseSide(){
   <div class="base-news-head"><span>⦿ MOUNTAIN NETWORK</span><b><i></i> ${I18N.T('game.dyn.mountain.news')}</b></div>
   <div class="base-news-tag">${I18N.T('game.dyn.mountain.issue')} ${String(S.day).padStart(2,'0')} · CHEYENNE MOUNTAIN</div>
   <div class="base-news-title">${headline}</div>
-  <div class="base-news-footer"><span>${I18N.T('game.dyn.mountain.staff')} <b>${activeStaff}</b></span><span>${I18N.T('game.dyn.mountain.gfx')} <b>${(S.gfxMode||'pixel').toUpperCase()}</b></span></div>
+  <div class="base-news-footer"><span>${I18N.T('game.dyn.mountain.staff')} <b>${activeStaff}</b></span><span>${I18N.T('game.dyn.mountain.gfx')} <b>${(S.gfxMode||'pixel').toUpperCase()}${S.gfxLockActive?' 🔒':''}</b></span></div>
  </section>`;
  // Wenn ein Raum ausgewählt ist: Begehbare Innenansicht + Phase-6.2 Raum-Ambiente anzeigen (ROADMAP §1.5.3 / §6.2)
  if(B.selRoom&&S.base.rooms[B.selRoom]){
@@ -2224,6 +2224,21 @@ function dlgFinish(){
  if(done)done();
 }
 function activateMission(mission,teamIds,startWithAuto){
+ // v0.62 (N16 Slice-C): Planeten-GfxLock — Sensor-/Anomalie-Feed erzwingt den Render-Modus (Toast mit Begründung)
+ try{
+  if(mission&&typeof S!=='undefined'&&S&&!S.gfxLockActive){
+   const prof=(typeof getPlanetProfile==='function')?getPlanetProfile(mission.planet):null;
+   const lock=mission.gfxLock||(prof&&prof.gfxLock)||null;
+   if(lock){
+    S.gfxModePrev=S.gfxMode||'webgl3d';
+    S.gfxLockActive=lock;
+    if(typeof setGfxMode==='function')setGfxMode(lock,true);
+    const enN=(typeof I18N!=='undefined'&&I18N.lang==='en');
+    const reason=(prof&&((enN&&prof.gfxLockReasonEn)||prof.gfxLockReason))||'';
+    if(typeof toast==='function')toast(I18N.T('game.dyn.gfx.lock_set',[String(lock).toUpperCase(),reason]));
+   }
+  }
+ }catch(e){/* noop */}
  GATE_STATE={teams:[{members:teamIds,mission:0}],roster:S.roster};
  $('gate-overlay').style.display='flex';
  sfx('gate');
@@ -2431,6 +2446,7 @@ function combatEnd(){
   console.error('[combatEnd] Error in applyCombatResult:', err);
  }
  C.active=false;
+ if(typeof releaseGfxLock==='function')releaseGfxLock(); // v0.62 (N16 Slice-C): Planeten-GfxLock mit dem Einsatz lösen
  $('combat-overlay').style.display='none';
  document.body.style.overflow='';
  $('combat-end').style.display='none';

@@ -39,8 +39,13 @@ function getGfxMode(){
   return (typeof S!=='undefined'&&S&&S.gfxMode)?S.gfxMode:'webgl3d';
 }
 
-function setGfxMode(mode){
+function setGfxMode(mode,force){
   if(!['webgl3d','pixel','ascii','topdown'].includes(mode))mode='webgl3d';
+  // v0.62 (N16 Slice-C): Planetenanomalie sperrt den Modus — force umgeht die Sperre (intern für Lock/Release)
+  if(!force&&typeof S!=='undefined'&&S&&S.gfxLockActive&&mode!==S.gfxLockActive){
+    if(typeof toast==='function')toast((typeof I18N!=='undefined')?I18N.T('game.dyn.gfx.locked',[S.gfxLockActive]):('Gesperrt: '+S.gfxLockActive));
+    return {ok:false,msg:'locked:'+S.gfxLockActive};
+  }
   if(typeof S!=='undefined'&&S){
     S.gfxMode=mode;
     if(typeof save==='function')save();
@@ -59,12 +64,25 @@ function setGfxMode(mode){
 }
 
 function cycleGfxMode(){
+  // v0.62 (N16 Slice-C): Sperre während Planetenanomalie
+  if(typeof S!=='undefined'&&S&&S.gfxLockActive){
+    if(typeof toast==='function')toast((typeof I18N!=='undefined')?I18N.T('game.dyn.gfx.locked',[S.gfxLockActive]):('Gesperrt: '+S.gfxLockActive));
+    return {ok:false,msg:'locked:'+S.gfxLockActive};
+  }
   const order=['webgl3d','pixel','ascii','topdown'];
   const cur=getGfxMode();
   const next=order[(order.indexOf(cur)+1)%order.length];
   const res=setGfxMode(next);
   if(typeof act==='function')act(res);
   return res;
+}
+
+// v0.62 (N16 Slice-C): Nach der Mission — gesperrten Modus freigeben & vorherigen Zustand wiederherstellen
+function releaseGfxLock(){
+  if(typeof S==='undefined'||!S||!S.gfxLockActive)return;
+  const prev=S.gfxModePrev||'webgl3d';
+  S.gfxLockActive=null;S.gfxModePrev=null;
+  setGfxMode(prev,true);
 }
 
 function rotateIsoCamera(dir){

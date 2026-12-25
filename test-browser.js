@@ -2944,6 +2944,27 @@ assert(true,'frame-loop OK');
   assert(fs.readFileSync(path.join(__dirname, 'game', 'index.html'), 'utf8').includes('journey.js'), 'v0.62/N16: game/index.html lädt journey.js');
 }
 
+// --- N16 Slice-C: Planeten-GfxLock & Rendering-Sperre ---
+{
+  const profN16 = (typeof getPlanetProfile === 'function') ? getPlanetProfile('nox') : null;
+  assert(profN16 && profN16.gfxLock === 'ascii' && profN16.gfxLockReason && profN16.gfxLockReasonEn, 'v0.62/N16: Nox-Profil trägt gfxLock=ascii + de/en-Begründung');
+  const p478N16 = (typeof getPlanetProfile === 'function') ? getPlanetProfile('p3x478') : null;
+  assert(p478N16 && p478N16.gfxLock === 'webgl3d', 'v0.62/N16: P3X-478 (Antik) sperrt auf webgl3d');
+  newGame();
+  const mNoxN16 = CHAPTERS.flatMap(c => c.missions || []).find(x => x.planet === 'nox');
+  assert(!!mNoxN16, 'v0.62/N16: Nox-Mission (1-8) vorhanden');
+  S.gfxMode = 'webgl3d';
+  activateMission(mNoxN16, [0, 1, 2], false);
+  assert(S.gfxLockActive === 'ascii' && S.gfxMode === 'ascii' && S.gfxModePrev === 'webgl3d', 'v0.62/N16: activateMission erzwingt den Planeten-Modus (Lock gesetzt)');
+  const cycN16 = cycleGfxMode();
+  assert(cycN16 && cycN16.ok === false && S.gfxMode === 'ascii', 'v0.62/N16: cycleGfxMode bleibt gesperrt');
+  releaseGfxLock();
+  assert(S.gfxLockActive === null && S.gfxMode === 'webgl3d', 'v0.62/N16: releaseGfxLock stellt den vorherigen Modus her');
+  assert(I18N.T('game.dyn.gfx.locked', ['ascii']).indexOf('ascii') >= 0 && I18N.T('game.dyn.gfx.lock_set', ['ASCII', 'x']).length > 5, 'v0.62/N16: i18n-Keys gfx.locked/lock_set vorhanden');
+  const isoSrcN16 = fs.readFileSync(path.join(__dirname, 'game', 'iso.js'), 'utf8');
+  assert(isoSrcN16.includes('releaseGfxLock') && isoSrcN16.includes('gfxLockActive'), 'v0.62/N16: iso.js enthält Lock-Guards + releaseGfxLock');
+}
+
 if(failures>0){
   console.error(`✘ ${failures} test(s) failed.`);
   process.exit(1);
