@@ -133,6 +133,7 @@ const files=[
   'cinematic.js',
   'ui.js',
   'journey.js',
+  'credits.js',
   'space-combat.js',
   'departments.js',
   'onboarding.js',
@@ -894,13 +895,12 @@ for(const fn of loadFns){
   assert(I18N.missing('en').length===0&&I18N.missing('de').length===0,'I18N.missing() reports no gaps in either direction');
 
   // --- 31b. Sprach-Toggle im Portal-Header vorhanden & verdrahtet ---
-  const portalHtml=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+  const portalHtml=fs.readFileSync(path.join(__dirname,'portal.html'),'utf8'); // v0.62/N18: Doku-Seite heißt jetzt portal.html (index.html ist der Instant-Start-Redirector)
   assert(portalHtml.includes('id="lang-toggle"'),'portal header contains language toggle button');
   assert(/id="lang-toggle"[^>]*onclick="I18N\.setLang/.test(portalHtml),'language toggle wired to I18N.setLang');
   assert(portalHtml.includes('<script src="game/i18n.js">')&&portalHtml.includes('<script src="game/i18n-portal.js">'),'portal loads i18n.js + i18n-portal.js');
   assert(portalHtml.includes('Chevron 15: Ehrennadel')&&portalHtml.includes('0.61'),'v0.61/N15: Portal-Branding auf 0.61 / Chevron 15');
-  const hubHtmlQC=fs.readFileSync(path.join(__dirname,'hub.html'),'utf8');
-  assert(hubHtmlQC.includes('Chevron 15: Ehrennadel')&&hubHtmlQC.includes('0.61'),'v0.61/N15: Hub-Branding auf 0.61 / Chevron 15');
+  // v0.62/N18: Hub ist Redirector zur Doku — Hub-Branding-Test entfällt (N18 prüft den Redirect)
 
   // --- 31c. DOM-Abdeckung: kein hartes Deutsch mehr im Portal-HTML ---
   // Ausnahmen: <script>/<style>/HTML-Kommentare + data-i18n*-Unterbäume
@@ -1531,7 +1531,7 @@ for(const fn of loadFns){
   const saKeys = Object.keys(SWITCH_ANGEL_TRACKS);
   assert(saKeys.length === 4 && saKeys.includes('sa_in_the_beginning'), 'v0.41: Switch Angel auf 4 kuratierte Tracks reduziert (inkl. In The Beginning)');
   const plKeys = Object.keys(PLANET_THEMES);
-  assert(plKeys.length === 8, 'v0.41: 8 originale dynamische Planeten-Themes registriert');
+  assert(plKeys.length === 10, 'v0.41/N18: 10 dynamische Planeten-Themes registriert (+Langara/+Hebridan)');
   let allStagesOk = true;
   for (const pk of plKeys) {
     const pt = PLANET_THEMES[pk];
@@ -2394,9 +2394,9 @@ assert(true,'frame-loop OK');
     assert(typeof I18N.tables[l] === 'object', 'table ' + l + ' exists');
     for (const k of KEYS) assert(typeof I18N.tables[l][k] === 'string' && I18N.tables[l][k].length > 0, 'key ' + k + ' explicit in ' + l);
   }
-  // Verlinkung: hub.html hat den 9-Sprachen-Sprachselektor wie das Portal
-  const hubSrc = fs.readFileSync(path.join(__dirname, 'hub.html'), 'utf8');
-  assert(hubSrc.includes('lang-select') && hubSrc.includes('value="ar"'), 'hub.html has 9-lang selector');
+  // v0.62/N18: Der 9-Sprachen-Sprachselektor lebt jetzt im Spielmenü (hub.html ist Redirector zur Doku)
+  const hubSrc = fs.readFileSync(path.join(__dirname, 'game', 'index.html'), 'utf8');
+  assert(hubSrc.includes('lang-select') && hubSrc.includes('value="ar"'), 'game menu has 9-lang selector');
   const gameSrc = fs.readFileSync(path.join(__dirname, 'game', 'ui.js'), 'utf8');
   assert(gameSrc.includes("I18N.T('game.dyn.save.title')") && gameSrc.includes("I18N.T('game.dyn.combat.end_turn_btn')"), 'ui.js uses save/turn keys');
   assert(gameSrc.includes("I18N.T('game.dyn.medbay.blanket')") && gameSrc.includes("I18N.T('game.dyn.roster.to_bed')"), 'ui.js uses medbay/roster keys');
@@ -2984,6 +2984,41 @@ assert(true,'frame-loop OK');
   const rN17 = setGfxMode('ascii');
   assert(rN17 && rN17.ok && S.gfxMode === 'ascii', 'v0.62/N17: setGfxMode(ascii) läuft headless (classList-guarded)');
   setGfxMode('webgl3d');
+}
+
+// --- N18: Instant-Start, Abspann, MALP-Sprite, neue Planeten-Tracks ---
+{
+  const rootIdxN18 = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  assert(rootIdxN18.includes("location.replace('game/index.html')") && rootIdxN18.includes('portal.html'), 'v0.62/N18: Root-index.html ist Instant-Start-Redirector');
+  assert(fs.existsSync(path.join(__dirname, 'portal.html')), 'v0.62/N18: portal.html existiert (Doku/Bonus)');
+  const hubN18 = fs.readFileSync(path.join(__dirname, 'hub.html'), 'utf8');
+  assert(hubN18.includes("location.replace('portal.html')"), 'v0.62/N18: hub.html leitet zur Doku um');
+  const giN18 = fs.readFileSync(path.join(__dirname, 'game', 'index.html'), 'utf8');
+  assert(giN18.includes('showCredits()') && giN18.includes('showDokuModal()') && giN18.includes('credits.js'), 'v0.62/N18: Menü-Buttons + credits.js geladen');
+  const tsN18 = fs.readFileSync(path.join(__dirname, 'game', 'title-screen.js'), 'utf8');
+  assert(tsN18.includes('requestFullscreen'), 'v0.62/N18: Boot-Click verlangt Vollbild (Ein-Klick-Start)');
+  assert(typeof showCredits === 'function' && typeof closeCredits === 'function' && typeof showDokuModal === 'function', 'v0.62/N18: credits.js + Doku-Modal exponiert');
+  newGame();
+  showCredits();
+  assert(els['modal'].innerHTML.includes('SGC') && els['modal'].innerHTML.length > 800, 'v0.62/N18: showCredits rendert den Crawl');
+  closeCredits();
+  showDokuModal();
+  assert(els['modal'].innerHTML.includes('portal.html'), 'v0.62/N18: Doku-Modal bettet portal.html ein');
+  closeDoku();
+  assert(typeof PLANET_THEMES !== 'undefined' && PLANET_THEMES.planet_langara && PLANET_THEMES.planet_hebridan && PLANET_THEMES.planet_langara.stages.length >= 2, 'v0.62/N18: Neue Planeten-Tracks Langara + Hebridan');
+  assert(MUSIC_PROGRESS.biomeMap.langara === 'planet_langara' && MUSIC_PROGRESS.biomeMap.hebridan === 'planet_hebridan', 'v0.62/N18: BIOME_TO_THEME verdrahtet die neuen Tracks');
+  const m210N18 = CHAPTERS.flatMap(c => c.missions || []).find(x => x.id === '2-10');
+  const m49N18 = CHAPTERS.flatMap(c => c.missions || []).find(x => x.id === '4-9');
+  assert(m210N18 && m210N18.theme === 'langara' && m49N18 && m49N18.theme === 'hebridan', 'v0.62/N18: Missionen 2-10/4-9 laufen auf eigenen Themes');
+  const cbN18 = fs.readFileSync(path.join(__dirname, 'game', 'combat.js'), 'utf8');
+  assert(cbN18.includes('function drawMalpSprite') && cbN18.includes('if(u.isMalp){'), 'v0.62/N18: MALP-Sprite im Top-Down-Renderer verdrahtet');
+  const isoN18 = fs.readFileSync(path.join(__dirname, 'game', 'iso.js'), 'utf8');
+  assert(isoN18.includes('drawMalpSprite(c,usx') && isoN18.includes('langara:'), 'v0.62/N18: MALP im Pixel-Renderer + Langara-Palette');
+  const hrN18 = fs.readFileSync(path.join(__dirname, 'game', 'hex-render.js'), 'utf8');
+  assert(hrN18.includes('langara:') && hrN18.includes('hebridan:') && hrN18.includes('volcanic:'), 'v0.62/N18: Top-Down-PAL für alle Biome (kein Desert-Fallback)');
+  const ctxN18 = document.getElementById('_malp_n18').getContext('2d');
+  drawMalpSprite(ctxN18, 10, 10, 1, 1234);
+  assert(true, 'v0.62/N18: drawMalpSprite läuft headless ohne Exception');
 }
 
 if(failures>0){

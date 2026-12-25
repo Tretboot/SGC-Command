@@ -3219,7 +3219,7 @@ function renderAll(){
  renderCombatUI();
  resizeCombatViewport();
  const ov=$('over');
- if(S.over){ov.style.display='flex';ov.innerHTML=`<div><h2>${S.over==='win'?I18N.T('game.dyn.over.win'):I18N.T('game.dyn.over.lose')}</h2><p>${S.over==='win'?I18N.T('game.dyn.over.win_text'):I18N.T('game.dyn.over.lose_text')}</p><button onclick="resetGame(true)">${I18N.T('game.dyn.over.new_game')}</button></div>`;}
+ if(S.over){ov.style.display='flex';ov.innerHTML=`<div><h2>${S.over==='win'?I18N.T('game.dyn.over.win'):I18N.T('game.dyn.over.lose')}</h2><p>${S.over==='win'?I18N.T('game.dyn.over.win_text'):I18N.T('game.dyn.over.lose_text')}</p>${S.over==='win'?'<button onclick="if(typeof showCredits===\'function\')showCredits()">🎬 '+I18N.T('game.dyn.over.credits')+'</button>':''}<button onclick="resetGame(true)">${I18N.T('game.dyn.over.new_game')}</button></div>`;}
  else ov.style.display='none';
 }
 
@@ -4150,7 +4150,20 @@ function applyDecisionChoice(i) {
   save(); renderAll();
 }
 function closeDecision() { _decisionState = null; const m = $('modal'); if (m) { m.style.display = 'none'; m.onclick = null; } }
-if (typeof window !== 'undefined') { window.showReconScene = showReconScene; window.applyReconChoice = applyReconChoice; window.closeRecon = closeRecon; window.showDecisionModal = showDecisionModal; window.applyDecisionChoice = applyDecisionChoice; window.closeDecision = closeDecision; window.maybeBriefingDecision = maybeBriefingDecision; }
+// v0.62 (N18): Doku-Modal — Portal-Inhalte (Wiki/Lab/Entwickler-Logs) als Untermenü im Spiel
+function showDokuModal(){
+  const m=$('modal');if(!m)return;
+  m.innerHTML='<div style="max-width:1100px;width:96vw;margin:2vh auto;background:#0d1522;border:1px solid #38bdf8;border-radius:10px;padding:10px;font-family:monospace">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px">'
+    +'<span style="color:#7dd3fc;font-size:13px">📚 DOKU &amp; PORTAL · Wiki, Sound-Lab, Entwickler-Logs &amp; Abspann</span>'
+    +'<button class="small" onclick="closeDoku()">✖ Schließen</button></div>'
+    +'<iframe src="../portal.html" style="width:100%;height:76vh;border:1px solid #1e293b;border-radius:6px;background:#05080d"></iframe>'
+    +'</div>';
+  m.style.display='flex';
+  m.onclick=e=>{if(e.target===m)closeDoku();};
+}
+function closeDoku(){const m=$('modal');if(m){m.style.display='none';m.innerHTML='';m.onclick=null;}}
+if (typeof window !== 'undefined') { window.showReconScene = showReconScene; window.applyReconChoice = applyReconChoice; window.closeRecon = closeRecon; window.showDecisionModal = showDecisionModal; window.applyDecisionChoice = applyDecisionChoice; window.closeDecision = closeDecision; window.maybeBriefingDecision = maybeBriefingDecision; window.showDokuModal = showDokuModal; window.closeDoku = closeDoku; }
 if (typeof globalThis !== 'undefined') { globalThis.showReconScene = showReconScene; globalThis.applyReconChoice = applyReconChoice; globalThis.showDecisionModal = showDecisionModal; globalThis.applyDecisionChoice = applyDecisionChoice; globalThis.maybeBriefingDecision = maybeBriefingDecision; }
 // ===================== v0.61 (S5): 📄 Tech-Dossier — Dokumentensicht je Forschung =====================
 // Dokumenten-Look inspiriert von Terminal-/Enzyklopädie-Dokumenten: Stempel,

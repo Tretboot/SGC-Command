@@ -253,6 +253,9 @@ const _ISO_PAL={
   mystic:  {ground:'#234c43',groundAlt:'#1c3e37',cliffL:'#33534a',cliffR:'#213832',cover1:'#326e5c',cover2:'#5c6e58',wall:'#7c745e',wallRoof:'#b4aa8e',water:'#0f766e',waterHi:'#5eead4',road:'#5a685b'},
   tollan:  {ground:'#aebbc9',groundAlt:'#9eb0c2',cliffL:'#76889c',cliffR:'#58697c',cover1:'#cbd5e1',cover2:'#94a3b8',wall:'#dbe4ee',wallRoof:'#f8fafc',water:'#0891b2',waterHi:'#67e8f9',road:'#8898aa'},
   ancient: {ground:'#8c7856',groundAlt:'#7d6a4a',cliffL:'#635238',cliffR:'#493c28',cover1:'#a48e66',cover2:'#78674a',wall:'#9e8e6e',wallRoof:'#d4c398',water:'#0284c7',waterHi:'#7dd3fc',road:'#736348'},
+  // v0.62 (N18): Neue Welten — Langara (Glassplitter-Wüste) & Hebridan (Serrakin-Tech)
+  langara:  {ground:'#c9b280',groundAlt:'#bda572',cliffL:'#a08a58',cliffR:'#7d6a42',cover1:'#d8c493',cover2:'#9db3a4',wall:'#c9b98e',wallRoof:'#e8dcc0',water:'#3aa7c9',waterHi:'#8ad8ee',road:'#b3a077'},
+  hebridan: {ground:'#4a5a66',groundAlt:'#41505b',cliffL:'#35424c',cliffR:'#26313a',cover1:'#6c8291',cover2:'#7fa3b5',wall:'#54677a',wallRoof:'#8fb4c9',water:'#0e7490',waterHi:'#67e8f9',road:'#39454f'},
 };
 
 function _isoBiomePalette(theme){
@@ -785,7 +788,9 @@ function renderCombatIsoPixel(cv){
 
       if(u.side==='player'){
         const m=S.roster[u.charId];
-        if(m){
+        if(u.isMalp){
+          drawMalpSprite(c,usx,usy,sc*0.9,now);
+        } else if(m){
           const alpha=u.downed?0.45:1;
           const bob=walkPhase?walkPhase:Math.sin(now/350+u.id)*0.35;
           drawSoldier(c,usx,usy,sc,m,bob,alpha);

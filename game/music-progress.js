@@ -24,6 +24,8 @@
     volcanic: 'planet_proclarush',
     hatak: 'planet_proclarush',
     ancient: 'planet_dakara',
+    langara: 'planet_langara',
+    hebridan: 'planet_hebridan',
     space: 'planet_space_combat',
     orbit: 'planet_space_combat'
   };

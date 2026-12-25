@@ -1143,6 +1143,6 @@
     'game.dyn.stats.skill.med': 'Medicine'
   });
   // v0.62 (N16 Slice-C): Planeten-GfxLock
-  I18N.add('de', { 'game.dyn.gfx.locked': '🔒 Grafikmodus durch Planetenanomalie gesperrt: {0}', 'game.dyn.gfx.lock_set': '📡 Sensor-Feed: {0} — {1}' });
-  I18N.add('en', { 'game.dyn.gfx.locked': '🔒 Graphics mode locked by planet anomaly: {0}', 'game.dyn.gfx.lock_set': '📡 Sensor feed: {0} — {1}' });
+  I18N.add('de', { 'game.dyn.gfx.locked': '🔒 Grafikmodus durch Planetenanomalie gesperrt: {0}', 'game.dyn.gfx.lock_set': '📡 Sensor-Feed: {0} — {1}', 'game.menu.credits': '🎬 Abspann & Credits', 'game.menu.doku': '📚 Doku, Portal & Entwickler-Logs', 'game.dyn.over.credits': '🎬 Abspann abspielen' });
+  I18N.add('en', { 'game.dyn.gfx.locked': '🔒 Graphics mode locked by planet anomaly: {0}', 'game.dyn.gfx.lock_set': '📡 Sensor feed: {0} — {1}', 'game.menu.credits': '🎬 Credits & End Screen', 'game.menu.doku': '📚 Docs, Portal & Dev Logs', 'game.dyn.over.credits': '🎬 Play credits' });
 })();

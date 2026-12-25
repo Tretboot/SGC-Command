@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="portal.title">SGC Command – Stargate Command 0.61 ("Chevron 15: Ehrennadel &amp; Stahlrack")</title>
+  <style>
+    :root {
+      --bg-dark: #070a10;
+      --bg-surface: #0e1522;
+      --bg-card: #151f32;
+      --border: #1e2d44;
+      --accent: #38bdf8;
+      --accent-gold: #f59e0b;
+      --accent-green: #34c76a;
+      --text: #e2e8f0;
+      --text-dim: #94a3b8;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'Consolas', 'Courier New', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+    header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #38bdf8 20%, #0369a1 80%);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.4)
+    #portal-splash {
+      cursor: pointer;
+      user-select: none;
+      display: inline-block;
+      transition: color 0.15s ease, transform 0.15s ease;
+    }
+    #portal-splash:hover {
+      color: #facc15;
+      text-shadow: 0 0 8px rgba(250, 204, 21, 0.4);
+    }
+    .splash-bounce {
+      animation: splash-anim 0.35s ease;
+    }
+    @keyframes splash-anim {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08) rotate(-1.5deg); color: #facc15; }
+      100% { transform: scale(1); }
+    }
+    .log-reader {
+      background: #090e17;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 20px;
+      margin-top: 14px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.7;
+      max-height: 65vh;
+      overflow-y: auto;
+    }
+    .log-reader h1, .log-reader h2, .log-reader h3 {
+      color: #fff;
+      margin: 14px 0 8px;
+    }
+    .log-reader code {
+      background: #020617;
+      border: 1px solid #1e293b;
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: #38bdf8;
+      font-family: var(--font-mono);
+    }
+    .log-reader pre {
+      background: #020617;
+      border: 1px solid #1e293b;
+      padding: 10px;
+      border-radius: 4px;
+      overflow-x: auto;
+      margin: 8px 0;
+    };
+    #portal-splash {
+      cursor: pointer;
+      user-select: none;
+      display: inline-block;
+      transition: color 0.15s ease, transform 0.15s ease;
+    }
+    #portal-splash:hover {
+      color: #facc15;
+      text-shadow: 0 0 8px rgba(250, 204, 21, 0.4);
+    }
+    .splash-bounce {
+      animation: splash-anim 0.35s ease;
+    }
+    @keyframes splash-anim {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08) rotate(-1.5deg); color: #facc15; }
+      100% { transform: scale(1); }
+    }
+    .log-reader {
+      background: #090e17;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 20px;
+      margin-top: 14px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.7;
+      max-height: 65vh;
+      overflow-y: auto;
+    }
+    .log-reader h1, .log-reader h2, .log-reader h3 {
+      color: #fff;
+      margin: 14px 0 8px;
+    }
+    .log-reader code {
+      background: #020617;
+      border: 1px solid #1e293b;
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: #38bdf8;
+      font-family: var(--font-mono);
+    }
+    .log-reader pre {
+      background: #020617;
+      border: 1px solid #1e293b;
+      padding: 10px;
+      border-radius: 4px;
+      overflow-x: auto;
+      margin: 8px 0;
+    }
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: #070a10;
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: #fff;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    nav.hub-nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-btn:hover {
+      background: var(--bg-card);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .nav-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    main {
+      flex: 1;
+      padding: 24px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .tab-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+    .tab-section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Iframe Game Player */
+    .game-frame-wrapper {
+      background: #000;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+      position: relative;
+    }
+    .game-controls-bar {
+      background: var(--bg-surface);
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    iframe#game-iframe {
+      width: 100%;
+      height: min(800px, calc(100vh - 120px));
+      border: none;
+      display: block;
+    }
+    /* v0.34 Vollbild-Fix: Container als Flex-Spalte, iframe füllt den Rest */
+    #game-container:fullscreen{display:flex;flex-direction:column;width:100vw;height:100vh;border:0;border-radius:0}
+    #game-container:fullscreen iframe#game-iframe{flex:1 1 auto;height:auto;min-height:0}
+    #game-container:-webkit-full-screen{display:flex;flex-direction:column;width:100vw;height:100vh}
+    #game-container:-webkit-full-screen iframe#game-iframe{flex:1 1 auto;height:auto}
+    /* Cards and Grids */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    h1, h2, h3, h4 { color: #fff; margin-bottom: 10px; }
+    h2 { border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-top: 16px; }
+    p { margin-bottom: 12px; color: #cbd5e1; }
+    code, pre {
+      font-family: var(--font-mono);
+      background: #090e17;
+      border: 1px solid #1c2a3d;
+      border-radius: 4px;
+    }
+    code { padding: 2px 6px; font-size: 13px; color: var(--accent); }
+    pre {
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin: 12px 0;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .btn-primary { background: #0284c7; color: #fff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-gold { background: #d97706; color: #fff; border-color: #f59e0b; }
+    .btn-gold:hover { background: #b45309; }
+    .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--bg-card); border-color: var(--accent); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+    }
+    th { background: #111a28; color: var(--accent-gold); }
+    tr:nth-child(even) { background: rgba(255, 255, 255, 0.02); }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .tag-blue { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #38bdf8; }
+    .tag-green { background: rgba(52, 199, 106, 0.2); color: #34c76a; border: 1px solid #34c76a; }
+    .tag-amber { background: rgba(232, 176, 64, 0.2); color: #e8b040; border: 1px solid #e8b040; }
+    
+    /* Sub-Navigation for Über & Labor */
+    .subnav-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .subnav-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .subnav-btn:hover {
+      background: var(--bg-card);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .subnav-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .about-subpanel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .about-subpanel.active {
+      display: block;
+    }
+
+    footer {
+      background: #05080e;
+      border-top: 1px solid var(--border);
+      padding: 20px 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-logo">◎</div>
+      <div>
+        <div class="brand-title">SGC COMMAND</div>
+        <div id="portal-splash" class="brand-sub" title="Klicken für neuen Funkspruch!" data-i18n="portal.brand.sub">Stargate Command · 0.61 · "Chevron 15: Ehrennadel & Stahlrack"</div>
+      </div>
+    </div>
+    <nav class="hub-nav">
+      <button class="nav-btn active" onclick="showTab('game')">🎮 <span data-i18n="portal.nav.game">Spiel</span></button>
+      <button class="nav-btn" onclick="showTab('wiki')">📚 <span data-i18n="portal.nav.wiki">Datenbank &amp; Lore</span></button>
+      <button class="nav-btn" onclick="showTab('about')">ℹ️ <span data-i18n="portal.nav.about">Über &amp; Labor</span></button>
+      <select class="lang-select nav-btn" onchange="I18N.setLang(this.value)" aria-label="Language"><option value="de">🇩🇪 DE</option><option value="en">🇬🇧 EN</option><option value="es">🇪🇸 ES</option><option value="fr">🇫🇷 FR</option><option value="zh">🇨🇳 ZH</option><option value="ja">🇯🇵 JA</option><option value="ru">🇷🇺 RU</option><option value="pt">🇵🇹 PT</option><option value="ar">🇸🇦 AR</option></select><button style="display:none" class="nav-btn" id="lang-toggle" title="Sprache wechseln (Switch to English)" data-i18n-title="portal.lang.title" onclick="I18N.setLang(I18N.lang==='de'?'en':'de')">🌐 <span data-i18n="portal.lang.btn">EN</span></button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- TAB 1: GAME PLAYER -->
+    <section id="tab-game" class="tab-section active">
+      <div class="card" style="margin-bottom:12px;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div>
+          <b data-i18n="portal.game.title">🎮 SGC Command 0.42 Live-Instanz</b>
+          <span style="color:var(--text-dim);font-size:13px;margin-left:8px" data-i18n="portal.game.sub">Dual-Engine: Isometrisch Voxel (Pixel-Art) ⇄ 3D-ASCII (CP437, Taste [V]) · SGC-AMP v2.80</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <a href="game/index.html" target="_blank" class="btn btn-outline" data-i18n="portal.game.openTab">↗ In neuem Tab öffnen</a>
+          <button class="btn btn-primary" onclick="toggleFullScreenGame()" data-i18n="portal.game.fullscreen">⛶ Vollbild</button>
+        </div>
+      </div>
+
+      <div class="game-frame-wrapper" id="game-container">
+        <div class="game-controls-bar">
+          <div data-i18n-html="portal.game.status"><b>Status:</b> Betriebsbereit · SGC-AMP v2.80 · C&amp;C Hell March &amp; Lo-Fi Remixes aktiv · Strudel Core Online</div>
+          <div data-i18n-html="portal.game.controls">Steuerung: <b>WASD/Pfeile</b> = Kamera · <b>Q/E</b> = 90° Drehung · <b>V</b> = Pixel/ASCII (8-Bit) · <b>TAB</b> = Nächstes Mitglied · <b>ESC</b> = Menü</div>
+        </div>
+        <iframe id="game-iframe" src="game/index.html?v=0.61" allow="fullscreen; midi; autoplay" allowfullscreen></iframe>
+      </div>
+
+      <div class="card" style="margin-top:12px;padding:14px 18px">
+        <b>📸 Promo &amp; Screenshots</b>
+        <span style="color:var(--text-dim);font-size:12px;margin-left:8px">Blender-MCP boxel art · in-engine 3D renders</span>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:10px">
+          <figure style="margin:0">
+            <img src="blog/screenshots/promo_sg1_vor_dem_tor.png" alt="SG-1 boxel team before an active Stargate" style="width:100%;border-radius:8px;border:1px solid #1e293b" loading="lazy">
+            <figcaption style="font-size:11px;color:var(--text-dim);margin-top:4px">SG-1 before the active Stargate — Blender promo shoot</figcaption>
+          </figure>
+          <figure style="margin:0">
+            <img src="blog/screenshots/ship_hatak_hangar.png" alt="Ha'tak mothership boxel model in the hangar" style="width:100%;border-radius:8px;border:1px solid #1e293b" loading="lazy">
+            <figcaption style="font-size:11px;color:var(--text-dim);margin-top:4px">Ha'tak mothership — boxel kit, Blender-verified proportions</figcaption>
+          </figure>
+          <figure style="margin:0">
+            <img src="blog/screenshots/ship_fleet_lineup.png" alt="Fleet lineup: F-302, Death Glider, Al'kesh, Ha'tak, BC-304" style="width:100%;border-radius:8px;border:1px solid #1e293b" loading="lazy">
+            <figcaption style="font-size:11px;color:var(--text-dim);margin-top:4px">Fleet lineup — F-302 · Death Glider · Al'kesh · Ha'tak · BC-304</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: WIKI & LORE -->
+    <section id="tab-wiki" class="tab-section">
+      <div class="card" data-i18n-skip="wiki">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px">
+          <div>
+            <h2 data-i18n="portal.wiki.h2">📚 SGC Datenbank &amp; Handbuch</h2>
+            <p data-i18n="portal.wiki.intro">Willkommen im Archiv des Cheyenne Mountain Complex (Ebene 28). Zugriff autorisiert für Stufe 4+ Personal.</p>
+          </div>
+          <a href="wiki/index.html" target="_blank" class="btn btn-gold" data-i18n="portal.wiki.btn_open">📖 Vollständiges Wiki im Großbild öffnen ↗</a>
+        </div>
+
+        <div class="grid-3" style="margin-top:16px">
+          <div class="card" style="margin-bottom:0">
+            <h3 style="color:var(--accent-gold)" data-i18n="portal.wiki.planets.h3">🪐 Planetensysteme</h3>
+            <ul style="padding-left:18px;font-size:13px;color:#cbd5e1">
+              <li data-i18n-html="portal.wiki.planets.1"><b>Abydos (P4X-544):</b> Wüstenwelt, antike Pyramiden, Ra-Kult.</li>
+              <li data-i18n-html="portal.wiki.planets.2"><b>Chulak:</b> Dschungel/Heimatwelt der Jaffa-Krieger unter Apophis.</li>
+              <li data-i18n-html="portal.wiki.planets.3"><b>Planet Alpha:</b> SGC-Außenposten und Zufluchtsort.</li>
+              <li data-i18n-html="portal.wiki.planets.4"><b>Tollana:</b> Hochtechnisierte neutrale Zivilisation mit Ionenkanonen.</li>
+              <li data-i18n-html="portal.wiki.planets.5"><b>Kern-Systeme:</b> Ha'tak-Flottenverbände und Goa'uld-Festungen.</li>
+            </ul>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <h3 style="color:var(--accent)" data-i18n="portal.wiki.gear.h3">🛡 Taktische Ausrüstung</h3>
+            <ul style="padding-left:18px;font-size:13px;color:#cbd5e1">
+              <li data-i18n-html="portal.wiki.gear.1"><b>FN P90 Sturmgewehr:</b> Hohe Kadenz, Reichweite 5.</li>
+              <li data-i18n-html="portal.wiki.gear.2"><b>Zat'nik'tel:</b> Betäubung / Energieschock, Reichweite 4.</li>
+              <li data-i18n-html="portal.wiki.gear.3"><b>Jaffa-Stabwaffe:</b> Plasma-Entladung mit hoher Zerstörungskraft.</li>
+              <li data-i18n-html="portal.wiki.gear.4"><b>Persönlicher Schutzschild:</b> Absorbiert Schaden für 2 Runden.</li>
+              <li data-i18n-html="portal.wiki.gear.5"><b>Auto-Turret &amp; Reaktor:</b> Feldbau-Strukturen im Gefecht.</li>
+            </ul>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <h3 style="color:var(--accent-green)" data-i18n="portal.wiki.colony.h3">🏗 Kolonie-Management</h3>
+            <ul style="padding-left:18px;font-size:13px;color:#cbd5e1">
+              <li data-i18n-html="portal.wiki.colony.1"><b>Stargate-Ring:</b> Primäre Verbindung zur Erde (Sektor 2,2).</li>
+              <li data-i18n-html="portal.wiki.colony.2"><b>Naquadah-Mine:</b> Ertrag +6 Erz/Tag (-2 Energie).</li>
+              <li data-i18n-html="portal.wiki.colony.3"><b>Forschungslabor:</b> Ertrag +5 Tech/Tag (-3 Energie).</li>
+              <li data-i18n-html="portal.wiki.colony.4"><b>Schutzschild-Kuppel:</b> Kraftfeld schützt Kolonie (+30 Def).</li>
+              <li data-i18n-html="portal.wiki.colony.5"><b>UAV-Hangar:</b> Luftpatrouillen &amp; Vorwarnung vor Jaffa-Raids.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+    <!-- TAB 3: ÜBER & LABOR (SUB-TABS) -->
+    <section id="tab-about" class="tab-section">
+      <div class="card">
+        <div class="subnav-bar">
+          <button id="subnav-btn-soundlab" class="subnav-btn active" onclick="showAboutSection('soundlab')">🎵 <span data-i18n="portal.about.soundlab">Strudel &amp; Winamp Lab</span></button>
+          <button id="subnav-btn-study" class="subnav-btn" onclick="showAboutSection('study')">📄 <span data-i18n="portal.about.study">Forschungsnotizen &amp; Architektur</span></button>
+          <button id="subnav-btn-editor" class="subnav-btn" onclick="showAboutSection('editor')">🗺️ <span data-i18n="portal.about.editor">Level-Editor</span></button>
+          <button id="subnav-btn-downloads" class="subnav-btn" onclick="showAboutSection('downloads')">📦 <span data-i18n="portal.about.downloads">Offline-Paket &amp; Download</span></button>
+          <button id="subnav-btn-license" class="subnav-btn" onclick="showAboutSection('license')">⚖️ <span data-i18n="portal.about.license">Lizenzen &amp; Danksagung</span></button>
+        </div>
+
+        <!-- SUBPANEL A: SOUND LAB -->
+        <div id="about-soundlab" class="about-subpanel active">
+          <h2 data-i18n="portal.lab.h2">🎵 Strudel Core, SGC-AMP v2.80 &amp; ReBirth-338 Sound Studio</h2>
+          <p data-i18n-html="portal.lab.intro">Die Sound-Engine von SGC Command basiert auf modernster algorithmischer Live-Pattern-Synthese nach dem Vorbild von <b>Strudel</b> und <b>TidalCycles</b>, kombiniert mit einem retro Winamp-Player, ReBirth RB-338 Synthesizer-Rack mit Roland Soundbanks und einem Strudel.cc Live-Code Interface.</p>
+
+          <div class="grid-2" style="margin-top:16px">
+            <div class="card" style="margin-bottom:0">
+              <h3 data-i18n="portal.lab.c1.h3">🪖 Neue Remixes: C&amp;C Hell March &amp; Lo-Fi Chillhop</h3>
+              <p data-i18n="portal.lab.c1.p">Der Stargate-Soundtrack wurde um zwei neue, handgefertigte Strudel-Remixe erweitert:</p>
+              <ul style="padding-left:18px;font-size:13px;color:#cbd5e1;line-height:1.7">
+                <li data-i18n-html="portal.lab.c1.li1"><b>🪖 Stargate × C&amp;C Hell March Remix:</b> 132 BPM, Frank-Klepacki-Industrial-Vibe, treibende Roland TR-909 Kick, verzerrter E-Bass Chug, schneidende Brass-Fanfare für dramatische Bodengefechte und Bosskämpfe.</li>
+                <li data-i18n-html="portal.lab.c1.li2"><b>☕ Stargate × Midnight Lo-Fi Chillhop Remix:</b> 84 BPM, entspannte Half-Time Beats, Rhodes E-Piano mit Tape-Saturation, sanfte Flöte und dezentes Vinyl-Knistern für Basenbau und Forschung.</li>
+              </ul>
+            </div>
+
+            <div class="card" style="margin-bottom:0">
+              <h3 data-i18n="portal.lab.c2.h3">🎛 ReBirth RB-338 Rack &amp; Roland Soundbanks</h3>
+              <p data-i18n="portal.lab.c2.p">Inspiriert von der legendären Propellerhead ReBirth RB-338 Software:</p>
+              <ul style="padding-left:18px;font-size:13px;color:#cbd5e1;line-height:1.7">
+                <li data-i18n-html="portal.lab.c2.li1"><b>TB-303 Acid Bass Rack:</b> Soundbanks für <code>303 Saw</code>, <code>303 Sq</code>, <code>SH-101</code>, <code>Sub</code>, <code>Slap</code>, <code>8-Bit</code> und <code>Reese</code>. Drehregler für Cutoff, Resonanz, Env Mod, Decay, Distortion und Tune.</li>
+                <li data-i18n-html="portal.lab.c2.li2"><b>Roland Drum Machine:</b> 1-Klick Soundbank-Wechsler für <b>Kick</b> (<code>TR-909</code>, <code>TR-808</code>, <code>TR-707</code>, <code>LinnDrum</code>, <code>8-Bit</code>, <code>Acoustic</code>, <code>Acid</code>) und <b>Hi-Hat</b> (<code>TR-909</code>, <code>TR-808</code>, <code>TR-707</code>, <code>LinnDrum</code>, <code>8-Bit</code>, <code>Noise Sweep</code>).</li>
+                <li data-i18n-html="portal.lab.c2.li3"><b>Hot-Injection in den Code:</b> Button <code>[ ✍ SOUNDBANKS ANWENDEN ]</code> überträgt die ausgewählten Sounds direkt in den Code-Text.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:16px">
+            <div class="card" style="margin-bottom:0">
+              <h3 data-i18n="portal.lab.c3.h3">📻 SGC-AMP v2.80 (Winamp Retro Player)</h3>
+              <p data-i18n="portal.lab.c3.p">Optisch und funktional an das legendäre Winamp v2 angelehnt:</p>
+              <ul style="padding-left:18px;font-size:13px;color:#cbd5e1;line-height:1.7">
+                <li data-i18n-html="portal.lab.c3.li1"><b>Grünes Phosphor-LCD:</b> Marquee-Lauftext, Spielzeit, BPM, CPS und Bitrate.</li>
+                <li data-i18n-html="portal.lab.c3.li2"><b>Status-Badges:</b> Klar visualisiert mit <code>[ ▶ PLAYING ]</code> (pulsierend grün), <code>[ ⏸ PAUSED ]</code> (bernstein) und <code>[ ⏹ STOPPED ]</code> (rot).</li>
+                <li data-i18n-html="portal.lab.c3.li3"><b>Echtzeit-Oszilloskop / Visualizer:</b> HTML5-Canvas greift über einen <code>AnalyserNode</code> das Gesamtsignal ab – umschaltbar zwischen grüner Phosphor-Welle und 28-Band-Spektrumanalysator.</li>
+                <li data-i18n-html="portal.lab.c3.li4"><b>Master-Lautstärkeregler:</b> Steuert den AudioContext Master-Gain mit linear-to-exponential Scaling und <code>localStorage</code>-Speicherung.</li>
+              </ul>
+            </div>
+
+            <div class="card" style="margin-bottom:0">
+              <h3 data-i18n="portal.lab.c4.h3">👾 Automatischer 8-Bit Chiptune Modus</h3>
+              <p data-i18n="portal.lab.c4.p">Spielfeld-Ästhetik und Akustik greifen nahtlos ineinander:</p>
+              <ul style="padding-left:18px;font-size:13px;color:#cbd5e1;line-height:1.7">
+                <li data-i18n-html="portal.lab.c4.li1"><b>Kopplung an ASCII-Look:</b> Beim Wechsel in den 3D-ASCII-Modus (Taste <code>V</code>) schaltet die Audio-Engine automatisch in den 8-Bit Chiptune-Modus.</li>
+                <li data-i18n-html="portal.lab.c4.li2"><b>NES- &amp; C64-Klangcharakter:</b> Reine Rechteckwellen (<code>square</code>), angehobene Filterfrequenzen und <b>40-Hz-Arpeggio-Flutter</b> für gehaltene Akkorde.</li>
+                <li data-i18n-html="portal.lab.c4.li3"><b>Manuelle Kontrolle:</b> Jederzeit auch im Pixel-Modus über den Player-Button <code>[ 👾 8-Bit: AN/AUS ]</code> umschaltbar.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBPANEL B: ACADEMIC STUDY -->
+        <div id="about-study" class="about-subpanel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <span class="tag tag-blue" data-i18n="portal.study.tag">Projektstudie · Multi-Agent Pair Programming</span>
+            <span style="font-size:12px;color:var(--text-dim)" data-i18n="portal.study.faculty">Fachbereich Humanwissenschaften &amp; Informatik</span>
+          </div>
+          <h1>Multi-Agent LLM Pair Programming in Complex Game Engine Architecture</h1>
+          <h3 style="color:var(--accent);font-weight:400" data-i18n="portal.study.subtitle">Ein iterativer Software-Engineering-Feldversuch am Beispiel von SGC Command v0.29</h3>
+
+          <div style="margin:20px 0;padding:16px;background:#0d1522;border-left:4px solid var(--accent);border-radius:4px" data-i18n-html="portal.study.summary">
+            <b>Zusammenfassung (Abstract):</b> Die vorliegende Untersuchung evaluiert die Fähigkeiten, Robustheit und Schnittstellen-Disziplin moderner LLM-Agenten (Gemini 4 Argon, Claude 5.5 / 3.5 Sonnet, Gemini 3.8 Flash, Claude Opus 5.5 Medium, Qwen 3.8 27b Uni-gehostet) bei der iterativen Konstruktion einer retro-futuristischen Spielarchitektur ohne externe Bundler. Am Praxisbeispiel wurden 2:1 isometrische Voxel-Projektionen, CP437/ASCII-3D-Rendering, eine MIDI-zu-Strudel-Transpiler-Bridge, der retro Winamp-Player <code>SGC-AMP v2.80</code> mit Echtzeit-Oszilloskop, automatische 8-Bit-Chiptune-Akustik, persistente planetare Kolonien (Civ / SimCity / Total War Rome), audio-reaktives Spielfeld-Tanzen und Gamepad-Dual-Rumble-Haptik erfolgreich koordiniert.
+          </div>
+
+          <h2 data-i18n="portal.study.h2.1">1. Beteiligte Modell-Schichten &amp; Meilensteine</h2>
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="portal.study.th.1">Schicht</th>
+                <th data-i18n="portal.study.th.2">Modell</th>
+                <th data-i18n="portal.study.th.3">Kernbeiträge &amp; Meilensteine</th>
+                <th data-i18n="portal.study.th.4">Architektonische Herausforderung</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b data-i18n="portal.study.r1.s">Schicht 1</b></td>
+                <td><b>Gemini 4 Argon</b></td>
+                <td data-i18n-html="portal.study.r1.c">Konzeption der 2:1 Isometrie, Diamant-Picking, Obelisk.js Geometrie-Integration, initiales CP437/ASCII-Rendering, Lizenz-Audit.</td>
+                <td data-i18n-html="portal.study.r1.h">Verzicht auf externe Bundler; Standalone-Kompilierung im Browser.</td>
+              </tr>
+              <tr>
+                <td><b data-i18n="portal.study.r2.s">Schicht 2</b></td>
+                <td><b>Claude 5.5 / 3.5 Sonnet</b></td>
+                <td data-i18n-html="portal.study.r2.c">Engine-Stabilisierung, prozedurale WebAudio-Sample-Synthese, Inventar &amp; Waffenkammer-Crafting, Hammonds Klemmbrett.</td>
+                <td data-i18n-html="portal.study.r2.h">Etablierung des headless Test-Harnischs (<code>test-browser.js</code>).</td>
+              </tr>
+              <tr>
+                <td><b data-i18n="portal.study.r3.s">Schicht 3</b></td>
+                <td><b>Gemini 3.8 Flash</b></td>
+                <td data-i18n-html="portal.study.r3.c">Standard-MIDI-Parser, Krumhansl Key-Finder, Stargate Theme × Switch Angel Remix, SongGen-Algorithmus, Koloniebau (<code>S.colonies</code>), Audio-Tanz, Gamepad-Rumble, Tastenbelegungs-Modal, <b>Winamp-Style SGC-AMP v2.80 Player</b> mit Live-Oszilloskop, C&amp;C Hell March und Lo-Fi Remixes, automatischer <b>8-Bit Chiptune-Modus</b> gekoppelt an ASCII-3D, AST-Normalisierung für Switch-Angel-Tracks, Flexbox-Combat-UI-Fix, Master-Volume-Routing, Bereinigung von Großdateien, 209 von 209 Tests grün.</td>
+                <td data-i18n-html="portal.study.r3.h">Integration heterogener Strudel-Tracks, Iframe-Docking ohne Viewport-Clipping, 100% Pass in Test-Suite.</td>
+              </tr>
+              <tr>
+                <td><b data-i18n="portal.study.r4.s">Schicht 4</b></td>
+                <td><b>Claude Opus 5.5 Medium</b></td>
+                <td data-i18n-html="portal.study.r4.c">Krankenstation (Ebene 21, Dr. Janet Fraiser &amp; Carolyn Lam), 5 Behandlungswege mit Heilungs-Loop, Downed-Evakuierung &amp; Notfallabzug, SGC-Inzidentsystem (<code>SGC_INCIDENTS</code>), SGC Tactical Level Editor.</td>
+                <td data-i18n-html="portal.study.r4.h">Feature-Dichte unter geschlossenem Day-Loop; Test-Suite auf 209 Prüfungen erweitert.</td>
+              </tr>
+              <tr>
+                <td><b data-i18n="portal.study.r5.s">Schicht 5 (Aktuell)</b></td>
+                <td data-i18n-html="portal.study.r5.model"><b>Qwen 3.8 27b</b> (Uni-gehostet via virtUOS Kiwi)</td>
+                <td data-i18n-html="portal.study.r5.c">Studien-Revision (Paper in English), Authorship-Korrektur (obelisk.js → Max Huang / nosir), Versions- &amp; Test-Zahlen, finaler Release v0.29.</td>
+                <td data-i18n-html="portal.study.r5.h">Authorship unter Modell-Identitäts-Ungewissheit (Studie, Abschnitt 6.1).</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h2 data-i18n="portal.study.h2.2">2. Wichtigste mathematische &amp; algorithmische Innovationen</h2>
+          <div class="grid-2">
+            <div class="card" style="margin-bottom:0">
+              <h3 data-i18n="portal.study.m1.h3">📐 2:1 Isometrische Projektion &amp; Picking</h3>
+              <p data-i18n-html="portal.study.m1.p">Umrechnung von Gitter- auf Bildschirmkoordinaten unter Einbezug von Höhensäulen (<code>baseZ</code> + <code>blockH</code>):</p>
+              <pre data-i18n-html="portal.study.m1.pre">x_screen = W/2 + (x - y) * (tw / 2)
+y_screen = H/2 + (x + y) * (th / 2) - z * tz</pre>
+              <p data-i18n-html="portal.study.m1.note">Die analytische Rückprojektion (Ray-to-Diamond Picking) garantiert pixelgenaues Anklicken von Feldern und Einheiten selbst bei 90°-Kameradrehung (<code>Q</code>/<code>E</code>).</p>
+            </div>
+            <div class="card" style="margin-bottom:0">
+              <h3 data-i18n="portal.study.m2.h3">🎼 Krumhansl-Schmuckler Tonarterkennung</h3>
+              <p data-i18n-html="portal.study.m2.p">Deterministische Tonartbestimmung der Stargate-Main-Theme-MIDI-Datei durch Korrelation der Notendauern mit empirischen Dur/Moll-Gewichtungsprofilen:</p>
+              <pre data-i18n-html="portal.study.m2.pre">Key = argmax_{r, mode} sum_{i=0}^{11} hist[(i+r)%12] * Profile_mode[i]
+Ergebnis: G-Dur (Root 7), 165 BPM, 35 Takte, 1.380 Events</pre>
+            </div>
+          </div>
+
+          <h2 data-i18n="portal.study.h2.3">3. Wissenschaftliches Fazit</h2>
+          <p data-i18n-html="portal.study.conclusion">Der Versuch belegt, dass deterministische Test-Harnische (<code>node test-browser.js</code> mit aktuell 391 Prüfungen) und strukturierte Übergabe-Dokumente (<code>HANDOFF.md</code>) die kritischen Erfolgsfaktoren für multi-modale LLM-Softwareprojekte darstellen. Da die selbstgemeldete Modell-Identität der Agenten bei Modellwechseln nicht unabhängig verifizierbar ist, bleibt die exakte Code-Authorship je Modell heuristisch (siehe Studie, Abschnitt 6.1). Durch die Zero-Dependency-Architektur bleibt das Projekt zu 100 % wartbar, quelloffen und ohne externe Abhängigkeitsrisiken lokal lauffähig.</p>
+        </div>
+
+        <!-- SUBPANEL E: LEVEL EDITOR -->
+        <div id="about-editor" class="about-subpanel">
+          <h2>🗺️ SGC Tactical Level Editor (Toolchain)</h2>
+          <p data-i18n="portal.editor.p">Ein vollwertiges, browserbasiertes Autorenwerkzeug zur Erstellung, visuellen Prüfung und dynamischen Skriptierung taktischer Gefechtskarten nach X-COM- und Jagged-Alliance-Prinzipien (Deckungs-Klassen, breite Boulevards, Flankenwege, Missions-Spawns und Beute-Caches).</p>
+          <div style="background:#0d1522;border:1px solid var(--border);border-radius:6px;padding:20px;margin:16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+            <div>
+              <div style="font-weight:bold;font-size:15px;color:#fff;display:flex;align-items:center;gap:8px">
+                <span data-i18n="portal.editor.dual">📐 Dual-Mode: 2:1 Isometrie &amp; 2D-Raster</span>
+                <span class="badge" style="background:#0284c7;color:#fff;font-size:11px;padding:2px 8px;border-radius:4px">Standalone Tool</span>
+              </div>
+              <div style="color:var(--text-dim);font-size:13px;margin-top:6px;line-height:1.6" data-i18n-html="portal.editor.desc">
+                Unterstützt Pinsel-Malen, Flutfüllen, Höhenstufen (+1/-1 Z), Deckungs-Hierarchie (Halb-/Voll-Deckung), Stargate-Platzierung, taktische Beute-Kisten und sofortigen Export als <code>MAPS[]</code>-JavaScript-Array.
+              </div>
+            </div>
+            <a href="tools/leveleditor.html" target="_blank" class="btn btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;padding:10px 18px">
+              <span data-i18n="portal.editor.open">🚀 Level-Editor im Vollbild öffnen</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- SUBPANEL C: DOWNLOADS -->
+        <div id="about-downloads" class="about-subpanel">
+          <h2 data-i18n="portal.dl.h2">📦 Offline-Paket &amp; Download</h2>
+          <p data-i18n="portal.dl.p">Lade das schlanke, bereinigte Release-Paket herunter. Vollständig offline lauffähig ohne Installation oder Node-Server.</p>
+
+          <div style="background:#0d1522;border:1px solid var(--border);border-radius:6px;padding:20px;margin:16px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+            <div>
+              <div style="font-size:16px;font-weight:bold;color:#fff">SGC-Command-0.57.zip</div>
+              <div style="font-size:12px;color:var(--text-dim)" data-i18n="portal.dl.meta">Schlankes Offline-Release-Paket · 9 Sprachen · Blender-Asset-Pipeline · Doku</div>
+              <div style="font-size:10px;color:var(--text-dim);font-family:monospace;margin-top:4px"><a href="release/SGC-Command-0.57.zip.sha256" style="color:var(--text-dim)" title="Prüfsumme des Release-ZIPs">SHA-256 ⧉</a> · <a href="https://github.com/Tretboot/SGC-Command/releases" style="color:var(--text-dim)" title="Alle Releases auf GitHub">GitHub-Releases ⧉</a></div>
+            </div>
+            <a href="release/SGC-Command-0.57.zip" class="btn btn-gold" download data-i18n="portal.dl.btn">⬇ Release ZIP Herunterladen</a>
+          </div>
+
+          <h3 data-i18n="portal.dl.h3">Installation &amp; Schnellstart</h3>
+          <ol style="padding-left:20px;font-size:14px;color:#cbd5e1;line-height:1.8">
+            <li data-i18n="portal.dl.li1">ZIP-Archiv in ein beliebiges Verzeichnis entpacken.</li>
+            <li data-i18n-html="portal.dl.li2"><code>index.html</code> (dieses Portal) oder <code>game/index.html</code> direkt im Browser per Doppelklick öffnen (kein lokaler Webserver nötig).</li>
+            <li data-i18n-html="portal.dl.li3">Optional: Lokale Tests mit <code>node test-browser.js</code> ausführen (benötigt lediglich Node.js ohne npm-Pakete).</li>
+          </ol>
+        </div>
+
+        <!-- SUBPANEL D: LICENSES & CREDITS -->
+        <div id="about-license" class="about-subpanel">
+          <h2 data-i18n="portal.lic.h2">⚖️ Lizenzen, Danksagungen &amp; Bildquellen</h2>
+          
+          <h3 data-i18n="portal.lic.h3.1">Projekt-Lizenz</h3>
+          <p data-i18n-html="portal.lic.p.1">Das Projekt steht unter der <b>GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later)</b>. Dies garantiert, dass die originale <code>@strudel/web</code>-Engine und die Switch-Angel-Prebake-Bibliotheken in voller Lizenzkonformität betrieben werden können.</p>
+
+          <h3 data-i18n="portal.lic.h3.2">Danksagung: Switch Angel</h3>
+          <p data-i18n-html="portal.lic.p.2">Ein besonderer Dank gilt der Live-Coderin <b>Switch Angel</b> für ihre visionären Strudel-Skripte und rhythmischen Pattern. Sämtliche eingebetteten Tracks dienen der Demonstration und Weiterentwicklung der algorithmischen Sound-Engine in einem universitären Forschungskontext.</p>
+
+          <h3 data-i18n="portal.lic.h3.3">Gemeinfreie Weltraum-Bilder (NASA / Public Domain)</h3>
+          <p data-i18n-html="portal.lic.p.3">Für künftige visuelle Erweiterungen (Abydos-Dünen, Exoplaneten, James Webb Deep Fields, Cassini-Eiswelten) wurden gemeinfreie Aufnahmen der NASA, des JPL und der ESA kuratiert. Details und Verlinkungen finden sich in <code>references/NASA-ASSETS.md</code>.</p>
+
+          <h3 data-i18n="portal.lic.h3.4">Open-Source-Komponenten</h3>
+          <ul style="padding-left:18px;font-size:13px;color:#cbd5e1;line-height:1.7">
+            <li data-i18n-html="portal.lic.li1"><b>obelisk.js</b> – Isometrisches Pixel-Voxel Rendering (MIT Lizenz)</li>
+            <li data-i18n-html="portal.lic.li2"><b>asciiid &amp; asciicker</b> – CP437 ASCII-3D Terrain- und Raytracing-Inspirationen (MIT Lizenz)</li>
+            <li data-i18n-html="portal.lic.li3"><b>Strudel REPL &amp; Superdough</b> – Algorithmische Live-Synthese (AGPLv3)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div data-i18n="portal.footer.1">◎ STARGATE COMMAND · SGC COMMAND 0.61 · "Chevron 15: Ehrennadel & Stahlrack"</div>
+    <div style="margin-top:4px" data-i18n="portal.footer.2">Entwickelt im autonomen Multi-Agenten-Pair-Programming (Gemini 4 Argon · Claude Opus 5.5 · Gemini 3.8 Flash · Qwen 3.8 / 3.5) · Lizenziert unter AGPL-3.0-or-later</div>
+  </footer>
+
+  <script src="game/i18n.js"></script>
+  <script src="game/i18n-portal.js"></script>
+  <script src="game/i18n-languages.js"></script>
+  <script>
+    function showTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.add('active');
+      const clickedBtn = Array.from(document.querySelectorAll('.nav-btn')).find(b => b.getAttribute('onclick') && b.getAttribute('onclick').includes(tabId));
+      if (clickedBtn) clickedBtn.classList.add('active');
+    }
+
+    function showAboutSection(panelId) {
+      document.querySelectorAll('.about-subpanel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.subnav-btn').forEach(b => b.classList.remove('active'));
+      const target = document.getElementById('about-' + panelId);
+      if (target) target.classList.add('active');
+      const clickedBtn = document.getElementById('subnav-btn-' + panelId);
+      if (clickedBtn) clickedBtn.classList.add('active');
+    }
+
+    const SPLASHES = [
+      '0.61 · „Chevron 15: Ehrennadel & Stahlrack!“',
+      '0.61 · „Dienstbericht: XP, Ränge & Medaillen — jeder Soldat zählt!“',
+      '0.61 · „Boxel-Flotte im Hangar: Ha\'tak, Glider, Al\'kesh, F-302 & BC-304!“',
+      '0.61 · „Cine-Direktor aktiv — Bullet-Time nach dem ersten Treffer!“',
+      '0.61 · „Kommandeur-Entscheidung: Urlaub oder Extra-Schicht?“',
+      '0.42 · „Chevron 9: 3D-Kanon & Planeten-Biome!“',
+      '0.42 · „Blue Monday, Confusion & Co. im Codevault!“',
+      '0.42 · „7 neue Hits – Planet für Planet freischaltbar!“',
+      '0.42 · „Astria Porta 3D: Null Dependencies, 100% WebGL!“',
+      '0.42 · „Die 808 drückt jetzt!“',
+      '0.42 · „Chevron 7 ist verriegelt! – Walter Harriman“',
+      '0.42 · „In der Tat. – Teal\'c“',
+      '0.42 · „Nicht autorisierte Toraktivierung von der Erde!“',
+      '0.42 · „Gemini 3.8 Flash High am Werk – der Uni-Server schläft noch!“',
+      '0.42 · „Opus 5.5 hat aufgeräumt, Gemini drückt die Bassdrum!“',
+      '0.42 · „100% Offline · Läuft auf einer 3.5\"-Floppy!“',
+      '0.42 · „Woolsey prüft die Budgets, Carter baut den Reaktor!“',
+      '0.42 · „TB-303 Resonance über 9000!“',
+      '0.42 · „Kaffee zuerst, Goa\'uld-Invasion später!“',
+      '0.42 · „Dr. Janet Fraiser hat noch genug Tretonin für alle!“',
+      '0.42 · „Comtrya! Harlan hat wieder Duplikate gebaut.“',
+      '0.42 · „Keine Sorge, Jack versteht Daniels Vortrag auch nicht.“',
+      '0.42 · „Iris schließen! Iris schließen!!“',
+      '0.42 · „0% Frameworks · 100% Vanilla JS & WebAudio!“',
+      '0.42 · „Ebene 19: Samantha Carters Quanten-Kaffeemaschine läuft.“',
+      '0.42 · „Wackelpudding in der Kantine ist heute blau!“',
+      '0.42 · „Schließe die Iris, Walter!“',
+      '0.42 · „Trotz Contentrot – Toraktivierung bestätigt!“',
+      '0.42 · „P90 entsichert, 50 Schuss im Magazin!“',
+      '0.42 · „Roland TR-808 trifft Stargate-Fanfare!“'
+    ];
+
+    function cycleSplash() {
+      const el = document.getElementById('portal-splash');
+      if(!el) return;
+      const current = el.textContent;
+      let next = SPLASHES[Math.floor(Math.random() * SPLASHES.length)];
+      while(next === current && SPLASHES.length > 1) {
+        next = SPLASHES[Math.floor(Math.random() * SPLASHES.length)];
+      }
+      el.textContent = 'Stargate Command · ' + next;
+      el.classList.remove('splash-bounce');
+      void el.offsetWidth;
+      el.classList.add('splash-bounce');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const splashEl = document.getElementById('portal-splash');
+      if(splashEl) {
+        cycleSplash();
+        splashEl.onclick = cycleSplash;
+      }
+    });
+
+    function toggleFullScreenGame() {
+      const el = document.getElementById('game-container');
+      if (!document.fullscreenElement) {
+        // Nach dem Umschalten das Spiel neu messen lassen (Canvas-Größen hängen am Viewport)
+        if (el.requestFullscreen) el.requestFullscreen().then(() => setTimeout(() => { try { document.getElementById('game-iframe').contentWindow.dispatchEvent(new Event('resize')); } catch (e) {} }, 120));
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    }
+  </script>
+</body>
+</html>

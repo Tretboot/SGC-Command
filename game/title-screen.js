@@ -109,6 +109,8 @@
     }
     bs.addEventListener('pointerdown', function (e) {
       if (e.target.closest('select')) return;
+      // v0.62 (N18): Ein-Klick-Vollbild — Instant-Start statt Portal-Sandwich
+      try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen){const pN18=document.documentElement.requestFullscreen();if(pN18&&pN18.catch)pN18.catch(function(){});}}catch(errN18){/* noop */}
       setTimeout(function () { chirp(660, .07, .09); }, 25);
       setTimeout(function () { chirp(990, .10, .08); }, 110);
     });

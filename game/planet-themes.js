@@ -328,6 +328,83 @@ $HAT: s("oh*8 hh*16").decay(0.035).gain(0.45)
 $BASS: note("[d2 d2 f2 g2] [bb1 a1 g1 f1]").s("sawtooth").lpf(2600).decay(0.11).sustain(0.38).gain(0.92)
 $LEAD: n("<7 9 10 9 7 5 4 7>*4").sc().s("sawtooth").lpf(4000).decay(0.10).delay(0.30).gain(0.76)`
     ]
+  },
+  // v0.62 (N18): Zwei neue Welten-Tracks — Langara (Glassplitter-Wüste) & Hebridan (Serrakin-Tech)
+  planet_langara: {
+    id: 'planet_langara',
+    title: 'Langara · Glass Shard Rain',
+    role: 'planet',
+    bpm: 126,
+    biomes: ['langara'],
+    style: 'Naquadria Glasswork (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// Langara · Stage 0: Kalte Wüste & Glasschollen (E Phrygian)
+setCpm(100/4)
+setScale("e:phrygian")
+$DRONE: note("<e2 b2 e2 gs2>").s("sine").attack(0.3).decay(1.0).sustain(0.5).lpf(380).gain(0.7)
+$GLASS: n("<0 4 7 4 ~ 0 5 4>").s("triangle").lpf(2600).decay(0.14).delay(0.5).room(0.7).gain(0.4)
+$WIND: s("pink*2").lpf(700).decay(0.22).gain(0.13)`,
+      `// Langara · Stage 1: Kelownas Reaktor quietscht
+setCpm(112/4)
+setScale("e:phrygian")
+$KICK: s("bd:3 ~ ~ bd:3").gain(0.66)
+$BASS: note("<e1 e1 g1 e1 d1 e1 ~ cs2>").s("sawtooth").lpf(520).decay(0.2).gain(0.55)
+$GLASS: n("<7 4 2 4 7 ~ 9 7>").s("triangle").lpf(3000).decay(0.12).delay(0.45).gain(0.42)`,
+      `// Langara · Stage 2: Adlons Jagd (Kampf-Groove)
+setCpm(126/4)
+setScale("e:phrygian")
+$KICK: s("bd*4").gain(0.8)
+$SNARE: s("~ sd ~ sd").gain(0.6)
+$HAT: s("ht*8").gain(0.3)
+$BASS: note("<e1 e1 e2 g1 e1 d1 e1 cs2>").s("sawtooth").lpf(700).decay(0.16).gain(0.6)
+$STAB: note("<e3+gs3 b3>").s("square").lpf(1800).decay(0.3).gain(0.34)`,
+      `// Langara · Stage 3: Naquadria-Overdrive (Glassplitter-Regen)
+setCpm(138/4)
+setScale("e:phrygian")
+$KICK: s("bd*4").gain(0.85)
+$BASS: note("<e1 e2 g1 e2 d2 e2 cs2 e1>").s("sawtooth").lpf(900).decay(0.12).gain(0.66)
+$ARP: n("<0 4 7 11 14 11 7 4>").s("triangle").lpf(3400).decay(0.1).delay(0.35).gain(0.44)
+$STAB: note("<e3+gs3 b3 e4>").s("square").lpf(2200).decay(0.24).gain(0.36)`
+    ]
+  },
+  planet_hebridan: {
+    id: 'planet_hebridan',
+    title: 'Hebridan · Serrakin Drift',
+    role: 'planet',
+    bpm: 118,
+    biomes: ['hebridan'],
+    style: 'Sleek Tech-Ambient (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// Hebridan · Stage 0: Orbitaler Drift (Aeolisch, Pad-Shimmer)
+setCpm(96/4)
+setScale("a:aeolian")
+$PAD: note("<a2 e3 c4 e3>").s("sine").attack(0.6).decay(1.4).sustain(0.7).lpf(900).gain(0.6)
+$PING: n("<0 ~ 7 ~ 4 ~ ~ ~>").s("triangle").lpf(3200).decay(0.2).delay(0.6).room(0.8).gain(0.34)
+$SUB: note("a1").s("sine").lpf(200).gain(0.5)`,
+      `// Hebridan · Stage 1: Ionentriebwerk hochgefahren
+setCpm(108/4)
+setScale("a:aeolian")
+$KICK: s("bd:3 ~ ~ ~").gain(0.6)
+$BASS: note("<a1 a1 c2 a1 g1 a1 ~ e2>").s("sawtooth").lpf(480).decay(0.22).gain(0.5)
+$PING: n("<0 4 7 11 ~ 7 4 ~>").s("triangle").lpf(3400).decay(0.16).delay(0.5).gain(0.36)`,
+      `// Hebridan · Stage 2: Replikator-Alarm (taktischer Puls)
+setCpm(122/4)
+setScale("a:aeolian")
+$KICK: s("bd*4").gain(0.78)
+$SNARE: s("~ sd ~ sd").gain(0.58)
+$HAT: s("ht*8").gain(0.28)
+$BASS: note("<a1 a2 c2 a1 g1 a2 e2 a1>").s("sawtooth").lpf(650).decay(0.14).gain(0.58)
+$STAB: note("<a3 c4 e4>").s("square").lpf(1700).decay(0.26).gain(0.3)`,
+      `// Hebridan · Stage 3: Serrakin-Aufstieg (Vollstoß)
+setCpm(132/4)
+setScale("a:aeolian")
+$KICK: s("bd*4").gain(0.84)
+$BASS: note("<a1 c2 e2 g2 a2 g2 e2 c2>").s("sawtooth").lpf(850).decay(0.12).gain(0.62)
+$ARP: n("<0 3 7 10 12 10 7 3>").s("triangle").lpf(3600).decay(0.1).delay(0.3).gain(0.4)
+$STAB: note("<a3 c4 e4 a4>").s("square").lpf(2100).decay(0.22).gain(0.32)`
+    ]
   }
 };
 

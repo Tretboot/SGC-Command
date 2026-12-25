@@ -12,6 +12,34 @@
 const C={active:false,map:[],units:{},nextId:1,round:1,phase:'player',gatePos:null,objective:null,selected:null,moveRange:[],atkRange:[],coverRange:[],result:null,log:[],mission:null,teamIds:[],hover:null,fx:[],shake:0,firstHint:true,firstJaffa:false,tutorial:null,dialogueActive:false,sceneFlags:{},cameraX:0,cameraY:0,mapVersion:0,loot:[],
  distance(x0,y0,x1,y1){return hexOn()?hexDist(x0,y0,x1,y1):Math.max(Math.abs(x1-x0),Math.abs(y1-y0));}};
 const TILE=48;
+// v0.62 (N18): MALP-1 — 6-Rad-Telemetrie-Rover (Chassis, Kamera-Mast, drehende Schüssel, Arm, Blinklicht, Scan-Puls)
+function drawMalpSprite(c,cx,cy,sc,now){
+  const s=sc||1;const t=(now||0)*0.001;
+  c.save();c.translate(cx,cy);c.scale(s,s);
+  c.fillStyle='rgba(0,0,0,0.35)';c.beginPath();c.ellipse(0,2,13,4,0,0,7);c.fill();
+  c.fillStyle='#111827';
+  for(let i=-1;i<=1;i++){c.beginPath();c.arc(i*8,-1,3.4,0,7);c.fill();}
+  c.fillStyle='#374151';
+  for(let i=-1;i<=1;i++){c.beginPath();c.arc(i*8,-1,1.4,0,7);c.fill();}
+  c.fillStyle='#5b6b52';c.fillRect(-11,-9,22,7);
+  c.fillStyle='#6d7d62';c.fillRect(-11,-9,22,2.5);
+  c.fillStyle='#414f3b';c.fillRect(-11,-4,22,2);
+  c.strokeStyle='#8a9a7b';c.lineWidth=1.6;
+  c.beginPath();c.moveTo(9,-7);c.lineTo(14,-11);c.lineTo(16,-8);c.stroke();
+  c.strokeStyle='#94a3b8';c.lineWidth=1.8;
+  c.beginPath();c.moveTo(-4,-9);c.lineTo(-4,-19);c.stroke();
+  c.fillStyle='#cbd5e1';c.fillRect(-7,-23,7,4.5);
+  c.fillStyle='#38bdf8';c.beginPath();c.arc(-1.5,-20.8,1.3,0,7);c.fill();
+  c.save();c.translate(4,-12);c.rotate(Math.sin(t*0.8)*0.5);
+  c.strokeStyle='#e2e8f0';c.lineWidth=1.4;
+  c.beginPath();c.arc(0,0,3.6,Math.PI*0.15,Math.PI*0.85,true);c.stroke();
+  c.beginPath();c.moveTo(0,0);c.lineTo(0,-4.5);c.stroke();
+  c.restore();
+  c.fillStyle=(Math.sin(t*4)>0)?'#4ade80':'#166534';c.fillRect(8,-11,2,2);
+  c.strokeStyle='rgba(56,189,248,'+(0.25+0.2*Math.sin(t*2)).toFixed(2)+')';c.lineWidth=1;
+  c.beginPath();c.ellipse(0,0,15+2*Math.sin(t*2),5,0,0,7);c.stroke();
+  c.restore();
+}
 let VIEW_W=20,VIEW_H=15;
 let GW=VIEW_W,GH=VIEW_H;
 const sfx=n=>{if(typeof SFX!=='undefined'&&SFX[n]){try{SFX[n]();}catch(e){}}};
@@ -1913,7 +1941,12 @@ function renderCombat(cv){
     const cx=px+TILE/2,cy=py+TILE-6;
     if(u.side==='player'){
       const m=S.roster[u.charId];
-      if(m){
+      if(u.isMalp){
+        drawMalpSprite(c,cx,cy+2,0.9,now);
+        c.fillStyle='#1a1a1a';c.fillRect(px+4,py+3,TILE-8,3);
+        c.fillStyle='#38bdf8';c.fillRect(px+4,py+3,(TILE-8)*Math.max(0,u.hp)/Math.max(1,u.maxHp),3);
+        drawUnitLabel(c,u.name,cx,py+TILE-2,'#7dd3fc');
+      } else if(m){
         const alpha=u.downed?0.4:1;
         const bob=Math.sin(now/400+u.id)*0.4;
         drawSoldier(c,cx,cy+bob,0.75,m,0,alpha);
