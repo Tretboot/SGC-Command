@@ -71,9 +71,11 @@
     if (!D || D.phase !== 'input') return;
     if (gi === D.seq[D.step]) {
       D.step++;
+      if (typeof SFX !== 'undefined' && SFX.chevronTick) { try { SFX.chevronTick(D.step); } catch (e) { /* noop */ } }
       if (D.step >= SEQ_LEN) winRound();
       else render();
     } else {
+      if (typeof SFX !== 'undefined' && SFX.dialBad) { try { SFX.dialBad(); } catch (e) { /* noop */ } }
       failRound();
     }
   }

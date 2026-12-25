@@ -3323,7 +3323,7 @@ assert(true,'frame-loop OK');
   playBarracksIntro(function(){ /* headless: Stub oder Fallback — kein Throw ist die Assertion */ });
   assert(true, 'v0.62/N22b: playBarracksIntro headless ohne Exception');
   const uiN22 = fs.readFileSync(path.join(__dirname, 'game', 'ui.js'), 'utf8');
-  assert(uiN22.includes("mission.type==='defense'&&!mission.sgc") && uiN22.includes('playBarracksIntro(enterCombatN22)'), 'v0.62/N22b: Defense-Missionen → Barracks-Intro');
+  assert(!uiN22.includes("mission.type==='defense'&&!mission.sgc"), 'v0.63/N23: Barracks-Intro vom Missionsstart zurückgebaut (alter Gate-Stil)');
   assert(uiN22.includes("playTrackKey('planet_bastion',1)") && uiN22.includes("playTrackKey('planet_abyss',1)"), 'v0.62/N22b: Situations-Musik (Verteidigung/Replikatoren)');
   const cssN22 = fs.readFileSync(path.join(__dirname, 'game', 'style.css'), 'utf8');
   assert(cssN22.includes('#gate-overlay.cinema'), 'v0.62/N22b: Gate-Letterbox-CSS');
@@ -3407,6 +3407,25 @@ assert(true,'frame-loop OK');
   assert(mNemN22.enemies && mNemN22.enemies.repl >= 10, 'v0.62/N22e: 4-10 Replikator-Schwarm (Abyss-Musik)');
   const qMissN22 = (typeof QUESTS !== 'undefined' ? QUESTS : []).filter(q => q.missionId && !allN22.some(m => m.id === q.missionId));
   assert(qMissN22.length === 0, 'v0.62/N22e: Quest-MissionRefs intakt');
+}
+
+// --- N23: Qualitäts-Pass (alter Gate-Stil, Slopes, Sound-Fette, Stings, Walker-Chars) ---
+{
+  const uiN23 = fs.readFileSync(path.join(__dirname, 'game', 'ui.js'), 'utf8');
+  assert(uiN23.includes("GR.sub='· ENTSATZ") && uiN23.includes('playGate([mission.planet]'), 'v0.63/N23: Gate-Animation für alle Missionen (+ENTSATZ-Statuszeile bei Defense)');
+  const sndN23 = fs.readFileSync(path.join(__dirname, 'game', 'sound.js'), 'utf8');
+  assert(sndN23.includes('Sub-Layer'), 'v0.63/N23: SFX.tone Sub-Layer (mehr Druck)');
+  assert(sndN23.includes('chevronTick(step)') && sndN23.includes('glyphChime()') && sndN23.includes('dialBad()'), 'v0.63/N23: Minispiel-Stings (Chevron/Chime/Buzz)');
+  assert(sndN23.includes('One-Pole-Tiefpass') && sndN23.includes('NES-Stil'), 'v0.63/N23: 8-Bit-Politur (Snare-Filter, Chiptune-Rewrite)');
+  const isoN23 = fs.readFileSync(path.join(__dirname, 'game', 'iso.js'), 'utf8');
+  assert(isoN23.includes('function drawIsoSlopeN23') && isoN23.includes('Slope-Rampen'), 'v0.63/N23: Iso-Slope-Geometrie');
+  const artN23 = fs.readFileSync(path.join(__dirname, 'game', 'art.js'), 'utf8');
+  assert(artN23.includes('Namensschild') && artN23.includes('nie crashen bei fehlendem Roster-Eintrag'), 'v0.63/N23: Walker = echte Chars mit Ausrüstung + Defensive');
+  const dialN23 = fs.readFileSync(path.join(__dirname, 'game', 'dialing.js'), 'utf8');
+  const decN23 = fs.readFileSync(path.join(__dirname, 'game', 'decoder.js'), 'utf8');
+  assert(dialN23.includes('chevronTick') && decN23.includes('glyphChime') && dialN23.includes('dialBad'), 'v0.63/N23: Stings in Minispielen verdrahtet');
+  SFX.chevronTick(3); SFX.glyphChime(); SFX.dialBad();
+  assert(true, 'v0.63/N23: Stings laufen headless ohne Exception');
 }
 
 if(failures>0){

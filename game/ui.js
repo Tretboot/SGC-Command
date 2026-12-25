@@ -2291,20 +2291,13 @@ function activateMission(mission,teamIds,startWithAuto){
    renderAll();
   }
  };
- // v0.62 (N22): Torverteidigung — Entsatz marschiert aus den Barracks (cinematisches Intro statt Gate-Reise)
- if(mission.type==='defense'&&!mission.sgc){
-  $('gate-overlay').style.display='none';
-  if(typeof SFX!=='undefined')SFX.music('base');
-  setCine('barracks',null,null);
-  if(typeof playBarracksIntro==='function')playBarracksIntro(enterCombatN22);
-  else enterCombatN22();
- }else{
-  $('gate-overlay').style.display='flex';
-  const govN22=$('gate-overlay');if(govN22&&govN22.classList)govN22.classList.add('cinema');
-  sfx('gate');
-  if(typeof SFX!=='undefined')SFX.music('gate');
-  playGate([mission.planet],[{planet:mission.planet,members:teamIds}],enterCombatN22,false);
- }
+ // v0.63 (N23): Rückbau — ALLE Missionen starten in der alten Gate-Animation (bewährt);
+ // Barracks-Marsch bleibt als Story-Moment-Animation in art.js verfügbar (playBarracksIntro).
+ $('gate-overlay').style.display='flex';
+ sfx('gate');
+ if(typeof SFX!=='undefined')SFX.music('gate');
+ playGate([mission.planet],[{planet:mission.planet,members:teamIds}],enterCombatN22,false);
+ if(mission.type==='defense')GR.sub='· ENTSATZ · DEFENSIVSTATUS ·'; // Stil-Abwechslung nur als Statuszeile
 }
 function showStorySequence(lines,title,buttonText,onComplete,kind,objective){
  const host=$('story-dialogue');

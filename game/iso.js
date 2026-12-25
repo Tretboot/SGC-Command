@@ -298,6 +298,24 @@ function _isoBiomePalette(theme){
 if(typeof globalThis!=='undefined')globalThis._isoBiomePalette=_isoBiomePalette;
 
 // Zeichnet eine isometrische 3D-Voxel-Säule (Top-Diamond + Left-Face + Right-Face + Bevel-Kanten)
+// v0.63 (N23): Echte Slope-Geometrie — Rampen-Quad von der eigenen Oberkante zur
+// tieferen Nachbars-Oberkante (dir 'e' = (+1,0), 's' = (0,+1) in Iso-Projektion)
+function drawIsoSlopeN23(c,sx,syZero,tw,th,hSelf,hNb,dirN,col){
+  const syTop=syZero-hSelf;
+  let pts;
+  if(dirN==='e'){
+    pts=[[sx+tw/2,syTop],[sx,syTop+th/2],[sx,syZero+th/2-hNb],[sx+tw/2,syZero-hNb]];
+  }else{
+    pts=[[sx-tw/2,syTop],[sx,syTop+th/2],[sx,syZero+th-hNb],[sx-tw/2,syZero-hNb]];
+  }
+  c.beginPath();c.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<4;i++)c.lineTo(pts[i][0],pts[i][1]);
+  c.closePath();
+  c.fillStyle=col;c.fill();
+  c.fillStyle='rgba(0,0,0,0.16)';c.fill();
+  c.strokeStyle='rgba(0,0,0,0.2)';c.lineWidth=1;c.stroke();
+}
+
 function drawIsoPrism(c,sx,syBase,tw,th,hPx,topCol,leftCol,rightCol,strokeCol){
   const hw=tw*0.5,hh=th*0.5;
   const topY=syBase-hPx;
@@ -767,6 +785,13 @@ function renderCombatIsoPixel(cv){
     else if(v.t===10)topCol=pal.road;
     else if(v.t===9)topCol='#8c6e46';
     drawIsoPrism(c,sx,syZero,tw,th,groundPx,topCol,pal.cliffL,pal.cliffR,'rgba(255,255,255,0.05)');
+    // v0.63 (N23): Slope-Rampen zu tieferen Nachbarn (natürliche themes, nur wo Höhen differieren)
+    const slopeThemesN23={volcanic:1,nordic:1,ash:1,desert:1,jungle:1,mystic:1,ancient:1};
+    if(slopeThemesN23[C.theme]&&v.baseZ>0.3&&inB(x+1,y)&&inB(x,y+1)){
+      const nbE=getVoxelInfo(x+1,y),nbS=getVoxelInfo(x,y+1);
+      if(nbE&&nbE.baseZ<v.baseZ-0.02)drawIsoSlopeN23(c,sx,syZero,tw,th,groundPx,nbE.baseZ*tz,'e',topCol);
+      if(nbS&&nbS.baseZ<v.baseZ-0.02)drawIsoSlopeN23(c,sx,syZero,tw,th,groundPx,nbS.baseZ*tz,'s',topCol);
+    }
 
     // 2. Voxel-Strukturen (Deckung, Gebäude, Gate, Offworld-Anlagen)
     drawIsoVoxelDetails(c,x,y,v,sx,syGround,tw,th,tz,pal,now);

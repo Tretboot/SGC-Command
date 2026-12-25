@@ -75,6 +75,7 @@ function portrait(m){
  return _pc[m.name]=cv.toDataURL();}
 // Ganzkörper-Soldat (Gateroom)
 function drawSoldier(c,x,y,sc,m,walk,alpha){
+ if(!m)m={cls:'leader',name:'',hp:1,maxHp:1}; // v0.63 (N23): Defensive — nie crashen bei fehlendem Roster-Eintrag
  const lk=lookOf(m),u=UNI[m.cls]||UNI.leader,sw=Math.sin(walk)*3*sc;
  c.save();c.globalAlpha=alpha;
  c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(x,y,9*sc,3*sc,0,0,7);c.fill();
@@ -86,6 +87,9 @@ function drawSoldier(c,x,y,sc,m,walk,alpha){
  if(lk.hair){c.fillStyle=lk.hair;c.beginPath();c.arc(x,y-33*sc,5.6*sc,3.3,6.1);c.fill();
   if(lk.style==='long'||lk.style==='bob'||lk.style==='dreads')c.fillRect(x-6*sc,y-33*sc,2*sc,9*sc),c.fillRect(x+4*sc,y-33*sc,2*sc,9*sc);}
  if(lk.crown){c.fillStyle='#e8c040';c.fillRect(x-5*sc,y-38*sc,10*sc,3*sc);}
+ // v0.63 (N23): Ausrüstung — Panzer-Weste je Rüstungsstufe + Namensschild (die echten Charaktere!)
+ if(m.armor){c.fillStyle=m.armor==='heavy'?'#475569':m.armor==='light'?'#1e3a5f':'#334155';c.fillRect(x-6*sc,y-24*sc,12*sc,7*sc);c.fillStyle='rgba(255,255,255,0.14)';c.fillRect(x-6*sc,y-24*sc,12*sc,2*sc);}
+ if(m.name){c.fillStyle='rgba(226,232,240,'+(alpha*0.95)+')';c.font='bold '+Math.max(8,Math.round(9*sc))+'px monospace';c.textAlign='center';c.fillText(m.name,x,y-42*sc);}
  c.restore();}
 // ===================== Gateroom =====================
 const GR={phase:'idle',t0:0,label:'',sub:'',names:[],chev:0,walkers:[],cb:null,flash:0,isCollapse:false};
@@ -436,13 +440,14 @@ function drawGateroom(cv,now,state){
  // Soldaten
  const sc=1.9;
  if(GR.phase==='idle'){
-  let k=0;state.teams.forEach((t,ti)=>{t.members.forEach((id,j)=>{const m=state.roster[id];
+  let k=0;state.teams.forEach((t,ti)=>{t.members.forEach((id,j)=>{const m=state.roster[id];if(!m)return; // v0.63 (N23): Defensive
    const x=cx-150+ (k%6)*60-(Math.floor(k/6))*20,y=Ht-40-Math.floor(k/6)*28;
    drawSoldier(c,Math.min(W-60,x+300*((ti+0)%1)),y,sc,m,0,t.mission>=0?1:.55);k++;});});
  }else if(GR.phase==='open'||GR.phase==='transit'){
   const el=(now-GR.t0)/1000;
   GR.walkers.forEach((w,i)=>{
-   const m=state.roster[w.id];const st=0.4+i*0.22;
+   const m=state.roster[w.id];if(!m)return; // v0.63 (N23): fehlende Roster-Einträge überspringen (kein Crash)
+   const st=0.4+i*0.22;
    const p=GR.phase==='transit'?1:Math.max(0,Math.min(1,(el-st)/1.4));
    const sx=cx-150+(i%6)*60,sy=Ht-40-Math.floor(i/6)*28,tx=cx,ty=cy+40;
    const x=sx+(tx-sx)*p,y=sy+(ty-sy)*p,s=sc*(1-0.55*p);

@@ -174,7 +174,9 @@ function preprocessSwitchAngelCode(code){
 
   // 6. 8-Bit Chiptune mode waveform rewrite
   if(typeof STRUDEL!=='undefined'&&STRUDEL.chiptuneMode){
-    src=src.replace(/\.s\(\s*["'](?:supersaw|sawtooth|triangle|sine|wt_[^"']*)["']\s*\)/g, '.s("square")');
+    // v0.63 (N23): 8-Bit-Politur — Lead/Brass → Pulse-Square, Sine → weiches Triangle (NES-Stil), kein Dauergewitter
+    src=src.replace(/\.s\(\s*["'](?:supersaw|sawtooth|wt_[^"']*)["']\s*\)/g, '.s("square")');
+    src=src.replace(/\.s\(\s*["']sine["']\s*\)/g, '.s("triangle")');
   }
 
   return src;
@@ -215,11 +217,19 @@ function _buildProceduralSampleMap(){
     return Math.tanh((body+click)*(1.5+v*0.15));
   }));
   // Snare variations (sd:0 .. sd:6)
-  const sds=[0,1,2,3,4,5,6].map(v=>mk(0.26,(t)=>{
-    const tone=Math.sin(2*Math.PI*(180+v*12)*t)*Math.exp(-t*22)*0.55;
-    const noise=(Math.random()*2-1)*Math.exp(-t*(13+v))*0.8;
-    return Math.tanh((tone+noise)*1.4);
-  }));
+  // v0.63 (N23): Snare mit One-Pole-Tiefpass — weniger Zischen, mehr Körper ("Störgeräusch"-Fix)
+  const sds=[0,1,2,3,4,5,6].map(v=>{
+    const n=Math.floor(sr*0.26),a=new Float32Array(n);
+    let y1=0;const A=0.32;
+    for(let i=0;i<n;i++){
+      const t=i/sr;
+      const x=(Math.random()*2-1)*Math.exp(-t*(13+v));
+      const y=A*x+(1-A)*y1;y1=y;
+      const tone=Math.sin(2*Math.PI*(180+v*12)*t)*Math.exp(-t*22)*0.55;
+      a[i]=Math.tanh((tone+y*0.95)*1.4);
+    }
+    return _encodeWavDataUri(a,sr);
+  });
   // Closed Hi-Hats (hh:0 .. hh:4) - Roland TR-909 style crisp sizzle
   const hhs=[0,1,2,3,4].map(v=>mk(0.09,(t)=>{
     const n=(Math.random()*2-1);
@@ -1677,6 +1687,14 @@ const SFX={
     if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(1,slideTo),t+dur);
     g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
     o.connect(g);g.connect(this.master);o.start(t);o.stop(t+dur+0.02);
+    // v0.63 (N23): Sub-Layer — Oktave tiefer, mehr Druck & Fette (sanftes Sine-Unterbau)
+    try{
+      const o2=this.ctx.createOscillator(),g2=this.ctx.createGain();
+      o2.type='sine';o2.frequency.setValueAtTime(Math.max(1,freq/2),t);
+      if(slideTo)o2.frequency.exponentialRampToValueAtTime(Math.max(1,slideTo/2),t+dur);
+      g2.gain.setValueAtTime(vol*0.55,t);g2.gain.exponentialRampToValueAtTime(0.001,t+dur+0.03);
+      o2.connect(g2);g2.connect(this.master);o2.start(t);o2.stop(t+dur+0.05);
+    }catch(e){/* noop */}
   },
   noise(dur,vol,filterFreq){
     if(!this.ctx||this.muted||typeof this.ctx.createBuffer!=='function')return;vol=vol||0.3;filterFreq=filterFreq||1000;
@@ -1809,7 +1827,11 @@ const SFX={
     this._liveOscs.delete(midiNote);
   },
   // v0.62 (N22): Sound-Qualitäts-Pass — weiche Triangle/Sine-Timbres statt harter Square-Bips
-  click(){ this.tone(760,0.05,'triangle',0.06,1180); },
+  click(){ this.tone(760,0.05,'triangle',0.07,1180); this.noise(0.03,0.05,2600); }, // v0.63 (N23): Noise-Tick = mehr Punch
+  // v0.63 (N23): Minispiel-Stings — Chevron-Tick steigt mit der Serie, Glyphen-Chime, Failure-Buzz
+  chevronTick(step){ this.tone(520+step*90,0.07,'square',0.09,660+step*110); },
+  glyphChime(){ [659,831,988].forEach((f,i)=>setTimeout(()=>this.tone(f,0.16,'triangle',0.1),i*70)); },
+  dialBad(){ this.tone(160,0.22,'sawtooth',0.12,90); },
   // v0.62 (N22): Raum-Motive (iMuse-style) — jedes Department klingt anders
   roomMotif(type){
     var M={lab:[523,659,784],medbay:[440,554,659],gate:[392,523,659],workshop:[330,415,494],barracks:[294,392,494],canteen:[349,440,523],storage:[262,330,392],training:[392,523,392],water:[494,587,659],armory:[220,277,330],generator:[196,247,294]};

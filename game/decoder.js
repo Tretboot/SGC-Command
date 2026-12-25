@@ -52,6 +52,7 @@
     const ok = G.opts[i] === G.target;
     if (ok) {
       G.correct++;
+      if (typeof SFX !== 'undefined' && SFX.glyphChime) { try { SFX.glyphChime(); } catch (e) { /* noop */ } }
       try { if (typeof S !== 'undefined' && S && S.research) S.research.rp = (S.research.rp || 0) + 4; } catch (e) { /* noop */ }
       if (typeof note === 'function') note('⌬ ' + L('Glyph entschlüsselt: ', 'Glyph decoded: ') + G.target.sym + ' = ' + L(G.target.de, G.target.en) + ' (+4 RP)');
       if (G.round >= ROUNDS) {
@@ -71,6 +72,7 @@
         newRound();
       }
     } else {
+      if (typeof SFX !== 'undefined' && SFX.dialBad) { try { SFX.dialBad(); } catch (e) { /* noop */ } }
       G.phase = 'lost';
       setStreak(0);
       if (typeof note === 'function') note(TT('game.dyn.dec.fail_note', [L(G.target.de, G.target.en)]));
