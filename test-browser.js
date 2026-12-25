@@ -1535,7 +1535,7 @@ for(const fn of loadFns){
   const saKeys = Object.keys(SWITCH_ANGEL_TRACKS);
   assert(saKeys.length === 4 && saKeys.includes('sa_in_the_beginning'), 'v0.41: Switch Angel auf 4 kuratierte Tracks reduziert (inkl. In The Beginning)');
   const plKeys = Object.keys(PLANET_THEMES);
-  assert(plKeys.length === 14, 'v0.41/N21: 14 dynamische Planeten-Themes registriert (+Vesta/+Pelagos/+Ship/+Cave)');
+  assert(plKeys.length === 16, 'v0.41/N22: 16 dynamische Planeten-Themes registriert (+Bastion/+Abyss)');
   let allStagesOk = true;
   for (const pk of plKeys) {
     const pt = PLANET_THEMES[pk];
@@ -1545,7 +1545,7 @@ for(const fn of loadFns){
       if (!voices || voices.length === 0) { allStagesOk = false; break; }
     }
   }
-  assert(allStagesOk, 'v0.41/N21: Alle Planeten-Themes × 4 Dynamikstufen (56 Arrangements) kompilieren fehlerfrei');
+  assert(allStagesOk, 'v0.41/N22: Alle Planeten-Themes × 4 Dynamikstufen (64 Arrangements) kompilieren fehlerfrei');
   const activeKey = MUSIC_PROGRESS.startBiomeTheme('volcanic', 0);
   assert(activeKey === 'planet_proclarush' && STRUDEL.dynamicStage === 0, 'v0.41: MUSIC_PROGRESS.startBiomeTheme("volcanic") startet Proclarush Stage 0');
   MUSIC_PROGRESS.setStage(3);
@@ -3313,6 +3313,21 @@ assert(true,'frame-loop OK');
   assert(uiN22.includes('roomMotifN22('), 'v0.62/N22a: Raum-Klick verdrahtet (Motiv pro Department)');
   const idxN22 = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   assert(idxN22.includes('<noscript><meta http-equiv="refresh"') && !idxN22.includes('\n<meta http-equiv="refresh"'), 'v0.62/N22a: Doppel-Navigation entfernt (nur noch noscript-Fallback)');
+}
+
+// --- N22b: Barracks-Intro + Kinematografik + Situations-Musik ---
+{
+  const artN22 = fs.readFileSync(path.join(__dirname, 'game', 'art.js'), 'utf8');
+  assert(artN22.includes('function playBarracksIntro') && artN22.includes('VERTEIDIGUNGSLAGE'), 'v0.62/N22b: playBarracksIntro in art.js');
+  assert(typeof playBarracksIntro === 'function', 'v0.62/N22b: playBarracksIntro global');
+  playBarracksIntro(function(){ /* headless: Stub oder Fallback — kein Throw ist die Assertion */ });
+  assert(true, 'v0.62/N22b: playBarracksIntro headless ohne Exception');
+  const uiN22 = fs.readFileSync(path.join(__dirname, 'game', 'ui.js'), 'utf8');
+  assert(uiN22.includes("mission.type==='defense'&&!mission.sgc") && uiN22.includes('playBarracksIntro(enterCombatN22)'), 'v0.62/N22b: Defense-Missionen → Barracks-Intro');
+  assert(uiN22.includes("playTrackKey('planet_bastion',1)") && uiN22.includes("playTrackKey('planet_abyss',1)"), 'v0.62/N22b: Situations-Musik (Verteidigung/Replikatoren)');
+  const cssN22 = fs.readFileSync(path.join(__dirname, 'game', 'style.css'), 'utf8');
+  assert(cssN22.includes('#gate-overlay.cinema'), 'v0.62/N22b: Gate-Letterbox-CSS');
+  assert(PLANET_THEMES.planet_bastion && PLANET_THEMES.planet_abyss && PLANET_THEMES.planet_bastion.stages.length === 4 && PLANET_THEMES.planet_abyss.code, 'v0.62/N22b: Tracks planet_bastion/planet_abyss');
 }
 
 if(failures>0){

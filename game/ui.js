@@ -2242,11 +2242,10 @@ function activateMission(mission,teamIds,startWithAuto){
   }
  }catch(e){/* noop */}
  GATE_STATE={teams:[{members:teamIds,mission:0}],roster:S.roster};
- $('gate-overlay').style.display='flex';
- sfx('gate');
- if(typeof SFX!=='undefined')SFX.music('gate');
- playGate([mission.planet],[{planet:mission.planet,members:teamIds}],()=>{
+ const enterCombatN22=()=>{
   try{
+   const govlN22=(typeof document!=='undefined')?document.getElementById('gate-overlay'):null;
+   if(govlN22&&govlN22.classList)govlN22.classList.remove('cinema');
    $('gate-overlay').style.display='none';
    startCombat(mission,teamIds);
     if(startWithAuto){ C.autoBattle=true; setTimeout(runAutoBattleTurn, 500); }
@@ -2267,6 +2266,12 @@ function activateMission(mission,teamIds,startWithAuto){
      if(typeof MUSIC_PROGRESS!=='undefined'&&MUSIC_PROGRESS.startBiomeTheme) MUSIC_PROGRESS.startBiomeTheme(C.theme,2);
      else SFX.music('boss');
     }
+    else if(mission.type==='defense'&&typeof MUSIC_PROGRESS!=='undefined'&&MUSIC_PROGRESS.playTrackKey){
+     MUSIC_PROGRESS.playTrackKey('planet_bastion',1); // v0.62 (N22): iMuse-Situation — Verteidigungslage
+    }
+    else if(mission.enemies&&mission.enemies.repl&&typeof MUSIC_PROGRESS!=='undefined'&&MUSIC_PROGRESS.playTrackKey){
+     MUSIC_PROGRESS.playTrackKey('planet_abyss',1); // v0.62 (N22): Replikator-Schwarm
+    }
     else if(typeof MUSIC_PROGRESS!=='undefined'&&MUSIC_PROGRESS.startBiomeTheme){
      // v0.41: Dynamisches 4-Stufen-Planeten-Theme passend zum Biom starten (Stage 0 -> eskaliert im Gefecht!)
      MUSIC_PROGRESS.startBiomeTheme(C.theme,0);
@@ -2285,7 +2290,21 @@ function activateMission(mission,teamIds,startWithAuto){
    if(typeof toast==='function')toast(I18N.T('game.dyn.story.toast_mission_err',[err.message||err]));
    renderAll();
   }
- }, false);
+ };
+ // v0.62 (N22): Torverteidigung — Entsatz marschiert aus den Barracks (cinematisches Intro statt Gate-Reise)
+ if(mission.type==='defense'&&!mission.sgc){
+  $('gate-overlay').style.display='none';
+  if(typeof SFX!=='undefined')SFX.music('base');
+  setCine('barracks',null,null);
+  if(typeof playBarracksIntro==='function')playBarracksIntro(enterCombatN22);
+  else enterCombatN22();
+ }else{
+  $('gate-overlay').style.display='flex';
+  const govN22=$('gate-overlay');if(govN22&&govN22.classList)govN22.classList.add('cinema');
+  sfx('gate');
+  if(typeof SFX!=='undefined')SFX.music('gate');
+  playGate([mission.planet],[{planet:mission.planet,members:teamIds}],enterCombatN22,false);
+ }
 }
 function showStorySequence(lines,title,buttonText,onComplete,kind,objective){
  const host=$('story-dialogue');

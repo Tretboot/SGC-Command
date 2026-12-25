@@ -562,6 +562,79 @@ $BASS: note("<d1 d2 a1 c2 d1 f1 a1 c2>").s("sawtooth").lpf(560).decay(0.14).gain
 $RUMBLE: s("pink*8").lpf(320).decay(0.2).gain(0.26)
 $DRIP: n("<12 15 17 15 12 10 7 10>").s("sine").lpf(6000).decay(0.05).delay(0.35).gain(0.28)`
     ]
+  },
+  // v0.62 (N22): Situations-Tracks (iMuse-style) — Verteidigung & Replikator-Schwarm
+  planet_bastion: {
+    id: 'planet_bastion',
+    title: 'Bastion · Defense Protocol',
+    role: 'planet',
+    bpm: 108,
+    biomes: ['bastion', 'defense'],
+    style: 'Trench Drums & Brass Stabs (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// Bastion · Stage 0: Alarm-Puls — Die Wache wird geweckt (E-Moll)
+setCpm(96/4)
+setScale("e:minor")
+$ALERT: note("<e2 e3 e2 e3>").s("square").lpf(820).decay(0.34).gain(0.3)
+$HUM: note("<e1 b1>").s("sine").attack(0.5).decay(1.2).sustain(0.6).lpf(240).gain(0.6)
+$RADAR: n("<12 ~ ~ ~ 15 ~ ~ ~>").s("sine").lpf(4600).decay(0.2).delay(0.55).gain(0.18)`,
+      `// Bastion · Stage 1: Brace — Stellungen beziehen
+setCpm(104/4)
+setScale("e:minor")
+$KICK: s("bd:3 ~ ~ bd:3").gain(0.55)
+$BASS: note("<e1 e1 g1 e1 d1 e1 ~ b1>").s("sawtooth").lpf(440).decay(0.22).gain(0.54)
+$STAB: note("<e3 g3 b3 e4>").s("square").lpf(1700).decay(0.2).gain(0.28)`,
+      `// Bastion · Stage 2: Volley — das Tor wird gehalten
+setCpm(112/4)
+setScale("e:minor")
+$KICK: s("bd ~ bd:3 ~ bd ~ bd:3 ~").gain(0.72)
+$BASS: note("<e1 e2 e1 g1 d1 e2 b1 d2>").s("sawtooth").lpf(620).decay(0.14).gain(0.6)
+$STAB: note("<e4 g3 b3 e4>").s("square").lpf(2000).decay(0.16).gain(0.32)
+$SNARE: s("~ sd:3 ~ ~ ~ sd:3 ~ ~").gain(0.3)`,
+      `// Bastion · Stage 3: Last Stand — Überdrive
+setCpm(120/4)
+setScale("e:minor")
+$KICK: s("bd bd:3 ~ bd ~ bd bd:3 ~").gain(0.82)
+$BASS: note("<e1 e2 g2 e1 d2 d1 b1 e2>").s("sawtooth").lpf(780).decay(0.11).gain(0.66)
+$STAB: note("<e4 b3 g4 e4>").s("square").lpf(2400).decay(0.13).gain(0.36)
+$RADAR: n("<12 15 12 17 ~ 15 12 10>").s("sine").lpf(5200).decay(0.08).delay(0.3).gain(0.22)`
+    ]
+  },
+  planet_abyss: {
+    id: 'planet_abyss',
+    title: 'Abyss · Replicator Swarm',
+    role: 'planet',
+    bpm: 134,
+    biomes: ['abyss', 'nexus'],
+    style: 'Chrome Arps & Hive Drones (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// Abyss · Stage 0: Hive-Hum — etwas fräßt sich fest (A phrygisch)
+setCpm(110/4)
+setScale("a:phrygian")
+$DRONE: note("<a1 e2 a1 g1>").s("sawtooth").attack(0.6).decay(1.4).sustain(0.7).lpf(200).gain(0.66)
+$SHIM: n("<12 ~ 13 ~ 12 ~ 18 ~>").s("square").lpf(5200).decay(0.06).delay(0.5).room(0.7).gain(0.14)`,
+      `// Abyss · Stage 1: Swarm — chrome Arpeggien beschleunigen
+setCpm(122/4)
+setScale("a:phrygian")
+$ARP: n("<0 1 7 1 0 6 7 12>").s("square").lpf(3400).decay(0.07).delay(0.3).gain(0.3)
+$KICK: s("bd:3 ~ ~ bd:3 ~ ~").gain(0.5)
+$BASS: note("<a1 a1 a1 g1 a1 e2 ~ g1>").s("sawtooth").lpf(500).decay(0.16).gain(0.5)`,
+      `// Abyss · Stage 2: Breach — die Hülle reißt auf
+setCpm(128/4)
+setScale("a:phrygian")
+$KICK: s("bd ~ bd:3 ~ bd ~ bd:3 ~").gain(0.74)
+$BASS: note("<a1 a2 g1 g2 a1 e2 a1 b1>").s("sawtooth").lpf(680).decay(0.12).gain(0.6)
+$ARP: n("<12 13 12 7 6 7 12 18>").s("square").lpf(4000).decay(0.06).delay(0.25).gain(0.32)`,
+      `// Abyss · Stage 3: Overrun — Überdrive
+setCpm(134/4)
+setScale("a:phrygian")
+$KICK: s("bd bd:3 ~ bd bd:3 ~ bd ~").gain(0.84)
+$BASS: note("<a1 a1 b1 b2 a1 g1 e2 a2>").s("sawtooth").lpf(820).decay(0.1).gain(0.68)
+$ARP: n("<0 6 12 13 18 13 12 6>").s("square").lpf(4600).decay(0.05).delay(0.22).gain(0.34)
+$HIVE: s("pink*8").lpf(300).decay(0.2).gain(0.16)`
+    ]
   }
 };
 

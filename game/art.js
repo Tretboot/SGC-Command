@@ -89,6 +89,71 @@ function drawSoldier(c,x,y,sc,m,walk,alpha){
  c.restore();}
 // ===================== Gateroom =====================
 const GR={phase:'idle',t0:0,label:'',sub:'',names:[],chev:0,walkers:[],cb:null,flash:0,isCollapse:false};
+// v0.62 (N22): Barracks-Intro — Torverteidigung: Entsatz marschiert aus den Barracks (statt Gate-Reise)
+function playBarracksIntro(cb){
+  let finished=false;
+  const done=function(){
+    if(finished)return;finished=true;
+    if(raf&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(raf);
+    try{if(ov&&ov.parentNode)ov.parentNode.removeChild(ov);}catch(e){/* noop */}
+    if(cb)try{cb();}catch(e){console.error('[BARRACKS] cb:',e);}
+  };
+  let raf=0,ov=null;
+  try{
+    if(typeof document==='undefined'||!document.createElement){done();return;}
+    if(typeof SFX!=='undefined'&&typeof SFX.tone==='function'){
+      try{SFX.tone(180,0.18,'triangle',0.1);setTimeout(function(){SFX.tone(240,0.14,'triangle',0.08);},200);}catch(e){/* noop */}
+    }
+    ov=document.createElement('div');
+    ov.id='barracks-intro';
+    ov.style.cssText='position:fixed;inset:0;z-index:9990;background:#04070d;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer';
+    ov.innerHTML='<div style="position:absolute;left:0;right:0;top:0;height:44px;background:#000"></div><div style="position:absolute;left:0;right:0;bottom:0;height:44px;background:#000"></div><canvas id="barracks-cv" width="640" height="300" style="max-width:92vw"></canvas><div id="barracks-cap" style="position:absolute;bottom:56px;left:6%;right:6%;text-align:center;font-family:monospace;color:#fde68a;font-size:13px;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .6s"></div>';
+    if(document.body&&document.body.appendChild)document.body.appendChild(ov);
+    const cv=ov.querySelector?ov.querySelector('#barracks-cv'):null;
+    const cap=ov.querySelector?ov.querySelector('#barracks-cap'):null;
+    const ctx=(cv&&cv.getContext)?cv.getContext('2d'):null;
+    const en=(typeof I18N!=='undefined'&&I18N.lang==='en');
+    if(cap){cap.textContent=en?'ALERT — DEFENSE STANDING BY · The team moves out from the barracks':'ALARM — VERTEIDIGUNGSLAGE · Das Team marschiert aus den Barracks';setTimeout(function(){try{cap.style.opacity='1';}catch(e){/* noop */}},300);}
+    const t0=(typeof performance!=='undefined')?performance.now():Date.now();
+    const DUR=3200;
+    function frame(){
+      const t=((typeof performance!=='undefined')?performance.now():Date.now())-t0;
+      if(t>=DUR){done();return;}
+      if(ctx){
+        const W=cv.width,H=cv.height;
+        ctx.clearRect(0,0,W,H);
+        ctx.fillStyle='#060b14';ctx.fillRect(0,0,W,H);
+        for(let i=0;i<40;i++){const x=(i*137)%W,y=(i*61)%(H*0.5);ctx.fillStyle=i%5===0?'#7dd3fc':'#334155';ctx.fillRect(x,y,2,2);}
+        ctx.fillStyle='#0b1220';ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(W*0.18,H*0.42);ctx.lineTo(W*0.38,H*0.75);ctx.lineTo(W*0.55,H*0.35);ctx.lineTo(W*0.78,H*0.7);ctx.lineTo(W,H*0.5);ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+        const bx=W*0.14,by=H*0.72;
+        ctx.fillStyle='#1e293b';ctx.fillRect(bx,by-46,120,46);
+        ctx.fillStyle='#0f172a';ctx.beginPath();ctx.moveTo(bx-8,by-46);ctx.lineTo(bx+60,by-72);ctx.lineTo(bx+128,by-46);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#fbbf24';ctx.globalAlpha=0.85;ctx.fillRect(bx+52,by-30,16,30);ctx.globalAlpha=1;
+        const prog=Math.min(1,t/DUR);
+        const walkX=bx+60+prog*(W*0.55);
+        for(let i=0;i<3;i++){
+          const px=walkX-i*22,py=by-8-Math.abs(Math.sin((t/140)+i))*3;
+          ctx.fillStyle=['#4ade80','#38bdf8','#facc15'][i];
+          ctx.fillRect(px-3,py-14,6,12);
+          ctx.fillStyle='#e2e8f0';ctx.fillRect(px-2,py-19,4,4);
+          ctx.strokeStyle='#94a3b8';ctx.beginPath();ctx.moveTo(px+2,py-10);ctx.lineTo(px+9,py-13);ctx.stroke();
+        }
+        ctx.strokeStyle='#38bdf8';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(W*0.78,by-26,20,30,0,0,7);ctx.stroke();
+        ctx.fillStyle='rgba(56,189,248,'+(0.15+0.15*Math.sin(t/180))+')';ctx.beginPath();ctx.ellipse(W*0.78,by-26,14,24,0,0,7);ctx.fill();
+        ctx.fillStyle='rgba(0,0,0,0.16)';
+        for(let sy=0;sy<H;sy+=4)ctx.fillRect(0,sy,W,1);
+        if(t>DUR-500){ctx.fillStyle='rgba(4,7,13,'+((t-(DUR-500))/500)+')';ctx.fillRect(0,0,W,H);}
+      }
+      if(typeof requestAnimationFrame==='function')raf=requestAnimationFrame(frame);
+      else setTimeout(frame,60);
+    }
+    frame();
+    ov.onclick=function(){done();};
+  }catch(e){
+    console.error('[BARRACKS] fallback:',e);
+    done();
+  }
+}
 function playGate(dials,deploys,cb,isCollapse=false){
  if(!dials.length&&!deploys.length){if(cb)cb();return;}
  const first=dials[0]||(deploys[0]&&deploys[0].planet);
