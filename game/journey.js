@@ -21,7 +21,10 @@
     temple:  { speed: 0.90, encRate: 0.30, weather: 'dust',      sky: '#7a6a4a', ground: '#5d5138', accent: '#9a8a60', deco: 'ruins',  label: 'Tempel',    labelEn: 'Temple' },
     // v0.62 (N20): Neue Biome — Aschewelt & Archipel
     ash:     { speed: 0.85, encRate: 0.35, weather: 'ashfall',   sky: '#4a3a30', ground: '#33261e', accent: '#8a5a3a', deco: 'ember',  label: 'Aschewelt',  labelEn: 'Ash World' },
-    ocean:   { speed: 0.70, encRate: 0.30, weather: 'squall',    sky: '#3a6a8a', ground: '#2a5a7a', accent: '#6aa0c0', deco: 'waves',  label: 'Archipel',   labelEn: 'Archipelago' }
+    ocean:   { speed: 0.70, encRate: 0.30, weather: 'squall',    sky: '#3a6a8a', ground: '#2a5a7a', accent: '#6aa0c0', deco: 'waves',  label: 'Archipel',   labelEn: 'Archipelago' },
+    // v0.66 (N26): Neue Biome — Polarlichtwelt & Kristallwelt
+    aurora:  { speed: 0.90, encRate: 0.30, weather: 'aurorawind', sky: '#1a2440', ground: '#243044', accent: '#5eead4', deco: 'aurora', label: 'Polarlichtwelt', labelEn: 'Aurora World' },
+    crystal: { speed: 0.85, encRate: 0.35, weather: 'shardfall', sky: '#241a3d', ground: '#33264d', accent: '#c084fc', deco: 'crystal', label: 'Kristallwelt', labelEn: 'Crystal World' }
   };
   function biomeKeyFor(mission) {
     const cand = [mission.theme, mission.map];
@@ -431,6 +434,35 @@
         for (let x = 0; x <= W; x += 8) c.lineTo(x, y + Math.sin((x + i * 40) / 22) * 3);
         c.stroke();
       }
+      c.globalAlpha = 1;
+    } else if (cfg.deco === 'aurora') {
+      // v0.66 (N26): Polarlichtwelt — Lichtvorhänge, Sterne & Eisfunken
+      for (let i = 0; i < 4; i++) {
+        const x0 = rr() * W;
+        c.fillStyle = i % 2 ? 'rgba(94,234,212,1)' : 'rgba(167,139,250,1)';
+        c.globalAlpha = 0.14 + rr() * 0.14;
+        c.beginPath();
+        c.moveTo(x0, 0);
+        for (let y = 0; y <= H * 0.55; y += 12) c.lineTo(x0 + Math.sin((y + i * 60) * 0.05) * 26, y);
+        c.lineTo(x0 + 30 + Math.sin(H * 0.03 + i) * 18, H * 0.55);
+        c.lineTo(x0 + 30, 0);
+        c.closePath(); c.fill();
+      }
+      c.globalAlpha = 1;
+      c.fillStyle = '#fff';
+      for (let i = 0; i < 26; i++) { c.globalAlpha = 0.3 + rr() * 0.6; c.fillRect(rr() * W, rr() * H * 0.4, 2, 2); }
+      c.globalAlpha = 1;
+    } else if (cfg.deco === 'crystal') {
+      // v0.66 (N26): Kristallwelt — schimmernde Kristallnadeln & Funk
+      for (let i = 0; i < 9; i++) {
+        const x = rr() * W, y = H * 0.55 + rr() * H * 0.35, h2 = 16 + rr() * 34;
+        c.fillStyle = i % 3 === 0 ? '#e9d5ff' : cfg.accent;
+        c.globalAlpha = 0.45 + rr() * 0.4;
+        c.beginPath(); c.moveTo(x, y - h2); c.lineTo(x + 7, y); c.lineTo(x - 7, y); c.closePath(); c.fill();
+      }
+      c.globalAlpha = 1;
+      c.fillStyle = '#f5f3ff';
+      for (let i = 0; i < 18; i++) { c.globalAlpha = 0.3 + rr() * 0.5; c.fillRect(rr() * W, H * 0.45 + rr() * H * 0.5, 2, 2); }
       c.globalAlpha = 1;
     } else {
       for (let i = 0; i < 10; i++) {

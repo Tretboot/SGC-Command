@@ -1541,7 +1541,7 @@ for(const fn of loadFns){
   const saKeys = Object.keys(SWITCH_ANGEL_TRACKS);
   assert(saKeys.length === 4 && saKeys.includes('sa_in_the_beginning'), 'v0.41: Switch Angel auf 4 kuratierte Tracks reduziert (inkl. In The Beginning)');
   const plKeys = Object.keys(PLANET_THEMES);
-  assert(plKeys.length === 17, 'v0.41/N24: 17 dynamische Planeten-Themes registriert (+SGC-Anthem-Showcase)');
+  assert(plKeys.length === 19, 'v0.41/N24: 19 dynamische Planeten-Themes registriert (+SGC-Anthem-Showcase, +N26 solenne/vyra)');
   let allStagesOk = true;
   for (const pk of plKeys) {
     const pt = PLANET_THEMES[pk];
@@ -1551,7 +1551,7 @@ for(const fn of loadFns){
       if (!voices || voices.length === 0) { allStagesOk = false; break; }
     }
   }
-  assert(allStagesOk, 'v0.41/N24: Alle Planeten-Themes × 4 Dynamikstufen (68 Arrangements) kompilieren fehlerfrei');
+  assert(allStagesOk, 'v0.41/N24: Alle Planeten-Themes × 4 Dynamikstufen (76 Arrangements) kompilieren fehlerfrei');
   const activeKey = MUSIC_PROGRESS.startBiomeTheme('volcanic', 0);
   assert(activeKey === 'planet_proclarush' && STRUDEL.dynamicStage === 0, 'v0.41: MUSIC_PROGRESS.startBiomeTheme("volcanic") startet Proclarush Stage 0');
   MUSIC_PROGRESS.setStage(3);
@@ -3444,6 +3444,98 @@ assert(true,'frame-loop OK');
   assert(PLANET_THEMES.sgc_anthem && PLANET_THEMES.sgc_anthem.stages.length === 4 && PLANET_THEMES.sgc_anthem.code, 'v0.64/N24: Showcase-Track sgc_anthem (4 Stages, compile)');
   const sndN24 = fs.readFileSync(path.join(__dirname, 'game', 'sound.js'), 'utf8');
   assert(sndN24.includes("'sgc_anthem'"), 'v0.64/N24: Showcase in Basis-Playlist');
+}
+
+// --- N26: Zwei neue Welten (Solenne/Vyra) + Delmak-Zitadelle — schönere Level ---
+{
+  const plN26 = PLANET_LEVELS;
+  // A. Planeten, Profile, Reise-Biome
+  assert(PLANETS.solenne && PLANETS.vyra && PLANETS.solenne.descEn && PLANETS.vyra.descEn, 'v0.66/N26: PLANETS solenne+vyra (zweisprachig)');
+  assert(PLANET_PROFILES.solenne.biome === 'aurora' && PLANET_PROFILES.vyra.biome === 'crystal', 'v0.66/N26: Profile solenne=aurora / vyra=crystal');
+  assert(JOURNEY_BIOMES.aurora && JOURNEY_BIOMES.crystal && JOURNEY_BIOMES.aurora.deco === 'aurora' && JOURNEY_BIOMES.crystal.deco === 'crystal', 'v0.66/N26: Journey-Biome aurora+crystal');
+  const jrN26 = fs.readFileSync(path.join(__dirname, 'game', 'journey.js'), 'utf8');
+  assert(jrN26.includes("cfg.deco === 'aurora'") && jrN26.includes("cfg.deco === 'crystal'"), 'v0.66/N26: Journey-Deko-Zweige aurora+crystal');
+  // B. Level-Struktur, Validierung, Konnektivität, MAPS-Wiring
+  for (const pid of ['solenne', 'vyra', 'delmak']) {
+    const lv = plN26.getLevelForPlanet(pid);
+    assert(lv && lv.tiles.length === 16 && lv.tiles[0].length === 24, 'v0.66/N26: Level ' + pid + ' 24×16 valide Struktur');
+    const vN26 = plN26.validateLevel(lv);
+    assert(vN26.ok, 'v0.66/N26: Level ' + pid + ' validateLevel' + (vN26.ok ? '' : ' — ' + vN26.errors.join('; ')));
+    const cN26 = plN26.validateConnectivity(lv);
+    assert(cN26.ok, 'v0.66/N26: Level ' + pid + ' konnektiv' + (cN26.ok ? '' : ' — ' + cN26.errors.join('; ')));
+    for (const sk of Object.keys(lv.sections || {})) {
+      const rN26 = plN26.validateConnectivity(lv.sections[sk].rows);
+      assert(rN26.ok, 'v0.66/N26: Section ' + pid + '/' + sk + ' konnektiv' + (rN26.ok ? '' : ' — ' + rN26.errors.join('; ')));
+    }
+    const rowsN26 = plN26.mapRowsForPlanet(pid);
+    assert(rowsN26 && rowsN26.length === 16 && rowsN26.every(r => r.length === 24) && rowsN26.join('').includes('GG'), 'v0.66/N26: mapRowsForPlanet(' + pid + ') 16×24+GG');
+    assert(MAPS[pid] && JSON.stringify(MAPS[pid]) === JSON.stringify(rowsN26), 'v0.66/N26: MAPS.' + pid + ' verdrahtet (identisch mit Konverter)');
+  }
+  // C. Missionen verdrahtet
+  const allM26 = CHAPTERS.flatMap(c => c.missions);
+  const m216 = allM26.find(m => m.id === '2-16'), m411 = allM26.find(m => m.id === '4-11'), m37 = allM26.find(m => m.id === '3-7');
+  assert(m216 && m216.planet === 'solenne' && m216.theme === 'aurora' && m216.map === 'solenne' && m216.journey === true, 'v0.66/N26: Mission 2-16 (Solenne/Journey) verdrahtet');
+  assert(m411 && m411.planet === 'vyra' && m411.theme === 'crystal' && m411.map === 'vyra' && m411.journey === true, 'v0.66/N26: Mission 4-11 (Vyra/Journey) verdrahtet');
+  assert(m37 && m37.map === 'delmak' && m37.theme === 'volcanic', 'v0.66/N26: Mission 3-7 auf handgebauter Delmak-Karte');
+  // D. Tracks: Existenz + Compile aller 8 Stages
+  assert(PLANET_THEMES.planet_solenne && PLANET_THEMES.planet_solenne.stages.length === 4 && PLANET_THEMES.planet_solenne.code, 'v0.66/N26: Track planet_solenne (4 Stages + code)');
+  assert(PLANET_THEMES.planet_vyra && PLANET_THEMES.planet_vyra.stages.length === 4 && PLANET_THEMES.planet_vyra.code, 'v0.66/N26: Track planet_vyra (4 Stages + code)');
+  for (const tk of ['planet_solenne', 'planet_vyra']) {
+    PLANET_THEMES[tk].stages.forEach((st, i) => {
+      const v = STRUDEL.compile(st);
+      assert(v.length > 0, 'v0.66/N26: ' + tk + ' Stage ' + i + ' compile (' + v.length + ' Voices)');
+    });
+  }
+  const mpN26 = fs.readFileSync(path.join(__dirname, 'game', 'music-progress.js'), 'utf8');
+  assert(mpN26.includes("aurora: 'planet_solenne'") && mpN26.includes("crystal: 'planet_vyra'"), 'v0.66/N26: BIOME_TO_THEME-Mapping aurora/crystal');
+  // E. Renderer-Paletten (Iso + 3D) & Kampf-Verdrahtung
+  assert(_isoBiomePalette('aurora').groundTop.length === 2 && _isoBiomePalette('crystal').groundTop.length === 2, 'v0.66/N26: Iso-Paletten aurora/crystal');
+  const isoN26 = fs.readFileSync(path.join(__dirname, 'game', 'iso.js'), 'utf8');
+  assert(isoN26.includes("C.theme==='aurora'") && isoN26.includes("C.theme==='crystal'"), 'v0.66/N26: Iso-Höhen-Gruppen aurora/crystal');
+  const glN26 = fs.readFileSync(path.join(__dirname, 'game', 'gl3d.js'), 'utf8');
+  assert(glN26.includes("'#14435c'") && glN26.includes("C.theme === 'aurora'") && glN26.includes("C.theme === 'crystal'"), 'v0.66/N26: 3D-SkyMap+Partikel aurora/crystal');
+  const cbN26 = fs.readFileSync(path.join(__dirname, 'game', 'combat.js'), 'utf8');
+  assert(cbN26.includes("JW==='aurorawind'") && cbN26.includes("JW==='shardfall'") && cbN26.includes("theme==='crystal'") && cbN26.includes("theme==='aurora'"), 'v0.66/N26: Kampf-Wetter+Landschaft aurora/crystal');
+  // F. Combat-Smoke: startCombat + Sections + Render (headless)
+  newGame();
+  S.roster[0].recruited = true; S.roster[1].recruited = true; S.roster[2].recruited = true;
+  startCombat(m216, [0, 1, 2]);
+  assert(C.active && C.sections && C.sections.grotto && C.doorsN21.length === 1, 'v0.66/N26: startCombat auf solenne verdrahtet Grotto-Section+Door');
+  const squadN26 = Object.values(C.units).filter(u => u.side === 'player' && !u.isMalp);
+  assert(squadN26.length === 3 && squadN26.every(u => isWalkable(u.x, u.y)), 'v0.66/N26: SG-1 spawnnt begehbar am Gate (solenne)');
+  assert(applySectionN21('grotto') === true && C.section === 'grotto', 'v0.66/N26: Grotto betreten');
+  applyExitSectionN21();
+  GL3D.renderCombat(els['combat-cv']);
+  assert(ISO.lastHitMap.length > 0, 'v0.66/N26: 3D-Renderer auf solenne-Karte fehlerfrei');
+  C.active = false;
+  startCombat(m411, [0, 1, 2]);
+  assert(C.active && C.sections && C.sections.vault, 'v0.66/N26: 4-11 hat vault-Section');
+  assert(applySectionN21('vault') === true, 'v0.66/N26: Gewölbe betreten');
+  applyExitSectionN21();
+  GL3D.renderCombat(els['combat-cv']);
+  C.active = false;
+  startCombat(m37, [0, 1, 2]);
+  assert(C.active && C.sections && C.sections.keep, 'v0.66/N26: 3-7 Festung mit Keep-Section');
+  assert(applySectionN21('keep') === true, 'v0.66/N26: Kasernen betreten');
+  applyExitSectionN21();
+  C.active = false;
+  // G. Journey-Smoke: neue Biome reiten
+  startJourney(m216, [0, 1, 2], false);
+  const jN26 = journeyTestState();
+  assert(jN26 && jN26.cfg && jN26.cfg.deco === 'aurora', 'v0.66/N26: Mission 2-16 reist im aurora-Biom (Deko aurora)');
+  startJourney(m411, [0, 1, 2], false);
+  const jV26 = journeyTestState();
+  assert(jV26 && jV26.cfg && jV26.cfg.deco === 'crystal', 'v0.66/N26: Mission 4-11 reist im crystal-Biom (Deko crystal)');
+  // H. Patrouillen auf neuen Welten
+  const pSol26 = getPlanetPatrolMission('solenne'), pVyr26 = getPlanetPatrolMission('vyra');
+  assert(pSol26 && pSol26.theme === 'aurora' && pSol26.map === 'solenne', 'v0.66/N26: Solenne-Patrouille nutzt aurora-Biom & Karte');
+  assert(pVyr26 && pVyr26.theme === 'crystal' && pVyr26.map === 'vyra' && (pVyr26.enemies.repl > 0 || pVyr26.enemies.drone > 0), 'v0.66/N26: Vyra-Patrouille nutzt crystal-Biom & Replikatoren');
+  startCombat(pSol26, [0, 1, 2]);
+  GL3D.renderCombat(els['combat-cv']);
+  C.active = false;
+  startCombat(pVyr26, [0, 1, 2]);
+  GL3D.renderCombat(els['combat-cv']);
+  C.active = false;
 }
 
 if(failures>0){

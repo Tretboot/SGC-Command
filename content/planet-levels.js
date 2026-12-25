@@ -54,6 +54,16 @@ const PLANET_LEVELS = (function () {
     for (var y = lo; y <= hi; y++) g[y] = g[y].slice(0, x) + ch + g[y].slice(x + 1);
   }
   function stampR(g, x, y, ch) { if (g[y]) g[y] = g[y].slice(0, x) + ch + g[y].slice(x + 1); }
+  // v0.66 (N26): Sketch→Tiles-Konverter für handgebaute Level — '.' offen, 'c' Deckung (begehbar),
+  // 'L' tiefer Riss/Lava/Pool (Blocker), 'X' Gebäude (Blocker). Zeilen werden auf 24 Spalten normalisiert.
+  function tilesFromSketch(sketch) {
+    var map = { '.': 0, 'c': 1, 'L': 3, 'X': 4 };
+    return sketch.map(function (line) {
+      var row = [];
+      for (var x = 0; x < 24; x++) { var t = map[line.charAt(x)]; row.push(t === undefined ? 0 : t); }
+      return row;
+    });
+  }
   // v0.62 (N22): Konnektivitäts-Validierung — keine versperrten Wege.
   // LEVELS (numeric): BFS vom Spawn → alle Objectives/Hazards erreichbar.
   // Zeilen (Sections/MAPS): BFS ab erster Link-Kachel → alle Links erreichbar;
@@ -169,6 +179,40 @@ const PLANET_LEVELS = (function () {
     stampR(g, 12, 14, 'D');
     return g;
   }
+  // v0.66 (N26): Solenne — Eispalast-Grotte (gewundener Eis-Canyon mit Frostpools, C-Eingänge)
+  function solenneGrottoRows() {
+    var g = mkRows(24, 16, '#');
+    carveHr(g, 1, 6, 8, '.'); carveVr(g, 4, 8, 5, '.'); carveHr(g, 5, 11, 4, '.');
+    carveVr(g, 4, 11, 11, '.'); carveHr(g, 11, 17, 11, '.'); carveVr(g, 8, 11, 17, '.'); carveHr(g, 17, 22, 8, '.');
+    carveHr(g, 7, 9, 7, '~'); carveHr(g, 13, 15, 12, '~');
+    stampR(g, 3, 8, 'l'); stampR(g, 8, 4, 'H'); stampR(g, 14, 11, 'l'); stampR(g, 20, 8, 'l');
+    stampR(g, 1, 8, 'C'); stampR(g, 22, 8, 'C');
+    return g;
+  }
+  // v0.66 (N26): Vyra — Antikes Kristall-Gewölbe (Zwei-Saal-Grundriss mit Mittelachse, D-Eingänge)
+  function vyraVaultRows() {
+    var g = mkRows(24, 16, '#');
+    carveHr(g, 2, 9, 3, '.'); carveHr(g, 14, 21, 3, '.');
+    carveVr(g, 3, 12, 6, '.'); carveVr(g, 3, 12, 17, '.');
+    carveHr(g, 4, 20, 8, '.');
+    carveVr(g, 8, 14, 12, '.');
+    carveHr(g, 6, 17, 12, '.');
+    stampR(g, 8, 8, 'H'); stampR(g, 15, 8, 'H'); stampR(g, 11, 12, 'l'); stampR(g, 14, 12, 'l');
+    stampR(g, 4, 3, 'l'); stampR(g, 19, 3, 'l');
+    stampR(g, 12, 14, 'D'); stampR(g, 2, 3, 'D');
+    return g;
+  }
+  // v0.66 (N26): Delmak — Zitadellen-Kasernen (Festungs-Halle mit Seitentrakts, D-Eingang)
+  function delmakKeepRows() {
+    var g = mkRows(24, 16, '#');
+    carveHr(g, 3, 20, 4, '.'); carveHr(g, 3, 20, 5, '.');
+    carveVr(g, 4, 14, 12, '.');
+    carveHr(g, 5, 9, 9, '.'); carveHr(g, 14, 19, 9, '.');
+    carveVr(g, 5, 9, 6, '.'); carveVr(g, 5, 9, 17, '.');
+    stampR(g, 8, 4, 'H'); stampR(g, 15, 4, 'H'); stampR(g, 7, 9, 'l'); stampR(g, 16, 9, 'l');
+    stampR(g, 12, 14, 'D');
+    return g;
+  }
 
   var BIOMES = {
     desert: { name: 'Wüste', nameEn: 'Desert' },
@@ -177,7 +221,11 @@ const PLANET_LEVELS = (function () {
     // v0.62 (N20): Neue Biome
     ash: { name: 'Aschewelt', nameEn: 'Ash World' },
     ocean: { name: 'Archipel', nameEn: 'Archipelago' },
-    ship: { name: 'Raumschiff', nameEn: 'Starship' }
+    ship: { name: 'Raumschiff', nameEn: 'Starship' },
+    // v0.66 (N26): Neue Biome
+    aurora: { name: 'Polarlichtwelt', nameEn: 'Aurora World' },
+    crystal: { name: 'Kristallwelt', nameEn: 'Crystal World' },
+    volcanic: { name: 'Vulkanwelt', nameEn: 'Volcanic World' }
   };
   var LEVELS = {
     "abydos": {"id":"abydos-village","planetId":"abydos","name":"Das Dorf am Fluss","nameEn":"The Village by the River","biome":"desert","size":{"w":24,"h":16},"tiles":[[0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,1,1,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,1],[0,0,0,1,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,1,1,0,0,0,0],[0,0,0,0,0,0,0,0,4,4,4,0,0,0,0,0,0,0,1,0,0,0,0,0],[0,0,0,0,0,0,0,0,4,4,4,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,1,0,0,0,0,0,4,4,4,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,1,1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,1,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,1,1,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,1,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0]],"spawns":[{"x":1,"y":1,"team":"sg1"},{"x":22,"y":14,"team":"sg1"}],"objectives":[{"x":9,"y":4,"type":"rescue","desc":"Sha're befreien","descEn":"Rescue Sha're"},{"x":5,"y":14,"type":"destroy","desc":"Das Dorf-Depot sprengen","descEn":"Destroy the village depot"}],"hazards":[{"x":15,"y":6,"type":"snake"},{"x":6,"y":12,"type":"quicksand"}],"cover":[{"x":8,"y":8,"level":"half"},{"x":13,"y":3,"level":"full"},{"x":17,"y":10,"level":"half"},{"x":4,"y":5,"level":"full"}],"pois":[{"x":9,"y":6,"name":"Goa'uld-Tempel","nameEn":"Go'uld Temple"},{"x":11,"y":8,"name":"Flussufer","nameEn":"River Bank"},{"x":4,"y":13,"name":"Kasuk's Hütte","nameEn":"Kasuf's Hut"}],"meta":{"faction":"Jaffa (Ra)","threat":4,"desc":"Das Dorf von Kasuf am Nil-Fluss auf Abydos. Ra's Jaffa patrouillieren zwischen Tempel und Dorf.","descEn":"Kasuf's village along the Nile river on Abydos. Ra's Jaffa patrol between temple and village.","address":"27-7-15-32-12-30"},"gate":[1,1]},
@@ -185,6 +233,84 @@ const PLANET_LEVELS = (function () {
     "cimmeria": {"id":"cimmeria-asgard","planetId":"cimmeria","name":"Die Asgard-Basis im Eis","nameEn":"The Asgard Base in Ice","biome":"ice","size":{"w":24,"h":16},"tiles":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,1,1,4,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,3,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,4,0,0],[0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,4,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"spawns":[{"x":1,"y":1,"team":"sg1"},{"x":1,"y":14,"team":"sg1"}],"objectives":[{"x":6,"y":2,"type":"retrieve","desc":"Asgard-Datenkristall bergen","descEn":"Retrieve the Asgard data crystal"},{"x":18,"y":10,"type":"destroy","desc":"Thor's Waffensystem zerstören","descEn":"Destroy Thor's weapon system"}],"hazards":[{"x":12,"y":9,"type":"coldsnap"},{"x":5,"y":5,"type":"coldsnap"}],"cover":[{"x":10,"y":4,"level":"full"},{"x":16,"y":9,"level":"half"},{"x":6,"y":13,"level":"full"},{"x":20,"y":1,"level":"half"}],"pois":[{"x":8,"y":3,"name":"Asgard-Labor","nameEn":"Asgard Laboratory"},{"x":20,"y":11,"name":"Thor's Kommandozentrum","nameEn":"Thor's Command Center"},{"x":5,"y":9,"name":"Gefrorener See","nameEn":"Frozen Lake"}],"meta":{"faction":"Asgard vs Goa'uld/Thor","threat":5,"desc":"Eisige Welt im Bündnis mit den Asgard. Thor's Truppen bedrohen die Asgard-Forschungsanlage.","descEn":"Icy world allied with the Asgard. Thor's forces threaten the Asgard research facility."},"gate":[1,1]},
     "vesta": {"id":"vesta-geothermal","planetId":"vesta","name":"Aschestille","nameEn":"Ashen Silence","biome":"ash","size":{"w":24,"h":16},"tiles":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0],[0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,4,4,4,4,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,4,4,4,4,0,0,0,3,3,0,0,0,0,0,0],[0,0,1,0,0,0,0,0,0,4,4,4,4,0,0,0,3,3,0,0,0,1,0,0],[0,0,1,1,0,0,0,0,0,0,4,4,0,0,0,0,0,0,0,0,1,1,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,3,3,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,3,3,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,0,0],[0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"spawns":[{"x":1,"y":14,"team":"sg1"},{"x":22,"y":1,"team":"sg1"}],"objectives":[{"x":10,"y":3,"type":"destroy","desc":"Geothermale Steuerung zerstören","descEn":"Destroy the geothermal control"},{"x":19,"y":6,"type":"retrieve","desc":"Tok'ra-Forschungsprobe bergen","descEn":"Recover the Tok'ra research sample"}],"hazards":[{"x":6,"y":10,"type":"radiation"},{"x":18,"y":10,"type":"radiation"},{"x":12,"y":13,"type":"quicksand"}],"cover":[{"x":6,"y":5,"level":"half"},{"x":14,"y":8,"level":"full"},{"x":7,"y":11,"level":"half"},{"x":16,"y":13,"level":"full"}],"pois":[{"x":10,"y":6,"name":"Geothermale Anlage","nameEn":"Geothermal Plant"},{"x":16,"y":6,"name":"Lavasee","nameEn":"Lava Lake"},{"x":4,"y":11,"name":"Aschefelder","nameEn":"Ash Fields"}],"meta":{"faction":"Jaffa (Geothermie-Besatzung)","threat":5,"desc":"Vesta Prime — Aschewelt mit geothermaler Anlage; die Jaffa rüsten sie unbemerkt zur Waffenbasis um.","descEn":"Vesta Prime — ash world with a geothermal plant; the Jaffa are covertly converting it into a weapons base.","address":"6-14-22-3-11-27"},"gate":[1,1],"sections":{"cave":{"name":"Lavacröhle","nameEn":"Lava Tube Cave","rows":vestaCaveRows(),"entry":[2,8],"atmo":{"tint":"#0c0a09","alpha":0.45,"parts":"dust"},"music":"planet_cave","enemies":{"jaffa":4}},"plant":{"name":"Geothermie-Kontrollraum","nameEn":"Geothermal Control Room","rows":vestaPlantRows(),"entry":[12,13],"atmo":{"tint":"#164e63","alpha":0.25,"parts":"steam"},"music":"planet_vesta","enemies":{"jaffa":3,"veteran":1}}},"doors":[{"x":2,"y":10,"to":"cave","kind":"cave"},{"x":10,"y":4,"to":"plant"}]},
     "pelagos": {"id":"pelagos-reef","planetId":"pelagos","name":"Gezeiten aus Salz","nameEn":"Tides of Salt","biome":"ocean","size":{"w":24,"h":16},"tiles":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,2,2,2,0,0,0,3,3,3,0,0,0,2,2,0,0,0,0,1,1,0,0],[0,2,2,0,0,0,0,3,3,3,3,3,0,2,2,2,2,0,0,0,1,1,0,0],[0,2,0,0,0,0,0,3,3,3,3,3,0,2,2,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,1,0,0,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,1,1,1,0,0,0,0,0,0,0,0,4,4,4,4,0,0,0,0,0,0],[0,0,0,1,1,0,0,0,0,0,0,0,0,0,4,4,4,4,0,0,2,2,0,0],[0,0,0,0,0,0,0,0,0,2,2,2,0,0,4,4,4,4,0,2,2,2,2,0],[0,0,0,0,0,0,0,0,2,2,2,2,2,0,0,0,0,0,0,2,2,0,0,0],[0,0,1,0,0,0,0,0,2,2,0,0,2,2,0,0,0,0,0,0,0,0,0,0],[0,0,1,1,0,0,0,0,0,2,2,2,2,0,0,0,1,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,3,3],[0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3],[0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"spawns":[{"x":1,"y":14,"team":"sg1"},{"x":22,"y":1,"team":"sg1"}],"objectives":[{"x":16,"y":10,"type":"retrieve","desc":"Fracht des versenkten Kreuzers bergen","descEn":"Recover the sunken cruiser's cargo"},{"x":19,"y":3,"type":"destroy","desc":"Symbionten-Treiber zum Schweigen bringen","descEn":"Silence the symbiote driver"}],"hazards":[{"x":6,"y":4,"type":"radiation"},{"x":12,"y":9,"type":"quicksand"},{"x":19,"y":12,"type":"radiation"}],"cover":[{"x":5,"y":7,"level":"half"},{"x":13,"y":11,"level":"full"},{"x":17,"y":14,"level":"half"},{"x":6,"y":5,"level":"full"}],"pois":[{"x":15,"y":7,"name":"Versenkter Kreuzer","nameEn":"Sunken Cruiser"},{"x":9,"y":3,"name":"Symbioten-Grube","nameEn":"Symbiote Trench"},{"x":3,"y":13,"name":"Riff-Insel","nameEn":"Reef Island"}],"meta":{"faction":"Goa'uld (Symbionten-Crew)","threat":4,"desc":"Pelagos — Archipel-Welt; ein versenkter Kreuzer liegt im Riff, die Flut steigt.","descEn":"Pelagos — archipelago world; a sunken cruiser lies in the reef, the tide is rising.","address":"12-19-7-26-3-15"},"gate":[1,1],"sections":{"wreck":{"name":"Wrack-Inneres","nameEn":"Wreck Interior","rows":pelagosWreckRows(),"entry":[12,13],"atmo":{"tint":"#082f49","alpha":0.35,"parts":"dust"},"music":"planet_pelagos","enemies":{"repl":3,"jaffa":2}}},"doors":[{"x":16,"y":9,"to":"wreck"}]},
+    // v0.66 (N26): Solenne — Polarlicht-Terrassen mit Goa'uld-Himmelswerft & Eispalast-Grotte
+    "solenne": {"id":"solenne-aurora-terrace","planetId":"solenne","name":"Terrassen des Polarlichts","nameEn":"Terraces of the Aurora","biome":"aurora","size":{"w":24,"h":16},"tiles":tilesFromSketch([
+      "...c......LLLL......c...",
+      "............LLLL........",
+      "..c.......LLLLLL.....c..",
+      "....cc....LLLLLL..cc....",
+      "....cc.....LLLL...cc....",
+      "..............LL........",
+      "..cc................cc..",
+      "..cc....XXXXXXXX..cc....",
+      "........X......X........",
+      "........X......X....cc..",
+      "....cc..XXXXXXXX........",
+      "....cc...............cc.",
+      "......c................c",
+      "..cc....................",
+      "..cc.......cc.......cc..",
+      "..................cc...."]),
+      "spawns":[{"x":3,"y":1,"team":"sg1"},{"x":22,"y":14,"team":"sg1"}],
+      "objectives":[{"x":11,"y":6,"type":"destroy","desc":"Die Himmelswerft sprengen","descEn":"Destroy the sky-dock"},{"x":17,"y":13,"type":"retrieve","desc":"Eiskern-Probe bergen","descEn":"Recover the ice core sample"}],
+      "hazards":[{"x":8,"y":5,"type":"coldsnap"},{"x":16,"y":11,"type":"coldsnap"}],
+      "cover":[{"x":16,"y":2,"level":"full"},{"x":7,"y":6,"level":"half"},{"x":6,"y":8,"level":"half"},{"x":9,"y":14,"level":"half"}],
+      "pois":[{"x":11,"y":7,"name":"Goa'uld-Himmelswerft","nameEn":"Go'uld Sky-Dock"},{"x":12,"y":2,"name":"Eissee","nameEn":"Ice Lake"},{"x":6,"y":12,"name":"Höhlenmund zum Eispalast","nameEn":"Cave Mouth to the Ice Palace"}],
+      "meta":{"faction":"Jaffa (Himmelswerft-Besatzung)","threat":5,"desc":"Solenne — Polarlichtwelt mit Gletscherterrassen; unter dem Nordlicht baut eine Goa'uld-Werft eine Himmelsbasis aus.","descEn":"Solenne — aurora world of glacier terraces; beneath the northern lights a Goa'uld shipyard raises a sky base.","address":"7-14-22-3-11-27"},"gate":[1,1],
+      "sections":{"grotto":{"name":"Eispalast-Grotte","nameEn":"Ice Palace Grotto","rows":solenneGrottoRows(),"entry":[2,8],"atmo":{"tint":"#0c1a2a","alpha":0.45,"parts":"dust"},"music":"planet_solenne","enemies":{"jaffa":4}}},
+      "doors":[{"x":6,"y":12,"to":"grotto","kind":"cave"}]},
+    // v0.66 (N26): Vyra — Kristallwelt mit Antikem Gewölbe (Replikatoren-Nest)
+    "vyra": {"id":"vyra-crystal-vault","planetId":"vyra","name":"Das Kristallgewölbe","nameEn":"The Crystal Vault","biome":"crystal","size":{"w":24,"h":16},"tiles":tilesFromSketch([
+      "..c.................c...",
+      "..c....cc.....cc.....c..",
+      "..............XXXXXXXX..",
+      "..............X......X..",
+      "..............X......X..",
+      "..............XXXX.XXX..",
+      "..cc.....LL.........cc..",
+      "..cc....................",
+      "......cc....cc.....cc...",
+      "..................LL....",
+      "..cc................cc..",
+      "..cc....cc........cc....",
+      "............cc..........",
+      "...cc.................c.",
+      "....cc..................",
+      "....................c..."]),
+      "spawns":[{"x":2,"y":13,"team":"sg1"},{"x":22,"y":2,"team":"sg1"}],
+      "objectives":[{"x":18,"y":6,"type":"destroy","desc":"Das Kristallgewölbe versiegeln","descEn":"Seal the crystal vault"},{"x":6,"y":10,"type":"retrieve","desc":"Antike Kristallaufladung bergen","descEn":"Recover the Ancient crystal charge"}],
+      "hazards":[{"x":9,"y":7,"type":"radiation"},{"x":18,"y":10,"type":"radiation"}],
+      "cover":[{"x":10,"y":2,"level":"full"},{"x":4,"y":7,"level":"half"},{"x":14,"y":8,"level":"full"},{"x":8,"y":13,"level":"half"},{"x":16,"y":11,"level":"full"}],
+      "pois":[{"x":17,"y":3,"name":"Antikes Kristallgewölbe","nameEn":"Ancient Crystal Vault"},{"x":18,"y":5,"name":"Gewölbe-Eingang","nameEn":"Vault Entrance"},{"x":9,"y":6,"name":"Energieriss","nameEn":"Energy Fissure"}],
+      "meta":{"faction":"Replikatoren (Kristall-Fresser)","threat":5,"desc":"Vyra — Kristallwelt; unterirdisch nistet ein Replikator-Schwarm im antiken Kristallgewölbe und frisst die Adern.","descEn":"Vyra — crystal world; underground a Replicator swarm nests in the Ancient crystal vault and devours the veins.","address":"22-14-8-19-35-12"},"gate":[1,14],
+      "sections":{"vault":{"name":"Kristall-Gewölbe","nameEn":"Crystal Vault","rows":vyraVaultRows(),"entry":[12,13],"atmo":{"tint":"#2e1065","alpha":0.28,"parts":"steam"},"music":"planet_vyra","enemies":{"drone":4,"repl":2}}},
+      "doors":[{"x":18,"y":5,"to":"vault"}]},
+    // v0.66 (N26): Delmak — Sokars Zitadelle zwischen Lavaschluchten (Upgrade von Mission 3-7)
+    "delmak": {"id":"delmak-fortress","planetId":"delmak","name":"Die Zitadelle von Delmak","nameEn":"The Citadel of Delmak","biome":"volcanic","size":{"w":24,"h":16},"tiles":tilesFromSketch([
+      "cc....................cc",
+      ".c......................",
+      "...c........XXXX........",
+      "..cc........XXXX.....cc.",
+      "............XXXX........",
+      "............XX.X........",
+      "..LL................LL..",
+      "..LL....cc......cc.LL...",
+      "................LL......",
+      "..cc..............LL....",
+      "..cc....................",
+      "......cc....cc..........",
+      "......cc................",
+      "................cc......",
+      "..cc.........cc.....cc..",
+      "....................cc.."]),
+      "spawns":[{"x":2,"y":2,"team":"sg1"},{"x":22,"y":14,"team":"sg1"}],
+      "objectives":[{"x":14,"y":6,"type":"destroy","desc":"Sokars Kommandozentrale sprengen","descEn":"Destroy Sokar's command center"},{"x":6,"y":13,"type":"retrieve","desc":"Flottenpläne bergen","descEn":"Recover the fleet plans"}],
+      "hazards":[{"x":5,"y":8,"type":"radiation"},{"x":19,"y":12,"type":"radiation"}],
+      "cover":[{"x":8,"y":2,"level":"half"},{"x":18,"y":7,"level":"full"},{"x":10,"y":10,"level":"half"},{"x":14,"y":13,"level":"full"},{"x":4,"y":14,"level":"half"}],
+      "pois":[{"x":13,"y":3,"name":"Sokars Kommandozentrale","nameEn":"Sokar's Command Center"},{"x":14,"y":5,"name":"Festungstor","nameEn":"Fortress Gate"},{"x":2,"y":6,"name":"Lavaschlucht","nameEn":"Lava Gorge"}],
+      "meta":{"faction":"Jaffa (Sokar)","threat":5,"desc":"Delmak — Festungswelt des Sokar; zwischen Lavaschluchten thront seine Zitadelle mit der Kommandozentrale.","descEn":"Delmak — Sokar's fortress world; between lava gorges his citadel with the command center looms.","address":"1-18-9-24-31-15"},"gate":[1,1],
+      "sections":{"keep":{"name":"Zitadellen-Kasernen","nameEn":"Citadel Barracks","rows":delmakKeepRows(),"entry":[12,13],"atmo":{"tint":"#1c1210","alpha":0.3,"parts":"sparks"},"music":"planet_proclarush","enemies":{"veteran":3,"elite":2}}},
+      "doors":[{"x":14,"y":5,"to":"keep"}]},
     // v0.62 (N21): Apophis' Flaggschiff — Boarding-Mission 5-11 mit Korridor- & Brücken-Sections
     "flag": {"id":"flag-ship","planetId":"flag","name":"Apophis' Flaggschiff","nameEn":"Apophis' Flagship","biome":"ship","size":{"w":24,"h":16},"spawns":[{"x":1,"y":14,"team":"sg1"}],"objectives":[],"hazards":[],"cover":[],"pois":[],"meta":{"faction":"Goa'uld (Ha'tak)","threat":6,"desc":"Das Flaggschiff von Apophis — gebeamt vom Transporterraum bis auf die Kommandobrücke.","descEn":"Apophis' flagship — beamed from the transporter room to the command bridge.","address":"1-18-9-24-31-15"},"sections":{"corridor":{"name":"Korridor-Deck","nameEn":"Corridor Deck","rows":shipCorridorRows(),"entry":[2,8],"atmo":{"tint":"#1e293b","alpha":0.22,"parts":"sparks"},"music":"planet_ship","enemies":{"jaffa":3,"veteran":1}},"bridge":{"name":"Kommandobrücke","nameEn":"Command Bridge","rows":shipBridgeRows(),"entry":[12,13],"atmo":{"tint":"#312e81","alpha":0.25,"parts":"sparks"},"music":"planet_ship","enemies":{"jaffa":4,"veteran":2,"elite":1}}},"doors":[{"x":20,"y":5,"to":"corridor"},{"x":42,"y":23,"to":"bridge"}]},
   };
@@ -411,7 +537,7 @@ const PLANET_LEVELS = (function () {
       }
       if (errors.length > 0) { return { ok: false, errors: errors }; }
 
-      var validBiomes = ['desert', 'jungle', 'ice', 'ash', 'ocean', 'ship'];
+      var validBiomes = ['desert', 'jungle', 'ice', 'ash', 'ocean', 'ship', 'aurora', 'crystal', 'volcanic'];
       if (validBiomes.indexOf(level.biome) === -1) { errors.push('Invalid biome: ' + level.biome); }
 
       var w = level.size.w, h = level.size.h;
@@ -493,7 +619,7 @@ const PLANET_LEVELS = (function () {
 
   function getLevelForPlanet(planetId) { return LEVELS[planetId] || null; }
 
-  var INFO = { version: '1.3.0', game: 'SGC-Command', planets: 6 };
+  var INFO = { version: '1.4.0', game: 'SGC-Command', planets: 9 };
 
   return {
     LEVELS: LEVELS,

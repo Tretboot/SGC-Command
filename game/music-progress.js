@@ -29,6 +29,9 @@
     // v0.62 (N20): Neue Biome → neue Tracks
     ash: 'planet_vesta',
     ocean: 'planet_pelagos',
+    // v0.66 (N26): Neue Biome → neue Tracks
+    aurora: 'planet_solenne',
+    crystal: 'planet_vyra',
     // v0.62 (N21): Section-Themen (Schiff & Höhle)
     ship: 'planet_ship',
     cave: 'planet_cave',

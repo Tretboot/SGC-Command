@@ -487,6 +487,87 @@ $BELL: note("<e5 a4 c5 e5 ~ a4 ~ e5>").s("sine").lpf(4600).decay(0.4).gain(0.26)
 $HAT: s("white*8").lpf(6800).decay(0.03).gain(0.12)`
     ]
   },
+  // v0.66 (N26): Neue Planeten-Tracks — Solenne (Polarlicht) & Vyra (Kristall)
+  planet_solenne: {
+    id: 'planet_solenne',
+    title: 'Solenne · Aurora Cantos',
+    role: 'planet',
+    bpm: 96,
+    biomes: ['aurora'],
+    style: 'Polarlicht-Arpeggios & Gletscher-Glocken (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// Solenne · Stage 0: Nordlicht-Flüstern (F-Dur)
+setCpm(80/4)
+setScale("f:major")
+$DRONE: note("<f2 c3 f2 bb2>").s("sine").attack(0.5).decay(1.4).sustain(0.5).lpf(380).gain(0.66)
+$SHIMMER: n("<0 4 7 11 12 11 7 4>*2").s("triangle").lpf(4200).decay(0.18).delay(0.6).room(0.7).gain(0.3)
+$BELL: note("<f5 ~ c6 ~ a5 ~ ~ g5>").s("sine").lpf(4600).decay(0.7).gain(0.18)`,
+      `// Solenne · Stage 1: Eismarsch unter dem Licht
+setCpm(88/4)
+setScale("f:major")
+$DRONE: note("<f2 f2 c3 bb2>").s("sine").attack(0.25).decay(0.9).sustain(0.45).lpf(420).gain(0.6)
+$KICK: s("bd ~ ~ bd:3 ~ ~").gain(0.4)
+$BASS: note("<f1 c2 f1 bb1 c2 f2 ~ ab1>").s("sawtooth").lpf(520).decay(0.22).gain(0.46)
+$SHIMMER: n("<0 4 7 11 12 11 7 4>").s("triangle").lpf(4400).decay(0.12).delay(0.5).gain(0.34)`,
+      `// Solenne · Stage 2: Himmelswerft unter Beschuss — Kampf-Groove
+setCpm(96/4)
+setScale("f:major")
+$KICK: s("bd ~ bd:3 ~ bd ~ bd:3 ~").gain(0.6)
+$BASS: note("<f1 f1 ab1 c2 f2 c2 ab1 f1>").s("sawtooth").lpf(700).decay(0.13).gain(0.56)
+$STAB: note("<f3 c4 f4 a4>").s("square").lpf(2000).decay(0.18).gain(0.28)
+$SHIMMER: n("<12 11 7 4 0 4 7 11>*2").s("triangle").lpf(4800).decay(0.08).delay(0.35).gain(0.4)
+$BELL: note("<c6 ~ f5 ~ a5 ~ ~ c6>").s("sine").lpf(4800).decay(0.5).gain(0.2)`,
+      `// Solenne · Stage 3: Polarlicht-Ausbruch — Overdrive
+setCpm(104/4)
+setScale("f:major")
+$KICK: s("bd bd:3 ~ bd ~ bd bd:3 ~").gain(0.72)
+$BASS: note("<f1 f2 c2 f2 c2 ab1 f1 c2>").s("sawtooth").lpf(820).decay(0.1).gain(0.62)
+$STAB: note("<f4 c4 f4 a4>").s("square").lpf(2600).decay(0.12).gain(0.34)
+$SHIMMER: n("<0 4 7 11 12 16 12 11>*2").s("triangle").lpf(5200).decay(0.06).delay(0.28).gain(0.46)
+$BELL: note("<f5 a5 c6 f6 ~ c6 a5 f5>").s("sine").lpf(5000).decay(0.4).gain(0.24)`
+    ]
+  },
+  planet_vyra: {
+    id: 'planet_vyra',
+    title: 'Vyra · Crystal Litany',
+    role: 'planet',
+    bpm: 90,
+    biomes: ['crystal'],
+    style: 'Kristall-Glocken & Gezeiten-Bass (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// Vyra · Stage 0: Gewölbe-Atmen (e-Moll)
+setCpm(76/4)
+setScale("e:minor")
+$DRONE: note("<e2 b2 e2 d2>").s("sine").attack(0.6).decay(1.5).sustain(0.5).lpf(340).gain(0.68)
+$GEODE: n("<0 3 7 10 12 10 7 3>*2").s("sine").lpf(3800).decay(0.24).delay(0.65).room(0.8).gain(0.3)
+$CHIME: note("<e5 ~ b5 ~ g5 ~ d5 ~>").s("triangle").lpf(4200).decay(0.8).gain(0.16)`,
+      `// Vyra · Stage 1: Kristalladern pulsieren
+setCpm(84/4)
+setScale("e:minor")
+$DRONE: note("<e2 e2 b2 d2>").s("sine").attack(0.3).decay(1.0).sustain(0.45).lpf(380).gain(0.62)
+$KICK: s("bd ~ ~ bd:3 ~ ~").gain(0.42)
+$BASS: note("<e1 b1 e1 d1 g1 b1 ~ a1>").s("sawtooth").lpf(540).decay(0.2).gain(0.48)
+$GEODE: n("<0 3 7 10 12 10 7 3>").s("sine").lpf(4000).decay(0.14).delay(0.5).gain(0.32)`,
+      `// Vyra · Stage 2: Schwarmangriff im Gewölbe — Kampf-Groove
+setCpm(90/4)
+setScale("e:minor")
+$KICK: s("bd ~ bd:3 ~ bd ~ bd:3 ~").gain(0.6)
+$BASS: note("<e1 e1 g1 a1 b1 a1 g1 e1>").s("sawtooth").lpf(700).decay(0.13).gain(0.56)
+$HAT: s("white*8").lpf(6000).decay(0.04).gain(0.1)
+$GEODE: n("<12 10 7 3 0 3 7 10>*2").s("sine").lpf(4400).decay(0.08).delay(0.35).gain(0.4)
+$CHIME: note("<b5 ~ e5 ~ g5 ~ ~ b5>").s("triangle").lpf(4600).decay(0.5).gain(0.2)`,
+      `// Vyra · Stage 3: Gewölbe-Kollaps — Overdrive
+setCpm(98/4)
+setScale("e:minor")
+$KICK: s("bd ~ bd:3 bd ~ bd ~ bd:3 ~").gain(0.66)
+$BASS: note("<e1 e2 d1 d2 b1 b1 g1 g1>").s("sawtooth").lpf(820).decay(0.11).gain(0.6)
+$GEODE: n("<0 3 7 12 10 7 3 0>*2").s("sine").lpf(4800).decay(0.06).delay(0.28).gain(0.46)
+$CHIME: note("<e5 g5 b5 e6 ~ b5 g5 e5>").s("triangle").lpf(5000).decay(0.4).gain(0.24)
+$HAT: s("white*8").lpf(6800).decay(0.03).gain(0.12)`
+    ]
+  },
   // v0.62 (N21): Boarding-Track (Ha'tak-Innenraum) & Höhlen-Ambient (Lavacröhle)
   planet_ship: {
     id: 'planet_ship',

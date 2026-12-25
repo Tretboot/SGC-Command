@@ -211,6 +211,19 @@ function expandBattleMap(rows,mapName){
    const serviceBay=(x%9>=2&&x%9<=5&&y%8>=1&&y%8<=5);
    if(serviceBay&&n>.3)t=n>.82?3:1;
    else if(n>.99)t=6;
+  }else if(theme==='crystal'){
+   // v0.66 (N26): Vyra — Kristallnadel-Felder, Geesten & Energieadern
+   const vein=(Math.sin(x*.33+seed*1.3)*Math.cos(y*.29-seed)+1)/2;
+   if(vein>.85)t=n>.6?2:1;
+   else if(n>.965)t=6;
+   else if(n>.93)t=3;
+  }else if(theme==='aurora'){
+   // v0.66 (N26): Solenne — Gletschriffe, Eispfade & Frostspalten
+   const crev=(Math.sin(x*.31+seed)*Math.cos(y*.27-seed)+1)/2;
+   if(crev>.92&&n>.5)t=4;
+   else if(n>.945)t=3;
+   else if(n>.875)t=1;
+   else if(n>.82)t=6;
   }else if(n>.94)t=n>.985?2:1;
   if(t){const index=y*worldWidth+x;cells[index]={t,hp:t===1?30:t===2?55:t===6?24:0};}
  }
@@ -992,6 +1005,8 @@ function doAttack(attacker,target){
     if(JW==='sandstorm'||JW==='blizzard'||JW==='ashfall'||JW==='squall'){hit-=5;if(target.side==='player')hit-=8;}
     else if(JW==='rain')hit-=3;
     else if(JW==='mist'&&attacker.side==='player')hit+=5;
+    else if(JW==='aurorawind')hit-=2;
+    else if(JW==='shardfall')hit-=3;
     hit=clamp(hit,10,95);
   }
   spawnTrace(attacker.x,attacker.y,target.x,target.y,attacker.weapon);
@@ -1445,6 +1460,8 @@ const CINE_THEME_LINES = {
   tollan:   { de: 'Tolaner Licht — klar wie eine Warnung.', en: 'Tollan light — clear as a warning.' },
   sgc:      { de: 'Cheyenne im Rücken, das Unbekannte vor der Brust.', en: 'Cheyenne at our backs, the unknown in front.' },
   temple:   { de: 'Steine, die älter sind als unser Sternenhimmel.', en: 'Stones older than our sky.' },
+  aurora:   { de: 'Grünes Licht über Eis — hier singt sogar das Vakuum.', en: 'Green light over ice — even the vacuum sings here.' },
+  crystal:  { de: 'Jeder Schritt zwischen schimmernden Klingen — der Planet lauscht.', en: 'Every step between shimmering blades — the planet is listening.' },
 };
 function cineQuote(scene) {
   const Q = (typeof SGC_QUOTES !== 'undefined' && SGC_QUOTES) ? SGC_QUOTES : null;
@@ -1990,6 +2007,8 @@ function renderCombat(cv){
   else if(C.theme==='asgard'){backdrop.addColorStop(0,'#8ba2a6');backdrop.addColorStop(1,'#37444d');}
   else if(C.theme==='jungle'){backdrop.addColorStop(0,'#29482d');backdrop.addColorStop(1,'#0d1d17');}
   else if(C.theme==='city'){backdrop.addColorStop(0,'#616168');backdrop.addColorStop(1,'#24252d');}
+  else if(C.theme==='aurora'){backdrop.addColorStop(0,'#16233f');backdrop.addColorStop(1,'#0a1120');}
+  else if(C.theme==='crystal'){backdrop.addColorStop(0,'#241a3d');backdrop.addColorStop(1,'#120c1f');}
   else{backdrop.addColorStop(0,'#a98d60');backdrop.addColorStop(1,'#493d31');}
   c.fillStyle=backdrop;c.fillRect(startX*TILE,startY*TILE,(endX-startX)*TILE,(endY-startY)*TILE);
   // Cache only visible world tiles; world-space details remain stable while panning.

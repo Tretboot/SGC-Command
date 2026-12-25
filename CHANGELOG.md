@@ -1,5 +1,20 @@
 # Changelog — SGC Command
 
+## v0.66 (25. Dezember 2026)
+
+### N26 — „Zwei neue Welten, eine Zitadelle" (schönere Level)
+- **2 neue Planeten + Biome:** **Solenne (Polarlichtwelt, Biom `aurora`)** & **Vyra (Kristallwelt, Biom `crystal`)** — Sternenkarten-Einträgen, Planetenprofile (Vyra = Replikatoren-Fraktion → Patrouillen spawnen Drohnen/Replikatoren), Journey-Biome mit neuen Deko-Render-Zweigen (Polarlicht-Vorhänge + Eisfunken / Kristallnadeln + Funk) und eigenem Wetter (`aurorawind` −2, `shardfall` −3 Treffer als Kampfunter-Modifier).
+- **3 handgebaute 24×16-Taktik-Level** über den neuen `tilesFromSketch`-Konverter ('.' offen / 'c' behbare Deckung / 'L' Riss-Lava-Pool / 'X' Gebäude): **Solenne** „Terrassen des Polarlichts" (Gletscherterrassen, Goa'uld-Himmelswerft, **Eispalast-Grotte** als Section), **Vyra** „Das Kristallgewölbe" (Kristallfelder, antikes Gewölbe als **Vault-Section** mit Drone/Replikatoren-Besatzung), **Delmak** „Die Zitadelle" (Lavaschluchten, **Kasernen-Section**) — Mission **3-7** damit von der generischen `volcanic`-Karte auf die handgebaute Festung upgraded.
+- **2 neue Missionen:** **2-16 „Licht über Solenne"** (Journey + Assault) & **4-11 „Das Kristallgewölbe"** (Journey + Assault) — beide mit Reiseebene über dem neuen Biom.
+- **2 neue 4-Stage-Strudel-Tracks:** `planet_solenne` „Aurora Cantos" (F-Dur, 96 BPM — Shimmer-Arpeggios & Gletscher-Glocken) & `planet_vyra` „Crystal Litany" (e-Moll, 90 BPM — Geoden & Kristall-Glocken); alle 8 Stages `STRUDEL.compile`-verifiziert (**76 Arrangements** gesamt), BIOME_TO_THEME-Mapping + Basis-Playlist.
+- **Renderer-Polish:** Iso-Paletten (`_ISO_PAL.aurora` Gletscher-Blaugrau / `.crystal` Amethyst) + Höhen-Gruppen (aurora in der Staffel-Gruppe, crystal in den Terrassen-Gruppen); 3D-SkyMap (Polarlicht-Nacht / Amethyst-Gründämmerung) + Biome-Partikel (Aurora-Moten teal/violett, aufsteigender Kristall-Funk, pCount 48 für aurora); `expandBattleMap`-Landschaftsgenerierung (Gletschriffe/Frostspalten bzw. Kristallnadeln/Energieadern); Kampf-Backdrops + Cine-Titelzeilen für beide Themes.
+- **Validierung:** `validateLevel`-Biome-Whitelist um `aurora`/`crystal`/`volcanic` erweitert; alle neuen Level bestehen `validateLevel` + `validateConnectivity` (Level vom Spawn, Sections zwischen Link-Kacheln, MAPS-Zeilen mit GG-Gate-Anker; Objectives/Hazards/Doors begehbar & erreichbar).
+
+### Tests
+- **+60 Headless-Assertions (1505 → 1565/0):** N26-Block A–H — Planeten/Profile/Journey-Biome, Level-Struktur (16×24) + Validierung + Konnektivität + MAPS-Wiring, Missions-Wiring (2-16/4-11/3-7), Track-Existenz + 8 Stage-Compiles, Iso/3D/Kampf-Verdrahtung, Combat-Smoke (startCombat + Section-Wechsel + 3D-Render), Journey-Smoke (aurora/crystal-Deko), Patrouillen auf beiden neuen Welten. Theme-Zähltest 17 → 19 (68 → 76 Arrangements).
+
+---
+
 ## v0.65 (25. Dezember 2026)
 
 ### Audit-Pass (Ornith 1.5 35B-A3B)

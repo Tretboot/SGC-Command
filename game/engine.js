@@ -253,6 +253,8 @@ const PLANETS={
  newground:{name:'New Ground',x:660,y:420,type:'neutral',ch:1,desc:'Territorium der Optricianischen Gemeinschaft.',descEn:'Territory of the Optrician community.'},
  p7j989:{name:'P7J-989',x:450,y:440,type:'empty',ch:1,desc:'Garten-Kuppel mit der virtuellen Realität der Hüter.',descEn:'Garden dome with the Guardians\' virtual reality.'},
  delmak:{name:'Delmak',x:670,y:290,type:'hostile',ch:2,address:'1-18-9-24-31-15',desc:'Festungswelt des Sokar und spätere Bastion von Ba\'al.',descEn:'Fortress world of Sokar and later bastion of Ba\'al.'},
+ solenne:{name:'Solenne (Polarlichtwelt)',x:700,y:55,type:'hostile',ch:1,address:'7-14-22-3-11-27',desc:'Welt aus ewigem Polarlicht und Gletscherterrassen — eine Goa\'uld-Himmelswerft baut unter dem Nordlicht.',descEn:'World of eternal aurora and glacier terraces — a Goa\'uld sky-dock rises beneath the northern lights.'},
+ vyra:{name:'Vyra (Kristallwelt)',x:700,y:480,type:'hostile',ch:3,address:'22-14-8-19-35-12',desc:'Kristallgewächse durchziehen die Rinde — in einem antiken Gewölbe nistet ein Replikator-Schwarm.',descEn:'Crystal growths vein the crust — in an Ancient vault a Replicator swarm nests.'},
  tartarus:{name:'Tartarus',x:715,y:160,type:'hostile',ch:2,address:'19-14-22-7-35-12',desc:'Anubis\' Brutstätte der unaufhaltsamen Kull-Krieger.',descEn:'Anubis\' breeding ground of unstoppable Kull warriors.'},
  kheb:{name:'Kheb (P9C-882)',x:610,y:370,type:'empty',ch:2,address:'26-35-14-8-19-2',desc:'Nebelverhangener Zen-Tempel der Aufgestiegenen & Oma Desala.',descEn:'Misty Zen sanctuary temple of the Ascended & Oma Desala.'},
  othala:{name:'Othala (Ida-Galaxie)',x:870,y:80,type:'space',ch:2,address:'3-14-22-8-19-29',desc:'Heimatgalaxie der Asgard und Flottenwerft von Thor.',descEn:'Home galaxy of the Asgard and Thor\'s fleetyard.'},
@@ -438,12 +440,13 @@ const MAPS={
 // (0→'.', 1→'H', 2/3→'~', 4→'#', Cover-Overlay l/H, Gate-Anker GG) und von expandBattleMap()
 // zentriert in die 64×48-World eingesetzt. Objective-/Hazard-Fixes siehe content-Datei-Kopf.
 if (typeof PLANET_LEVELS !== 'undefined' && typeof PLANET_LEVELS.mapRowsForPlanet === 'function') {
-  for (const p1pid of ['abydos', 'chulak', 'cimmeria', 'vesta', 'pelagos']) {
+  for (const p1pid of ['abydos', 'chulak', 'cimmeria', 'vesta', 'pelagos', 'solenne', 'vyra', 'delmak']) {
     const p1rows = PLANET_LEVELS.mapRowsForPlanet(p1pid);
     if (p1rows) {
       MAPS['p1_' + p1pid] = p1rows;
       // v0.62 (N21): Missionen 2-14/3-12 nutzen map:'vesta'/'pelagos' — Bare-Alias attachen
-      if (p1pid === 'vesta' || p1pid === 'pelagos') MAPS[p1pid] = p1rows;
+      // v0.66 (N26): 2-16/4-11/3-7 nutzen map:'solenne'/'vyra'/'delmak' — ebenfalls Bare-Alias
+      if (p1pid === 'vesta' || p1pid === 'pelagos' || p1pid === 'solenne' || p1pid === 'vyra' || p1pid === 'delmak') MAPS[p1pid] = p1rows;
     }
   }
 }
@@ -483,6 +486,8 @@ const PLANET_PROFILES={
   p3w451:{biome:'asgard',map:'asgard',faction:'jaffa',canonDrop:'gdo'},
   urg:{biome:'mystic',map:'jungle',faction:'jaffa',canonDrop:'gdo'}, // v0.62 (N22): Urgos Heimatwelt (Mission 5-12)
   delmak:{biome:'volcanic',map:'volcanic',faction:'jaffa',canonDrop:'c4'},
+ solenne:{biome:'aurora',map:'solenne',faction:'jaffa',canonDrop:'gdo'},
+ vyra:{biome:'crystal',map:'vyra',faction:'replicator',canonDrop:'emp'},
   tartarus:{biome:'volcanic',map:'volcanic',faction:'kull',canonDrop:'kullDisruptor'},
   othala:{biome:'asgard',map:'asgard',faction:'replicator',canonDrop:'asgardPulse'},
   p5u666:{biome:'ancient',map:'temple',faction:'jaffa',canonDrop:'karaKesh'},
@@ -553,6 +558,7 @@ const CHAPTERS=[
   {id:'2-13',name:'Die Asgard-Basis im Eis',nameEn:'The Asgard Base in Ice',planet:'cimmeria',goal:'Asgard-Datenkristall bergen und Thors Waffensystem ausschalten',goalEn:'Recover the Asgard data crystal and shut down Thor\'s weapon system',map:'p1_cimmeria',theme:'nordic',type:'assault',enemies:{jaffa:6,veteran:4,elite:2},timer:30,reward:{ore:80,tech:60},text:'Asgard-Resonanzdaten gesichert',textEn:'Asgard resonance data secured'},
   {id:'2-14',name:'Aschestille (Vesta Prime)',nameEn:'Ashen Silence (Vesta Prime)',planet:'vesta',goal:'Geothermale Anlage sabotieren, bevor die Jaffa sie zur Waffenbasis umbauen',goalEn:'Sabotage the geothermal plant before the Jaffa convert it into a weapons base',map:'vesta',theme:'ash',type:'assault',enemies:{jaffa:9,veteran:2},timer:24,reward:{ore:95,tech:40},text:'Die Anlage steht still — Vesta atmet auf',textEn:'The plant falls silent — Vesta breathes'},
   {id:'2-15',name:'Kein Ende in Sicht',nameEn:'No End in Sight',planet:'p4x639',goal:'Halte die Zeitschleifen-Station 10 Runden — jeder Feind fällt zweimal',goalEn:'Hold the time-loop station for 10 rounds — every foe falls twice',map:'temple',theme:'ancient',type:'defense',enemies:{jaffa:10,veteran:4},timer:20,reward:{tech:95,ore:40},text:'Die Schleife hält — P4X-639 atmet aus',textEn:'The loop holds — P4X-639 breathes out'},
+  {id:'2-16',journey:true,name:'Licht über Solenne',nameEn:'Light over Solenne',planet:'solenne',goal:'Die Goa\'uld-Himmelswerft unter dem Polarlicht sprengen und in die Eispalast-Grotte fliehen',goalEn:'Destroy the Goa\'uld sky-dock beneath the aurora and flee into the ice palace grotto',map:'solenne',theme:'aurora',type:'assault',enemies:{jaffa:9,veteran:3},timer:26,reward:{ore:85,tech:50},text:'Solenne erstrahlt in ruhigem Licht',textEn:'Solenne shines in calm light'},
  ]},
  {title:'Kapitel 3 – Bedrohungen',titleEn:'Chapter 3 – Threats',sub:'Jetzt hat jeder die Telefonnummer.',subEn:'Now everyone has the phone number.',missions:[
   {id:'3-1',recon:true,journey:true,name:'Gärten des Pharao',nameEn:'Gardens of the Pharaoh',planet:'p5u666',goal:'Kalender beschaffen',goalEn:'Obtain the calendar',map:'city',type:'assault',enemies:{veteran:10,elite:4},timer:28,reward:{tech:20},recruit:7,text:'Asgard-Karte',textEn:'Asgard map'},
@@ -561,7 +567,7 @@ const CHAPTERS=[
   {id:'3-4',name:'Überfall',nameEn:'Ambush',planet:'sgc',goal:'Doppelt-Gate-Verteidigung',goalEn:'Double gate defense',map:'sgc',type:'defense',enemies:{veteran:8,elite:8},timer:28,reward:{ore:30,tech:15},text:'Gate-Verteidigung',textEn:'Gate defense'},
   {id:'3-6',name:'Die Helden von P3X-666',nameEn:'The Heroes of P3X-666',planet:'p3x666',goal:'Bedrängtes SG-13 Team evakuieren',goalEn:'Evacuate pinned-down SG-13 team',map:'jungle',theme:'jungle',type:'defense',enemies:{jaffa:8,veteran:6,elite:4},timer:30,reward:{medicine:45,tech:35},text:'SG-13 gerettet',textEn:'SG-13 saved'},
   {id:'3-5',name:'Apophis',nameEn:'Apophis',planet:'flag',goal:'Apophis besiegen',goalEn:'Defeat Apophis',map:'hatak',theme:'hatak',type:'assault',enemies:{elite:8,veteran:12,goauld:1},timer:32,reward:{tech:30,ore:25},text:'Apophis tot',textEn:'Apophis dead'},
-  {id:'3-7',name:'Festung von Delmak',nameEn:'Fortress of Delmak',planet:'delmak',goal:'Sokars Kommandozentrale auf Delmak infiltrieren',goalEn:'Infiltrate Sokar\'s command center on Delmak',map:'volcanic',theme:'volcanic',type:'assault',enemies:{veteran:8,elite:6},timer:30,reward:{ore:70,tech:45},text:'Delmak-Flottenpläne erbeutet',textEn:'Delmak fleet plans captured'},
+  {id:'3-7',name:'Festung von Delmak',nameEn:'Fortress of Delmak',planet:'delmak',goal:'Sokars Kommandozentrale auf Delmak infiltrieren',goalEn:'Infiltrate Sokar\'s command center on Delmak',map:'delmak',theme:'volcanic',type:'assault',enemies:{veteran:8,elite:6},timer:30,reward:{ore:70,tech:45},text:'Delmak-Flottenpläne erbeutet',textEn:'Delmak fleet plans captured'},
   {id:'3-8',name:'Brutstätte auf Tartarus',nameEn:'Breeding Ground on Tartarus',planet:'tartarus',goal:'Anubis\' Schildgenerator auf Tartarus sprengen',goalEn:'Blow up Anubis\' shield generator on Tartarus',map:'volcanic',theme:'volcanic',type:'assault',enemies:{elite:10,veteran:4},timer:30,reward:{tech:55,ore:45},text:'Kull-Rüstungsdaten gesichert',textEn:'Kull armor data secured'},
   {id:'3-9',name:'Der Tempel von Kheb',nameEn:'The Temple of Kheb',planet:'kheb',goal:'Heiligen Zen-Tempel auf Kheb vor Jaffa-Sturmtruppen schützen',goalEn:'Protect the sacred temple on Kheb from Jaffa assault troops',map:'temple',theme:'mystic',type:'defense',enemies:{veteran:8,elite:5},timer:28,reward:{medicine:40,tech:40},text:'Oma Desalas Segen',textEn:'Oma Desala\'s blessing'},
   {id:'3-10',name:'Befreiung von Erebus',nameEn:'Liberation of Erebus',planet:'erebus',goal:'Gefangene Jaffa-Rebellen aus Ba\'als Minenwerft befreien',goalEn:'Free captured Jaffa rebels from Ba\'al\'s shipyard mines',map:'volcanic',theme:'volcanic',type:'assault',enemies:{jaffa:8,veteran:6,elite:4},timer:30,reward:{ore:90,tech:35},text:'Freie Jaffa-Brigade schließt sich an',textEn:'Free Jaffa brigade joins'},
@@ -580,6 +586,7 @@ const CHAPTERS=[
   {id:'4-8',name:'Stadt der Verlorenen (Vis Uban)',nameEn:'Fallen City (Vis Uban)',planet:'vis_uban',goal:'Antiker-Ruinen von Vis Uban sichern',goalEn:'Secure the Ancient ruins of Vis Uban',map:'temple',theme:'ancient',type:'assault',enemies:{elite:8,veteran:6},timer:28,reward:{tech:50,ore:50},text:'Koordinaten der Verlorenen Stadt',textEn:'Coordinates of the Lost City'},
   {id:'4-9',name:'Allianz von Hebridan',nameEn:'Alliance of Hebridan',planet:'hebridan',goal:'Serrakin-Raumhafen gegen Invasoren verteidigen',goalEn:'Defend Serrakin spaceport against invaders',map:'tollan',theme:'hebridan',type:'defense',enemies:{drone:8,repl:5},timer:28,reward:{tech:55,ore:40,food:30},text:'Serrakin-Ionentriebwerk geliefert',textEn:'Serrakin ion drive delivered'},
   {id:'4-10',name:'Nemesis-Schwarm',nameEn:'Nemesis Swarm',planet:'newground',goal:'Treibe den Replikator-Schwarm aus dem Optricianer-Territorium',goalEn:'Drive the replicator swarm out of Optrician territory',map:'city',theme:'city',type:'assault',enemies:{repl:12,drone:6},timer:26,reward:{ore:110,tech:80},text:'New Ground steht — für heute',textEn:'New Ground stands — for today'},
+  {id:'4-11',journey:true,name:'Das Kristallgewölbe',nameEn:'The Crystal Vault',planet:'vyra',goal:'Sichere das antike Kristallgewölbe, bevor der Replikator-Schwarm es verschlingt',goalEn:'Secure the Ancient crystal vault before the Replicator swarm devours it',map:'vyra',theme:'crystal',type:'assault',enemies:{drone:9,repl:6},timer:28,reward:{tech:85,ore:60},text:'Das Gewölbe bleibt unverschlungen',textEn:'The vault remains unconsumed'},
  ]},
  {title:'Kapitel 5 – Das Ende',titleEn:'Chapter 5 – The End',sub:'Neue Götter mit Marketingplan.',subEn:'New gods with a marketing plan.',missions:[
   {id:'5-1',name:'Die Sitzung',nameEn:'The Board Meeting',planet:'ori',goal:'3 Lords besiegen',goalEn:'Defeat 3 Lords',map:'hatak',theme:'hatak',type:'assault',enemies:{elite:8,goauld:3},timer:32,reward:{tech:30},text:'Lords besiegt',textEn:'Lords defeated'},

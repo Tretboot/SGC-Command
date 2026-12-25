@@ -505,6 +505,9 @@ const GL3D = {
       city:     ['#0b111c', '#232c3d', '#0f131b', '#1e2636', 0.015],
       sgc:      ['#060a12', '#131d2c', '#080c14', '#101826', 0.018],
       desert:   ['#0d1522', '#47331e', '#17110b', '#402e1a', 0.016],
+      // v0.66 (N26): Solenne (Polarlicht-Nacht) & Vyra (Amethyst-Gründämmerung)
+      aurora:   ['#081120', '#14435c', '#0a1524', '#155e63', 0.016],
+      crystal:  ['#120c1f', '#3b2a63', '#160f26', '#4c3a78', 0.018],
     };
     const [sky0, sky1, sky2, fogHex, fogDens] = skyMap[C.theme] || skyMap.desert;
     const bg = c.createLinearGradient(0, 0, 0, H);
@@ -512,8 +515,8 @@ const GL3D = {
     c.fillStyle = bg;
     c.fillRect(0, 0, W, H);
 
-    // Biome-specific Sky Particles (Stars / Rising Lava Embers / Sand Motes / Mystic Fireflies / Snow)
-    const pCount = C.theme === 'volcanic' || C.theme === 'mystic' ? 48 : 36;
+    // Biome-specific Sky Particles (Stars / Rising Lava Embers / Sand Motes / Mystic Fireflies / Snow / Aurora Motes / Crystal Sparkle)
+    const pCount = C.theme === 'volcanic' || C.theme === 'mystic' || C.theme === 'aurora' ? 48 : 36;
     for (let i = 0; i < pCount; i++) {
       let sx, sy, col, sz;
       if (C.theme === 'volcanic') {
@@ -526,6 +529,18 @@ const GL3D = {
         sy = (i * 67 + Math.cos(now * 0.0009 + i) * 14 + H) % Math.floor(H * 0.65);
         col = 'rgba(94, 234, 212, 0.55)';
         sz = 2;
+      } else if (C.theme === 'aurora') {
+        // v0.66 (N26): Solenne — Polarlicht-Moten (teal/violett, langsam schwebend)
+        sx = (i * 151 + Math.sin(now * 0.0007 + i * 1.7) * 26 + W) % W;
+        sy = (i * 59 + Math.cos(now * 0.0006 + i) * 18 + H) % Math.floor(H * 0.6);
+        col = i % 3 === 0 ? 'rgba(167, 139, 250, 0.5)' : 'rgba(94, 234, 212, 0.55)';
+        sz = i % 4 === 0 ? 2.4 : 1.4;
+      } else if (C.theme === 'crystal') {
+        // v0.66 (N26): Vyra — Kristall-Funk (aufsteigende Amethyst-Partikel)
+        sx = (i * 139 + Math.floor(now * 0.015)) % W;
+        sy = (H - ((i * 83 + Math.floor(now * 0.025)) % Math.floor(H * 0.66)));
+        col = i % 2 === 0 ? 'rgba(196, 181, 253, 0.5)' : 'rgba(233, 213, 255, 0.4)';
+        sz = i % 3 === 0 ? 2.2 : 1.2;
       } else if (C.theme === 'nordic') {
         sx = (i * 163 + Math.floor(now * 0.02)) % W;
         sy = (i * 73 + Math.floor(now * 0.03)) % Math.floor(H * 0.6);

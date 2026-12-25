@@ -148,7 +148,7 @@ function getVoxelInfo(x,y){
       const w1=Math.sin(x*0.26+(C.mapVersion||1)*0.4)*Math.cos(y*0.24);
       const w2=Math.sin((x+y)*0.19)*0.5;
       const elev=w1+w2;
-      if(C.theme==='volcanic'||C.theme==='nordic'||C.theme==='ash'){
+      if(C.theme==='volcanic'||C.theme==='nordic'||C.theme==='ash'||C.theme==='aurora'){
         // v0.62 (N22): mehr Höhen-Stufen — natürlichere Schrägen
         if(elev>0.55)baseZ=1.78;
         else if(elev>0.36)baseZ=1.62;
@@ -164,7 +164,7 @@ function getVoxelInfo(x,y){
         else if(elev>0.22)baseZ=1.34;
         else if(elev>0.12)baseZ=1.22;
         else if(elev>0.0)baseZ=1.10;
-      }else if(C.theme==='ancient'||C.theme==='tollan'){
+      }else if(C.theme==='ancient'||C.theme==='tollan'||C.theme==='crystal'){
         // Terrassierte Antiker-/Tollaner-Stufenplätze
         if(distGate>9)baseZ=1.55;
         else if(distGate>6)baseZ=1.26;
@@ -276,6 +276,9 @@ const _ISO_PAL={
   // v0.62 (N18): Neue Welten — Langara (Glassplitter-Wüste) & Hebridan (Serrakin-Tech)
   langara:  {ground:'#c9b280',groundAlt:'#bda572',cliffL:'#a08a58',cliffR:'#7d6a42',cover1:'#d8c493',cover2:'#9db3a4',wall:'#c9b98e',wallRoof:'#e8dcc0',water:'#3aa7c9',waterHi:'#8ad8ee',road:'#b3a077'},
   hebridan: {ground:'#4a5a66',groundAlt:'#41505b',cliffL:'#35424c',cliffR:'#26313a',cover1:'#6c8291',cover2:'#7fa3b5',wall:'#54677a',wallRoof:'#8fb4c9',water:'#0e7490',waterHi:'#67e8f9',road:'#39454f'},
+  // v0.66 (N26): Neue Welten — Solenne (Polarlicht-Gletscher) & Vyra (Amethyst-Kristalle)
+  aurora:  {ground:'#31435e',groundAlt:'#2a3a52',cliffL:'#41597a',cliffR:'#2e4059',cover1:'#4f7d94',cover2:'#5eead4',wall:'#3b4f6b',wallRoof:'#6fa3c9',water:'#1d4ed8',waterHi:'#7dd3fc',road:'#3a4a61'},
+  crystal: {ground:'#3d2f57',groundAlt:'#35294c',cliffL:'#4c3a6b',cliffR:'#382b52',cover1:'#7c5cad',cover2:'#a78bfa',wall:'#4a3a68',wallRoof:'#8b6fc9',water:'#7c3aed',waterHi:'#c4b5fd',road:'#453660'},
 };
 
 function _isoBiomePalette(theme){
