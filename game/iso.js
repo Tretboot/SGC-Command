@@ -138,6 +138,10 @@ function getVoxelInfo(x,y){
     baseZ=1.15; // Brücke über Wasser
   }else if(t===5){
     baseZ=1.22; // Gate-Podest
+  }else if(t===15){
+    baseZ=0.42; // v0.62 (N21): Höhlen-Eingang — gesenkt
+  }else if(t===14||t===16){
+    baseZ=1.12; // v0.62 (N21): Tür-Schwelle / Ring-Podest
   }else{
     const distGate=C.gatePos?Math.max(Math.abs(x-C.gatePos.x),Math.abs(y-C.gatePos.y)):10;
     if(distGate>4&&t!==10&&t!==8){
@@ -163,6 +167,8 @@ function getVoxelInfo(x,y){
   let blockH=0;
   if(t===1||t===6)blockH=0.85;       // Leichte Deckung / Trümmer / Sandsäcke
   else if(t===2)blockH=1.65;          // Hohe Deckung / Felsen / Mauer
+  else if(t===14)blockH=0.45;         // v0.62 (N21): Tür-Schwelle
+  else if(t===16)blockH=0.30;         // v0.62 (N21): Ring-Podest
   else if(t===3){                     // Gebäude / Tempelwand / City-Hochhaus
     blockH=C.theme==='city'?(2.8+Math.floor(h*3)*0.9):(2.3+Math.floor(h*2)*0.6);
   }
@@ -1163,6 +1169,15 @@ function drawIsoHudOverlay(c,W,H,modeLabel){
   const compass=['N-O','S-O','S-W','N-W'][((ISO.rot%4)+4)%4];
   const zPct=Math.round((ISO.zoom||1)*100);
   c.fillText(`🖥 ${modeLabel} · 🧭 ${compass} · 🔍 ${zPct}% (Q/E · V)`,20,56);
+  // v0.62 (N21): Section-Badge — welcher Innenraum/Abschnitt? + Rückweg-Hinweis
+  if(typeof C!=='undefined'&&C&&C.section&&C.sections&&C.sections[C.section]){
+    const secN21=C.sections[C.section];
+    const nmN21=((typeof I18N!=='undefined'&&I18N.lang==='en')?(secN21.nameEn||C.section):(secN21.name||C.section));
+    c.fillStyle='rgba(6,11,18,0.88)';c.fillRect(12,68,386,20);
+    c.strokeStyle='#a78bfa';c.lineWidth=1;c.strokeRect(12,68,386,20);
+    c.fillStyle='#c4b5fd';c.font='bold 10px monospace';c.textAlign='left';
+    c.fillText('🌀 '+nmN21+' · ▣/◉/⊛ = Transporter zurück',20,82);
+  }
 
   if(C.buildType&&OFFWORLD_BUILDINGS[C.buildType]){
     const BLD=OFFWORLD_BUILDINGS[C.buildType];

@@ -3296,6 +3296,9 @@ assert(true,'frame-loop OK');
   const isoN21 = fs.readFileSync(path.join(__dirname, 'game', 'iso.js'), 'utf8');
   assert(isoN21.includes('Section-Atmosphäre'), 'v0.62/N21: Atmo-Tint/Partikel in drawCombatAtmosphere');
   assert(PLANET_THEMES.planet_ship && PLANET_THEMES.planet_cave && PLANET_THEMES.planet_ship.stages.length === 4, 'v0.62/N21: Tracks planet_ship/planet_cave');
+  const isoN21b = fs.readFileSync(path.join(__dirname, 'game', 'iso.js'), 'utf8');
+  assert(isoN21b.includes('Höhlen-Eingang — gesenkt') && isoN21b.includes('Tür-Schwelle / Ring-Podest'), 'v0.62/N21: Iso-Geometrie für Link-Kacheln');
+  assert(isoN21b.includes('Transporter zurück'), 'v0.62/N21: HUD-Section-Badge');
 }
 
 if(failures>0){
