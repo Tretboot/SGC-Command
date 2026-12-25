@@ -3143,6 +3143,18 @@ assert(true,'frame-loop OK');
   assert(khebCount === 1 && langaraCount === 1, 'v0.62/N20a: PLANET_PROFILES dedupe (kheb/langara je 1×)');
 }
 
+// --- N20b: Neue Gebäude (Kolonie & Off-World) ---
+{
+  const cbN20 = COLONY_BUILDINGS.obelisk, zbN20 = COLONY_BUILDINGS.zat_battery;
+  assert(cbN20 && cbN20.cost.ore === 40 && cbN20.yield.tech === 3 && cbN20.def === 10, 'v0.62/N20b: Kolonie obelisk (Tech-Yield, Def)');
+  assert(zbN20 && zbN20.def === 25 && zbN20.power === -2, 'v0.62/N20b: Kolonie zat_battery (Def 25)');
+  const obN20 = OFFWORLD_BUILDINGS.aegis, otN20 = OFFWORLD_BUILDINGS.obs_tower;
+  assert(obN20 && obN20.type === 13 && obN20.hp === 90, 'v0.62/N20b: Off-World aegis (type 13, hp 90)');
+  assert(otN20 && otN20.type === 12 && otN20.cost.ore === 30, 'v0.62/N20b: Off-World obs_tower (type 12)');
+  const uiN20 = fs.readFileSync(path.join(__dirname, 'game', 'ui.js'), 'utf8');
+  assert(uiN20.includes('Object.entries(COLONY_BUILDINGS)') && uiN20.includes('Object.entries(OFFWORLD_BUILDINGS)'), 'v0.62/N20b: Build-Menüs iterieren generisch (neue Gebäude erscheinen automatisch)');
+}
+
 if(failures>0){
   console.error(`✘ ${failures} test(s) failed.`);
   process.exit(1);

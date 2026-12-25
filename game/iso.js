@@ -33,6 +33,9 @@ const OFFWORLD_BUILDINGS={
   turret:{type:12,name:'Auto-Geschützturm',icon:'🗼',cost:{ore:25,tech:5},hp:70,desc:'Feuert automatisch auf Feinde in R.5 (8–12 Dmg)'},
   reactor:{type:11,name:'Naquadah-Generator',icon:'⚡',cost:{ore:30,tech:10},hp:80,desc:'+10% Schild/Heilung für Einheiten im Umkreis 3'},
   bunker:{type:13,name:'Kommando-Bunker',icon:'🏢',cost:{ore:40,tech:10},hp:110,desc:'Schwere Deckung + Radar-Sichtfeld'},
+  // v0.62 (N20): Neue Off-World-Gebäude (etablierte Render-Typen, eigene Werte)
+  aegis:{type:13,name:'Antiker Ableiter',nameEn:'Ancient Aegis Pylon',icon:'🛡',cost:{ore:35,tech:15},hp:90,desc:'Schwere Deckung; +15% Schild für Einheiten in R.3',descEn:'Heavy cover; +15% shield for units in R.3'},
+  obs_tower:{type:12,name:'Obsidian-Wachturm',nameEn:'Obsidian Watchtower',icon:'🗼',cost:{ore:30,tech:5},hp:75,desc:'Feuert automatisch auf Feinde in R.6 (6–10 Dmg), hohe Sicht',descEn:'Automatically fires at foes in R.6 (6–10 dmg), high view'},
 };
 
 function getGfxMode(){

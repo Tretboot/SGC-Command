@@ -695,6 +695,9 @@ const COLONY_BUILDINGS={
   dome:{id:'dome',name:'Schutzschild-Kuppel',nameEn:'Shield Dome',icon:'🛡',cost:{ore:50,tech:30},power:-4,def:30,yield:{},desc:'Antiker-Kraftfeldkuppel (+30 Verteidigung, schützt Kolonie)',descEn:'Ancient force-field dome (+30 defense, protects the colony)'},
   hospital:{id:'hospital',name:'Feldlazarett',nameEn:'Field Hospital',icon:'✚',cost:{ore:25,tech:10},power:-1,def:0,yield:{medicine:2},desc:'Medizinische Station (+2 Medizin/Tag, heilt Truppen)',descEn:'Medical station (+2 medicine/day, heals troops)'},
   barracks:{id:'barracks',name:'SG-Garnisonslager',nameEn:'SG Garrison Camp',icon:'🏕',cost:{ore:30,tech:10},power:-1,def:15,yield:{},desc:'Stationierte Wachmannschaft (+15 Verteidigung)',descEn:'Stationed garrison (+15 defense)'},
+  // v0.62 (N20): Neue Kolonie-Gebäude
+  obelisk:{id:'obelisk',name:'Antiker Obelisk',nameEn:'Ancient Obelisk',icon:'🗿',cost:{ore:40,tech:25},power:-3,def:10,yield:{tech:3},desc:'Dekodiert Relikte (+3 Tech/Tag, +10 Verteidigung)',descEn:'Decodes relics (+3 tech/day, +10 defense)'},
+  zat_battery:{id:'zat_battery',name:'Zat\'nik\'tel-Batterie',nameEn:'Zatnik\'tel Battery',icon:'✨',cost:{ore:35,tech:15},power:-2,def:25,yield:{},desc:'Zat\'nik\'tel-Geschütze (+25 Verteidigung)',descEn:'Zatnik\'tel guns (+25 defense)'},
 };
 
 function defaultKeybinds(){
