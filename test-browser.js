@@ -99,6 +99,7 @@ const files=[
   'i18n-game.js',
   'i18n-game-extra.js',
   'i18n-languages.js',
+  'i18n-n19.js',
   'soundengine.js',
   'mod-mixer.js',
   'planet-themes.js',
@@ -3095,6 +3096,21 @@ assert(true,'frame-loop OK');
   I18N.lang = 'ar';
   assert(ctext('journey.begin', 'x', 'y') !== 'y', 'v0.62/N19d: ctext liefert AR-Übersetzung');
   I18N.lang = saveLangN19;
+}
+
+// --- N19e: Minispiel-Chrome i18n (7 Sprachen) ---
+{
+  const i19N19 = fs.readFileSync(path.join(__dirname, 'game', 'i18n-n19.js'), 'utf8');
+  ['es', 'fr', 'pt', 'zh', 'ja', 'ru', 'ar'].forEach(L => {
+    assert(i19N19.includes("I18N.add('" + L + "'"), 'v0.62/N19e: i18n-n19.js enthält ' + L.toUpperCase());
+  });
+  assert(i19N19.includes('game.dyn.dial.title') && i19N19.includes('game.dyn.dec.win'), 'v0.62/N19e: Dial- & Decoder-Keys vorhanden');
+  const giN19e = fs.readFileSync(path.join(__dirname, 'game', 'index.html'), 'utf8');
+  assert(giN19e.includes('i18n-n19.js'), 'v0.62/N19e: i18n-n19.js ins Spiel geladen');
+  const saveLangN19e = I18N.lang;
+  I18N.lang = 'fr';
+  assert(I18N.T('game.dyn.dial.title') === 'DIALING DES CHEVRONS · ENTRAÎNEMENT ADRESSE', 'v0.62/N19e: FR-Titel aus i18n-n19.js');
+  I18N.lang = saveLangN19e;
 }
 
 if(failures>0){
