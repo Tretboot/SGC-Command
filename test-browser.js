@@ -1535,7 +1535,7 @@ for(const fn of loadFns){
   const saKeys = Object.keys(SWITCH_ANGEL_TRACKS);
   assert(saKeys.length === 4 && saKeys.includes('sa_in_the_beginning'), 'v0.41: Switch Angel auf 4 kuratierte Tracks reduziert (inkl. In The Beginning)');
   const plKeys = Object.keys(PLANET_THEMES);
-  assert(plKeys.length === 16, 'v0.41/N22: 16 dynamische Planeten-Themes registriert (+Bastion/+Abyss)');
+  assert(plKeys.length === 17, 'v0.41/N24: 17 dynamische Planeten-Themes registriert (+SGC-Anthem-Showcase)');
   let allStagesOk = true;
   for (const pk of plKeys) {
     const pt = PLANET_THEMES[pk];
@@ -1545,7 +1545,7 @@ for(const fn of loadFns){
       if (!voices || voices.length === 0) { allStagesOk = false; break; }
     }
   }
-  assert(allStagesOk, 'v0.41/N22: Alle Planeten-Themes × 4 Dynamikstufen (64 Arrangements) kompilieren fehlerfrei');
+  assert(allStagesOk, 'v0.41/N24: Alle Planeten-Themes × 4 Dynamikstufen (68 Arrangements) kompilieren fehlerfrei');
   const activeKey = MUSIC_PROGRESS.startBiomeTheme('volcanic', 0);
   assert(activeKey === 'planet_proclarush' && STRUDEL.dynamicStage === 0, 'v0.41: MUSIC_PROGRESS.startBiomeTheme("volcanic") startet Proclarush Stage 0');
   MUSIC_PROGRESS.setStage(3);
@@ -3426,6 +3426,22 @@ assert(true,'frame-loop OK');
   assert(dialN23.includes('chevronTick') && decN23.includes('glyphChime') && dialN23.includes('dialBad'), 'v0.63/N23: Stings in Minispielen verdrahtet');
   SFX.chevronTick(3); SFX.glyphChime(); SFX.dialBad();
   assert(true, 'v0.63/N23: Stings laufen headless ohne Exception');
+}
+
+// --- N24: Korridor-Cutscene + Showcase-Track + Sprite-Upgrade ---
+{
+  const artN24 = fs.readFileSync(path.join(__dirname, 'game', 'art.js'), 'utf8');
+  assert(artN24.includes('function playCorridorRunIntro') && artN24.includes('EBENE'), 'v0.64/N24: Korridor-Run-Cutscene (Cheyenne-Ebenen)');
+  assert(artN24.includes("HA'TAK"), 'v0.64/N24: Raumschiff-Umgebung im Cutscene');
+  assert(typeof playCorridorRunIntro === 'function', 'v0.64/N24: playCorridorRunIntro global');
+  playCorridorRunIntro(function () { /* headless — kein Throw ist die Assertion */ }, 'sgc', [0, 1, 2]);
+  assert(true, 'v0.64/N24: Cutscene headless ohne Exception');
+  const uiN24 = fs.readFileSync(path.join(__dirname, 'game', 'ui.js'), 'utf8');
+  assert(uiN24.includes('introEnvN24') && uiN24.includes('playCorridorRunIntro(enterCombatN22'), 'v0.64/N24: Kontext-Verdrahtung (sgc-Defense → Cheyenne, hatak/asgard/flag → Schiff)');
+  assert(PLANET_THEMES.sgc_anthem && PLANET_THEMES.sgc_anthem.stages.length === 4 && PLANET_THEMES.sgc_anthem.code, 'v0.64/N24: Showcase-Track sgc_anthem (4 Stages, compile)');
+  const sndN24 = fs.readFileSync(path.join(__dirname, 'game', 'sound.js'), 'utf8');
+  assert(sndN24.includes("'sgc_anthem'"), 'v0.64/N24: Showcase in Basis-Playlist');
+  assert(artN24.includes('Cute-Sprite-Upgrade'), 'v0.64/N24: Barracks-Sprites auf drawSoldier-Upgrade');
 }
 
 if(failures>0){

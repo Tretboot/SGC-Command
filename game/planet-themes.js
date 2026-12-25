@@ -635,6 +635,52 @@ $BASS: note("<a1 a1 b1 b2 a1 g1 e2 a2>").s("sawtooth").lpf(820).decay(0.1).gain(
 $ARP: n("<0 6 12 13 18 13 12 6>").s("square").lpf(4600).decay(0.05).delay(0.22).gain(0.34)
 $HIVE: s("pink*8").lpf(300).decay(0.2).gain(0.16)`
     ]
+  },
+  // v0.64 (N24): Feature-Showcase — „The Works": Pads, Brass, Acid, Kits, Panning, Delay (4 Stages)
+  sgc_anthem: {
+    id: 'sgc_anthem',
+    title: 'SGC Anthem · The Works (Feature Showcase)',
+    role: 'planet',
+    bpm: 126,
+    biomes: ['sgc', 'anthem'],
+    style: 'Feature-Showcase: SwPad·CtVox·Acid·Rev·Pan·Kits (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// SGC Anthem · Stage 0 — Cheyenne-Prelude (E-Moll, breiter Raum)
+setCpm(88/4)
+setScale("e:minor")
+$PAD: chord("<e3 g3 b3 d4>").s("swpad").lpf(820).attack(0.8).decay(1.6).sustain(0.7).gain(0.3).room(0.75)
+$RADIO: n("<12 ~ 15 ~ ~ 17 ~ ~ ~>").s("ctvox").lpf(2400).decay(0.5).delay(0.5).room(0.6).gain(0.22).pan(-0.3)
+$SUB: note("<e1 ~ ~ ~ b1 ~ ~ ~>").s("sine").lpf(200).decay(0.9).gain(0.5)
+$TICK: s("hh:2").lpf(7200).decay(0.03).gain(0.09).pan(0.35).delay(0.4)`,
+      `// SGC Anthem · Stage 1 — Marsch der SG-1 (Groove kommt)
+setCpm(104/4)
+setScale("e:minor")
+$KICK: s("bd:3 ~ ~ bd:3 ~ ~ bd:1 ~").gain(0.7)
+$SNARE: s("~ sd:5 ~ ~ ~ sd:5 ~ ~").gain(0.4)
+$RIM: s("rim").lpf(3000).decay(0.05).gain(0.2).pan(-0.4)
+$HATS: s("tr909_hh:1*8").lpf(8000).decay(0.03).gain(0.12).pan(0.3)
+$BASS: note("<e1 e1 g1 e1 d1 e1 b1 cs2>").s("sawtooth").lpf(480).decay(0.18).gain(0.55)
+$BRASS: note("<e4 ~ g4 ~ b4 ~ e5 ~>").s("square").lpf(2200).decay(0.22).gain(0.26).delay(0.3).fast(2)`,
+      `// SGC Anthem · Stage 2 — Ereignishorizont (Volle Anthologie)
+setCpm(118/4)
+setScale("e:minor")
+$CHORDS: chord("<e3 b3 e4 g4>").s("triangle").lpf(1800).decay(0.5).sustain(0.4).gain(0.3).room(0.5)
+$ACID: n("<0 0 7 0 3 0 10 7>").s("sawtooth").lpf(1400).acidenv(0.7).decay(0.12).gain(0.4).delay(0.25)
+$RIFF: note("<e4 g4 b4 e5 b4 g4 e4 d4>").s("square").lpf(2600).decay(0.14).gain(0.3).fast(2)
+$ECHO: rev(note("<b3 d4 e4 g4>")).s("triangle").lpf(2000).decay(0.3).gain(0.18).delay(0.6).pan(-0.5)
+$KIT: s("bd:0 ~ cp:1 ~ bd:2 ~ sd:6 ~").gain(0.65)
+$SHINE: s("oh:1").lpf(6000).decay(0.25).gain(0.14).pan(0.45)`,
+      `// SGC Anthem · Stage 3 — Stargate-Finale (Überdrive, alles zusammen)
+setCpm(126/4)
+setScale("e:minor")
+$KICK: s("bd:0 bd:3 ~ bd:1 ~ bd:0 bd:4 ~ sd:2").gain(0.8)
+$POWER: chord("<e3 b3 e4 b4>").s("sawtooth").lpf(2400).decay(0.2).gain(0.34).room(0.4)
+$LEAD: note("<e5 ~ b4 e5 g5 ~ e5 d5>").s("square").lpf(3200).decay(0.16).gain(0.3).fast(2).delay(0.35)
+$ACID2: n("<0 3 7 10 12 10 7 3>").s("sawtooth").lpf(1600).acidenv(0.8).decay(0.1).gain(0.36).pan(-0.35)
+$HATRUN: s("hh:3*16").lpf(9000).decay(0.02).gain(0.1).pan(0.4)
+$FINAL: chord("<e2 b2 e3>").s("swpad").lpf(900).attack(0.3).decay(2.2).sustain(0.8).gain(0.4).room(0.8)`
+    ]
   }
 };
 

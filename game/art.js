@@ -133,14 +133,14 @@ function playBarracksIntro(cb){
         ctx.fillStyle='#1e293b';ctx.fillRect(bx,by-46,120,46);
         ctx.fillStyle='#0f172a';ctx.beginPath();ctx.moveTo(bx-8,by-46);ctx.lineTo(bx+60,by-72);ctx.lineTo(bx+128,by-46);ctx.closePath();ctx.fill();
         ctx.fillStyle='#fbbf24';ctx.globalAlpha=0.85;ctx.fillRect(bx+52,by-30,16,30);ctx.globalAlpha=1;
+        // v0.64 (N24): Cute-Sprite-Upgrade — echte drawSoldier-Charis (Klasse/Westen/Namen/Laufen)
         const prog=Math.min(1,t/DUR);
         const walkX=bx+60+prog*(W*0.55);
         for(let i=0;i<3;i++){
-          const px=walkX-i*22,py=by-8-Math.abs(Math.sin((t/140)+i))*3;
-          ctx.fillStyle=['#4ade80','#38bdf8','#facc15'][i];
-          ctx.fillRect(px-3,py-14,6,12);
-          ctx.fillStyle='#e2e8f0';ctx.fillRect(px-2,py-19,4,4);
-          ctx.strokeStyle='#94a3b8';ctx.beginPath();ctx.moveTo(px+2,py-10);ctx.lineTo(px+9,py-13);ctx.stroke();
+          const px=walkX-i*26,py=by-2;
+          const mm=(typeof S!=='undefined'&&S&&S.roster)?S.roster[[0,1,2][i]]:null;
+          if(typeof drawSoldier==='function')drawSoldier(ctx,px,py,1.0,mm||{cls:'soldier',name:'',hp:1,maxHp:1},t/90+i*1.3,1);
+          else{ctx.fillStyle=['#4ade80','#38bdf8','#facc15'][i];ctx.fillRect(px-3,py-16,6,14);}
         }
         ctx.strokeStyle='#38bdf8';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(W*0.78,by-26,20,30,0,0,7);ctx.stroke();
         ctx.fillStyle='rgba(56,189,248,'+(0.15+0.15*Math.sin(t/180))+')';ctx.beginPath();ctx.ellipse(W*0.78,by-26,14,24,0,0,7);ctx.fill();
@@ -155,6 +155,121 @@ function playBarracksIntro(cb){
     ov.onclick=function(){done();};
   }catch(e){
     console.error('[BARRACKS] fallback:',e);
+    done();
+  }
+}
+// v0.64 (N24): Korridor-Run-Cutscene — Basenverteidigung: Das Team kommt aus ihren Räumen
+// und rennt durch die Gänge & Tunnel von Cheyenne Mountain; Raumschiff-Missionen: Hatak-Umgebung.
+// Alter Stil: Statusleiste, Skip-Hinweis, echte drawSoldier-Sprites (Klasse/Ausrüstung/Namen).
+function playCorridorRunIntro(cb, env, teamIds) {
+  let finished = false;
+  let raf = 0, ov = null, cv = null, ctx = null, keySkip = null;
+  const done = function () {
+    if (finished) return; finished = true;
+    if (raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf);
+    try { if (keySkip && document.removeEventListener) document.removeEventListener('keydown', keySkip); } catch (e) { /* noop */ }
+    try { if (ov && ov.parentNode) ov.parentNode.removeChild(ov); } catch (e) { /* noop */ }
+    if (cb) try { cb(); } catch (e) { console.error('[CORRIDOR] cb:', e); }
+  };
+  try {
+    if (typeof document === 'undefined' || !document.createElement) { done(); return; }
+    if (typeof SFX !== 'undefined' && typeof SFX.tone === 'function') {
+      try { SFX.tone(140, 0.25, 'triangle', 0.12); setTimeout(function () { SFX.tone(210, 0.2, 'triangle', 0.1); }, 260); } catch (e) { /* noop */ }
+    }
+    ov = document.createElement('div');
+    ov.id = 'corridor-intro';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9990;background:#04070d;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer';
+    ov.innerHTML = '<div style="position:absolute;left:0;right:0;top:0;height:40px;background:#000"></div><div style="position:absolute;left:0;right:0;bottom:0;height:40px;background:#000"></div><canvas id="corridor-cv" width="800" height="340" style="max-width:94vw"></canvas>';
+    if (document.body && document.body.appendChild) document.body.appendChild(ov);
+    cv = ov.querySelector ? ov.querySelector('#corridor-cv') : null;
+    ctx = (cv && cv.getContext) ? cv.getContext('2d') : null;
+    const isShip = env === 'ship';
+    const en = (typeof I18N !== 'undefined' && I18N.lang === 'en');
+    const team = [];
+    try {
+      if (typeof S !== 'undefined' && S && S.roster) {
+        (teamIds || []).forEach(id => { const m = S.roster[id]; if (m && m.recruited && !m.dead) team.push(m); });
+      }
+    } catch (e) { /* noop */ }
+    const t0 = (typeof performance !== 'undefined') ? performance.now() : Date.now();
+    const DUR = 4200;
+    keySkip = function (ev) { if (ev.key === 'Escape' || ev.key === ' ' || ev.code === 'Space') done(); };
+    if (document.addEventListener) document.addEventListener('keydown', keySkip);
+    function frame() {
+      const t = ((typeof performance !== 'undefined') ? performance.now() : Date.now()) - t0;
+      if (t >= DUR) { done(); return; }
+      if (ctx) {
+        const W = cv.width, H = cv.height;
+        const runP = Math.min(1, t / (DUR - 700));
+        if (isShip) {
+          // Hatak: dunkles Metall, Gold-Leisten, cyan Energie-Rohre
+          ctx.fillStyle = '#141a24'; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#0d131c'; ctx.fillRect(0, 0, W, H * 0.10);
+          ctx.fillStyle = '#1c2430'; ctx.fillRect(0, H * 0.62, W, H * 0.38);
+          const scroll = (t / 4.2) % 160;
+          for (let i = -1; i < 7; i++) {
+            const px = i * 160 - scroll;
+            ctx.fillStyle = '#232d3c'; ctx.fillRect(px + 10, H * 0.18, 130, H * 0.44);
+            ctx.strokeStyle = '#c29b38'; ctx.lineWidth = 2; ctx.strokeRect(px + 10, H * 0.18, 130, H * 0.44);
+            ctx.fillStyle = 'rgba(194,155,56,0.5)';
+            ctx.beginPath(); ctx.moveTo(px + 62, H * 0.24); ctx.lineTo(px + 82, H * 0.32); ctx.lineTo(px + 62, H * 0.40); ctx.lineTo(px + 54, H * 0.32); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = 'rgba(88,199,220,' + (0.25 + 0.15 * Math.sin(t / 200 + i)) + ')'; ctx.fillRect(px + 12, H * 0.10, 126, 4);
+          }
+        } else {
+          // Cheyenne Mountain: Beton, Ebenen-Türen, Rohre & Lampen
+          ctx.fillStyle = '#1a2230'; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#232b36'; ctx.fillRect(0, H * 0.66, W, H * 0.34);
+          const scroll = (t / 4.2) % 200;
+          for (let i = -1; i < 6; i++) {
+            const px = i * 200 - scroll;
+            ctx.fillStyle = '#10161f'; ctx.fillRect(px + 30, H * 0.30, 64, H * 0.36);
+            ctx.strokeStyle = '#3a4a5c'; ctx.lineWidth = 2; ctx.strokeRect(px + 30, H * 0.30, 64, H * 0.36);
+            ctx.fillStyle = '#e8b040'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'left';
+            ctx.fillText('EBENE ' + (28 - ((i + 2) % 6)), px + 36, H * 0.27);
+            ctx.fillStyle = '#0a0e14'; ctx.fillRect(px + 84, H * 0.44, 6, 10);
+            ctx.fillStyle = '#2a3442'; ctx.fillRect(px, H * 0.12, 200, 6);
+            ctx.fillStyle = 'rgba(255,240,200,' + (0.5 + 0.2 * Math.sin(t / 300 + i * 2)) + ')'; ctx.fillRect(px + 80, H * 0.15, 40, 5);
+          }
+        }
+        // Team läuft staggered nach rechts — echte Charaktere mit Lauf-Animation
+        const baseX = -40 + runP * (W * 0.72);
+        for (let i = 0; i < team.length; i++) {
+          const px = baseX - i * 34, py = H * 0.80;
+          if (typeof drawSoldier === 'function') drawSoldier(ctx, px, py, 1.5, team[i], t / 70 + i * 1.7, 1);
+          else { ctx.fillStyle = '#4ade80'; ctx.fillRect(px - 4, py - 22, 8, 18); }
+        }
+        // Ziel rechts: Gate-Ring (Cheyenne) bzw. Brücken-Tür (Schiff)
+        const gx = W * 0.92;
+        if (isShip) {
+          ctx.fillStyle = '#0d131c'; ctx.fillRect(gx - 30, H * 0.30, 60, H * 0.5);
+          ctx.strokeStyle = '#c29b38'; ctx.lineWidth = 3; ctx.strokeRect(gx - 30, H * 0.30, 60, H * 0.5);
+          ctx.fillStyle = 'rgba(88,199,220,' + (0.3 + 0.3 * Math.sin(t / 150)) + ')'; ctx.fillRect(gx - 22, H * 0.36, 44, H * 0.38);
+        } else {
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.ellipse(gx, H * 0.52, 34, 52, 0, 0, 7); ctx.stroke();
+          ctx.fillStyle = 'rgba(56,189,248,' + (0.15 + 0.2 * Math.sin(t / 160)) + ')';
+          ctx.beginPath(); ctx.ellipse(gx, H * 0.52, 26, 44, 0, 0, 7); ctx.fill();
+        }
+        // Statusleiste + Skip (alter Stil)
+        ctx.fillStyle = 'rgba(6,10,16,0.88)'; ctx.fillRect(0, 0, W, 30);
+        ctx.fillStyle = '#e8b040'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'left';
+        const statusN24 = isShip
+          ? (en ? "BOARDING · SG-1 MOVES THROUGH THE HA'TAK · " : "ENTBERGUNG · SG-1 MARICHT DURCHS HA'TAK · ") + Math.round(runP * 100) + '%'
+          : (en ? 'CHEYENNE MOUNTAIN · LEVEL 28 · TEAM IN MOTION · ' : 'CHEYENNE MOUNTAIN · EBENE 28 · TEAM IN BEWEGUNG · ') + Math.round(runP * 100) + '%';
+        ctx.fillText(statusN24, 12, 20);
+        ctx.fillStyle = '#67e8f9'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'right';
+        ctx.fillText(en ? '▶ Click / Space / ESC: Skip' : '▶ Klick / Leertaste / ESC: Überspringen', W - 12, 20);
+        ctx.fillStyle = 'rgba(0,0,0,0.14)';
+        for (let sy = 0; sy < H; sy += 4) ctx.fillRect(0, sy, W, 1);
+        if (t > DUR - 450) { ctx.fillStyle = 'rgba(4,7,13,' + ((t - (DUR - 450)) / 450) + ')'; ctx.fillRect(0, 0, W, H); }
+      }
+      if (typeof requestAnimationFrame === 'function') raf = requestAnimationFrame(frame);
+      else setTimeout(frame, 60);
+    }
+    frame();
+    ov.onclick = function () { done(); };
+  } catch (e) {
+    console.error('[CORRIDOR] fallback:', e);
     done();
   }
 }

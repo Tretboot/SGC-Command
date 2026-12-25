@@ -2291,13 +2291,21 @@ function activateMission(mission,teamIds,startWithAuto){
    renderAll();
   }
  };
- // v0.63 (N23): Rückbau — ALLE Missionen starten in der alten Gate-Animation (bewährt);
- // Barracks-Marsch bleibt als Story-Moment-Animation in art.js verfügbar (playBarracksIntro).
- $('gate-overlay').style.display='flex';
- sfx('gate');
- if(typeof SFX!=='undefined')SFX.music('gate');
- playGate([mission.planet],[{planet:mission.planet,members:teamIds}],enterCombatN22,false);
- if(mission.type==='defense')GR.sub='· ENTSATZ · DEFENSIVSTATUS ·'; // Stil-Abwechslung nur als Statuszeile
+ // v0.64 (N24): Kontext-Cutscenes — Basenverteidigung: Cheyenne-Korridor-Run (aus den Räumen
+ // durch die Gänge); Boarding/Staationen: Raumschiff-Umgebung; alles andere: alter Gate-Stil.
+ const introEnvN24=(mission.type==='defense'&&(mission.map==='sgc'||mission.planet==='sgc'))?'sgc':((mission.map==='hatak'||mission.map==='asgard'||mission.planet==='flag')?'ship':null);
+ if(introEnvN24&&typeof playCorridorRunIntro==='function'){
+  $('gate-overlay').style.display='none';
+  if(typeof SFX!=='undefined')SFX.music(introEnvN24==='ship'?'gate':'base');
+  setCine(introEnvN24==='ship'?'boarding':'barracks',null,null);
+  playCorridorRunIntro(enterCombatN22,introEnvN24,teamIds);
+ }else{
+  $('gate-overlay').style.display='flex';
+  sfx('gate');
+  if(typeof SFX!=='undefined')SFX.music('gate');
+  playGate([mission.planet],[{planet:mission.planet,members:teamIds}],enterCombatN22,false);
+  if(mission.type==='defense')GR.sub='· ENTSATZ · DEFENSIVSTATUS ·';
+ }
 }
 function showStorySequence(lines,title,buttonText,onComplete,kind,objective){
  const host=$('story-dialogue');

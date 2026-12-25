@@ -1479,7 +1479,7 @@ const SFX={
     let target=contextKey;
     if(STRUDEL.useSwitchAngelAuto&&typeof SWITCH_ANGEL_TRACKS!=='undefined'){
       const roleMap={
-        base:['theme_remix_0','xcom_geoscape'], // Basis: Anthem & X-COM Command
+        base:['theme_remix_0','xcom_geoscape','sgc_anthem'], // Basis: Anthem & X-COM Command + N24-Showcase
         map:['theme_remix_2','xcom_geoscape','tftd_geoscape','hit_sweet_dreams','hit_confusion_v3'],  // Sternenkarte
         planet:['planet_abydos','planet_cimmeria','planet_tollana','planet_vesta','planet_pelagos','theme_atlantis','planet','theme_remix_atlantis_dnb','hit_billie_jean'],
         gate:['theme_fanfare','gate','theme_midi','sa_in_the_beginning','hit_blue_monday'],
