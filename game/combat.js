@@ -817,6 +817,14 @@ function doAttack(attacker,target){
   if(attacker.side==='player'&&target.scannedTurns>0)hit+=15;
   hit=clamp(hit,10,95);
   if(typeof S!=='undefined'&&S.reconIntel)hit=clamp(hit+10,10,95); // v0.61 (S6): Beobachtungs-Bonus
+  // v0.62 (N16): Journey-Wetter — Sandsturm/Blizzard senken die Genauigkeit (Sturm als Deckung), Nebel begünstigt den Spieler
+  if(typeof S!=='undefined'&&S.journeyWeather){
+    const JW=S.journeyWeather;
+    if(JW==='sandstorm'||JW==='blizzard'){hit-=5;if(target.side==='player')hit-=8;}
+    else if(JW==='rain')hit-=3;
+    else if(JW==='mist'&&attacker.side==='player')hit+=5;
+    hit=clamp(hit,10,95);
+  }
   spawnTrace(attacker.x,attacker.y,target.x,target.y,attacker.weapon);
   spawnMuzzle(attacker.x,attacker.y);
   if(attacker.weapon==='shotgun')sfx('shotgun');
@@ -1713,6 +1721,7 @@ function applyCombatResult(){
       logNote(full?`✔ ${m.name}: ${m.text} (+${rpReward} RP)`:`🌀 ${m.name}: Extraktion (${Math.round(lootPct*100)}% Beute, +${rpReward} RP).`);
       setCine(full?'victory':'extracted',null,null); // v0.61 (S6): Sieg-/Extraktions-Moment cineastisch
       if(typeof S!=='undefined')S.reconIntel=false; // v0.61 (S6): Aufklärung wird verbraucht
+      if(typeof S!=='undefined')S.journeyWeather=null; // v0.62 (N16): Journey-Wetter wird mit dem Einsatz verbraucht
       teamUnits.forEach(u=>{const m=S.roster[u.charId];if(m&&!m.dead){awardXp(m.id,Math.round((20+S.chapter*5)*(full?1:0.5)),'mission');m.missions=(m.missions||0)+1;}});
       // Beute-Drops fürs Inventar (INVENTAR-SPEC.md §9)
       const defeated=Object.values(C.units).filter(u=>u.side==='enemy'&&u.dead).length;

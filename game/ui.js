@@ -2141,7 +2141,9 @@ function renderMapSide(){
 // die konditionierte Choices (condition:'flag:x') freischalten. Nach Dialog-Ende (oder
 // Skip) läuft der klassische Briefing-/Gate-Flow unverändert weiter.
 const DLG_UI={sceneId:null,nodeId:null,path:[],onDone:null};
-function launchMission(mission,teamIds,startWithAuto){
+function launchMission(mission,teamIds,startWithAuto,skipJourney){
+  // v0.62 (N16): Planeten-Reiseebene — markierte Missionen laufen erst über die Zwischenkarte (einmalig pro Mission)
+  if(mission&&mission.journey&&!skipJourney&&typeof startJourney==='function'&&!(S.journeyDone&&S.journeyDone[mission.id])){startJourney(mission,teamIds,startWithAuto);return;}
   // v0.61 (S6): Beobachtungs-Vignette vor markierten Missionen (einmalig pro Mission)
   if(mission&&mission.recon&&!(S.reconSeen&&S.reconSeen[mission.id])){showReconScene(mission,teamIds,startWithAuto);return;}
  const proceed=()=>{

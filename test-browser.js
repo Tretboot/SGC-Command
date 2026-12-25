@@ -132,6 +132,7 @@ const files=[
   'base.js',
   'cinematic.js',
   'ui.js',
+  'journey.js',
   'space-combat.js',
   'departments.js',
   'onboarding.js',
@@ -2873,7 +2874,9 @@ assert(true,'frame-loop OK');
   // Beobachtungs-Szene: launchMission zeigt Vignette, Beobachten gibt Intel-Bonus
   newGame();
   launchMission(m21, [0, 1, 2]);
-  assert(els['modal'].innerHTML.includes('recon-cv'), 'v0.61: Recon-Mission öffnet die Beobachtungs-Vignette');
+  assert(els['modal'].innerHTML.includes('journey-cv'), 'v0.62/N16: Journey-Mission öffnet zuerst die Zwischenkarte');
+  journeyForceArrive();
+  assert(els['modal'].innerHTML.includes('recon-cv'), 'v0.61: Recon-Mission öffnet nach Anreise die Beobachtungs-Vignette');
   applyReconChoice('observe');
   assert(S.reconIntel === true && S.reconSeen[m21.id] === 1 && C.active === true, 'v0.61: Beobachten verleiht Intel und startet den Einsatz');
   C.active = false;
@@ -2912,9 +2915,33 @@ assert(true,'frame-loop OK');
   assert(cbSrcN15.includes('integrityLoss') && cbSrcN15.includes('+2); // v0.61/N15'), 'v0.61/N15: combat.js — Niederlagen skalieren, Sieg gibt +2 Integrität');
   const scSrcN15 = fs.readFileSync(path.join(__dirname, 'game', 'space-combat.js'), 'utf8');
   assert(scSrcN15.includes('Math.max(0, (S.integrity || 100) - dmg)'), 'v0.61/N15: Orbit-Angriffe mit Untergrenze 0 (Niederlage möglich)');
-  newGame(); S.integrity = 5; S.orbitThreats = [{ enemyType: 'glider', etaDays: 1 }];
+  newGame(); S.integrity = 5; S.orbitThreats = [{ id: 'test_orb_n15', enemyType: 'glider', etaDays: 1 }];
   endDay();
-  assert(S.integrity < 5 && (!S.orbitThreats || S.orbitThreats.length === 0), 'v0.61/N15: Orbit-Raid trifft unter alter Untergrenze & Bedrohung verfällt');
+  assert(S.integrity < 5, 'v0.61/N15: Orbit-Raid trifft unter alter Untergrenze (<5)');
+  assert(!S.orbitThreats.some(t => t.id === 'test_orb_n15'), 'v0.61/N15: Bedrohung verfällt nach Raid (Neu-Spawns erlaubt)');
+}
+
+// --- N16: Planeten-Reiseebene & Wetter ---
+{
+  assert(typeof JOURNEY_BIOMES === 'object' && JOURNEY_BIOMES.desert && JOURNEY_BIOMES.jungle && JOURNEY_BIOMES.chulak, 'v0.62/N16: JOURNEY_BIOMES covers desert/jungle/chulak');
+  assert(JOURNEY_BIOMES.jungle.speed < JOURNEY_BIOMES.desert.speed && JOURNEY_BIOMES.jungle.encRate > JOURNEY_BIOMES.desert.encRate, 'v0.62/N16: Waldmärsche sind langsamer & encounter-reicher (jungle<desert Speed, >encRate)');
+  const mJ16 = (typeof CHAPTERS !== 'undefined') ? CHAPTERS.flatMap(c => c.missions || []).find(x => x.journey) : null;
+  assert(mJ16 && mJ16.id === '2-1', 'v0.62/N16: Mission 2-1 trägt journey:true');
+  newGame();
+  startJourney(mJ16, [0, 1, 2], false);
+  assert(els['modal'].innerHTML.includes('journey-cv'), 'v0.62/N16: startJourney rendert die Zwischenkarte');
+  assert(S.journeyState && S.journeyState.mission.id === '2-1', 'v0.62/N16: Journey-State hält Mission & Team');
+  journeySetWeather('sandstorm');
+  assert(S.journeyWeather === 'sandstorm', 'v0.62/N16: Wetter geht in den Mission-State über');
+  journeyForceArrive();
+  assert(!S.journeyState, 'v0.62/N16: forceArrive schließt die Reise ab');
+  assert(els['modal'].innerHTML.includes('recon-cv'), 'v0.62/N16: Nach Anreise läuft der Missionsflow weiter (Recon-Vignette)');
+  S.journeyWeather = null; C.active = false;
+  const cbJ16 = fs.readFileSync(path.join(__dirname, 'game', 'combat.js'), 'utf8');
+  assert(cbJ16.includes('journeyWeather'), 'v0.62/N16: combat.js wendet Journey-Wetter-Modifikatoren an');
+  const uiJ16 = fs.readFileSync(path.join(__dirname, 'game', 'ui.js'), 'utf8');
+  assert(uiJ16.includes('startJourney(mission,teamIds,startWithAuto)'), 'v0.62/N16: launchMission verzweigt in die Reiseebene');
+  assert(fs.readFileSync(path.join(__dirname, 'game', 'index.html'), 'utf8').includes('journey.js'), 'v0.62/N16: game/index.html lädt journey.js');
 }
 
 if(failures>0){
