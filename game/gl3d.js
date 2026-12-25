@@ -126,6 +126,7 @@ const GL3D = {
           uniform float uTime;
           uniform vec3 uFogColor;
           uniform float uFogDensity;
+          uniform vec2 uRes;
           void main() {
             vec3 n = normalize(vNorm);
             vec3 sunDir = normalize(vec3(0.48, 0.84, 0.52));
@@ -138,6 +139,12 @@ const GL3D = {
             float dist = length(vPos.xz);
             float fogF = clamp(1.0 - exp(-dist * uFogDensity), 0.0, 0.58);
             vec3 finalCol = mix(lit, uFogColor, fogF);
+            // v0.62 (N17): Screen-Space-Vignette + sanfte Farbkorrektur (Sättigung)
+            vec2 uv = gl_FragCoord.xy / max(uRes, vec2(1.0));
+            float vig = 0.72 + 0.28 * pow(16.0 * uv.x * uv.y * (1.0 - uv.x) * (1.0 - uv.y), 0.22);
+            finalCol *= vig;
+            float lum = dot(finalCol, vec3(0.299, 0.587, 0.114));
+            finalCol = mix(vec3(lum), finalCol, 1.08);
             gl_FragColor = vec4(finalCol, vCol.a);
           }
         `;
@@ -361,6 +368,9 @@ const GL3D = {
     const uFogDen = gl.getUniformLocation(p, 'uFogDensity');
     if (uFogCol) gl.uniform3f(uFogCol, fr, fg, fb);
     if (uFogDen) gl.uniform1f(uFogDen, fogDensity);
+    // v0.62 (N17): Auflösung für Screen-Space-Vignette
+    const uRes = gl.getUniformLocation(p, 'uRes');
+    if (uRes) gl.uniform2f(uRes, this.glCanvas.width || W, this.glCanvas.height || H);
 
     gl.drawArrays(gl.TRIANGLES, 0, this.verts.length / 10);
     targetCtx.drawImage(this.glCanvas, 0, 0, W, H);

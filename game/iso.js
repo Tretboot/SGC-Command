@@ -50,6 +50,8 @@ function setGfxMode(mode,force){
     S.gfxMode=mode;
     if(typeof save==='function')save();
   }
+  // v0.62 (N17): CRT-Overlay für den ASCII-3D-Modus (guarded — headless hat kein classList)
+  try{const bN17=(typeof document!=='undefined')?document.body:null;if(bN17&&bN17.classList)bN17.classList.toggle('gfx-ascii',mode==='ascii');}catch(e){/* noop */}
   // Automatischer 8-Bit Chiptune Sound im ASCII-Modus
   if(typeof STRUDEL!=='undefined'&&typeof STRUDEL.setChiptune==='function'){
     if(mode==='ascii'){
@@ -572,6 +574,61 @@ function drawIsoDiamondOverlay(c,sx,syTop,tw,th,fillCol,strokeCol,lineWidth){
 }
 
 // ===================== HAUPT-RENDERER 1: ISOMETRIC PIXEL-VOXEL =====================
+// v0.62 (N17): Gemeinsame Kampf-Atmosphäre — Journey-Wetter-Partikel + weiche Vignette (alle Render-Modi)
+const _ATM_PARTS = [];
+let _ATM_VIG = null;
+function drawCombatAtmosphere(c, W, H, now) {
+  if (!c || !W || !H) return;
+  const vKey = W + 'x' + H;
+  if (!_ATM_VIG || _ATM_VIG.key !== vKey) {
+    const g = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.44, W / 2, H / 2, Math.max(W, H) * 0.74);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(1, 'rgba(0,0,0,0.32)');
+    _ATM_VIG = { key: vKey, g: g };
+  }
+  c.fillStyle = _ATM_VIG.g;
+  c.fillRect(0, 0, W, H);
+  const wx = (typeof S !== 'undefined' && S) ? S.journeyWeather : null;
+  if (!wx || wx === 'clear') return;
+  if (!_ATM_PARTS.length) {
+    for (let i = 0; i < 90; i++) _ATM_PARTS.push({ x: Math.random(), y: Math.random(), s: 0.5 + Math.random(), o: Math.random() });
+  }
+  const t = (now || 0) * 0.001;
+  c.save();
+  if (wx === 'sandstorm' || wx === 'dust') {
+    c.strokeStyle = 'rgba(232,217,160,0.5)';
+    for (const p of _ATM_PARTS) {
+      const x = ((p.x + t * (0.22 + p.s * 0.18)) % 1) * W;
+      const y = ((p.y + Math.sin(t * 2 + p.o * 9) * 0.012) % 1) * H;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + 9 + p.s * 9, y + 2); c.stroke();
+    }
+  } else if (wx === 'rain') {
+    c.strokeStyle = 'rgba(159,199,238,0.5)';
+    for (const p of _ATM_PARTS) {
+      const x = ((((p.x - t * 0.015 * p.s) % 1) + 1) % 1) * W;
+      const y = ((p.y + t * (0.45 + p.s * 0.35)) % 1) * H;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x - 3, y + 11); c.stroke();
+    }
+  } else if (wx === 'blizzard') {
+    c.fillStyle = 'rgba(255,255,255,0.75)';
+    for (const p of _ATM_PARTS) {
+      const x = ((p.x + t * 0.05 * (0.4 + p.s)) % 1) * W;
+      const y = ((p.y + t * (0.1 + p.s * 0.08) + Math.sin(t + p.o * 7) * 0.012) % 1) * H;
+      c.fillRect(x, y, 2, 2);
+    }
+  } else if (wx === 'mist') {
+    c.fillStyle = 'rgba(203,184,232,0.09)';
+    c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 5; i++) {
+      const p = _ATM_PARTS[i];
+      const x = ((p.x + t * 0.012 * (i + 1)) % 1) * W;
+      const y = (0.25 + p.y * 0.6) * H;
+      c.beginPath(); c.ellipse(x, y, 90 + p.s * 70, 18, 0, 0, 7); c.fill();
+    }
+  }
+  c.restore();
+}
+
 function renderCombatIsoPixel(cv){
   const c=cv.getContext('2d'),W=cv.width,H=cv.height;
   c.clearRect(0,0,W,H);
@@ -810,6 +867,7 @@ function renderCombatIsoPixel(cv){
   c.restore();
 
   // 6. Isometrisches Kompass-/Steuerungs-Badge & Hover-Info
+  drawCombatAtmosphere(c,W,H,now);
   drawIsoHudOverlay(c,W,H,'PIXEL-VOXEL ISO');
 }
 
@@ -1048,6 +1106,7 @@ function renderCombatIsoAscii(cv){
     }
   });
 
+  drawCombatAtmosphere(c,W,H,now);
   drawIsoHudOverlay(c,W,H,'ASCII-3D (asciiid)');
   if (audioDanceOn && pulse > 0.04) {
     const barsCount = Math.min(14, Math.round(pulse * 14));

@@ -303,6 +303,7 @@
     const W = cv.width || 740, H = cv.height || 330;
     const cfg = J.cfg;
     const en = (typeof I18N !== 'undefined' && I18N.lang === 'en');
+    const nowJ = (typeof performance !== 'undefined' && performance.now) ? performance.now() : 0;
     c.fillStyle = cfg.sky; c.fillRect(0, 0, W, H);
     c.fillStyle = cfg.ground; c.fillRect(0, H * 0.45, W, H * 0.55);
     let st = (J.seed || 1) >>> 0;
@@ -352,19 +353,19 @@
       }
     }
     const gx = W * 0.10, gy = H * 0.72, ox = W * 0.88, oy = H * 0.55, mx = W * 0.5, my = H * 0.42;
-    c.strokeStyle = '#facc15'; c.setLineDash([4, 6]); c.globalAlpha = 0.6;
+    c.strokeStyle = '#facc15'; c.setLineDash([4, 6]); c.globalAlpha = 0.6; c.lineDashOffset = -((nowJ / 40) % 10);
     c.beginPath(); c.moveTo(gx, gy); c.quadraticCurveTo(mx, my, ox, oy); c.stroke();
     c.setLineDash([]); c.globalAlpha = 1;
     c.strokeStyle = '#7dd3fc'; c.lineWidth = 4;
     c.beginPath(); c.ellipse(gx, gy - 14, 16, 22, 0, 0, 7); c.stroke(); c.lineWidth = 1;
     c.fillStyle = '#facc15';
     c.beginPath(); c.moveTo(ox, oy - 26); c.lineTo(ox + 8, oy - 12); c.lineTo(ox - 8, oy - 12); c.fill();
-    c.strokeStyle = '#facc15'; c.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin((J.prog || 0) * 6));
+    c.strokeStyle = '#facc15'; c.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin(nowJ / 300));
     c.beginPath(); c.arc(ox, oy - 18, 14, 0, 7); c.stroke(); c.globalAlpha = 1;
     const t = Math.max(0, Math.min(1, J.prog || 0));
     const px = (1 - t) * (1 - t) * gx + 2 * (1 - t) * t * mx + t * t * ox;
     const py = (1 - t) * (1 - t) * gy + 2 * (1 - t) * t * my + t * t * oy;
-    c.fillStyle = '#4ade80'; c.beginPath(); c.arc(px, py - 6, 6, 0, 7); c.fill();
+    c.fillStyle = '#4ade80'; c.beginPath(); c.arc(px, py - 6 + Math.sin(nowJ / 180) * 1.5, 6, 0, 7); c.fill();
     c.fillStyle = '#0d1522'; c.fillRect(px - 4, py - 4, 8, 6);
     if (J.weather === 'sandstorm' || J.weather === 'dust') {
       c.strokeStyle = '#e8d9a0'; c.globalAlpha = 0.5;
@@ -381,6 +382,16 @@
     } else if (J.weather === 'mist') {
       c.fillStyle = '#cbb8e8'; c.globalAlpha = 0.18; c.fillRect(0, 0, W, H); c.globalAlpha = 1;
     }
+    // v0.62 (N17): weiche Vignette + dezente Terminal-Scanlines
+    const vKeyJ = W + 'x' + H;
+    if (!drawJourney._vig || drawJourney._vig.key !== vKeyJ) {
+      const gJ = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.45, W / 2, H / 2, Math.max(W, H) * 0.75);
+      gJ.addColorStop(0, 'rgba(0,0,0,0)'); gJ.addColorStop(1, 'rgba(0,0,0,0.3)');
+      drawJourney._vig = { key: vKeyJ, g: gJ };
+    }
+    c.fillStyle = drawJourney._vig.g; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(0,0,0,0.05)';
+    for (let sy = 0; sy < H; sy += 4) c.fillRect(0, sy, W, 1);
     c.fillStyle = 'rgba(13,21,34,0.75)'; c.fillRect(0, 0, W, 22);
     c.fillStyle = '#facc15'; c.font = '11px monospace';
     c.fillText((en ? cfg.labelEn : cfg.label) + ' · Tempo ' + cfg.speed.toFixed(2) + '× · ' + (J.weather ? J.weather.toUpperCase() : (en ? 'CLEAR' : 'KLAR')) + ' · ' + Math.round(t * 100) + '%', 8, 15);

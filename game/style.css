@@ -657,4 +657,8 @@ button,.tech-card,.quest-item{transition:background .12s linear,border-color .12
 .modal-body::-webkit-scrollbar-track,.modal-scroll::-webkit-scrollbar-track,#quest-list::-webkit-scrollbar-track,#roster-body::-webkit-scrollbar-track{background:#0b1118;border-radius:4px}
 .modal-body::-webkit-scrollbar-thumb,.modal-scroll::-webkit-scrollbar-thumb,#quest-list::-webkit-scrollbar-thumb,#roster-body::-webkit-scrollbar-thumb{background:#334155;border-radius:4px;border:2px solid #0b1118}
 .modal-body::-webkit-scrollbar-thumb:hover,.modal-scroll::-webkit-scrollbar-thumb:hover{background:#475569}
+/* v0.62 (N17): CRT-Overlay für den ASCII-3D-Modus — Scanlines + weiches Flackern */
+#crt-overlay{position:fixed;inset:0;pointer-events:none;z-index:9998;display:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,0.16) 0 1px,transparent 1px 3px);mix-blend-mode:multiply;animation:crtFlicker 4s infinite steps(60)}
+body.gfx-ascii #crt-overlay{display:block}
+@keyframes crtFlicker{0%,100%{opacity:.92}50%{opacity:1}}
 

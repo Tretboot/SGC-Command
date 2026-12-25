@@ -2965,6 +2965,27 @@ assert(true,'frame-loop OK');
   assert(isoSrcN16.includes('releaseGfxLock') && isoSrcN16.includes('gfxLockActive'), 'v0.62/N16: iso.js enthält Lock-Guards + releaseGfxLock');
 }
 
+// --- N17: Polishing-Pass — Shader-Vignette, Kampf-Atmosphäre, CRT-Overlay, Journey-Finesse ---
+{
+  const gl3dSrcN17 = fs.readFileSync(path.join(__dirname, 'game', 'gl3d.js'), 'utf8');
+  assert(gl3dSrcN17.includes('uniform vec2 uRes') && gl3dSrcN17.includes('gl_FragCoord') && gl3dSrcN17.includes("getUniformLocation(p, 'uRes')"), 'v0.62/N17: gl3d-Fragmentshader hat Screen-Space-Vignette (uRes)');
+  const isoSrcN17 = fs.readFileSync(path.join(__dirname, 'game', 'iso.js'), 'utf8');
+  assert(isoSrcN17.includes('function drawCombatAtmosphere') && isoSrcN17.split('drawCombatAtmosphere(c,W,H,now)').length >= 3, 'v0.62/N17: iso.js definiert Kampf-Atmosphäre & bindet sie in Pixel+ASCII');
+  assert(isoSrcN17.includes("classList.toggle('gfx-ascii'"), 'v0.62/N17: setGfxMode schaltet CRT-Body-Klasse');
+  const giN17 = fs.readFileSync(path.join(__dirname, 'game', 'index.html'), 'utf8');
+  const cssN17 = fs.readFileSync(path.join(__dirname, 'game', 'style.css'), 'utf8');
+  assert(giN17.includes('id="crt-overlay"') && cssN17.includes('#crt-overlay') && cssN17.includes('body.gfx-ascii #crt-overlay'), 'v0.62/N17: CRT-Overlay-Element + CSS vorhanden');
+  const jSrcN17 = fs.readFileSync(path.join(__dirname, 'game', 'journey.js'), 'utf8');
+  assert(jSrcN17.includes('lineDashOffset') && jSrcN17.includes('drawJourney._vig'), 'v0.62/N17: Journey-Karte hat Marsch-Animation (Marching Ants) + Vignette');
+  const cbN17 = fs.readFileSync(path.join(__dirname, 'game', 'combat.js'), 'utf8');
+  assert(cbN17.includes('drawCombatAtmosphere'), 'v0.62/N17: combat.js (2D-Top-Down) bindet die Atmosphäre ein');
+  newGame();
+  S.gfxMode = 'pixel';
+  const rN17 = setGfxMode('ascii');
+  assert(rN17 && rN17.ok && S.gfxMode === 'ascii', 'v0.62/N17: setGfxMode(ascii) läuft headless (classList-guarded)');
+  setGfxMode('webgl3d');
+}
+
 if(failures>0){
   console.error(`✘ ${failures} test(s) failed.`);
   process.exit(1);

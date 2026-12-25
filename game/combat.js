@@ -2002,6 +2002,7 @@ function renderCombat(cv){
     c.fillStyle='#b9d0de';c.font='10px monospace';c.textAlign='left';
     c.fillText(`MAP ${C.cameraX+1}-${Math.min(GW,C.cameraX+VIEW_W)}/${GW} × ${C.cameraY+1}-${Math.min(GH,C.cameraY+VIEW_H)}/${GH} · 🔍 ${Math.round(z2d*100)}% · WASD / V`,15,H-13);
   }
+  if(typeof drawCombatAtmosphere==='function')drawCombatAtmosphere(c,W,H,(typeof performance!=='undefined')?performance.now():0);
   if(typeof drawIsoHudOverlay==='function')drawIsoHudOverlay(c,W,H,'2D TOP-DOWN');
   } // end 2D topdown fallback
   // HUD (oben) — v0.53: Safe-Inset, damit Vollbild (F11) die Zeile nicht am Rand abschneidet
