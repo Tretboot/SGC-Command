@@ -1,4 +1,4 @@
-# 📦 HANDOFF – SGC COMMAND (v0.65 — Audit-Stand, „Chevron 15")
+# 📦 HANDOFF – SGC COMMAND (v0.66 — „Zwei neue Welten, eine Zitadelle")
 
 **Projekt:** SGC Command (`g:\AgentHome\SGC-Command`)  
 **Forschungsrahmen:** Universität Osnabrück (Kognitionswissenschaft / Informatik) – KI-Pair-Programming-Studie  
@@ -142,23 +142,26 @@ Verifiziert u. a.: Voxel-Projektion, 3D-Hex-Zoom & Picking, GL3D-Basis-/Kolonie-
 
 ---
 
-## 5. Stand N24/N25 & Next Steps für den nächsten Agenten (Qwen4)
+## 5. Stand N26 & Next Steps für den nächsten Agenten
 
-**Aktueller Commit:** `7c3ced8` — „N25 Audit v0.65-dev". Der Entwicklungszweig **v0.63 → v0.65** (N1–N24, Passes N22–N24) liegt als **lokale Commits** vor — **kein Release, kein Git-Tag, kein Push**. Die folgenden Offene-Punkte sind bewusst priorisiert:
+**Aktueller Commit:** `3235a3c` — „N26 v0.66-dev: Level-Expansion". Der Entwicklungszweig **v0.63 → v0.66** (N1–N26) liegt auf `main` und ist **zu origin/main gepusht** (github.com/Tretboot/SGC-Command; N25/N25.1 + N26). **Kein Release, kein Git-Tag** für die dev-Passes. Die folgenden Offene-Punkte sind bewusst priorisiert:
 
 ### Offen (Priorität)
-1. **Release/Tag-Entscheidung (v0.65):** Soll dieses Audit-Niveau in ein Release-Ritual münden (ZIP + SHA-256 + GitHub-Release) oder als reiner Entwicklungsstand im Repo verbleiben? Der aktuelle Branch ist der Referenzstand für alle folgenden Passes.
-2. **ROADMAP.md eingefroren (Top/Title auf 0.40 „Chevron 9"):** Der Body listet schon N19–N24 auf, aber Metadaten/Headline nicht mitgezogen. Entweder die Top-Metadaten auf **v0.65** setzen oder die Datei in den Archiv-Bereich verschieben. **Empfehlung:** Top-Headline auf v0.65 korrigieren, Abschnitt „Phase 13 (current)" auf N24/N25 ergänzen — sie ist der beste grobe Fahrplan.
+1. **Release/Tag-Entscheidung (v0.66):** Soll der Level-Expansions-Stand in ein Release-Ritual münden (ZIP via `tools/build-zip.py` + SHA-256 + Tag `v0.66` + GitHub-Release) oder als reiner Entwicklungsstand verbleiben? Der aktuellen Stand (1565/0 grün, alle Pässe gepusht) spricht für ein Release.
+2. **ROADMAP-Headline:** ✅ erledigt — Top-Metadaten stehen seit N25.1/N26 auf v0.66 (57 Planeten / 64 Missionen / 1565 Prüfungen); Section 13 trägt den N26-Eintrag.
 3. **`scratch/` (340 Artefakte):** Blender-Scripts, `.log`/`.txt`-Dumps, throwaway-Helpers. Kein Ship-Pfad, aber Aufräumkandidat. Gern in einen eigenen „Cleanup"-Durchgang auslagern.
-4. **`HANDOFF.md` Section 1** listet die Detail-Passes (N1–N24) nur bis ~N16; die vollständige Historie steht in `blog/captains-log-061…080.md` und im neuen CHANGELOG. Für eine präzise Aufstellung in Section 1 eine Index-Zeile ergänzen.
+4. **`HANDOFF.md` Section 1** listet die Detail-Passes (N1–N24) nur bis ~N16; die vollständige Historie steht in `blog/captains-log-061…081.md` und im CHANGELOG. Für eine präzise Aufstellung in Section 1 eine Index-Zeile ergänzen.
+5. **Journey-Texte i18n:** Die Reise-Ebene nutzt `ctext`/JT mit DE/EN-Inline — ein Backfill auf ES/FR/ZH/JA/RU/PT/AR steht weiter aus (wie seit N16 dokumentiert).
 
 ### Bewährt & nicht anfassen (Richtlinien der Vor-Generationen)
-- **Test-Gate vor jedem Durchgang:** `node test-browser.js` (aktuell **1505/0**) und `node --check` über alle `game/*.js` + `test-browser.js` (aktuell **52/52 syntax-clean**).
-- **i18n-Parität:** Die erweiterte Prüf-Logik (`test-browser.js`) verlangt, dass **alle 8 Nicht-EN-Sprachen** denselben EN-Keyspace tragen. Neue i18n-Keys in **mindestens DE + EN** registrieren; Minor-Sprachen über `i18n-languages.js` (oder fehlende Keys sofort nachziehen).
+- **Test-Gate vor jedem Durchgang:** `node test-browser.js` (aktuell **1565/0**) und `node --check` über alle `game/*.js` + `content/*.js` + `test-browser.js` (alle syntax-clean).
+- **Level-Pflege:** Neue Levels immer über `validateLevel` + `validateConnectivity` (Level/Sections/MAPS-Zeilen) prüfen — `tilesFromSketch`-Skizzen müssen exakt 24 Spalten × 16 Zeilen haben; Objectives/Hazards/Doors auf begehbaren Tiles (0/1), Gate-Anker frei von Blockern.
+- **i18n-Parität:** Die erweiterte Prüf-Logik (`test-browser.js`) verlangt, dass **alle 8 Nicht-EN-Sprachen** denselben EN-Keyspace tragen. Neue i18n-Keys in **mindestens DE + EN** registrieren; Content-Strings (Planeten/Missionen/Biome) folgen dem N20-Muster mit inline `nameEn`/`goalEn`/`descEn`/`labelEn`.
 - **Kein pro-Frame-Allokation** in den Hot-Pfaden (Combat/Animation) — die Audit-Verifikation ist sauber, daran nichts „optimieren".
+- **Zähl-Tests mitziehen:** Wer Planeten-Themes/Level/Missionen ergänzt, aktualisiert die Zähl-Assertions (zuletzt Theme-Count 17→19, Arrangements 68→76).
 - **Dokumentations-Pflicht pro Pass:** `CHANGELOG.md`, `HANDOFF.md` (Section 5 + Test-Zahl) und ein `blog/captains-log-*.md` mitziehen.
 
 ### Versions-Historie (für den Kontext)
-`v0.63` (N22–N23) → `v0.64` (N24, Korridor-Cutscene + `sgc_anthem`) → `v0.65` (N25, Audit-Pass). Vollständig: `CHANGELOG.md` + `blog/captains-log-079.md` / `blog/captains-log-080.md`.
+`v0.63` (N22–N23) → `v0.64` (N24, Korridor-Cutscene + `sgc_anthem`) → `v0.65` (N25, Audit-Pass) → `v0.66` (N26, Level-Expansion: Solenne/Vyra/Delmak). Vollständig: `CHANGELOG.md` + `blog/captains-log-079.md` / `080.md` / `081.md`.
 
 
