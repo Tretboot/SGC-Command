@@ -57,6 +57,17 @@ const BRIEFING_DECISIONS = [
     choices: [
       { l: 'Test freigeben (+25 RP, −6 Moral)', lEn: 'Approve the test (+25 RP, −6 morale)', fx: { rp: 25, morale: -6 }, res: 'Der Reaktor singt eine Tonart, die es nicht gibt. Die Daten sind golden — die Ohren der Crew weniger.', resEn: 'The reactor sings a note that doesn\'t exist. The data is golden — the crew\'s ears less so.' },
       { l: 'Zur Seite legen (+5 Tech, +4 Moral)', lEn: 'Shelve it (+5 tech, +4 morale)', fx: { tech: 5, morale: 4 }, res: 'Der Prototyp bleibt im Tresor — Carter nickt widerwillig, McKay feiert leise.', resEn: 'The prototype stays in the vault — Carter nods reluctantly, McKay celebrates quietly.' } ] },
+  // ===== V062-N19 =====
+  { id: 'bd-urgo', tit: 'Der drängende Verbündete', titEn: 'The Urgent Ally',
+    intro: 'Ein Verbündeter besteht auf einem Präventivschlag gegen eine naquadah-tragende Welt: „Jedes Zögern kostet Welten.“ Carter hält ihn für ehrlich — Hammond für riskant.', introEn: 'An ally insists on a preemptive strike against a naquadah-bearing world: "Every moment of hesitation costs worlds." Carter thinks he is honest — Hammond thinks it is risky.',
+    choices: [
+      { l: 'Zurückhalten (+12 RP, −4 Moral)', lEn: 'Hold them back (+12 RP, −4 morale)', fx: { rp: 12, morale: -4 }, res: 'Die Welt bleibt unangetastet — die Moral diskutiert lange darüber, ob das klug war.', resEn: 'The world stays untouched — morale debates at length whether that was wise.' },
+      { l: 'Schlag vorschlagen (+20 Erz, −8 Moral)', lEn: 'Propose the strike (+20 ore, −8 morale)', fx: { ore: 20, morale: -8 }, res: 'Die Erzeure sind gut; die Fragen bleiben laut.', resEn: 'The ore is good; the questions stay loud.' } ] },
+  { id: 'bd-babel', tit: 'Leck im Labor', titEn: 'Leak in the Lab',
+    intro: 'Eine Laborprobe ist ausgeartet: Sie hat sich eingewöhnt — und schottet sich ab. Zelenka mag sie nicht, Carter liebt sie schon.', introEn: 'A lab sample has gone haywire: it has settled in — and is shielding itself. Zelenka dislikes it, Carter already loves it.',
+    choices: [
+      { l: 'Quarantäne strikt (+8 Tech, −4 Moral)', lEn: 'Strict quarantine (+8 tech, −4 morale)', fx: { tech: 8, morale: -4 }, res: 'Die Probe kalibriert sich zurück. Carter seufzt — respektiert aber die Regel.', resEn: 'The sample calms down. Carter sighs — but respects the rule.' },
+      { l: 'Beobachten lassen (+15 RP, −3 Moral)', lEn: 'Let it observe (+15 RP, −3 morale)', fx: { rp: 15, morale: -3 }, res: 'Sie lernt schneller, als wir dachten. Nicht ganz comfortable.', resEn: 'It learns faster than we thought. Not entirely comfortable.' } ] },
 ];
 if (typeof globalThis !== 'undefined') globalThis.BRIEFING_DECISIONS = BRIEFING_DECISIONS;
 if (typeof window !== 'undefined') window.BRIEFING_DECISIONS = BRIEFING_DECISIONS;

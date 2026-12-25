@@ -75,7 +75,24 @@
           res: () => JT('je.fall.ar', 'Teal\'c nickt kurz — das ist von ihm ein Danklied.', 'Teal\'c nods briefly — from him, that is a thank-you hymn.') },
         { l: () => JT('je.fall.b', 'Durchbrechen (−8 HP beim Anführer, +12 Erz)', 'Break through (−8 HP leader, +12 ore)'), fx: { ore: 12 }, hp: -8,
           res: () => JT('je.fall.br', 'Der Felsen fällt — und nimmt einen Splitter der Panzerung mit. Die Beute wiegt nach.', 'The rock falls — and takes an armor splinter with it. The loot weighs heavy.') }
-      ] }
+      ] },
+  // v0.62 (N19): Zwei neue Encounter-Events — Window-of-Opportunity- & Fragile-Balance-Hommage
+  { id: 'je-echo', tit: () => JT('je.echo.t', 'Ein Echo flussaufwärts', 'An echo upstream'),
+    intro: () => JT('je.echo.i', 'Deine eigene Stimme ruft vom Fluss — von gestern. Oder von morgen. Die Zeit an P4X-639 lässt grüßen.', 'Your own voice calls from the river — from yesterday. Or from tomorrow. The time at P4X-639 says hello.'),
+    choices: [
+      { l: () => JT('je.echo.a', 'Antwort zurückschreien (+12 RP)', 'Shout an answer back (+12 RP)'), fx: { rp: 12 },
+        res: () => JT('je.echo.ar', 'Das Echo antwortet mit einer Koordinate. Kein Ende in Sicht — aber gute Laune.', 'The echo answers with coordinates. No end in sight — but good mood.') },
+      { l: () => JT('je.echo.b', 'Ohrstopfen & weitermarschieren (+5 Moral)', 'Plug ears & keep marching (+5 morale)'), fx: {}, morale: 5,
+        res: () => JT('je.echo.br', 'Manche Schleifen betritt man nicht. Der Marsch ist ruhiger.', 'Some loops are better not entered. The march is quieter.') }
+    ] },
+  { id: 'je-swap', tit: () => JT('je.swap.t', 'Vertauschte Blicke beim Frühstück', 'Swapped looks at breakfast'),
+    intro: () => JT('je.swap.i', 'McKay und Teal\'c starren sich seit dem Frühstück an. Wer von beiden trägt hier die Brille — und wer redet da wie Teal\'c?', 'McKay and Teal\'c have been staring at each other since breakfast. Who is wearing the glasses — and who is talking like Teal\'c?'),
+    choices: [
+      { l: () => JT('je.swap.a', 'Fraiser untersuchen lassen (−8 Medizin, +10 RP)', 'Have Fraiser examine (−8 medicine, +10 RP)'), fx: { medicine: -8, rp: 10 },
+        res: () => JT('je.swap.ar', 'Kein Symbiont. Nur zwei stolze Narzissten zur selben Zeit — das Team lacht erstmals seit Wochen.', 'No symbiote. Just two proud narcissists at the same time — the team laughs for the first time in weeks.') },
+      { l: () => JT('je.swap.b', 'Beobachten & Notizen machen (+7 Moral)', 'Observe & take notes (+7 morale)'), fx: {}, morale: 7,
+        res: () => JT('je.swap.br', 'Daniel diktiert drei Seiten — die Kantine verlangt eine Vorlage.', 'Daniel dictates three pages — the canteen requests a presentation.') }
+    ] }
   ];
   /* ---------- Reise-Zustand & Start ---------- */
   let J = null;

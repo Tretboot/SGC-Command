@@ -52,6 +52,8 @@ function setGfxMode(mode,force){
   }
   // v0.62 (N17): CRT-Overlay für den ASCII-3D-Modus (guarded — headless hat kein classList)
   try{const bN17=(typeof document!=='undefined')?document.body:null;if(bN17&&bN17.classList)bN17.classList.toggle('gfx-ascii',mode==='ascii');}catch(e){/* noop */}
+  // v0.62 (N19): Weicher Fade beim Grafikmodus-Wechsel
+  try{const fN19=(typeof document!=='undefined')?document.getElementById('gfx-fade'):null;if(fN19){fN19.classList.add('on');if(typeof setTimeout==='function')setTimeout(function(){fN19.classList.remove('on');},200);}}catch(e){/* noop */}
   // Automatischer 8-Bit Chiptune Sound im ASCII-Modus
   if(typeof STRUDEL!=='undefined'&&typeof STRUDEL.setChiptune==='function'){
     if(mode==='ascii'){

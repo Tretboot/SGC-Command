@@ -661,4 +661,7 @@ button,.tech-card,.quest-item{transition:background .12s linear,border-color .12
 #crt-overlay{position:fixed;inset:0;pointer-events:none;z-index:9998;display:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,0.16) 0 1px,transparent 1px 3px);mix-blend-mode:multiply;animation:crtFlicker 4s infinite steps(60)}
 body.gfx-ascii #crt-overlay{display:block}
 @keyframes crtFlicker{0%,100%{opacity:.92}50%{opacity:1}}
+/* v0.62 (N19): Sanfter Fade beim Grafikmodus-Wechsel */
+#gfx-fade{position:fixed;inset:0;pointer-events:none;z-index:9997;background:#000;opacity:0;transition:opacity .18s ease}
+#gfx-fade.on{opacity:.55}
 

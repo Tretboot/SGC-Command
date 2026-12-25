@@ -134,6 +134,7 @@ const files=[
   'ui.js',
   'journey.js',
   'credits.js',
+  'dialing.js',
   'space-combat.js',
   'departments.js',
   'onboarding.js',
@@ -3019,6 +3020,35 @@ assert(true,'frame-loop OK');
   const ctxN18 = document.getElementById('_malp_n18').getContext('2d');
   drawMalpSprite(ctxN18, 10, 10, 1, 1234);
   assert(true, 'v0.62/N18: drawMalpSprite läuft headless ohne Exception');
+}
+
+// --- N19: Dialing-Minispiel, Content-Erweiterungen, GFX-Fade ---
+{
+  const giN19 = fs.readFileSync(path.join(__dirname, 'game', 'index.html'), 'utf8');
+  assert(giN19.includes('showDialing()') && giN19.includes('dialing.js'), 'v0.62/N19: Dialing-Menübutton + Skript geladen');
+  assert(giN19.includes('gfx-fade'), 'v0.62/N19: GFX-Fade-Element vorhanden');
+  const cssN19 = fs.readFileSync(path.join(__dirname, 'game', 'style.css'), 'utf8');
+  assert(cssN19.includes('#gfx-fade'), 'v0.62/N19: Fade-CSS vorhanden');
+  newGame();
+  assert(typeof showDialing === 'function' && typeof dialClick === 'function', 'v0.62/N19: dialing.js exponiert API');
+  showDialing();
+  assert(els['modal'].innerHTML.includes('🌀'), 'v0.62/N19: Dialing-Modal öffnet');
+  const dstN19 = dialTestState();
+  assert(dstN19 && dstN19.seq && dstN19.seq.length === 5, 'v0.62/N19: Adresse aus 5 Symbolen');
+  dialHideNow();
+  const wrongN19 = (dstN19.seq[0] + 1) % 8;
+  dialClick(wrongN19);
+  assert(S.dialStreak === 0, 'v0.62/N19: Falsches Symbol setzt Serie auf null');
+  dialNext(); dialHideNow();
+  const rpN19 = S.research.rp || 0;
+  dialTestState().seq.forEach(g => dialClick(g));
+  assert((S.research.rp || 0) > rpN19 && S.dialStreak === 1, 'v0.62/N19: Sieg gewährt RP & Serie 1');
+  for (let i = 0; i < 4; i++) { dialNext(); dialHideNow(); dialTestState().seq.forEach(g => dialClick(g)); }
+  assert(S.dialStreak === 5 && S.dialBest >= 5, 'v0.62/N19: Serie 5 = Dial-Meister & Bestwert');
+  closeDialing();
+  assert(JOURNEY_EVENTS.length >= 6, 'v0.62/N19: Journey-Events erweitert (≥6)');
+  assert(BRIEFING_DECISIONS.length >= 12, 'v0.62/N19: Kommandeur-Entscheidungen erweitert (≥12)');
+  assert(typeof I18N.T('game.dyn.dial.title') === 'string' && I18N.T('game.dyn.dial.title').length > 3, 'v0.62/N19: Dialing-i18n-Keys vorhanden');
 }
 
 if(failures>0){
