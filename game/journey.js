@@ -95,6 +95,25 @@
         res: () => JT('je.swap.ar', 'Kein Symbiont. Nur zwei stolze Narzissten zur selben Zeit — das Team lacht erstmals seit Wochen.', 'No symbiote. Just two proud narcissists at the same time — the team laughs for the first time in weeks.') },
       { l: () => JT('je.swap.b', 'Beobachten & Notizen machen (+7 Moral)', 'Observe & take notes (+7 morale)'), fx: {}, morale: 7,
         res: () => JT('je.swap.br', 'Daniel diktiert drei Seiten — die Kantine verlangt eine Vorlage.', 'Daniel dictates three pages — the canteen requests a presentation.') }
+    ] },
+  // v0.62 (N20): Quest-Kette — Beacon (GfxLock-Pipeline) & Echo-Rückkopplung (flag-gated)
+  { id: 'je-beacon', tit: () => JT('je.beacon.t', 'Ein antiker Beacon erwacht', 'An ancient beacon awakens'),
+    intro: () => JT('je.beacon.i', 'Zwischen den Felsen steht ein Antik-Beacon — er erwacht, wenn ihr näher kommt. Das Sensor-Raster flackert: Die Anomalie könnte den Einsatz-Feed verriegeln.', 'An Ancient beacon stands among the rocks — it wakes as you approach. The sensor grid flickers: the anomaly could lock the mission feed.'),
+    choices: [
+      { l: () => JT('je.beacon.a', 'Beacon aktivieren (+15 RP, Feed-Lock)', 'Activate the beacon (+15 RP, feed lock)'), fx: { rp: 15 }, gfxLock: 'webgl3d',
+        gfxReason: 'Der antike Beacon überlagert das Sensor-Raster — nur der 3D-Kern stabilisiert das Bild.',
+        gfxReasonEn: 'The ancient beacon overlays the sensor grid — only the 3D core stabilizes the image.',
+        res: () => JT('je.beacon.ar', 'Der Beacon singt in einer Sprache aus Licht. Carter notiert: „Das Tor sieht euch jetzt — und ihr es.“ Der Einsatz-Feed rastet auf 3D ein.', 'The beacon sings in a language of light. Carter notes: "The gate sees you now — and you it." The mission feed snaps to 3D.') },
+      { l: () => JT('je.beacon.b', 'Aussitzen & beobachten (+8 Moral)', 'Sit it out & observe (+8 morale)'), fx: {}, morale: 8,
+        res: () => JT('je.beacon.br', 'Ihr lasst den Beacon brummen, bis er einschläft. Teal\'c: „Manche Götter muss man nicht wecken.“', 'You let the beacon hum until it sleeps. Teal\'c: "Some gods need not be woken."') }
+    ] },
+  { id: 'je-echo2', req: 'je-echo:0', tit: () => JT('je.echo2.t', 'Rückkopplung', 'Feedback'),
+    intro: () => JT('je.echo2.i', 'Dein zurückgerufener Ruf kehrt als Echo zurück — nur, dass die Stimme jetzt DEINE ist. Die Schleife an P4X-639 spinnt weiter.', 'The call you shouted back returns as an echo — only now the voice is YOURS. The loop at P4X-639 keeps spinning.'),
+    choices: [
+      { l: () => JT('je.echo2.a', 'Der Stimme folgen (+18 RP)', 'Follow the voice (+18 RP)'), fx: { rp: 18 },
+        res: () => JT('je.echo2.ar', 'Du läufst der eigenen Stimme nach — und findest am Ufer eine Nachricht in Gate-Symbolen: „Kein Ende. Noch nicht.“', 'You follow your own voice — and find a message in gate symbols on the bank: "No end. Not yet."') },
+      { l: () => JT('je.echo2.b', 'Schleife kappen (+10 Erz)', 'Sever the loop (+10 ore)'), fx: { ore: 10 },
+        res: () => JT('je.echo2.br', 'Ein Splitter Antik-Glas im Wasser — die Stimme verstummt. Manchmal muss man die Schleife brechen, um sich selbst zu hören.', 'A shard of Ancient glass in the water — the voice falls silent. Sometimes you have to break the loop to hear yourself.') }
     ] }
   ];
   /* ---------- Reise-Zustand & Start ---------- */
@@ -127,7 +146,8 @@
       biome: bKey, cfg: JOURNEY_BIOMES[bKey],
       prog: 0, started: false, paused: false, arrived: false,
       weatherRolled: false, encRolled: false, weather: null,
-      pending: null, lastTs: 0, seed: hashStr(mission.planet || mission.id)
+      pending: null, lastTs: 0, seed: hashStr(mission.planet || mission.id),
+      flags: {}, gfxLockHint: null
     };
     syncState();
     renderJourney();
@@ -221,7 +241,12 @@
       return;
     }
     if (Math.random() < 0.5) { J.pending = { type: 'ambush' }; }
-    else { J.pending = { type: 'event', ev: JOURNEY_EVENTS[Math.floor(Math.random() * JOURNEY_EVENTS.length)] }; }
+    else {
+      // v0.62 (N20): flag-gater Event-Pool (Quest-Ketten)
+      const poolN20 = JOURNEY_EVENTS.filter(e => !e.req || (J.flags && J.flags[e.req]));
+      const listN20 = poolN20.length ? poolN20 : JOURNEY_EVENTS;
+      J.pending = { type: 'event', ev: listN20[Math.floor(Math.random() * listN20.length)] };
+    }
     J.paused = true;
     renderJourney();
   }
@@ -271,6 +296,10 @@
         } catch (e) { /* noop */ }
       }
       if (c.detour) J.prog = Math.max(0, J.prog - 0.08);
+      // v0.62 (N20): Quest-Kette — Flag setzen & GfxLock-Hint für den Einsatz übernehmen
+      if (!J.flags) J.flags = {};
+      J.flags[ev.id + ':' + i] = true;
+      if (c.gfxLock) J.gfxLockHint = { mode: c.gfxLock, reason: c.gfxReason || '', reasonEn: c.gfxReasonEn || '' };
       JNote('❓ ' + ev.tit() + ' — ' + (c.res ? c.res() : ''));
     }
     J.pending = null; J.paused = false;
@@ -293,11 +322,23 @@
     JNote(JT('journey.arr.note', '🎯 Ziel erreicht auf ' + pName(J.mission) + (J.weather ? ' — Wetter: ' + J.weather.toUpperCase() : '') + '.', '🎯 Objective reached on ' + pName(J.mission) + (J.weather ? ' — weather: ' + J.weather.toUpperCase() : '') + '.'));
     drawJourney(); updateJourneyHud();
   }
+  // v0.62 (N20): GfxLock-Hint aus Encounter-Events — hat Vorrang vor dem Planetenprofil
+  function applyGfxHintN20(hint) {
+    if (!hint || !hint.mode || typeof S === 'undefined' || !S) return;
+    S.gfxLockActive = hint.mode;
+    S.gfxLockReason = hint.reason || '';
+    S.gfxLockReasonEn = hint.reasonEn || '';
+    if (typeof setGfxMode === 'function') setGfxMode(hint.mode, true);
+    const enN20 = (typeof I18N !== 'undefined' && I18N.lang === 'en');
+    JToast(enN20 ? ('📡 Anomaly: sensor feed locked to ' + hint.mode) : ('📡 Anomalie: Sensor-Feed auf ' + hint.mode + ' verriegelt'));
+  }
   function journeyBeginMission() {
     if (!J) return;
     const m = J.mission, t = J.teamIds, sa = J.startWithAuto;
+    const hintN20 = J.gfxLockHint;
     J = null; syncState();
     if (typeof launchMission === 'function') launchMission(m, t, sa, true);
+    applyGfxHintN20(hintN20);
   }
   /* Test-/Skip-Hooks (headless: rAF läuft nicht) */
   function journeyForceArrive() {
@@ -459,7 +500,8 @@
   globalThis.journeyBeginMission = journeyBeginMission;
   globalThis.journeyForceArrive = journeyForceArrive;
   globalThis.journeySetWeather = journeySetWeather;
-  globalThis.JOURNEY_BIOMES = JOURNEY_BIOMES;
+  globalThis.journeyTestState = function () { return J; };
+  globalThis.journeyApplyGfxHint = applyGfxHintN20;
   if (typeof window !== 'undefined') {
     window.JOURNEY_BIOMES = JOURNEY_BIOMES;
     window.startJourney = startJourney;
@@ -468,6 +510,7 @@
     window.journeyBeginMission = journeyBeginMission;
     window.journeyForceArrive = journeyForceArrive;
     window.journeySetWeather = journeySetWeather;
-    window.JOURNEY_BIOMES = JOURNEY_BIOMES;
+    window.journeyTestState = function () { return J; };
+    window.journeyApplyGfxHint = applyGfxHintN20;
   }
 })();

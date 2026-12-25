@@ -3155,6 +3155,31 @@ assert(true,'frame-loop OK');
   assert(uiN20.includes('Object.entries(COLONY_BUILDINGS)') && uiN20.includes('Object.entries(OFFWORLD_BUILDINGS)'), 'v0.62/N20b: Build-Menüs iterieren generisch (neue Gebäude erscheinen automatisch)');
 }
 
+// --- N20c: Journey-Expansion (Flags, GfxLock-Pipeline, neue Events) ---
+{
+  assert(JOURNEY_EVENTS.length >= 8, 'v0.62/N20c: Journey-Events ≥8 (Beacon+Echo2)');
+  const beaconN20 = JOURNEY_EVENTS.find(e => e.id === 'je-beacon');
+  const echo2N20 = JOURNEY_EVENTS.find(e => e.id === 'je-echo2');
+  assert(beaconN20 && beaconN20.choices.length === 2 && beaconN20.choices[0].gfxLock === 'webgl3d', 'v0.62/N20c: je-beacon mit gfxLock-Choice');
+  assert(echo2N20 && echo2N20.req === 'je-echo:0', 'v0.62/N20c: je-echo2 flag-gated (req je-echo:0)');
+  const mJ20 = CHAPTERS.reduce((acc, ch) => acc.concat(ch.missions), []).find(m => m.id === '2-14');
+  newGame();
+  startJourney(mJ20, [0, 1, 2], false);
+  const jN20 = journeyTestState();
+  assert(jN20 && jN20.cfg && jN20.cfg.deco === 'ember', 'v0.62/N20c: Mission 2-14 reist im ash-Biom (deco ember)');
+  jN20.pending = { type: 'event', ev: beaconN20 };
+  const rpN20 = S.research.rp || 0;
+  journeyChoice(0);
+  assert(jN20.flags && jN20.flags['je-beacon:0'] === true, 'v0.62/N20c: Choice setzt Quest-Flag');
+  assert(jN20.gfxLockHint && jN20.gfxLockHint.mode === 'webgl3d', 'v0.62/N20c: Choice übernimmt GfxLock-Hint');
+  assert((S.research.rp || 0) === rpN20 + 15, 'v0.62/N20c: fx rp angewendet');
+  S.gfxMode = 'topdown';
+  journeyApplyGfxHint(jN20.gfxLockHint);
+  assert(S.gfxLockActive === 'webgl3d' && S.gfxMode === 'webgl3d', 'v0.62/N20c: applyGfxHint verriegelt den Feed');
+  const gatedN20 = JOURNEY_EVENTS.filter(e => !e.req || jN20.flags[e.req]);
+  assert(!gatedN20.includes(echo2N20), 'v0.62/N20c: req-Filter schließt geflagte Events aus');
+}
+
 if(failures>0){
   console.error(`✘ ${failures} test(s) failed.`);
   process.exit(1);
