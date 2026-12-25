@@ -903,7 +903,7 @@ for(const fn of loadFns){
   assert(portalHtml.includes('id="lang-toggle"'),'portal header contains language toggle button');
   assert(/id="lang-toggle"[^>]*onclick="I18N\.setLang/.test(portalHtml),'language toggle wired to I18N.setLang');
   assert(portalHtml.includes('<script src="game/i18n.js">')&&portalHtml.includes('<script src="game/i18n-portal.js">'),'portal loads i18n.js + i18n-portal.js');
-  assert(portalHtml.includes('Chevron 15: Ehrennadel')&&portalHtml.includes('0.61'),'v0.61/N15: Portal-Branding auf 0.61 / Chevron 15');
+  assert(portalHtml.includes('Chevron 15: Ehrennadel')&&portalHtml.includes('0.62'),'v0.62/N20: Portal-Branding auf 0.62 / Chevron 15');
   // v0.62/N18: Hub ist Redirector zur Doku — Hub-Branding-Test entfällt (N18 prüft den Redirect)
 
   // --- 31c. DOM-Abdeckung: kein hartes Deutsch mehr im Portal-HTML ---
