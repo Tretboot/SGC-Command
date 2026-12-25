@@ -6,7 +6,7 @@
    ===================================================================== */
 const BRIEFING_DECISIONS = [
   { id: 'bd-tokra', tit: 'Tok\'ra-Relais', titEn: 'Tok\'ra Relay',
-    intro: 'Die Tok\'ra bieten einen verschlüsselten Relais-Kanal an — gegen Zugang zu ihren Aliens-Netzen.', introEn: 'The Tok\'ra offer an encrypted relay channel — in exchange for access to their alien networks.',
+    intro: 'Die Tok\'ra bieten einen verschlüsselten Relais-Kanal an — gegen Zugang zu ihren Aliens-Netzen. Carter warnt: „Sie sind Verbündete, aber ihre Geheimniskrämerei ist anstrengend."', introEn: 'The Tok\'ra offer an encrypted relay channel — in exchange for access to their alien networks. Carter warns: "They are allies, but their secrecy is exhausting."',
     choices: [
       { l: 'Relais anmieten (−20 Tech, +15 RP)', lEn: 'Rent relay (−20 tech, +15 RP)', fx: { tech: -20, rp: 15 }, res: 'Der Kanal flüstert Adressen — die Forschung läuft warm.', resEn: 'The channel whispers addresses — research runs warm.' },
       { l: 'Höflich ablehnen', lEn: 'Politely decline', fx: {}, res: 'Zurück zum Standard-Deck — keine Abhängigkeiten.', resEn: 'Back to the standard deck — no dependencies.' } ] },
@@ -16,7 +16,7 @@ const BRIEFING_DECISIONS = [
       { l: 'Urlaub genehmigen (−10 Nahrung, +10 Moral)', lEn: 'Approve leave (−10 food, +10 morale)', fx: { food: -10, morale: 10 }, res: 'Frische Gesichter zurück im Berg — die Moral steigt sichtbar.', resEn: 'Fresh faces back in the mountain — morale visibly climbs.' },
       { l: 'Extra-Schicht anordnen (+25 Erz, −6 Moral)', lEn: 'Order extra shift (+25 ore, −6 morale)', fx: { ore: 25, morale: -6 }, res: 'Der Nachschub wächst, die Blicke werden müde.', resEn: 'The supply pile grows, the eyes grow tired.' } ] },
   { id: 'bd-ntec', tit: 'NTEC-Audit', titEn: 'NTEC Audit',
-    intro: 'Der NID-Senat will „Transparenz“: Auditoren sollen das Level-19-Labor betreten dürfen.', introEn: 'The NID senate wants "transparency": auditors may enter the Level-19 lab.',
+    intro: 'Der NID-Senat will „Transparenz“: Auditoren sollen das Level-19-Labor betreten dürfen. Carter ist außer sich: „Die wissen nicht einmal, wie man einen Schraubenzieher hält — aber sie wollen unsere Forschung bewerten!"', introEn: 'The NID senate wants "transparency": auditors may enter the Level-19 lab. Carter is livid: "They don\'t even know how to hold a screwdriver — but they want to evaluate our research!"',
     choices: [
       { l: 'Kooperieren (−6 Moral, +10 Integrität)', lEn: 'Cooperate (−6 morale, +10 integrity)', fx: { morale: -6 }, res: 'Die Auditorien stapeln Formulare — dafür läuft die Bewilligung rund.', resEn: 'Auditors stack paperwork — but the budget keeps flowing.' },
       { l: 'Abwiegeln (−10 RP, +4 Moral)', lEn: 'Stall them (−10 RP, +4 morale)', fx: { rp: -10, morale: 4 }, res: 'Kein Fremder im Labor — die Truppe atmet auf.', resEn: 'No strangers in the lab — the troops breathe easy.' } ] },
@@ -42,10 +42,21 @@ const BRIEFING_DECISIONS = [
       { l: 'Rationieren (+10 Medizin, −6 Moral)', lEn: 'Ration (+10 medicine, −6 morale)', fx: { medicine: 10, morale: -6 }, res: 'Gerechte Dosen, unfaire Gesichter.', resEn: 'Fair doses, unfair faces.' },
       { l: 'Alle versorgen (−10 Medizin, +8 Moral)', lEn: 'Treat everyone (−10 medicine, +8 morale)', fx: { medicine: -10, morale: 8 }, res: 'Kein Bett bleibt leer — und niemand wird gezählt.', resEn: 'No bed stays empty — and nobody is counted.' } ] },
   { id: 'bd-presse', tit: 'Pressetermin', titEn: 'Press Day',
-    intro: 'Eine Doku-Crew will Cheyenne zeigen — „zur Motivation der Truppe“. Oder?', introEn: 'A documentary crew wants to film Cheyenne — "to motivate the troops". Or?',
+    intro: 'Eine Doku-Crew will Cheyenne zeigen — „zur Motivation der Truppe“. Carter will die Kameras lieber in einem Naquadah-Schmelzer sehen. Oder?', introEn: 'A documentary crew wants to film Cheyenne — "to motivate the troops". Carter would rather see the cameras in a naquadah smelter. Or?',
     choices: [
       { l: 'Rednerunde erlauben (+6 Moral, −5 Integrität)', lEn: 'Allow the interview (+6 morale, −5 integrity)', fx: { morale: 6 }, res: 'Die Truppe posiert — und plappert ein bisschen.', resEn: 'The troops pose — and leak a little.' },
       { l: 'Kamera abweisen (−3 Moral, +5 Integrität)', lEn: 'Turn cameras away (−3 morale, +5 integrity)', fx: { morale: -3 }, res: 'Keine Bilder, keine Fragen — der Berg bleibt ein Berg.', resEn: 'No images, no questions — the mountain stays a mountain.' } ] },
+  // ===== V061-DEC3 (N15) =====
+  { id: 'bd-asyl', tit: 'Die flüchtende Tok\'ra', titEn: 'The Fugitive Tok\'ra',
+    intro: 'Eine verletzte Tok\'ra klopft an: Der Berg sei „groß genug", und ein Goa\'uld-Jäger wäre schnell hinter ihr her. Hammond seufzt bereits.', introEn: 'A wounded Tok\'ra knocks: the mountain is "big enough", and a Goa\'uld hunter would be on her trail soon. Hammond is already sighing.',
+    choices: [
+      { l: 'Verstecken (+8 Moral, −10 Medizin)', lEn: 'Hide her (+8 morale, −10 medicine)', fx: { morale: 8, medicine: -10 }, res: 'Fraiser pflegt sie im Verborgenen; die Truppe nennt sie „unser geheimes Ratsmitglied".', resEn: 'Fraiser tends her in secret; the troops call her "our councilor in hiding".' },
+      { l: 'An den Kontakt vermitteln (+10 RP, −4 Moral)', lEn: 'Pass to the liaison (+10 RP, −4 morale)', fx: { rp: 10, morale: -4 }, res: 'Professionell und sauber — die Truppe fragt nicht nach den Details.', resEn: 'Professional and clean — the troops don\'t ask for details.' } ] },
+  { id: 'bd-prototyp', tit: 'Der Antik-Prototyp', titEn: 'The Ancient Prototype',
+    intro: 'Carter will den antiken Prototypen am Reaktor testen — „nur kurz, unter Aufsicht". McKay erklärt bereits, warum das eine schlechte Idee ist.', introEn: 'Carter wants to test the Ancient prototype on the reactor — "briefly, under supervision". McKay is already explaining why that\'s a bad idea.',
+    choices: [
+      { l: 'Test freigeben (+25 RP, −6 Moral)', lEn: 'Approve the test (+25 RP, −6 morale)', fx: { rp: 25, morale: -6 }, res: 'Der Reaktor singt eine Tonart, die es nicht gibt. Die Daten sind golden — die Ohren der Crew weniger.', resEn: 'The reactor sings a note that doesn\'t exist. The data is golden — the crew\'s ears less so.' },
+      { l: 'Zur Seite legen (+5 Tech, +4 Moral)', lEn: 'Shelve it (+5 tech, +4 morale)', fx: { tech: 5, morale: 4 }, res: 'Der Prototyp bleibt im Tresor — Carter nickt widerwillig, McKay feiert leise.', resEn: 'The prototype stays in the vault — Carter nods reluctantly, McKay celebrates quietly.' } ] },
 ];
 if (typeof globalThis !== 'undefined') globalThis.BRIEFING_DECISIONS = BRIEFING_DECISIONS;
 if (typeof window !== 'undefined') window.BRIEFING_DECISIONS = BRIEFING_DECISIONS;

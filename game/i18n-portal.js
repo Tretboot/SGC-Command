@@ -13,8 +13,8 @@
   if (typeof I18N === 'undefined') throw new Error('i18n-portal.js benötigt i18n.js');
   /* ---------- A: Kopfzeile, Branding, Navigation, Sprach-Toggle ---------- */
   I18N.add('de', {
-    'portal.title': 'SGC Command – Stargate Command 0.42 ("Chevron 9: 3D-Kanon & Planeten-Biome")',
-    'portal.brand.sub': 'Stargate Command · 0.42 · "Chevron 9: 3D-Kanon & Planeten-Biome"',
+    'portal.title': 'SGC Command – Stargate Command 0.61 ("Chevron 15: Ehrennadel & Stahlrack")',
+    'portal.brand.sub': 'Stargate Command · 0.61 · "Chevron 15: Ehrennadel & Stahlrack"',
     'portal.nav.game': 'Spiel',
     'portal.nav.wiki': 'Datenbank & Lore',
     'portal.nav.about': 'Über & Labor',
@@ -22,8 +22,8 @@
     'portal.lang.title': 'Sprache wechseln (Switch to English)'
   });
   I18N.add('en', {
-    'portal.title': 'SGC Command – Stargate Command 0.42 ("Chevron 9: 3D Canon & Planet Biomes")',
-    'portal.brand.sub': 'Stargate Command · 0.42 · "Chevron 9: 3D Canon & Planet Biomes"',
+    'portal.title': 'SGC Command – Stargate Command 0.61 ("Chevron 15: Valor & Steel")',
+    'portal.brand.sub': 'Stargate Command · 0.61 · "Chevron 15: Valor & Steel"',
     'portal.nav.game': 'Game',
     'portal.nav.wiki': 'Database & Lore',
     'portal.nav.about': 'About & Lab',
@@ -33,16 +33,16 @@
 
   /* ---------- B: Spiel-Tab (Iframe-Karte) ---------- */
   I18N.add('de', {
-    'portal.game.title': '🎮 SGC Command 0.42 Live-Instanz',
-    'portal.game.sub': 'Dual-Engine: Isometrisch Voxel (Pixel-Art) ⇄ 3D-ASCII (CP437, Taste [V]) · SGC-AMP v2.80',
+    'portal.game.title': '🎮 SGC Command 0.61 Live-Instanz',
+    'portal.game.sub': 'Vierfach-Engine: Isometrisch Voxel ⇄ 3D-ASCII (CP437) ⇄ 3D-WebGL ⇄ 2D (Taste [V]) · SGC-AMP v2.80',
     'portal.game.openTab': '↗ In neuem Tab öffnen',
     'portal.game.fullscreen': '⛶ Vollbild',
     'portal.game.status': '<b>Status:</b> Betriebsbereit · SGC-AMP v2.80 · C&C Hell March, Lo-Fi & Foothold Remixes aktiv · Strudel Core Online',
     'portal.game.controls': 'Steuerung: <b>WASD/Pfeile</b> = Kamera · <b>Q/E</b> = 90° Drehung · <b>V</b> = Pixel/ASCII (8-Bit) · <b>TAB</b> = Nächstes Mitglied · <b>ESC</b> = Menü'
   });
   I18N.add('en', {
-    'portal.game.title': '🎮 SGC Command 0.42 Live Instance',
-    'portal.game.sub': 'Dual Engine: Isometric Voxel (Pixel-Art) ⇄ 3D-ASCII (CP437, Key [V]) · SGC-AMP v2.80',
+    'portal.game.title': '🎮 SGC Command 0.61 Live Instance',
+    'portal.game.sub': 'Quad Engine: Isometric Voxel ⇄ 3D-ASCII (CP437) ⇄ 3D-WebGL ⇄ 2D (Key [V]) · SGC-AMP v2.80',
     'portal.game.openTab': '↗ Open in new tab',
     'portal.game.fullscreen': '⛶ Fullscreen',
     'portal.game.status': '<b>Status:</b> Operational · SGC-AMP v2.80 · C&C Hell March, Lo-Fi & Foothold Remixes active · Strudel Core Online',

@@ -897,6 +897,9 @@ for(const fn of loadFns){
   assert(portalHtml.includes('id="lang-toggle"'),'portal header contains language toggle button');
   assert(/id="lang-toggle"[^>]*onclick="I18N\.setLang/.test(portalHtml),'language toggle wired to I18N.setLang');
   assert(portalHtml.includes('<script src="game/i18n.js">')&&portalHtml.includes('<script src="game/i18n-portal.js">'),'portal loads i18n.js + i18n-portal.js');
+  assert(portalHtml.includes('Chevron 15: Ehrennadel')&&portalHtml.includes('0.61'),'v0.61/N15: Portal-Branding auf 0.61 / Chevron 15');
+  const hubHtmlQC=fs.readFileSync(path.join(__dirname,'hub.html'),'utf8');
+  assert(hubHtmlQC.includes('Chevron 15: Ehrennadel')&&hubHtmlQC.includes('0.61'),'v0.61/N15: Hub-Branding auf 0.61 / Chevron 15');
 
   // --- 31c. DOM-Abdeckung: kein hartes Deutsch mehr im Portal-HTML ---
   // Ausnahmen: <script>/<style>/HTML-Kommentare + data-i18n*-Unterbäume
@@ -1897,6 +1900,7 @@ for(const fn of loadFns){
   I18N.setLang(priorLang);
   vm.runInThisContext(fs.readFileSync(path.join(__dirname, 'game', 'quotes.js'), 'utf8'), { filename: 'quotes.js' });
   assert(typeof SGC_QUOTES === 'object' && SGC_QUOTES.list.length >= 20, 'v0.45: SGC_QUOTES auf 20 ikonische SG-1-Funksprüche erweitert');
+  assert(SGC_QUOTES.list.length >= 26, 'v0.61/N15: 26 Funksprüche (McKay/Carter/Daniel/Hammond/Teal\'c ergänzt)');
 }
 
 // v0.46 / Questketten (requires+nextQuestId), Ronon-Dossier-Hook & POOL/CHAPTERS-Konsistenz-Guards
@@ -2877,6 +2881,7 @@ assert(true,'frame-loop OK');
   newGame();
   const bd = (typeof BRIEFING_DECISIONS !== 'undefined' && BRIEFING_DECISIONS[0]) || null;
   assert(bd && bd.choices.length >= 2, 'v0.61: briefing-decisions.js liefert Entscheidungen mit Optionen');
+  assert(BRIEFING_DECISIONS.length >= 10, 'v0.61/N15: 10 Kommandeur-Entscheidungen (Tok\'ra-Asyl & Antik-Prototyp ergänzt)');
   if (bd) {
     const rp0 = (S.research && S.research.rp) || 0;
     showDecisionModal(bd);

@@ -27,7 +27,13 @@
     { s: 'gate', who: "Teal'c", en: 'Undomesticated equines could not remove me.', de: 'Nicht einmal ungezähmte Pferde könnten mich von hier wegbringen.' },
     { s: 'base.day', who: "Jack O'Neill", en: "That's O'Neill — with two L's!", de: 'O’Neill — mit zwei L!' },
     { s: 'base.day', who: "Teal'c", en: 'Daniel Jackson! We have caught nothing. We are fishing.', de: 'Daniel Jackson! Wir haben nichts gefangen. Wir angeln.' },
-    { s: 'any', who: "Teal'c", en: 'My depth is immaterial to this conversation.', de: 'Meine Tiefe ist für dieses Gespräch unerheblich.' }
+    { s: 'any', who: "Teal'c", en: 'My depth is immaterial to this conversation.', de: 'Meine Tiefe ist für dieses Gespräch unerheblich.' },
+    { s: 'base.day', who: "Dr. McKay", en: "I'm not saying the gate is about to explode. I'm just saying I'd like to run that scenario.", de: 'Ich sage nicht, das Tor steht kurz vor der Explosion. Ich sage nur, dass ich dieses Szenario gerne durchspielen würde.' },
+    { s: 'gate', who: "Dr. McKay", en: 'If we have to go through that thing again, I volunteer. Loudly. From a distance.', de: 'Wenn wir da nochmal durch müssen, melde ich mich freiwillig. Lautstark. Aus der Entfernung.' },
+    { s: 'combat.start', who: "Samantha Carter", en: "According to my calculations, survival probability is 86.4 percent. I'll take it — wake me if it drops.", de: 'Meinen Berechnungen zufolge liegt die Überlebenswahrscheinlichkeit bei 86,4 Prozent. Ich nehme es — weckt mich, falls sie sinkt.' },
+    { s: 'combat.win', who: "Daniel Jackson", en: 'I believe I am feeling a victory. Fascinating. Also: I need a nap and a translation.', de: 'Ich glaube, ich fühle gerade einen Sieg. Faszinierend. Außerdem brauche ich einen Schlaf und eine Übersetzung.' },
+    { s: 'any', who: 'General Hammond', en: 'Dismissed. And someone find Dr. McKay a hazard-pay form for that experiment.', de: 'Die Gruppe ist entlassen. Und jemand soll Dr. McKay einen Gefahrenzulage-Bogen für sein Experiment geben.' },
+    { s: 'combat.wound', who: "Teal'c", en: 'Your human tolerance for punishment is... surprising. Do not stop. It is educationally valuable.', de: 'Eure menschliche Schmerzgrenze ist... überraschend. Hört nicht auf. Es ist pädagogisch wertvoll.' }
   ];
   var QU = {
     list: Q,
