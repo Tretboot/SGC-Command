@@ -1,5 +1,40 @@
 # Changelog — SGC Command
 
+## v0.67 (25. Dezember 2026)
+
+### N27 — „Chevron 16: Wachwechsel & Kriegsmärsche" (Sequenz, Basis-Leben, Fraktionen, Strudel-Learnings)
+
+#### Sequenz-Fix: Das Gate kommt jetzt VOR der Reise
+- **Narrative Reihenfolge korrigiert:** Journey-Missionen (2-1, 3-1, 4-1, 2-16, 4-11) spielen zuerst die **Gate-Animation** (Dialing → Wurmloch → Landung), dann die **Reiseebene** (Zwischenkarte mit Marsch, Wetter & Encounters) und zuletzt das Gefecht. Vorher stand die Reisekarte VOR der Gate-Sequenz — narrativ rückwärts.
+- **Technik:** `launchMission(mission, teamIds, startWithAuto, skipJourney, skipGate)` — bei Journey-Missionen läuft `playGate(...)` mit `startJourney` als Callback; `activateMission` verbraucht das `skipGate`-Flag (kein zweites Gate nach der Reise). Beide Post-Journey-Pfade (`journeyBeginMission` + Hinterhalts-Abort) setzen das Flag; **Recon-Pfad dichtet es ab** (`applyReconChoice`/`closeRecon` löschen es — kein Leak in folgende Missionen). Nicht-Journey-Missionen & Korridor-Cutscenes (N24) bleiben unverändert.
+
+#### Basis-Wuselfaktor & größeres Roster
+- **8 unbenannte Garnison-Soldaten** (`BASE_NPC_POOLS` in `base.js`) laufen deterministisch über eigene Ebenen in `drawBasePeople` — sichtbar im **Pixel- UND 3D-Basen-View** (GL3D.renderBase ruft dieselbe Funktion): neben der namhaften Crew (O'Neill, Carter, Teal'c & 27 weitere Rekruten) läuft jetzt die normale Mannschaft durch die Korridore — andere Ebenen, Tempi, Richtungen.
+- **Roster wächst auf 45** (15 Namhafte + **30** generierte Rekruten, Seeds 100–129 — Namen/Looks/Akten via `registerRecruit`).
+
+#### Fraktionsvielfalt: Mehr als nur Jaffa
+- **3 neue Gegnertypen** mit eigenen Attributen, Gesichtern (art2-Pixelkunst), Kampf-Körpern (Detail: Kull-Helmplatte, Unas-Kriegsbemalung), Moral- & Schock-Werten:
+  - **Unas** (70 HP, Moral 85) — primitive Krieger der P3X-888, Knochen-Schultern, wildes Haar
+  - **Kull-Krieger** (95 HP, Moral 105) — Anubis' unstoppbare Schwerpanzer mit Visor-Glut
+  - **Replikatoren-Block** (80 HP, Moral 120) — geometrische Silber-Riesen mit Sensoren
+- **Verdrahtung:** 3-8 (Tartarus) mit 3 Kull-Wächtern; **neue Mission 3-14 „Die Wilden von P3X-888"** (Unas-Heimatwelt, 5 Unas + 4 Veteranen); 4-10/4-11 mit Replikatoren-Blöcken; **P3X-888 Profil → Fraktion `unas`** (Patrouillen spawnen jetzt Unas).
+
+#### Strudel-Learnings (Recherche: Codeberg `uzu/strudel` + strudel.cc, CHANGELOG 2025/26)
+- **Native Compiler-Features** (Eigeneimplementierung — keine AGPL-Codeübernahme, Zero-Dependency-Regel hält):
+  - **`trem(rate, depth)`** — Tremolo-LFO (Sine-Oszillator → Gain-Modulation) hinter dem Envelope-Gain in `_scheduleNote`
+  - **`euclid(k, n)`** — Euclid-Rhythmus (`_euclidMask`, Bresenham-artige Maximalverteilung von k Onsets über n Schritte; Learning aus Strudels `euclidish`)
+  - **`gtk` Goa-Trance-Kick** — langer Pitch-Sweep (210→44 Hz) + Click-Transient + Distortion (Learning aus Strudels `goabd`-Synth, Dez. 2026)
+- **2 neue Fraktions-Showcases (je 4 Stages, compile-verifiziert):** `sgc_kull_march · Children of Anubis` (B-phrygisch, Euclid-Kriegstrommel, Tremolo-Metall, 112 BPM) & `sgc_unas_rites · Primal Rhythms` (e-Moll, zwei Euclid-Ebenen, Knochenflöte, 88 BPM). Playlist-Pools combat/boss erweitert. **Situations-Musik-Hooks:** Missionen mit Kull-Gegnern → Kull-Marsch, mit Unas → Unas-Riten. Katalog: **21 Themes × 4 Stages = 84 Arrangements**.
+
+#### Release-Ritual
+- **Branding-Bump 0.62 → 0.67 „Chevron 16"** in 9 Sprachen (portal.html, i18n-portal.js, i18n-languages.js — 72 Ersetzungen) + **neues wiederverwendbares Tool `tools/bump-brand.js`**; stale PT/AR-Footer (seit v0.40) mitgezogen; Portal-Branding-Test aktualisiert.
+- Release-ZIP + SHA-256 + Tag `v0.67` + GitHub-Release mit ausführlichen Notes (`release/RELEASE-NOTES-v0.67.md`).
+
+### Tests
+- **+34 Headless-Assertions (1596 → 1630/0):** N27-Block A–E — Sequenz-Logik (Gate-first + skipGate-Kette + Flag-Consumption), Basis-NPCs + Roster-Größe, Gegner-Stats/Spawns/Patrouillen, Euclid-Maske + Trem-/Euclid-Voice-Methoden + 8 Stage-Compiles + Musik-Hooks, Gegner-Gesichter. **N16/S6-Journey-Tests an die neue Reihenfolge adaptiert** (Gate → skipGate → Zwischenkarte → Recon-Vignette → Intel → Gefecht). Theme-Zähltest 19 → 21 (84 Arrangements).
+
+---
+
 ## v0.66 (25. Dezember 2026)
 
 ### N26 — „Zwei neue Welten, eine Zitadelle" (schönere Level)

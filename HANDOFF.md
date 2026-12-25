@@ -1,4 +1,4 @@
-# 📦 HANDOFF – SGC COMMAND (v0.66 — „Zwei neue Welten, eine Zitadelle")
+# 📦 HANDOFF – SGC COMMAND (v0.67 — „Chevron 16: Wachwechsel & Kriegsmärsche", Release)
 
 **Projekt:** SGC Command (`g:\AgentHome\SGC-Command`)  
 **Forschungsrahmen:** Universität Osnabrück (Kognitionswissenschaft / Informatik) – KI-Pair-Programming-Studie  
@@ -142,19 +142,20 @@ Verifiziert u. a.: Voxel-Projektion, 3D-Hex-Zoom & Picking, GL3D-Basis-/Kolonie-
 
 ---
 
-## 5. Stand N26 & Next Steps für den nächsten Agenten
+## 5. Stand N27 & Next Steps für den nächsten Agenten
 
-**Aktueller Commit:** `f209ea0` — „N26.2 v0.66-dev Feinschliff" (Vorgänger: `3235a3c` N26 Level-Expansion). Der Entwicklungszweig **v0.63 → v0.66** (N1–N26.2) liegt auf `main` und ist **zu origin/main gepusht** (github.com/Tretboot/SGC-Command). **Kein Release, kein Git-Tag** für die dev-Passes. Die folgenden Offene-Punkte sind bewusst priorisiert:
+**Aktueller Commit:** `dbeffa6` — „N27 v0.67-dev 'Chevron 16: Wachwechsel & Kriegsmärsche'". Der Entwicklungszweig **v0.63 → v0.67** (N1–N27) liegt auf `main`, ist **zu origin/main gepusht** und wurde als **Release `v0.67`** ausgeliefert (ZIP + SHA-256 + Tag + GitHub-Release mit ausführlichen Notes in `release/RELEASE-NOTES-v0.67.md`). Die folgenden Offene-Punkte sind bewusst priorisiert:
 
 ### Offen (Priorität)
-1. **Release/Tag-Entscheidung (v0.66):** Soll der Level-Expansions- + Feinschliff-Stand in ein Release-Ritual münden (ZIP via `tools/build-zip.py` + SHA-256 + Tag `v0.66` + GitHub-Release) oder als reiner Entwicklungsstand verbleiben? Der aktuelle Stand (1596/0 grün, alle Pässe gepusht) spricht für ein Release.
-2. **ROADMAP-Headline:** ✅ erledigt — Top-Metadaten stehen seit N25.1/N26 auf v0.66 (57 Planeten / 64 Missionen / 1565 Prüfungen); Section 13 trägt den N26-Eintrag.
+1. **Release `v0.67` ist OUT** ✅ — das Release-Ritual (Branding-Bump via `tools/bump-brand.js`, ZIP via `tools/build-zip.py 0.67`, SHA-256, Tag, GitHub-Release) ist durch. Nächster Release-Anlass: wenn wieder ein ganzer Pass (N28+) drin ist.
+2. **ROADMAP-Headline:** ✅ stands on v0.67 (57 Planeten / 65 Missionen / 1630 Prüfungen); Section 13 trägt die N27-Einträge.
 3. **`scratch/` (340 Artefakte):** Blender-Scripts, `.log`/`.txt`-Dumps, throwaway-Helpers. Kein Ship-Pfad, aber Aufräumkandidat. Gern in einen eigenen „Cleanup"-Durchgang auslagern.
-4. **`HANDOFF.md` Section 1** listet die Detail-Passes (N1–N24) nur bis ~N16; die vollständige Historie steht in `blog/captains-log-061…081.md` und im CHANGELOG. Für eine präzise Aufstellung in Section 1 eine Index-Zeile ergänzen.
+4. **`HANDOFF.md` Section 1** listet die Detail-Passes (N1–N24) nur bis ~N16; die vollständige Historie steht in `blog/captains-log-061…083.md` und im CHANGELOG. Für eine präzise Aufstellung in Section 1 eine Index-Zeile ergänzen.
 5. **Journey-Texte i18n:** Die Reise-Ebene nutzt `ctext`/JT mit DE/EN-Inline — ein Backfill auf ES/FR/ZH/JA/RU/PT/AR steht weiter aus (wie seit N16 dokumentiert).
+6. **Kandidat N28 (Ideen aus N27):** Ally/NPC-Einheiten im Kampf (Tok'ra-Rebellen, freie Jaffa — Seiten-System für verbündete Units), weitere Handbau-Levels (Tartarus-Zitadelle, P3X-888-Jagdgrund), `duck`/Sidechain als nächstes Strudel-Learning, Kull/Unas-Bosse (Systemlord-Rang).
 
 ### Bewährt & nicht anfassen (Richtlinien der Vor-Generationen)
-- **Test-Gate vor jedem Durchgang:** `node test-browser.js` (aktuell **1596/0**) und `node --check` über alle `game/*.js` + `content/*.js` + `test-browser.js` (alle syntax-clean).
+- **Test-Gate vor jedem Durchgang:** `node test-browser.js` (aktuell **1630/0**) und `node --check` über alle `game/*.js` + `content/*.js` + `test-browser.js` (alle syntax-clean).
 - **Level-Pflege:** Neue Levels immer über `validateLevel` + `validateConnectivity` (Level/Sections/MAPS-Zeilen) prüfen — `tilesFromSketch`-Skizzen müssen exakt 24 Spalten × 16 Zeilen haben; Objectives/Hazards/Doors auf begehbaren Tiles (0/1), Gate-Anker frei von Blockern.
 - **Biome-Vollständigkeit:** Wer ein neues Biom/Theme einführt, muss **vier Karten** bedienen — `_ISO_PAL` (iso.js), Top-Down-`PAL` (hex-render.js), `skyMap` (gl3d.js) + `BIOME_TO_THEME` (music-progress.js); plus Journey-Biom, Wetter-Partikel-Zweig in `drawCombatAtmosphere`, `CINE_THEME_LINES` und ggf. `slopeThemesN23`. (N26.2 hat die Lücken von N18/N20 für ash/ocean/langara/hebridan/temple nachgerüstet.)
 - **i18n-Parität:** Die erweiterte Prüf-Logik (`test-browser.js`) verlangt, dass **alle 8 Nicht-EN-Sprachen** denselben EN-Keyspace tragen. Neue i18n-Keys in **mindestens DE + EN** registrieren; Content-Strings (Planeten/Missionen/Biome) folgen dem N20-Muster mit inline `nameEn`/`goalEn`/`descEn`/`labelEn`.
@@ -163,6 +164,6 @@ Verifiziert u. a.: Voxel-Projektion, 3D-Hex-Zoom & Picking, GL3D-Basis-/Kolonie-
 - **Dokumentations-Pflicht pro Pass:** `CHANGELOG.md`, `HANDOFF.md` (Section 5 + Test-Zahl) und ein `blog/captains-log-*.md` mitziehen.
 
 ### Versions-Historie (für den Kontext)
-`v0.63` (N22–N23) → `v0.64` (N24, Korridor-Cutscene + `sgc_anthem`) → `v0.65` (N25, Audit-Pass) → `v0.66` (N26 Level-Expansion + N26.2 Feinschliff: Solenne/Vyra/Delmak, Palette-/Wetter-Lücken). Vollständig: `CHANGELOG.md` + `blog/captains-log-079.md` / `080.md` / `081.md` / `082.md`.
+`v0.63` (N22–N23) → `v0.64` (N24, Korridor-Cutscene + `sgc_anthem`) → `v0.65` (N25, Audit-Pass) → `v0.66` (N26 Level-Expansion + N26.2 Feinschliff: Solenne/Vyra/Delmak, Palette-/Wetter-Lücken) → `v0.67` (N27 „Chevron 16": Gate-vor-Journey, Basis-Wuselfaktor, Unas/Kull/Repl-Block, Strudel-Learnings trem/euclid/gtk, Release). Vollständig: `CHANGELOG.md` + `blog/captains-log-079.md` … `083.md` + `release/RELEASE-NOTES-v0.67.md`.
 
 
