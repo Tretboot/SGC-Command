@@ -1535,7 +1535,7 @@ for(const fn of loadFns){
   const saKeys = Object.keys(SWITCH_ANGEL_TRACKS);
   assert(saKeys.length === 4 && saKeys.includes('sa_in_the_beginning'), 'v0.41: Switch Angel auf 4 kuratierte Tracks reduziert (inkl. In The Beginning)');
   const plKeys = Object.keys(PLANET_THEMES);
-  assert(plKeys.length === 12, 'v0.41/N20: 12 dynamische Planeten-Themes registriert (+Langara/+Hebridan/+Vesta/+Pelagos)');
+  assert(plKeys.length === 14, 'v0.41/N21: 14 dynamische Planeten-Themes registriert (+Vesta/+Pelagos/+Ship/+Cave)');
   let allStagesOk = true;
   for (const pk of plKeys) {
     const pt = PLANET_THEMES[pk];
@@ -1545,7 +1545,7 @@ for(const fn of loadFns){
       if (!voices || voices.length === 0) { allStagesOk = false; break; }
     }
   }
-  assert(allStagesOk, 'v0.41/N20: Alle Planeten-Themes × 4 Dynamikstufen (48 Arrangements) kompilieren fehlerfrei');
+  assert(allStagesOk, 'v0.41/N21: Alle Planeten-Themes × 4 Dynamikstufen (56 Arrangements) kompilieren fehlerfrei');
   const activeKey = MUSIC_PROGRESS.startBiomeTheme('volcanic', 0);
   assert(activeKey === 'planet_proclarush' && STRUDEL.dynamicStage === 0, 'v0.41: MUSIC_PROGRESS.startBiomeTheme("volcanic") startet Proclarush Stage 0');
   MUSIC_PROGRESS.setStage(3);
@@ -3242,6 +3242,60 @@ assert(true,'frame-loop OK');
   I18N.lang = 'fr';
   assert(I18N.T('game.dyn.dial.win_note', [6, 1]).indexOf('1') >= 0, 'v0.62/N20g: Dial win_note FR mit Parametern');
   I18N.lang = saveN20;
+}
+
+// --- N21: Section-System (Innenräume, Höhlen, Ringtransporter, Boarding) ---
+{
+  const plN21 = PLANET_LEVELS;
+  const flagN21 = plN21.getLevelForPlanet('flag');
+  assert(flagN21 && flagN21.sections && flagN21.sections.corridor && flagN21.sections.bridge, 'v0.62/N21: LEVELS.flag mit corridor+bridge');
+  assert(flagN21.doors.length === 2 && flagN21.doors[0].to === 'corridor' && flagN21.doors[1].to === 'bridge', 'v0.62/N21: Schiff-Doors (20,5)+(42,23)');
+  const corN21 = flagN21.sections.corridor;
+  assert(corN21.rows.length === 16 && corN21.rows.every(r => r.length === 24) && corN21.rows[8].indexOf('D') >= 0, 'v0.62/N21: Korridor 16×24 mit D-Ausgängen');
+  assert(flagN21.sections.bridge.rows.some(r => r.indexOf('R') >= 0), 'v0.62/N21: Brücke mit Not-Ringtransporter (R)');
+  const vesN21 = plN21.getLevelForPlanet('vesta');
+  assert(vesN21.sections.cave && vesN21.sections.plant && vesN21.doors.length === 2, 'v0.62/N21: Vesta cave+plant Sections');
+  assert(vesN21.sections.cave.atmo.parts === 'dust' && vesN21.sections.cave.music === 'planet_cave', 'v0.62/N21: Höhlen-Atmo & Musik');
+  const pelN21 = plN21.getLevelForPlanet('pelagos');
+  assert(pelN21.sections.wreck && pelN21.doors[0].to === 'wreck', 'v0.62/N21: Pelagos Wrack-Section');
+  assert(plN21.mapRowsForPlanet('flag') === null, 'v0.62/N21: flag ohne tiles → mapRows null (Schiff nutzt createShipMap)');
+  const m511N21 = CHAPTERS.reduce((acc, ch) => acc.concat(ch.missions), []).find(m => m.id === '5-11');
+  assert(m511N21 && m511N21.planet === 'flag' && m511N21.theme === 'hatak' && m511N21.map === 'hatak', 'v0.62/N21: Mission 5-11 An Board');
+  assert(MAPS.vesta && MAPS.vesta.length === 16 && MAPS.pelagos && MAPS.pelagos.length === 16, 'v0.62/N21: MAPS.vesta/pelagos attached (Bugfix 2-14/3-12)');
+  assert(typeof applySectionN21 === 'function' && typeof checkLinkN21 === 'function' && typeof playTransporterFx === 'function', 'v0.62/N21: Section-API global');
+  // Verhalten: Boarding-Flow headless
+  newGame();
+  S.roster[0].recruited = true; S.roster[1].recruited = true; S.roster[2].recruited = true;
+  startCombat(m511N21, [0, 1, 2]);
+  const cN21 = C;
+  assert(cN21.active && cN21.sections && cN21.doorsN21.length === 2, 'v0.62/N21: startCombat verdrahtet Sections+Doors (Schiff)');
+  const doorCellN21 = cN21.map[idx(cN21.doorsN21[0].x, cN21.doorsN21[0].y)];
+  assert(doorCellN21 && doorCellN21.t === 14, 'v0.62/N21: Tür-Kachel gestempelt (t=14)');
+  assert(applySectionN21('corridor') === true && cN21.section === 'corridor' && cN21.atmo && cN21.atmo.parts === 'sparks', 'v0.62/N21: applySection → Korridor mit Atmo');
+  const foeCountN21 = Object.values(cN21.units).filter(u => u.side === 'enemy' && u.sectionKey === 'corridor').length;
+  assert(foeCountN21 === 4, 'v0.62/N21: Section-Gegner gespawned (3 jaffa + 1 veteran)');
+  const playerMovedN21 = Object.values(cN21.units).some(u => u.side === 'player' && u.y > 16);
+  assert(playerMovedN21, 'v0.62/N21: Team zum Section-Eingang umgesetzt');
+  assert(applyExitSectionN21() === true && cN21.section === null && cN21.atmo === null, 'v0.62/N21: applyExit → Oberfläche');
+  const foeAfterN21 = Object.values(cN21.units).filter(u => u.side === 'enemy' && u.sectionKey === 'corridor').length;
+  assert(foeAfterN21 === 0, 'v0.62/N21: Section-Gegner entfernt');
+  // Vesta-Höhle
+  const m214N21 = CHAPTERS.reduce((acc, ch) => acc.concat(ch.missions), []).find(m => m.id === '2-14');
+  startCombat(m214N21, [0, 1, 2]);
+  assert(C.sections && C.sections.cave, 'v0.62/N21: 2-14 hat cave/plant Sections');
+  assert(applySectionN21('cave') === true && C.section === 'cave', 'v0.62/N21: Höhle betreten');
+  applyExitSectionN21();
+  const giN21 = fs.readFileSync(path.join(__dirname, 'game', 'index.html'), 'utf8');
+  assert(giN21.includes('transporter-fx'), 'v0.62/N21: Transporter-FX-Element im Spiel');
+  const cssN21 = fs.readFileSync(path.join(__dirname, 'game', 'style.css'), 'utf8');
+  assert(cssN21.includes('#transporter-fx'), 'v0.62/N21: Transporter-FX-CSS');
+  const hrN21 = fs.readFileSync(path.join(__dirname, 'game', 'hex-render.js'), 'utf8');
+  assert(hrN21.includes('shadeN21') && hrN21.includes('Terrain-Überarbeitung'), 'v0.62/N21: Top-Terrain-Jitter/Extrusion');
+  const glN21 = fs.readFileSync(path.join(__dirname, 'game', 'gl3d.js'), 'utf8');
+  assert(glN21.includes('t === 14') && glN21.includes('Ringtransporter'), 'v0.62/N21: 3D-Link-Kachel-Visuals');
+  const isoN21 = fs.readFileSync(path.join(__dirname, 'game', 'iso.js'), 'utf8');
+  assert(isoN21.includes('Section-Atmosphäre'), 'v0.62/N21: Atmo-Tint/Partikel in drawCombatAtmosphere');
+  assert(PLANET_THEMES.planet_ship && PLANET_THEMES.planet_cave && PLANET_THEMES.planet_ship.stages.length === 4, 'v0.62/N21: Tracks planet_ship/planet_cave');
 }
 
 if(failures>0){

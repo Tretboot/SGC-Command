@@ -176,18 +176,56 @@
     c.fillText(GLYPH[k] || '·', p.x, p.y);
   }
 
+  // v0.62 (N21): Helligkeits-Skalierung für Terrain-Jitter
+  function shadeN21(hex, f) {
+    var mN21 = /^#([0-9a-fA-F]{6})$/.exec(hex);
+    if (!mN21) return hex;
+    var nN21 = parseInt(mN21[1], 16);
+    var rN = Math.min(255, Math.max(0, Math.round(((nN21 >> 16) & 255) * f)));
+    var gN = Math.min(255, Math.max(0, Math.round(((nN21 >> 8) & 255) * f)));
+    var bN = Math.min(255, Math.max(0, Math.round((nN21 & 255) * f)));
+    return '#' + ((1 << 24) + (rN << 16) + (gN << 8) + bN).toString(16).slice(1);
+  }
+
   function drawTileFlat(c, x, y, t, P) {
     var S_ = getS(), p = center(x, y), k = tileKind(t);
-    hexPath(c, p.x, p.y, S_ - 1.2);
-    c.fillStyle = k === 'water' ? '#0284c7' : k === 'wall' ? P[4] : k === 'heavy' ? P[3] : k === 'light' ? P[2] : k === 'special' ? P[5] : P[0];
-    c.fill();
-    c.strokeStyle = 'rgba(15,23,42,0.55)';
-    c.lineWidth = 1.4;
-    c.stroke();
-    hexPath(c, p.x, p.y, S_ * 0.84);
-    c.strokeStyle = 'rgba(255,255,255,0.08)';
-    c.lineWidth = 0.8;
-    c.stroke();
+    // v0.62 (N21): Terrain-Überarbeitung — Jitter, 2.5D-Extrusion, Wasser-Glanz, Bodenkörnung
+    var hN21 = hash(x, y), jN21 = 1 + (hN21 - 0.5) * 0.10;
+    var baseN21 = k === 'water' ? '#0284c7' : k === 'wall' ? P[4] : k === 'heavy' ? P[3] : k === 'light' ? P[2] : k === 'special' ? P[5] : P[0];
+    var liftN21 = (k === 'heavy' || k === 'light') ? S_ * 0.18 : 0;
+    if (k === 'wall') {
+      drawHexPrism3D(c, p.x, p.y, S_ - 1.2, S_ * 0.55, shadeN21(baseN21, jN21), shadeN21(baseN21, jN21 * 0.62), shadeN21(baseN21, jN21 * 0.50), shadeN21(baseN21, jN21 * 0.72), 'rgba(255,255,255,0.14)');
+      return;
+    }
+    if (liftN21 > 0) {
+      drawHexPrism3D(c, p.x, p.y, S_ - 1.2, liftN21, shadeN21(baseN21, jN21), shadeN21(baseN21, jN21 * 0.62), shadeN21(baseN21, jN21 * 0.50), shadeN21(baseN21, jN21 * 0.72), 'rgba(255,255,255,0.10)');
+    } else {
+      hexPath(c, p.x, p.y, S_ - 1.2);
+      c.fillStyle = shadeN21(baseN21, jN21);
+      c.fill();
+      c.strokeStyle = 'rgba(15,23,42,0.55)';
+      c.lineWidth = 1.4;
+      c.stroke();
+      hexPath(c, p.x, p.y, S_ * 0.84);
+      c.strokeStyle = 'rgba(255,255,255,0.08)';
+      c.lineWidth = 0.8;
+      c.stroke();
+      if (k === 'water') {
+        c.strokeStyle = 'rgba(125,211,252,0.5)';
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.moveTo(p.x - S_ * 0.4, p.y + (hN21 - 0.5) * S_ * 0.3);
+        c.quadraticCurveTo(p.x, p.y - S_ * 0.15 + (hN21 - 0.5) * S_ * 0.3, p.x + S_ * 0.4, p.y + (hN21 - 0.5) * S_ * 0.3);
+        c.stroke();
+      } else if (t === 0) {
+        c.fillStyle = 'rgba(255,255,255,0.05)';
+        for (var iN21 = 0; iN21 < 3; iN21++) {
+          var hxN21 = p.x + (((hN21 * (iN21 + 3) * 7919) % 1) - 0.5) * S_ * 0.9;
+          var hyN21 = p.y + (((hN21 * (iN21 + 7) * 6271) % 1) - 0.5) * S_ * 0.9;
+          c.fillRect(hxN21, hyN21, 2, 2);
+        }
+      }
+    }
     // v0.62 (N19): Planetendeko — biome-spezifische, deterministische Kachel-Markierungen
     if (k !== 'wall' && k !== 'heavy' && k !== 'light' && k !== 'water') {
       var nA = hash(x, y), nB = hash(x + 7, y + 3), thN19 = (C && C.theme) || 'desert';
@@ -224,7 +262,15 @@
       c.font = 'bold ' + Math.max(8, Math.round(S_ * 0.65)) + 'px sans-serif';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText(k === 'heavy' ? '⛊' : '⛉', p.x, p.y);
+      c.fillText(k === 'heavy' ? '⛊' : '⛉', p.x, p.y - liftN21);
+    }
+    // v0.62 (N21): Link-Kacheln — Tür ▣, Höhle ◉, Ring ⊛
+    if (t === 14 || t === 15 || t === 16) {
+      c.fillStyle = t === 15 ? '#fbbf24' : t === 16 ? '#22d3ee' : '#e2e8f0';
+      c.font = 'bold ' + Math.max(9, Math.round(S_ * 0.6)) + 'px sans-serif';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(t === 14 ? '▣' : t === 15 ? '◉' : '⊛', p.x, p.y - liftN21);
     }
   }
 

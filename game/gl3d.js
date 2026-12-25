@@ -651,7 +651,10 @@ const GL3D = {
           } else {
             topCol = pal.waterTop || '#0284c7'; sideCol = pal.waterSide || '#0369a1';
           }
-        } else if (t === 5) { yTop = groundElev + 0.26; topCol = '#38bdf8'; sideCol = '#0284c7'; }
+        } else if (t === 14) { yTop = groundElev + 0.62; topCol = '#8a6a38'; sideCol = '#5a4526'; } // v0.62 (N21): Tür/Innenraum-Eingang
+        else if (t === 15) { yTop = groundElev - 0.22; topCol = '#1c1917'; sideCol = '#0c0a09'; } // v0.62 (N21): Höhlen-Eingang
+        else if (t === 16) { yTop = groundElev + 0.18 + Math.sin(now / 300) * 0.05; topCol = '#22d3ee'; sideCol = '#0e7490'; } // v0.62 (N21): Ringtransporter
+        else if (t === 5) { yTop = groundElev + 0.26; topCol = '#38bdf8'; sideCol = '#0284c7'; }
         else if (t === 9 || t === 10) { yTop = groundElev + 0.06; topCol = pal.roadTop || '#64748b'; sideCol = pal.groundLeft || '#475569'; }
         else if (t === 11) { yTop = groundElev + 1.05; topCol = '#38bdf8'; sideCol = '#1e3a8a'; }
         else if (t === 12) { yTop = groundElev + 0.85; topCol = '#eab308'; sideCol = '#78350f'; }

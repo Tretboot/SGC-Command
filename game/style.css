@@ -664,4 +664,13 @@ body.gfx-ascii #crt-overlay{display:block}
 /* v0.62 (N19): Sanfter Fade beim Grafikmodus-Wechsel */
 #gfx-fade{position:fixed;inset:0;pointer-events:none;z-index:9997;background:#000;opacity:0;transition:opacity .18s ease}
 #gfx-fade.on{opacity:.55}
+/* v0.62 (N21): Transporter-Beam (Section-Wechsel: Innenräume, Höhlen, Schiff) */
+#transporter-fx{position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:0;transition:opacity .16s ease;background:radial-gradient(ellipse at 50% 120%,rgba(34,211,238,0.28),rgba(8,15,26,0.12) 55%,transparent 75%)}
+#transporter-fx::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(125,211,252,0.16) 0 2px,transparent 2px 7px);mix-blend-mode:screen;opacity:0}
+#transporter-fx::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:120px;transform:translateX(-50%);background:linear-gradient(180deg,transparent,rgba(34,211,238,0.5) 30%,rgba(224,242,254,0.75) 55%,rgba(34,211,238,0.4) 80%,transparent);filter:blur(2px);opacity:0}
+#transporter-fx.on{opacity:1}
+#transporter-fx.on::before{opacity:1;animation:tpScan .5s linear infinite}
+#transporter-fx.on::after{opacity:1;animation:tpBeam .45s ease-out}
+@keyframes tpScan{from{background-position:0 0}to{background-position:0 14px}}
+@keyframes tpBeam{0%{transform:translateX(-50%) scaleY(.2);opacity:.2}45%{transform:translateX(-50%) scaleY(1);opacity:1}100%{transform:translateX(-50%) scaleY(1);opacity:.85}}
 

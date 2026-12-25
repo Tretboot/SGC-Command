@@ -29,6 +29,9 @@
     // v0.62 (N20): Neue Biome → neue Tracks
     ash: 'planet_vesta',
     ocean: 'planet_pelagos',
+    // v0.62 (N21): Section-Themen (Schiff & Höhle)
+    ship: 'planet_ship',
+    cave: 'planet_cave',
     space: 'planet_space_combat',
     orbit: 'planet_space_combat'
   };
@@ -97,6 +100,27 @@
       MP._stage = st;
       MP._last = Date.now();
       if (typeof unlockTrack === 'function') unlockTrack(key, true);
+      if (typeof STRUDEL === 'undefined') return key;
+      var tr = (typeof STRUDEL_TRACKS !== 'undefined' && STRUDEL_TRACKS[key]) || null;
+      if (!tr) return key;
+      STRUDEL.currentTrack = key;
+      STRUDEL.dynamicStage = st;
+      STRUDEL.tension = 0.2 + st * 0.26;
+      var code = (tr.stages && tr.stages[st]) ? tr.stages[st] : tr.code;
+      if (typeof SFX !== 'undefined') {
+        try { STRUDEL.evaluate(code, !SFX.muted && SFX.musicEnabled); } catch (e) { }
+        if (typeof updateWinampDisplay === 'function') updateWinampDisplay();
+      }
+      return key;
+    },
+
+    // v0.62 (N21): Section-Musik — direkter Track-Key (Innenräume/Höhlen/Schiff)
+    playTrackKey: function (key, initialStage) {
+      if (typeof unlockTrack === 'function') unlockTrack(key, true);
+      MP._activeBiomeTheme = key;
+      var st = Math.max(0, Math.min(3, initialStage || 0));
+      MP._stage = st;
+      MP._last = Date.now();
       if (typeof STRUDEL === 'undefined') return key;
       var tr = (typeof STRUDEL_TRACKS !== 'undefined' && STRUDEL_TRACKS[key]) || null;
       if (!tr) return key;

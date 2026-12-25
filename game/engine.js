@@ -437,9 +437,13 @@ const MAPS={
 // (0→'.', 1→'H', 2/3→'~', 4→'#', Cover-Overlay l/H, Gate-Anker GG) und von expandBattleMap()
 // zentriert in die 64×48-World eingesetzt. Objective-/Hazard-Fixes siehe content-Datei-Kopf.
 if (typeof PLANET_LEVELS !== 'undefined' && typeof PLANET_LEVELS.mapRowsForPlanet === 'function') {
-  for (const p1pid of ['abydos', 'chulak', 'cimmeria']) {
+  for (const p1pid of ['abydos', 'chulak', 'cimmeria', 'vesta', 'pelagos']) {
     const p1rows = PLANET_LEVELS.mapRowsForPlanet(p1pid);
-    if (p1rows) MAPS['p1_' + p1pid] = p1rows;
+    if (p1rows) {
+      MAPS['p1_' + p1pid] = p1rows;
+      // v0.62 (N21): Missionen 2-14/3-12 nutzen map:'vesta'/'pelagos' — Bare-Alias attachen
+      if (p1pid === 'vesta' || p1pid === 'pelagos') MAPS[p1pid] = p1rows;
+    }
   }
 }
 
@@ -582,6 +586,7 @@ const CHAPTERS=[
   {id:'5-8',name:'Die Schlacht um Dakara',nameEn:'The Battle of Dakara',planet:'dakara',goal:'Antiker-Tempel auf Dakara stürmen und Replikatoren-Welle auslösen',goalEn:'Storm the Ancient temple on Dakara and trigger the disruption wave',map:'temple',theme:'ancient',type:'assault',enemies:{elite:10,repl:6,goauld:1},timer:32,reward:{tech:75,ore:80},text:'Freie Jaffa-Nation gegründet',textEn:'Free Jaffa Nation founded'},
   {id:'5-9',name:'Merlins Bibliothek (Camelot)',nameEn:'Merlin\'s Library (Camelot)',planet:'camelot',goal:'Schwarzen Ritter von Camelot besiegen & Sangreal-Hinweise bergen',goalEn:'Defeat the Black Knight of Camelot & recover Sangreal clues',map:'temple',theme:'nordic',type:'assault',enemies:{elite:10,veteran:6},timer:30,reward:{tech:70,ore:60},text:'Sangreal-Archiv entschlüsselt',textEn:'Sangreal archive deciphered'},
   {id:'5-10',name:'Verlorene Stadt (Taonas)',nameEn:'Lost City (Proclarush Taonas)',planet:'proclarush',goal:'ZPM aus der Lavakuppel von Proclarush Taonas bergen',goalEn:'Recover the ZPM from the lava dome of Proclarush Taonas',map:'volcanic',theme:'volcanic',type:'assault',enemies:{elite:10,veteran:8},timer:30,reward:{tech:90,ore:70},text:'ZPM-Energiemodul gesichert',textEn:'ZPM power module secured'},
+  {id:'5-11',name:'An Board',nameEn:'Boarding Actions',planet:'flag',goal:'Entern Sie das Flaggschiff: Transporterraum → Korridor → Brücke — und neutralisieren Sie die Waffenkontrolle',goalEn:'Board the flagship: transporter room → corridor → bridge — and neutralize the weapons control',map:'hatak',theme:'hatak',type:'assault',enemies:{jaffa:10,veteran:4,elite:2},timer:30,reward:{ore:120,tech:90},recruit:4,text:'Die Brücke steht still — das Kommando erloschen',textEn:'The bridge stands silent — the command has ceased'},
  ]},
 ];
 

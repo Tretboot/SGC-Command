@@ -596,6 +596,32 @@ function drawCombatAtmosphere(c, W, H, now) {
   }
   c.fillStyle = _ATM_VIG.g;
   c.fillRect(0, 0, W, H);
+  // v0.62 (N21): Section-Atmosphäre — Tint + Partikel (Staub/Funk/Glut/Dampf)
+  const atmoN21 = (typeof C !== 'undefined' && C && C.atmo) ? C.atmo : null;
+  if (atmoN21 && atmoN21.tint) {
+    c.save();
+    c.globalAlpha = (atmoN21.alpha != null) ? atmoN21.alpha : 0.25;
+    c.fillStyle = atmoN21.tint;
+    c.fillRect(0, 0, W, H);
+    c.restore();
+    const pN21 = atmoN21.parts;
+    if (pN21) {
+      const tN21 = now || 0;
+      c.save();
+      if (pN21 === 'dust') {
+        c.fillStyle = '#cbd5e1'; c.globalAlpha = 0.35;
+        for (let i = 0; i < 40; i++) { const x = ((i * 97 + Math.floor(tN21 / 60)) % W), y = ((i * 53 + Math.floor(tN21 / 90) * 2) % H); c.fillRect(x, y, 2, 2); }
+      } else if (pN21 === 'sparks') {
+        for (let i = 0; i < 26; i++) { const x = ((i * 131 + Math.floor(tN21 / 40)) % W), y = ((i * 71 + Math.floor(tN21 / 55)) % H); c.fillStyle = i % 3 === 0 ? '#fbbf24' : '#f97316'; c.globalAlpha = 0.6; c.fillRect(x, y, 2, 3); }
+      } else if (pN21 === 'embers') {
+        for (let i = 0; i < 30; i++) { const x = ((i * 89 + Math.floor(tN21 / 50)) % W), y = H - ((i * 61 + Math.floor(tN21 / 70)) % H); c.fillStyle = i % 4 === 0 ? '#fb923c' : '#9ca3af'; c.globalAlpha = 0.55; c.fillRect(x, y, 2, 2); }
+      } else if (pN21 === 'steam') {
+        c.fillStyle = '#a5f3fc'; c.globalAlpha = 0.12;
+        for (let i = 0; i < 8; i++) { const x = ((i * 173 + Math.floor(tN21 / 80)) % W), y = H - ((i * 97 + Math.floor(tN21 / 110)) % (H * 0.7)); c.beginPath(); c.arc(x, y, 14 + (i % 3) * 8, 0, 7); c.fill(); }
+      }
+      c.restore();
+    }
+  }
   const wx = (typeof S !== 'undefined' && S) ? S.journeyWeather : null;
   if (!wx || wx === 'clear') return;
   if (!_ATM_PARTS.length) {

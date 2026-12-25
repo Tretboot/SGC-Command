@@ -57,6 +57,9 @@ function terrainTile(ch){
  if(ch==='V')return 8;
  if(ch==='=')return 9;
  if(ch==='p')return 10;
+ if(ch==='D')return 14; // v0.62 (N21): Tür/Innenraum-Eingang
+ if(ch==='C')return 15; // v0.62 (N21): Höhlen-Eingang
+ if(ch==='R')return 16; // v0.62 (N21): Antiker Ringtransporter
  return 0;
 }
 function createShipMap(theme){
@@ -98,7 +101,7 @@ function expandBattleMap(rows,mapName){
    cells[wy*worldWidth+wx]={t,hp:t===1?30:t===2?55:t===6?24:0};
   }
  }
- if(mapName==='hatak'||mapName==='asgard')return {width:worldWidth,height:worldHeight,offsetX:0,offsetY:0,cells,gate};
+ if(mapName==='hatak'||mapName==='asgard'||(typeof C!=='undefined'&&C&&C._pureN21))return {width:worldWidth,height:worldHeight,offsetX:0,offsetY:0,cells,gate}; // v0.62 (N21): Sections sind immer pur (Innenraum ohne Außenlandschaft)
  const sourceLeft=offsetX,sourceRight=offsetX+Math.max(...rows.map(row=>row.length))-1;
  const sourceTop=offsetY,sourceBottom=offsetY+rows.length-1;
  const landmarkTiles=mapName==='chulak'?[[1,2],[2,2],[16,2],[17,2],[1,11],[2,11],[16,11],[17,11]]:
@@ -573,6 +576,117 @@ if(typeof window!=='undefined'){
   window.setCinematicBanner=setCinematicBanner;
 }
 
+/* ============ v0.62 (N21): Section-System — Innenräume, Höhlen & Ringtransporter ============
+   Levels können `sections` (24×16-Zeilen-Raster) + `doors` (Raster-Koordinaten auf der
+   Haupt-Map) definieren. Link-Kacheln (t 14=Tür, 15=Höhle, 16=Ring) lösen den
+   Transporter-Übergang aus: enterSection ↔ exitSection mit Atmosphäre, Musik,
+   Section-Gegnern und positions-Rückkehr. applySectionN21/applyExitSectionN21 =
+   synchroner Kern (headless-Testbar), enter/exit = FX-Wrapper. */
+function findSpotN21(cx,cy){
+  if(isWalkable(cx,cy)&&!unitAt(cx,cy))return{x:cx,y:cy};
+  for(let r=1;r<=8;r++){
+    for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+      const x=cx+dx,y=cy+dy;
+      if(isWalkable(x,y)&&!unitAt(x,y))return{x:x,y:y};
+    }
+  }
+  return null;
+}
+function spawnSectionFoesN21(sec,ox,oy){
+  if(!sec||!sec.enemies||!C.active)return;
+  const entry=findSpotN21((sec.entry?sec.entry[0]:2)+ox,(sec.entry?sec.entry[1]:8)+oy)||{x:ox+2,y:oy+8};
+  const walk=[];
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+    const cell=C.map[idx(x,y)];
+    if(cell&&isWalkable(x,y))walk.push({x:x,y:y,d:Math.abs(x-entry.x)+Math.abs(y-entry.y)});
+  }
+  walk.sort((a,b)=>b.d-a.d);
+  const Dn=diff(),cs=1+(S&&S.chapter?S.chapter:0)*0.05;
+  let wi=0;
+  for(const type in sec.enemies){
+    const E=ENEMIES[type];if(!E)continue;
+    for(let i=0;i<sec.enemies[type];i++){
+      const pos=walk[Math.min(wi,walk.length-1)]||entry;wi+=3;
+      if(!pos||unitAt(pos.x,pos.y))continue;
+      const uid=C.nextId++;
+      const hp=Math.round(E.hp*Dn.enemyHp*cs);
+      C.units[uid]={id:uid,side:'enemy',type:type,name:E.name,x:pos.x,y:pos.y,hp:hp,maxHp:hp,move:E.move,ap:2,morale:75,panickedTurns:0,aiState:'patrol',weapon:E.weapon,melee:E.melee,color:E.color,downed:false,dead:false,sectionKey:C.section,facing:{x:0,y:1}};
+    }
+  }
+}
+function playTransporterFx(mid){
+  const el=(typeof document!=='undefined'&&document.getElementById)?document.getElementById('transporter-fx'):null;
+  if(!el||typeof setTimeout!=='function'){if(typeof mid==='function')mid();return;}
+  try{el.classList.add('on');}catch(e){/* noop */}
+  setTimeout(function(){if(typeof mid==='function')mid();},420);
+  setTimeout(function(){try{el.classList.remove('on');}catch(e){/* noop */}},880);
+}
+function applySectionN21(key){
+  if(!C.active||!C.sections||!C.sections[key]||C.section===key||C._transN21)return false;
+  const sec=C.sections[key];
+  if(!C.section)C.sectionUnits={};
+  Object.values(C.units).forEach(u=>{if(u.side==='player'&&!C.sectionUnits[u.id])C.sectionUnits[u.id]={x:u.x,y:u.y};});
+  C._transN21=true;C._pureN21=true;
+  let world=null;
+  try{world=expandBattleMap(sec.rows,C.mission.map);}finally{C._pureN21=false;C._transN21=false;}
+  if(!world)return false;
+  const rows=sec.rows;
+  const ox=Math.floor((world.width-Math.max(...rows.map(r=>r.length)))/2),oy=Math.floor((world.height-rows.length)/2);
+  C.map=world.cells;C.mapVersion++;C.tileCache={};
+  // v0.62 (N21): Outside der Section-Zeilen = Wände (Innenraum-Gefühl, keine Leere, Gegner bleiben drin)
+  const wN21=Math.max(...rows.map(r=>r.length));
+  for(let y=0;y<world.height;y++)for(let x=0;x<world.width;x++){
+    const inN21=(x>=ox&&x<ox+wN21&&y>=oy&&y<oy+rows.length);
+    if(!inN21)C.map[idx(x,y)]={t:3,hp:30};
+  }
+  C.section=key;C.atmo=sec.atmo||null;
+  spawnSectionFoesN21(sec,ox,oy);
+  const ex=(sec.entry?sec.entry[0]:2)+ox,ey=(sec.entry?sec.entry[1]:8)+oy;
+  Object.values(C.units).forEach(u=>{if(u.side!=='player')return;const spot=findSpotN21(ex,ey);if(spot){u.x=spot.x;u.y=spot.y;}});
+  updateFogOfWar();
+  if(sec.music&&typeof MUSIC_PROGRESS!=='undefined'&&MUSIC_PROGRESS.playTrackKey){try{MUSIC_PROGRESS.playTrackKey(sec.music,1);}catch(e){/* noop */}}
+  const en=(typeof I18N!=='undefined'&&I18N.lang==='en');
+  const nm=en?(sec.nameEn||key):(sec.name||key);
+  clog('🌀 '+nm);
+  if(typeof toast==='function')toast('🌀 '+nm);
+  C.selected=null;C.moveRange=[];C.atkRange=[];C.coverRange=[];C.phase='player';
+  return true;
+}
+function applyExitSectionN21(){
+  if(!C.active||!C.section||C._transN21)return false;
+  const backKey=C.section;
+  Object.keys(C.units).forEach(k=>{const u=C.units[k];if(u&&u.side==='enemy'&&u.sectionKey===backKey)delete C.units[k];});
+  if(C._mainCellsN21)C.map=C._mainCellsN21;
+  C.mapVersion++;C.tileCache={};
+  if(C.sectionUnits){const su=C.sectionUnits;Object.values(C.units).forEach(u=>{if(u.side==='player'&&su[u.id]){u.x=su[u.id].x;u.y=su[u.id].y;}});}
+  C.section=null;C.atmo=null;C.sectionUnits=null;
+  updateFogOfWar();
+  if(typeof MUSIC_PROGRESS!=='undefined'&&MUSIC_PROGRESS.startBiomeTheme){try{MUSIC_PROGRESS.startBiomeTheme(C.theme,1);}catch(e){/* noop */}}
+  clog('↩ Zurück zur Oberfläche.');
+  C.selected=null;C.moveRange=[];C.atkRange=[];C.coverRange=[];C.phase='player';
+  return true;
+}
+function enterSectionN21(key){
+  if(!C.active||C._transN21||!C.sections||!C.sections[key]||C.section===key)return;
+  C._transN21=true;
+  playTransporterFx(function(){C._transN21=false;applySectionN21(key);});
+}
+function exitSectionN21(){
+  if(!C.active||C._transN21||!C.section)return;
+  C._transN21=true;
+  playTransporterFx(function(){C._transN21=false;applyExitSectionN21();});
+}
+function checkLinkN21(unit){
+  if(!C.active||!unit||unit.dead||C._transN21)return;
+  const cell=C.map[idx(unit.x,unit.y)];
+  if(!cell||(cell.t!==14&&cell.t!==15&&cell.t!==16))return;
+  if(C.section){exitSectionN21();return;}
+  const door=C.doorsN21?C.doorsN21.find(d=>d.x===unit.x&&d.y===unit.y):null;
+  if(door&&C.sections&&C.sections[door.to]){enterSectionN21(door.to);return;}
+  if(cell.t===16&&typeof toast==='function'){
+    toast((typeof I18N!=='undefined'&&I18N.lang==='en')?'⊛ The ring hums — no target registered.':'⊛ Der Ring summt — kein Ziel registriert.');
+  }
+}
 function startCombat(mission,teamIds){
   if(typeof MUSIC_PROGRESS!=='undefined')MUSIC_PROGRESS.resetCombat();
   C.active=true;C.mission=mission;C.teamIds=teamIds;
@@ -613,6 +727,19 @@ function startCombat(mission,teamIds){
   GW=world.width;GH=world.height;C.map=world.cells;let gatePos=world.gate;
   if(!gatePos){gatePos={x:Math.floor(GW/2),y:Math.floor(GH/2)};C.map[idx(gatePos.x,gatePos.y)]={t:5};}
   C.gatePos=gatePos;
+  // v0.62 (N21): Section-System — Innenräume/Höhlen/Ringtransporter aus den Level-Daten (planet-keyed)
+  C.section=null;C.atmo=null;C.sectionUnits=null;C._transN21=false;C._mainCellsN21=C.map;C.doorsN21=[];
+  const lvN21=(typeof PLANET_LEVELS!=='undefined'&&PLANET_LEVELS.getLevelForPlanet)?PLANET_LEVELS.getLevelForPlanet(mission.planet):null;
+  C.sections=(lvN21&&lvN21.sections)||null;
+  if(Array.isArray(tmpl)&&tmpl.length&&C.sections){
+    const maxLenN21=Math.max(...tmpl.map(r=>r.length));
+    const oxN21=Math.floor((world.width-maxLenN21)/2),oyN21=Math.floor((world.height-tmpl.length)/2);
+    ((lvN21.doors)||[]).forEach(dN21=>{
+      const wx=dN21.x+oxN21,wy=dN21.y+oyN21,cellN21=C.map[idx(wx,wy)];
+      if(cellN21&&isWalkable(wx,wy))cellN21.t=dN21.kind==='cave'?15:(dN21.kind==='ring'?16:14);
+      C.doorsN21.push({x:wx,y:wy,to:dN21.to});
+    });
+  }
   panCombatCamera(gatePos.x-Math.floor(VIEW_W/2),gatePos.y-Math.floor(VIEW_H/2));
   // Ziel: defense = N Runden überleben, assault = alle Gegner besiegen.
   // Beides kann auch per EXTRAKTION (Rückkehr zum Gate) beendet werden.
@@ -733,7 +860,7 @@ const HEX_DIRS_ODD=[[1,0],[-1,0],[1,-1],[0,-1],[1,1],[0,1]];    // ungerade Reih
 function stepDirs(x,y){return hexOn()?((y&1)?HEX_DIRS_ODD:HEX_DIRS_EVEN):SQ_DIRS;}
 function offsetToAxial(x,y){return {q:x-((y-(y&1))>>1),r:y};}
 function hexDist(x0,y0,x1,y1){const a=offsetToAxial(x0,y0),b=offsetToAxial(x1,y1);return (Math.abs(a.q-b.q)+Math.abs(a.q+a.r-b.q-b.r)+Math.abs(a.r-b.r))/2;}
-function isWalkable(x,y){if(!inB(x,y))return false;const t=C.map[idx(x,y)].t;return t===0||t===1||t===2||t===6||t===9||t===10;}
+function isWalkable(x,y){if(!inB(x,y))return false;const t=C.map[idx(x,y)].t;return t===0||t===1||t===2||t===6||t===9||t===10||t===14||t===15||t===16;}
 function blocksLOS(x,y){if(!inB(x,y))return true;const t=C.map[idx(x,y)].t;return t===3||t===4||t===5||t===8||t===13;}
 function coverRating(unit){
  if(!unit||!inB(unit.x,unit.y))return 0;
@@ -1224,7 +1351,7 @@ function playerMove(unit,x,y){
   unit._animFrom={x:unit.x,y:unit.y};unit._animT0=performance.now();
   unit.x=x;unit.y=y;unit.ap--;C.firstHint=false;
   if(typeof SFX!=='undefined'&&typeof SFX.step==='function')SFX.step();
-  checkLootPickup(unit,x,y);updateFogOfWar();
+  checkLootPickup(unit,x,y);updateFogOfWar();checkLinkN21(unit); // v0.62 (N21): Link-Kachel → Section-Wechsel
   if(unit.ap>0){C.selected=unit;C.moveRange=moveRange(unit);C.atkRange=attackTargets(unit);C.coverRange=coverTargets(unit);}
   else{C.selected=null;C.moveRange=[];C.atkRange=[];C.coverRange=[];nextUnit();}
 }

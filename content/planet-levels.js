@@ -23,7 +23,7 @@ const PLANET_LEVELS = (function () {
     };
   }
   function ri(rng, lo, hi) { return lo + Math.floor(rng() * (hi - lo + 1)); }
-  function isWalk(t) { return t === 0 || t === 2; }
+  function isWalk(t) { return t === 0 || t === 2 || t === 14 || t === 15 || t === 16; }
   function bfs(grid, w, h, sx, sy) {
     var vis = [];
     for (var i = 0; i < h; i++) { vis[i] = new Uint8Array(w); }
@@ -39,27 +39,98 @@ const PLANET_LEVELS = (function () {
     }
     return vis;
   }
+  // v0.62 (N21): Section-Builder — deterministische Innenraum-Raster (Zeilen-Strings)
+  function mkRows(w, h, ch) {
+    var g = [];
+    for (var y = 0; y < h; y++) { var r = []; for (var x = 0; x < w; x++) r.push(ch); g.push(r.join('')); }
+    return g;
+  }
+  function carveHr(g, x1, x2, y, ch) {
+    var lo = Math.max(0, Math.min(x1, x2)), hi = Math.min(g[0].length - 1, Math.max(x1, x2));
+    g[y] = g[y].slice(0, lo) + new Array(hi - lo + 2).join(ch) + g[y].slice(hi + 1);
+  }
+  function carveVr(g, y1, y2, x, ch) {
+    var lo = Math.max(0, Math.min(y1, y2)), hi = Math.min(g.length - 1, Math.max(y1, y2));
+    for (var y = lo; y <= hi; y++) g[y] = g[y].slice(0, x) + ch + g[y].slice(x + 1);
+  }
+  function stampR(g, x, y, ch) { if (g[y]) g[y] = g[y].slice(0, x) + ch + g[y].slice(x + 1); }
+  function shipCorridorRows() {
+    var g = mkRows(24, 16, '#');
+    carveHr(g, 1, 22, 7, '.'); carveHr(g, 1, 22, 8, '.'); carveHr(g, 1, 22, 9, '.');
+    carveVr(g, 3, 7, 5, '.'); carveVr(g, 8, 12, 18, '.');
+    carveHr(g, 3, 7, 3, '.'); carveHr(g, 16, 20, 12, '.');
+    stampR(g, 8, 8, 'l'); stampR(g, 15, 8, 'l'); stampR(g, 12, 7, 'H'); stampR(g, 12, 9, 'H');
+    stampR(g, 5, 4, 'H'); stampR(g, 18, 10, 'l');
+    stampR(g, 1, 8, 'D'); stampR(g, 22, 8, 'D');
+    return g;
+  }
+  function shipBridgeRows() {
+    var g = mkRows(24, 16, '#');
+    carveHr(g, 4, 19, 4, '.'); carveHr(g, 4, 19, 5, '.');
+    carveHr(g, 5, 18, 8, '.'); carveHr(g, 5, 18, 9, '.'); carveHr(g, 5, 18, 10, '.');
+    carveVr(g, 5, 14, 12, '.');
+    stampR(g, 6, 4, 'H'); stampR(g, 9, 4, 'H'); stampR(g, 14, 4, 'H'); stampR(g, 17, 4, 'H');
+    stampR(g, 7, 9, 'l'); stampR(g, 16, 9, 'l');
+    stampR(g, 12, 14, 'D');
+    stampR(g, 12, 5, 'R'); // v0.62 (N21): Not-Ringtransporter auf der Brücke
+    return g;
+  }
+  function vestaCaveRows() {
+    var g = mkRows(24, 16, '#');
+    carveHr(g, 1, 6, 8, '.'); carveVr(g, 4, 8, 6, '.'); carveHr(g, 6, 12, 4, '.');
+    carveVr(g, 4, 11, 12, '.'); carveHr(g, 12, 18, 11, '.'); carveVr(g, 8, 11, 18, '.'); carveHr(g, 18, 22, 8, '.');
+    carveHr(g, 8, 9, 7, '~'); carveHr(g, 14, 15, 12, '~'); carveHr(g, 19, 20, 5, '~');
+    stampR(g, 4, 8, 'l'); stampR(g, 9, 4, 'H'); stampR(g, 15, 11, 'l'); stampR(g, 20, 8, 'l');
+    stampR(g, 1, 8, 'C'); stampR(g, 22, 8, 'C');
+    return g;
+  }
+  function vestaPlantRows() {
+    var g = mkRows(24, 16, '#');
+    carveHr(g, 2, 21, 3, '.'); carveHr(g, 2, 21, 4, '.');
+    carveVr(g, 3, 14, 12, '.');
+    carveHr(g, 4, 9, 8, '.'); carveHr(g, 14, 20, 8, '.');
+    carveHr(g, 4, 9, 12, '.'); carveHr(g, 14, 20, 12, '.');
+    stampR(g, 5, 5, 'H'); stampR(g, 8, 5, 'H'); stampR(g, 15, 5, 'H'); stampR(g, 18, 5, 'H');
+    stampR(g, 6, 10, 'l'); stampR(g, 17, 10, 'l');
+    stampR(g, 12, 14, 'D'); stampR(g, 2, 4, 'D');
+    return g;
+  }
+  function pelagosWreckRows() {
+    var g = mkRows(24, 16, '#');
+    carveVr(g, 4, 14, 12, '.');
+    carveHr(g, 4, 11, 6, '.'); carveHr(g, 13, 20, 6, '.');
+    carveHr(g, 4, 11, 11, '.'); carveHr(g, 13, 20, 11, '.');
+    carveHr(g, 16, 20, 3, '.');
+    carveHr(g, 5, 8, 3, '~'); carveHr(g, 17, 19, 8, '~'); carveHr(g, 6, 8, 13, '~');
+    stampR(g, 9, 6, 'H'); stampR(g, 15, 11, 'H'); stampR(g, 10, 11, 'l'); stampR(g, 14, 6, 'l');
+    stampR(g, 12, 14, 'D');
+    return g;
+  }
+
   var BIOMES = {
     desert: { name: 'Wüste', nameEn: 'Desert' },
     jungle: { name: 'Dschungel', nameEn: 'Jungle' },
     ice: { name: 'Eiswelt', nameEn: 'Ice World' },
     // v0.62 (N20): Neue Biome
     ash: { name: 'Aschewelt', nameEn: 'Ash World' },
-    ocean: { name: 'Archipel', nameEn: 'Archipelago' }
+    ocean: { name: 'Archipel', nameEn: 'Archipelago' },
+    ship: { name: 'Raumschiff', nameEn: 'Starship' }
   };
   var LEVELS = {
     "abydos": {"id":"abydos-village","planetId":"abydos","name":"Das Dorf am Fluss","nameEn":"The Village by the River","biome":"desert","size":{"w":24,"h":16},"tiles":[[0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,1,1,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,1],[0,0,0,1,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,1,1,0,0,0,0],[0,0,0,0,0,0,0,0,4,4,4,0,0,0,0,0,0,0,1,0,0,0,0,0],[0,0,0,0,0,0,0,0,4,4,4,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,1,0,0,0,0,0,4,4,4,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,1,1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,1,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,1,1,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,1,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,0]],"spawns":[{"x":1,"y":1,"team":"sg1"},{"x":22,"y":14,"team":"sg1"}],"objectives":[{"x":9,"y":4,"type":"rescue","desc":"Sha're befreien","descEn":"Rescue Sha're"},{"x":5,"y":14,"type":"destroy","desc":"Das Dorf-Depot sprengen","descEn":"Destroy the village depot"}],"hazards":[{"x":15,"y":6,"type":"snake"},{"x":6,"y":12,"type":"quicksand"}],"cover":[{"x":8,"y":8,"level":"half"},{"x":13,"y":3,"level":"full"},{"x":17,"y":10,"level":"half"},{"x":4,"y":5,"level":"full"}],"pois":[{"x":9,"y":6,"name":"Goa'uld-Tempel","nameEn":"Go'uld Temple"},{"x":11,"y":8,"name":"Flussufer","nameEn":"River Bank"},{"x":4,"y":13,"name":"Kasuk's Hütte","nameEn":"Kasuf's Hut"}],"meta":{"faction":"Jaffa (Ra)","threat":4,"desc":"Das Dorf von Kasuf am Nil-Fluss auf Abydos. Ra's Jaffa patrouillieren zwischen Tempel und Dorf.","descEn":"Kasuf's village along the Nile river on Abydos. Ra's Jaffa patrol between temple and village.","address":"27-7-15-32-12-30"},"gate":[1,1]},
     "chulak": {"id":"chulak-outpost","planetId":"chulak","name":"Apophis' Außenposten","nameEn":"Apophis' Outpost","biome":"jungle","size":{"w":24,"h":16},"tiles":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,0,0,0,0,0,1,0,0,1,0,0,4,4,4,4,0,0,0,0],[0,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0,4,4,4,4,0,1,0,0],[0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,4,4,4,4,1,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0],[0,0,1,0,0,1,0,0,1,0,0,1,4,4,1,0,0,1,0,0,1,0,0,0],[0,0,0,0,1,0,0,0,0,0,0,0,4,4,0,0,1,0,0,1,0,0,0,0],[0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0],[0,0,1,4,4,4,0,0,1,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0],[0,0,0,4,4,4,0,0,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0,0],[0,0,0,4,4,4,1,0,0,1,0,0,1,0,0,0,0,0,1,0,0,1,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"spawns":[{"x":1,"y":14,"team":"sg1"}],"objectives":[{"x":17,"y":5,"type":"destroy","desc":"Den Goa'uld-Außenposten sprengen","descEn":"Destroy the Goa'uld outpost"},{"x":6,"y":11,"type":"retrieve","desc":"Teal'cs persönliche Gegenstände bergen","descEn":"Retrieve Teal'c's personal belongings"}],"hazards":[{"x":12,"y":9,"type":"radiation"}],"cover":[{"x":10,"y":6,"level":"half"},{"x":15,"y":9,"level":"full"},{"x":7,"y":13,"level":"half"},{"x":20,"y":3,"level":"full"}],"pois":[{"x":12,"y":12,"name":"Alter Tempel","nameEn":"Ancient Temple"},{"x":17,"y":3,"name":"Apophis' Thronkammer","nameEn":"Apophis' Throne Room"},{"x":4,"y":11,"name":"Teal'cs Heimat","nameEn":"Teal'c's Homestead"}],"meta":{"faction":"Jaffa (Apophis)","threat":4,"desc":"Teal'cs Heimatwelt unter Apophis' Besatzung. Dichter Dschungel und uralte Tempel verdecken den Goa'uld-Außenposten.","descEn":"Teal'c's homeworld under Apophis' occupation. Dense jungle and ancient temples conceal the Goa'uld outpost."},"gate":[1,14]},
     "cimmeria": {"id":"cimmeria-asgard","planetId":"cimmeria","name":"Die Asgard-Basis im Eis","nameEn":"The Asgard Base in Ice","biome":"ice","size":{"w":24,"h":16},"tiles":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,1,1,4,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,3,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,4,0,0],[0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,4,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"spawns":[{"x":1,"y":1,"team":"sg1"},{"x":1,"y":14,"team":"sg1"}],"objectives":[{"x":6,"y":2,"type":"retrieve","desc":"Asgard-Datenkristall bergen","descEn":"Retrieve the Asgard data crystal"},{"x":18,"y":10,"type":"destroy","desc":"Thor's Waffensystem zerstören","descEn":"Destroy Thor's weapon system"}],"hazards":[{"x":12,"y":9,"type":"coldsnap"},{"x":5,"y":5,"type":"coldsnap"}],"cover":[{"x":10,"y":4,"level":"full"},{"x":16,"y":9,"level":"half"},{"x":6,"y":13,"level":"full"},{"x":20,"y":1,"level":"half"}],"pois":[{"x":8,"y":3,"name":"Asgard-Labor","nameEn":"Asgard Laboratory"},{"x":20,"y":11,"name":"Thor's Kommandozentrum","nameEn":"Thor's Command Center"},{"x":5,"y":9,"name":"Gefrorener See","nameEn":"Frozen Lake"}],"meta":{"faction":"Asgard vs Goa'uld/Thor","threat":5,"desc":"Eisige Welt im Bündnis mit den Asgard. Thor's Truppen bedrohen die Asgard-Forschungsanlage.","descEn":"Icy world allied with the Asgard. Thor's forces threaten the Asgard research facility."},"gate":[1,1]},
-    "vesta": {"id":"vesta-geothermal","planetId":"vesta","name":"Aschestille","nameEn":"Ashen Silence","biome":"ash","size":{"w":24,"h":16},"tiles":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0],[0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,4,4,4,4,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,4,4,4,4,0,0,0,3,3,0,0,0,0,0,0],[0,0,1,0,0,0,0,0,0,4,4,4,4,0,0,0,3,3,0,0,0,1,0,0],[0,0,1,1,0,0,0,0,0,0,4,4,0,0,0,0,0,0,0,0,1,1,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,3,3,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,3,3,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,0,0],[0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"spawns":[{"x":1,"y":14,"team":"sg1"},{"x":22,"y":1,"team":"sg1"}],"objectives":[{"x":10,"y":3,"type":"destroy","desc":"Geothermale Steuerung zerstören","descEn":"Destroy the geothermal control"},{"x":19,"y":6,"type":"retrieve","desc":"Tok'ra-Forschungsprobe bergen","descEn":"Recover the Tok'ra research sample"}],"hazards":[{"x":6,"y":10,"type":"radiation"},{"x":18,"y":10,"type":"radiation"},{"x":12,"y":13,"type":"quicksand"}],"cover":[{"x":6,"y":5,"level":"half"},{"x":14,"y":8,"level":"full"},{"x":7,"y":11,"level":"half"},{"x":16,"y":13,"level":"full"}],"pois":[{"x":10,"y":6,"name":"Geothermale Anlage","nameEn":"Geothermal Plant"},{"x":16,"y":6,"name":"Lavasee","nameEn":"Lava Lake"},{"x":4,"y":11,"name":"Aschefelder","nameEn":"Ash Fields"}],"meta":{"faction":"Jaffa (Geothermie-Besatzung)","threat":5,"desc":"Vesta Prime — Aschewelt mit geothermaler Anlage; die Jaffa rüsten sie unbemerkt zur Waffenbasis um.","descEn":"Vesta Prime — ash world with a geothermal plant; the Jaffa are covertly converting it into a weapons base.","address":"6-14-22-3-11-27"},"gate":[1,1]},
-    "pelagos": {"id":"pelagos-reef","planetId":"pelagos","name":"Gezeiten aus Salz","nameEn":"Tides of Salt","biome":"ocean","size":{"w":24,"h":16},"tiles":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,2,2,2,0,0,0,3,3,3,0,0,0,2,2,0,0,0,0,1,1,0,0],[0,2,2,0,0,0,0,3,3,3,3,3,0,2,2,2,2,0,0,0,1,1,0,0],[0,2,0,0,0,0,0,3,3,3,3,3,0,2,2,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,1,0,0,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,1,1,1,0,0,0,0,0,0,0,0,4,4,4,4,0,0,0,0,0,0],[0,0,0,1,1,0,0,0,0,0,0,0,0,0,4,4,4,4,0,0,2,2,0,0],[0,0,0,0,0,0,0,0,0,2,2,2,0,0,4,4,4,4,0,2,2,2,2,0],[0,0,0,0,0,0,0,0,2,2,2,2,2,0,0,0,0,0,0,2,2,0,0,0],[0,0,1,0,0,0,0,0,2,2,0,0,2,2,0,0,0,0,0,0,0,0,0,0],[0,0,1,1,0,0,0,0,0,2,2,2,2,0,0,0,1,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,3,3],[0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3],[0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"spawns":[{"x":1,"y":14,"team":"sg1"},{"x":22,"y":1,"team":"sg1"}],"objectives":[{"x":16,"y":10,"type":"retrieve","desc":"Fracht des versenkten Kreuzers bergen","descEn":"Recover the sunken cruiser's cargo"},{"x":19,"y":3,"type":"destroy","desc":"Symbionten-Treiber zum Schweigen bringen","descEn":"Silence the symbiote driver"}],"hazards":[{"x":6,"y":4,"type":"radiation"},{"x":12,"y":9,"type":"quicksand"},{"x":19,"y":12,"type":"radiation"}],"cover":[{"x":5,"y":7,"level":"half"},{"x":13,"y":11,"level":"full"},{"x":17,"y":14,"level":"half"},{"x":6,"y":5,"level":"full"}],"pois":[{"x":15,"y":7,"name":"Versenkter Kreuzer","nameEn":"Sunken Cruiser"},{"x":9,"y":3,"name":"Symbioten-Grube","nameEn":"Symbiote Trench"},{"x":3,"y":13,"name":"Riff-Insel","nameEn":"Reef Island"}],"meta":{"faction":"Goa'uld (Symbionten-Crew)","threat":4,"desc":"Pelagos — Archipel-Welt; ein versenkter Kreuzer liegt im Riff, die Flut steigt.","descEn":"Pelagos — archipelago world; a sunken cruiser lies in the reef, the tide is rising.","address":"12-19-7-26-3-15"},"gate":[1,1]},
+    "vesta": {"id":"vesta-geothermal","planetId":"vesta","name":"Aschestille","nameEn":"Ashen Silence","biome":"ash","size":{"w":24,"h":16},"tiles":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0],[0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,4,4,4,4,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,4,4,4,4,0,0,0,3,3,0,0,0,0,0,0],[0,0,1,0,0,0,0,0,0,4,4,4,4,0,0,0,3,3,0,0,0,1,0,0],[0,0,1,1,0,0,0,0,0,0,4,4,0,0,0,0,0,0,0,0,1,1,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,3,3,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,3,3,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,0,0],[0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"spawns":[{"x":1,"y":14,"team":"sg1"},{"x":22,"y":1,"team":"sg1"}],"objectives":[{"x":10,"y":3,"type":"destroy","desc":"Geothermale Steuerung zerstören","descEn":"Destroy the geothermal control"},{"x":19,"y":6,"type":"retrieve","desc":"Tok'ra-Forschungsprobe bergen","descEn":"Recover the Tok'ra research sample"}],"hazards":[{"x":6,"y":10,"type":"radiation"},{"x":18,"y":10,"type":"radiation"},{"x":12,"y":13,"type":"quicksand"}],"cover":[{"x":6,"y":5,"level":"half"},{"x":14,"y":8,"level":"full"},{"x":7,"y":11,"level":"half"},{"x":16,"y":13,"level":"full"}],"pois":[{"x":10,"y":6,"name":"Geothermale Anlage","nameEn":"Geothermal Plant"},{"x":16,"y":6,"name":"Lavasee","nameEn":"Lava Lake"},{"x":4,"y":11,"name":"Aschefelder","nameEn":"Ash Fields"}],"meta":{"faction":"Jaffa (Geothermie-Besatzung)","threat":5,"desc":"Vesta Prime — Aschewelt mit geothermaler Anlage; die Jaffa rüsten sie unbemerkt zur Waffenbasis um.","descEn":"Vesta Prime — ash world with a geothermal plant; the Jaffa are covertly converting it into a weapons base.","address":"6-14-22-3-11-27"},"gate":[1,1],"sections":{"cave":{"name":"Lavacröhle","nameEn":"Lava Tube Cave","rows":vestaCaveRows(),"entry":[2,8],"atmo":{"tint":"#0c0a09","alpha":0.45,"parts":"dust"},"music":"planet_cave","enemies":{"jaffa":4}},"plant":{"name":"Geothermie-Kontrollraum","nameEn":"Geothermal Control Room","rows":vestaPlantRows(),"entry":[12,13],"atmo":{"tint":"#164e63","alpha":0.25,"parts":"steam"},"music":"planet_vesta","enemies":{"jaffa":3,"veteran":1}}},"doors":[{"x":2,"y":10,"to":"cave","kind":"cave"},{"x":10,"y":4,"to":"plant"}]},
+    "pelagos": {"id":"pelagos-reef","planetId":"pelagos","name":"Gezeiten aus Salz","nameEn":"Tides of Salt","biome":"ocean","size":{"w":24,"h":16},"tiles":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,2,2,2,0,0,0,3,3,3,0,0,0,2,2,0,0,0,0,1,1,0,0],[0,2,2,0,0,0,0,3,3,3,3,3,0,2,2,2,2,0,0,0,1,1,0,0],[0,2,0,0,0,0,0,3,3,3,3,3,0,2,2,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,1,0,0,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,1,1,1,0,0,0,0,0,0,0,0,4,4,4,4,0,0,0,0,0,0],[0,0,0,1,1,0,0,0,0,0,0,0,0,0,4,4,4,4,0,0,2,2,0,0],[0,0,0,0,0,0,0,0,0,2,2,2,0,0,4,4,4,4,0,2,2,2,2,0],[0,0,0,0,0,0,0,0,2,2,2,2,2,0,0,0,0,0,0,2,2,0,0,0],[0,0,1,0,0,0,0,0,2,2,0,0,2,2,0,0,0,0,0,0,0,0,0,0],[0,0,1,1,0,0,0,0,0,2,2,2,2,0,0,0,1,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,3,3],[0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3],[0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"spawns":[{"x":1,"y":14,"team":"sg1"},{"x":22,"y":1,"team":"sg1"}],"objectives":[{"x":16,"y":10,"type":"retrieve","desc":"Fracht des versenkten Kreuzers bergen","descEn":"Recover the sunken cruiser's cargo"},{"x":19,"y":3,"type":"destroy","desc":"Symbionten-Treiber zum Schweigen bringen","descEn":"Silence the symbiote driver"}],"hazards":[{"x":6,"y":4,"type":"radiation"},{"x":12,"y":9,"type":"quicksand"},{"x":19,"y":12,"type":"radiation"}],"cover":[{"x":5,"y":7,"level":"half"},{"x":13,"y":11,"level":"full"},{"x":17,"y":14,"level":"half"},{"x":6,"y":5,"level":"full"}],"pois":[{"x":15,"y":7,"name":"Versenkter Kreuzer","nameEn":"Sunken Cruiser"},{"x":9,"y":3,"name":"Symbioten-Grube","nameEn":"Symbiote Trench"},{"x":3,"y":13,"name":"Riff-Insel","nameEn":"Reef Island"}],"meta":{"faction":"Goa'uld (Symbionten-Crew)","threat":4,"desc":"Pelagos — Archipel-Welt; ein versenkter Kreuzer liegt im Riff, die Flut steigt.","descEn":"Pelagos — archipelago world; a sunken cruiser lies in the reef, the tide is rising.","address":"12-19-7-26-3-15"},"gate":[1,1],"sections":{"wreck":{"name":"Wrack-Inneres","nameEn":"Wreck Interior","rows":pelagosWreckRows(),"entry":[12,13],"atmo":{"tint":"#082f49","alpha":0.35,"parts":"dust"},"music":"planet_pelagos","enemies":{"repl":3,"jaffa":2}}},"doors":[{"x":16,"y":9,"to":"wreck"}]},
+    // v0.62 (N21): Apophis' Flaggschiff — Boarding-Mission 5-11 mit Korridor- & Brücken-Sections
+    "flag": {"id":"flag-ship","planetId":"flag","name":"Apophis' Flaggschiff","nameEn":"Apophis' Flagship","biome":"ship","size":{"w":24,"h":16},"spawns":[{"x":1,"y":14,"team":"sg1"}],"objectives":[],"hazards":[],"cover":[],"pois":[],"meta":{"faction":"Goa'uld (Ha'tak)","threat":6,"desc":"Das Flaggschiff von Apophis — gebeamt vom Transporterraum bis auf die Kommandobrücke.","descEn":"Apophis' flagship — beamed from the transporter room to the command bridge.","address":"1-18-9-24-31-15"},"sections":{"corridor":{"name":"Korridor-Deck","nameEn":"Corridor Deck","rows":shipCorridorRows(),"entry":[2,8],"atmo":{"tint":"#1e293b","alpha":0.22,"parts":"sparks"},"music":"planet_ship","enemies":{"jaffa":3,"veteran":1}},"bridge":{"name":"Kommandobrücke","nameEn":"Command Bridge","rows":shipBridgeRows(),"entry":[12,13],"atmo":{"tint":"#312e81","alpha":0.25,"parts":"sparks"},"music":"planet_ship","enemies":{"jaffa":4,"veteran":2,"elite":1}}},"doors":[{"x":20,"y":5,"to":"corridor"},{"x":42,"y":23,"to":"bridge"}]},
   };
 
   // Karten-Konverter: Level → MAPS-Zeilen (Legend: . offen, l Deckung, H schwere Deckung,
   // ~ Wasser/Gefahr, # Gebäude; Gate-Anker als GG). engine.js hängt die Zeilen als MAPS.p1_* an.
   function levelToMapRows(lv) {
-    if (!lv) return null;
-    var rows = lv.tiles.map(function (row) { return row.map(function (t) { return t === 0 ? '.' : t === 1 ? 'H' : (t === 2 || t === 3) ? '~' : '#'; }).join(''); });
+    if (!lv || !lv.tiles) return null;
+    var rows = lv.tiles.map(function (row) { return row.map(function (t) { return t === 0 ? '.' : t === 1 ? 'H' : (t === 2 || t === 3) ? '~' : t === 14 ? 'D' : t === 15 ? 'C' : t === 16 ? 'R' : '#'; }).join(''); });
     (lv.cover || []).forEach(function (c) {
       var ch = c.level === 'full' ? 'H' : 'l';
       if (rows[c.y] && rows[c.y][c.x] === '.') rows[c.y] = rows[c.y].slice(0, c.x) + ch + rows[c.y].slice(c.x + 1);
@@ -277,7 +348,7 @@ const PLANET_LEVELS = (function () {
       }
       if (errors.length > 0) { return { ok: false, errors: errors }; }
 
-      var validBiomes = ['desert', 'jungle', 'ice'];
+      var validBiomes = ['desert', 'jungle', 'ice', 'ash', 'ocean', 'ship'];
       if (validBiomes.indexOf(level.biome) === -1) { errors.push('Invalid biome: ' + level.biome); }
 
       var w = level.size.w, h = level.size.h;
@@ -359,7 +430,7 @@ const PLANET_LEVELS = (function () {
 
   function getLevelForPlanet(planetId) { return LEVELS[planetId] || null; }
 
-  var INFO = { version: '1.2.0', game: 'SGC-Command', planets: 5 };
+  var INFO = { version: '1.3.0', game: 'SGC-Command', planets: 6 };
 
   return {
     LEVELS: LEVELS,

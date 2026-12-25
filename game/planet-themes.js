@@ -486,6 +486,82 @@ $ARP: n("<0 3 7 12 10 7 3 0>").s("triangle").lpf(4200).decay(0.07).delay(0.28).g
 $BELL: note("<e5 a4 c5 e5 ~ a4 ~ e5>").s("sine").lpf(4600).decay(0.4).gain(0.26)
 $HAT: s("white*8").lpf(6800).decay(0.03).gain(0.12)`
     ]
+  },
+  // v0.62 (N21): Boarding-Track (Ha'tak-Innenraum) & Höhlen-Ambient (Lavacröhle)
+  planet_ship: {
+    id: 'planet_ship',
+    title: 'Ha\'tak · Boarding Actions',
+    role: 'planet',
+    bpm: 120,
+    biomes: ['ship', 'hatak'],
+    style: 'Ha\'tak Boarding — Metall & Transporter-Hum (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// Ha'tak · Stage 0: Transporter-Hum & Korridor-Lüften (E phrygisch)
+setCpm(100/4)
+setScale("e:phrygian")
+$HUM: note("<e2 b1 e2 gs2>").s("sine").attack(0.5).decay(1.4).sustain(0.6).lpf(260).gain(0.7)
+$SHIM: n("<12 ~ ~ 15 ~ 12 ~ ~>").s("triangle").lpf(3800).decay(0.3).delay(0.6).room(0.8).gain(0.22)
+$AIR: s("pink*2").lpf(600).decay(0.4).gain(0.1)`,
+      `// Ha'tak · Stage 1: Korridor-Tension — Schritte auf Metall
+setCpm(110/4)
+setScale("e:phrygian")
+$HUM: note("<e2 e2 b1 gs2>").s("sine").attack(0.2).decay(0.9).sustain(0.5).lpf(300).gain(0.6)
+$KICK: s("bd:3 ~ ~ bd:3").gain(0.5)
+$BASS: note("<e1 e1 g1 f1 e1 b1 ~ gs2>").s("sawtooth").lpf(460).decay(0.22).gain(0.52)
+$PING: n("<12 ~ 15 ~ ~ 17 ~ ~>").s("sine").lpf(4200).decay(0.4).delay(0.5).gain(0.26)`,
+      `// Ha'tak · Stage 2: Boarding-Groove — Gefecht in den Gängen
+setCpm(120/4)
+setScale("e:phrygian")
+$KICK: s("bd ~ bd:3 ~ bd ~ bd:3 ~").gain(0.7)
+$BASS: note("<e1 e1 e2 gs2 f1 e1 b1 d2>").s("sawtooth").lpf(600).decay(0.15).gain(0.58)
+$STAB: note("<e3 b2 e3 gs3>").s("square").lpf(1900).decay(0.18).gain(0.3)
+$AIR: s("pink*4").lpf(900).decay(0.1).gain(0.12)`,
+      `// Ha'tak · Stage 3: Brücken-Sturm — Overdrive
+setCpm(132/4)
+setScale("e:phrygian")
+$KICK: s("bd bd:3 ~ bd ~ bd bd:3 ~").gain(0.8)
+$BASS: note("<e1 e2 e1 gs1 f1 f2 e1 b1>").s("sawtooth").lpf(760).decay(0.11).gain(0.64)
+$STAB: note("<e4 b3 gs3 e4>").s("square").lpf(2400).decay(0.14).gain(0.36)
+$SHIM: n("<12 15 12 17 ~ 15 12 10>").s("triangle").lpf(4200).decay(0.09).delay(0.3).gain(0.34)`
+    ]
+  },
+  planet_cave: {
+    id: 'planet_cave',
+    title: 'Vesta · Lavacröhle',
+    role: 'planet',
+    bpm: 76,
+    biomes: ['cave', 'ash'],
+    style: 'Lava Tube Ambience — Tropfen & Glimmen (Dynamic 4-Stage)',
+    artist: 'SGC Original',
+    stages: [
+      `// Höhle · Stage 0: Tropfen & Glimmen (D phrygisch, weit)
+setCpm(64/4)
+setScale("d:phrygian")
+$DRONE: note("<d1 a1 d2 c2>").s("sine").attack(0.8).decay(2.0).sustain(0.7).lpf(220).gain(0.7)
+$DRIP: n("<15 ~ ~ ~ 12 ~ 17 ~ ~ ~>").s("sine").lpf(5200).decay(0.08).delay(0.7).room(0.9).gain(0.2)
+$RUMBLE: s("pink*2").lpf(180).decay(0.6).gain(0.16)`,
+      `// Höhle · Stage 1: Etwas bewegt sich im Dunkeln
+setCpm(72/4)
+setScale("d:phrygian")
+$DRONE: note("<d1 d1 a1 c2>").s("sine").attack(0.4).decay(1.2).sustain(0.6).lpf(260).gain(0.64)
+$TAP: s("~ bd:3 ~ ~ ~ ~ bd:3 ~").gain(0.3)
+$DRIP: n("<12 ~ 15 ~ ~ 17 ~ 12 ~>").s("sine").lpf(5600).decay(0.07).delay(0.6).gain(0.24)`,
+      `// Höhle · Stage 2: Lavaglut steigt — Spannung
+setCpm(76/4)
+setScale("d:phrygian")
+$DRONE: note("<d1 a1 c2 d2>").s("sawtooth").attack(0.2).decay(0.8).sustain(0.5).lpf(300).gain(0.5)
+$BASS: note("<d1 ~ a1 ~ c2 ~ d2 ~>").s("sawtooth").lpf(420).decay(0.3).gain(0.44)
+$RUMBLE: s("pink*4").lpf(240).decay(0.4).gain(0.2)
+$DRIP: n("<17 ~ 15 12 ~ 15 ~ 17 ~>").s("sine").lpf(5800).decay(0.06).delay(0.5).gain(0.26)`,
+      `// Höhle · Stage 3: Kollaps — Überdrive
+setCpm(84/4)
+setScale("d:phrygian")
+$KICK: s("bd ~ ~ bd:3 ~ bd ~ ~").gain(0.6)
+$BASS: note("<d1 d2 a1 c2 d1 f1 a1 c2>").s("sawtooth").lpf(560).decay(0.14).gain(0.56)
+$RUMBLE: s("pink*8").lpf(320).decay(0.2).gain(0.26)
+$DRIP: n("<12 15 17 15 12 10 7 10>").s("sine").lpf(6000).decay(0.05).delay(0.35).gain(0.28)`
+    ]
   }
 };
 
