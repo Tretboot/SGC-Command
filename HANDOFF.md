@@ -144,24 +144,25 @@ Verifiziert u. a.: Voxel-Projektion, 3D-Hex-Zoom & Picking, GL3D-Basis-/Kolonie-
 
 ## 5. Stand N26 & Next Steps für den nächsten Agenten
 
-**Aktueller Commit:** `3235a3c` — „N26 v0.66-dev: Level-Expansion". Der Entwicklungszweig **v0.63 → v0.66** (N1–N26) liegt auf `main` und ist **zu origin/main gepusht** (github.com/Tretboot/SGC-Command; N25/N25.1 + N26). **Kein Release, kein Git-Tag** für die dev-Passes. Die folgenden Offene-Punkte sind bewusst priorisiert:
+**Aktueller Commit:** `f209ea0` — „N26.2 v0.66-dev Feinschliff" (Vorgänger: `3235a3c` N26 Level-Expansion). Der Entwicklungszweig **v0.63 → v0.66** (N1–N26.2) liegt auf `main` und ist **zu origin/main gepusht** (github.com/Tretboot/SGC-Command). **Kein Release, kein Git-Tag** für die dev-Passes. Die folgenden Offene-Punkte sind bewusst priorisiert:
 
 ### Offen (Priorität)
-1. **Release/Tag-Entscheidung (v0.66):** Soll der Level-Expansions-Stand in ein Release-Ritual münden (ZIP via `tools/build-zip.py` + SHA-256 + Tag `v0.66` + GitHub-Release) oder als reiner Entwicklungsstand verbleiben? Der aktuellen Stand (1565/0 grün, alle Pässe gepusht) spricht für ein Release.
+1. **Release/Tag-Entscheidung (v0.66):** Soll der Level-Expansions- + Feinschliff-Stand in ein Release-Ritual münden (ZIP via `tools/build-zip.py` + SHA-256 + Tag `v0.66` + GitHub-Release) oder als reiner Entwicklungsstand verbleiben? Der aktuelle Stand (1596/0 grün, alle Pässe gepusht) spricht für ein Release.
 2. **ROADMAP-Headline:** ✅ erledigt — Top-Metadaten stehen seit N25.1/N26 auf v0.66 (57 Planeten / 64 Missionen / 1565 Prüfungen); Section 13 trägt den N26-Eintrag.
 3. **`scratch/` (340 Artefakte):** Blender-Scripts, `.log`/`.txt`-Dumps, throwaway-Helpers. Kein Ship-Pfad, aber Aufräumkandidat. Gern in einen eigenen „Cleanup"-Durchgang auslagern.
 4. **`HANDOFF.md` Section 1** listet die Detail-Passes (N1–N24) nur bis ~N16; die vollständige Historie steht in `blog/captains-log-061…081.md` und im CHANGELOG. Für eine präzise Aufstellung in Section 1 eine Index-Zeile ergänzen.
 5. **Journey-Texte i18n:** Die Reise-Ebene nutzt `ctext`/JT mit DE/EN-Inline — ein Backfill auf ES/FR/ZH/JA/RU/PT/AR steht weiter aus (wie seit N16 dokumentiert).
 
 ### Bewährt & nicht anfassen (Richtlinien der Vor-Generationen)
-- **Test-Gate vor jedem Durchgang:** `node test-browser.js` (aktuell **1565/0**) und `node --check` über alle `game/*.js` + `content/*.js` + `test-browser.js` (alle syntax-clean).
+- **Test-Gate vor jedem Durchgang:** `node test-browser.js` (aktuell **1596/0**) und `node --check` über alle `game/*.js` + `content/*.js` + `test-browser.js` (alle syntax-clean).
 - **Level-Pflege:** Neue Levels immer über `validateLevel` + `validateConnectivity` (Level/Sections/MAPS-Zeilen) prüfen — `tilesFromSketch`-Skizzen müssen exakt 24 Spalten × 16 Zeilen haben; Objectives/Hazards/Doors auf begehbaren Tiles (0/1), Gate-Anker frei von Blockern.
+- **Biome-Vollständigkeit:** Wer ein neues Biom/Theme einführt, muss **vier Karten** bedienen — `_ISO_PAL` (iso.js), Top-Down-`PAL` (hex-render.js), `skyMap` (gl3d.js) + `BIOME_TO_THEME` (music-progress.js); plus Journey-Biom, Wetter-Partikel-Zweig in `drawCombatAtmosphere`, `CINE_THEME_LINES` und ggf. `slopeThemesN23`. (N26.2 hat die Lücken von N18/N20 für ash/ocean/langara/hebridan/temple nachgerüstet.)
 - **i18n-Parität:** Die erweiterte Prüf-Logik (`test-browser.js`) verlangt, dass **alle 8 Nicht-EN-Sprachen** denselben EN-Keyspace tragen. Neue i18n-Keys in **mindestens DE + EN** registrieren; Content-Strings (Planeten/Missionen/Biome) folgen dem N20-Muster mit inline `nameEn`/`goalEn`/`descEn`/`labelEn`.
 - **Kein pro-Frame-Allokation** in den Hot-Pfaden (Combat/Animation) — die Audit-Verifikation ist sauber, daran nichts „optimieren".
 - **Zähl-Tests mitziehen:** Wer Planeten-Themes/Level/Missionen ergänzt, aktualisiert die Zähl-Assertions (zuletzt Theme-Count 17→19, Arrangements 68→76).
 - **Dokumentations-Pflicht pro Pass:** `CHANGELOG.md`, `HANDOFF.md` (Section 5 + Test-Zahl) und ein `blog/captains-log-*.md` mitziehen.
 
 ### Versions-Historie (für den Kontext)
-`v0.63` (N22–N23) → `v0.64` (N24, Korridor-Cutscene + `sgc_anthem`) → `v0.65` (N25, Audit-Pass) → `v0.66` (N26, Level-Expansion: Solenne/Vyra/Delmak). Vollständig: `CHANGELOG.md` + `blog/captains-log-079.md` / `080.md` / `081.md`.
+`v0.63` (N22–N23) → `v0.64` (N24, Korridor-Cutscene + `sgc_anthem`) → `v0.65` (N25, Audit-Pass) → `v0.66` (N26 Level-Expansion + N26.2 Feinschliff: Solenne/Vyra/Delmak, Palette-/Wetter-Lücken). Vollständig: `CHANGELOG.md` + `blog/captains-log-079.md` / `080.md` / `081.md` / `082.md`.
 
 
